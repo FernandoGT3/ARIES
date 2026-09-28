@@ -1,0 +1,66 @@
+# Requisitos
+
+IDs e prioridades foram atribuídos nesta consolidação. São requisitos para desenvolvimento futuro, salvo a entrega documental já realizada; não significam funcionalidades existentes. P0/P1/P2 estão definidos em [00-context-sources.md](00-context-sources.md). “Established concept” registra suporte no TCC. “Required by current task” registra regra explicitamente solicitada agora. Os objetivos AO-01–AO-05 estão em [01-project-overview.md](01-project-overview.md).
+
+Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à [avaliação](10-evaluation.md). Não há limiares numéricos de aceitação aprovados.
+
+## Functional Requirements
+
+| ID | Descrição | Justificativa | Prioridade | Status | Origem |
+|---|---|---|---|---|---|
+| FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Established concept / Planned | S1 pp.4–7; AO-03 |
+| FR-002 | Limpar, deduplicar, padronizar e tratar tradução dos textos quando necessário. | Reduzir ruído e heterogeneidade preservando o original. | P0 | Established concept / Planned | S1 pp.7,10; AO-03/AO-04 |
+| FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Established concept / Planned | S1 pp.5,7; AO-04 |
+| FR-004 | Extrair entidades e eventos candidatos com evidência textual. | Representar patógeno, doença, lugar, data e evento sem inventar fatos. | P0 | Established concept / Planned | S1 pp.5,7; AO-04 |
+| FR-005 | Normalizar entidades preservando a menção original e ambiguidades. | Associar variantes sem apagar evidência. | P1 | Established concept / Planned | S1 p.7; AO-04 |
+| FR-006 | Gerar resumos rastreáveis e qualificados. | Apoiar leitura e avaliação dos documentos. | P1 | Established concept / Planned | S1 pp.5,7; AO-04/AO-05 |
+| FR-007 | Propor prioridade usando fonte, localização, patógeno e impacto One Health. | Organizar candidatos à atenção de pesquisadores. | P1 | Established concept / Planned; fórmula Open | S1 p.5; AO-05 |
+| FR-008 | Validar/revisar resultados e permitir feedback humano. | Reduzir erros, sobretudo em alertas relevantes para saúde. | P0 | Established concept / Planned; política Open | S1 pp.7,10; S2; AO-05 |
+| FR-009 | Apresentar resultados e notificar itens elegíveis com histórico. | Disponibilizar informação útil aos públicos previstos. | P1 | Established concept / Planned; canais Open | S1 Figura 1, p.11; AO-05 |
+| FR-010 | Persistir documentos/metadados, resultados, evidências e histórico de processamento. | Permitir auditoria e reprocessamento. | P0 | Established concept / Planned; contrato Proposed | S1 pp.8,11; S2; AO-02/AO-05 |
+| FR-011 | Permitir recuperação semântica de contexto para tarefas de análise. | Fundamentar resultados quando RAG trouxer benefício verificável. | P1 | Established concept / Planned; desenho Open | S1 pp.7–9; AO-04 |
+| FR-012 | Agendar tarefas e controlar reprocessamentos. | Coordenar coletas e dependências de execução. | P0 | Established concept / Planned | S1 pp.7–8; AO-02/AO-03 |
+| FR-013 | Representar atualizações, correções e vínculos entre relatos do mesmo evento. | Evitar duplicação e preservar evolução da evidência. | P2 | Proposed / Planned | Detalhamento desta consolidação; S4 parcial; AO-04/AO-05 |
+
+## Non-Functional Requirements
+
+| ID | Descrição | Justificativa | Prioridade | Status | Origem |
+|---|---|---|---|---|---|
+| NFR-001 | Separar coleta, preparação, análise e persistência por contratos. | Permitir testes e substituições locais. | P0 | Established concept; contratos Proposed | S1 pp.7,10; S2; AO-02 |
+| NFR-002 | Rastrear resultado até fonte, trecho, versão e execução. | Tornar classificações e alertas verificáveis. | P0 | Required by current task / Planned | S1 p.11; S2; AO-05 |
+| NFR-003 | Repetir ingestão/tarefa sem multiplicar a mesma entidade ou entrega. | Suportar retries e retomadas. | P0 | Proposed / Planned | S2 solicita idempotência; regra detalhada aqui; AO-03 |
+| NFR-004 | Registrar versões de modelos, prompts, dados e configuração. | Reproduzir e comparar experimentos. | P0 | Proposed / Planned | S2; AO-05 |
+| NFR-005 | Tratar falhas com estado explícito e retries limitados. | Impedir perda silenciosa e ciclos infinitos. | P0 | Proposed / Planned | S1 p.10; S2; AO-02 |
+| NFR-006 | Manter segredos fora do código e limitar acesso aos dados. | Evitar exposição em repositório, logs e integrações. | P0 | Required by current task / Planned | S2; AO-02 |
+| NFR-007 | Respeitar condições de coleta, uso, retenção e redistribuição. | Viabilizar uso responsável das fontes. | P0 | Proposed / Planned; condições Open | S2/S4; AO-03 |
+| NFR-008 | Validar saídas de IA e permitir abstenção/revisão. | Não converter erro de geração em informação científica. | P0 | Required by current task / Planned | S1 p.10; S2; AO-04/AO-05 |
+| NFR-009 | Observar execuções, atrasos, erros e custos sem expor conteúdo sensível. | Diagnosticar comportamento e viabilidade. | P1 | Proposed / Planned | S2; AO-02/AO-05 |
+| NFR-010 | Manter adaptadores substituíveis e dependências registradas. | Evitar acoplamento prematuro a fornecedores. | P1 | Proposed / Planned | S2; AO-02 |
+
+## Research Requirements
+
+| ID | Descrição | Justificativa | Prioridade | Status | Origem |
+|---|---|---|---|---|---|
+| RR-001 | Manter revisão bibliográfica verificável e limites da evidência. | Fundamentar o problema sem inventar referências. | P0 | Established concept; documentação disponível | S1 pp.2–4,13; AO-01 |
+| RR-002 | Distinguir resultados conceituais de implementação e avaliação empírica. | Representar corretamente TCC I e continuidade no TCC II. | P0 | Required; satisfeito nesta base documental | S1 pp.6,11; S2/S3; AO-02 |
+| RR-003 | Avaliar classificação com conjunto de referência explicitado. | Medir qualidade de triagem. | P0 | Established concept / Planned; métricas detalhadas Proposed | S1 p.5; AO-05 |
+| RR-004 | Avaliar clareza e qualidade/factualidade dos resumos. | Verificar utilidade sem perda de suporte. | P1 | Established concept / Planned; rubrica Proposed | S1 p.5; AO-05 |
+| RR-005 | Avaliar pertinência dos alertas e obter feedback de especialistas quando possível. | Aproximar o protótipo das necessidades do ARIES. | P1 | Established concept / Planned; participação TBD | S1 p.5; AO-05 |
+| RR-006 | Comparar baseline, LLM e RAG quando aplicável, com controle de versões e dados. | Medir contribuição de cada técnica sem presumir benefício. | P1 | Proposed / Planned | Esta consolidação a partir de S2; AO-04/AO-05 |
+| RR-007 | Definir corpus, rotulagem, partições e prevenção de vazamento. | Tornar avaliação interpretável e reproduzível. | P0 | Proposed / Planned | Esta consolidação a partir de S2; AO-05 |
+
+## Open Requirements
+
+| ID | Descrição | Justificativa | Prioridade | Status | Origem |
+|---|---|---|---|---|---|
+| OR-001 | Definir fontes, idiomas, geografia, período e recorte AMR do piloto. | O escopo amplo não é contrato de teste. | P0 | Open — OQ-001/OQ-011 | Lacuna S1; AO-02/AO-03 |
+| OR-002 | Definir volume, latência, disponibilidade e orçamento alvo. | Dimensionar solução e custo. | P1 | Open — OQ-014 | Lacuna S1; AO-02/AO-05 |
+| OR-003 | Definir rótulos de relevância, política de prioridade e aprovação de alertas. | Evitar decisões de domínio implícitas. | P0 | Open — OQ-008/OQ-009 | Lacuna S1; AO-04/AO-05 |
+| OR-004 | Definir responsáveis, acesso, retenção, uso e licença dos dados/código. | Estabelecer governança do protótipo. | P0 | Open — OQ-012/OQ-013/OQ-017 | Lacuna S1/S2; AO-02 |
+| OR-005 | Escolher ambiente, deployment e canais de apresentação/notificação. | Tornar operação executável. | P1 | Open — OQ-015/OQ-016 | Lacuna S1; AO-02 |
+| OR-006 | Definir ontologia e regras de normalização, eventos e evidência. | Evitar equivalências incorretas. | P0 | Open — OQ-008/OQ-010 | Lacuna S1/S4; AO-04 |
+| OR-007 | Escolher stack mínima e contratos de persistência/orquestração/modelos. | Permitir primeiro incremento verificável. | P0 | Open — OQ-002 a OQ-007 | Alternativas S1; AO-02 |
+
+## Alterações
+
+Não renumerar IDs publicados. Uma decisão posterior pode substituir um requisito; registrar motivo, referência e novo status. Atualizar a [matriz](traceability.md), o item do roadmap e o ADR correspondente no mesmo conjunto de alterações.

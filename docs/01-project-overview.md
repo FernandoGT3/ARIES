@@ -1,0 +1,55 @@
+# Visão do projeto
+
+## Problema e propósito
+
+S1, pp.2–5, propõe um protótipo para acompanhar informação aberta relacionada à resistência antimicrobiana e emitir alertas úteis a pesquisadores e gestores do Instituto ARIES, sob a perspectiva de Saúde Única. O volume de fontes, idiomas, formatos e atualizações motiva triagem automatizada, mantendo revisão e vínculo à evidência.
+
+O vínculo com UNIFESP e ARIES consta no PDF. O contexto FAPESP/CEPID aparece no histórico S3; não há documento administrativo anexado que estabeleça responsabilidades institucionais de desenvolvimento. O orientador é Marcos Gonçalves Quiles; não foi recuperado parecer seu aprovando esta arquitetura ou stack.
+
+## Objetivos acadêmicos rastreáveis
+
+IDs introduzidos nesta consolidação para representar os objetivos específicos de S1, pp.4–5:
+
+| ID | Objetivo |
+|---|---|
+| AO-01 | Revisar vigilância digital, agentes e LLMs para detecção de eventos e alertas. |
+| AO-02 | Estabelecer requisitos e projetar arquitetura e responsabilidades dos agentes. |
+| AO-03 | Desenvolver coleta em fontes de notícias e repositórios científicos por APIs/scraping quando disponíveis. |
+| AO-04 | Aplicar LLMs à classificação de relevância, extração de entidades e sumarização. |
+| AO-05 | Avaliar classificação, resumos e utilidade dos alertas, com feedback especializado quando possível. |
+
+Objetivo geral: desenvolver e avaliar um protótipo que monitore notícias, publicações e fontes abertas de AMR, apoiando o ARIES. Trata-se de objetivo futuro, não de resultado obtido.
+
+## Escopo e fronteiras
+
+Inclui notícias, pesquisa científica, boletins e informação institucional pertinente a AMR/One Health; triagem, entidades/eventos, resumos, prioridade e apresentação rastreável. Fontes, países, idiomas, patógenos e janelas temporais do piloto ainda precisam ser delimitados.
+
+Não há requisito consolidado de diagnóstico individual, prescrição, vigilância laboratorial própria, confirmação automática de surto, inferência causal, estimativa de prevalência ou emissão autônoma de alertas públicos. Nenhum desses usos deve ser inferido da palavra “inteligente”.
+
+## Públicos
+
+Pesquisadores avaliam relevância e evidência; desenvolvedores implementam módulos e operação; agentes de programação precisam de regras explícitas; o TCC exige método, resultados reais e rastreabilidade. Perfis de acesso, usuários nomeados e responsáveis operacionais permanecem TBD.
+
+## Método e estado
+
+O método acadêmico de S1 organiza revisão da literatura, desenvolvimento experimental e avaliação. Os resultados preliminares são escopo, levantamento de fontes, arquitetura, agentes e estudo de ferramentas. Não há dataset rotulado, protótipo, benchmarks ou experimentos apresentados. O roadmap técnico detalha a continuidade, sem substituir o cronograma acadêmico histórico.
+
+## Índice canônico
+
+| Tema | Documento |
+|---|---|
+| Origem e grau de certeza | [00-context-sources.md](00-context-sources.md) |
+| Arquitetura | [ARCHITECTURE.md](../ARCHITECTURE.md) |
+| Domínio e vocabulário | [02-domain-context.md](02-domain-context.md), [16-glossary.md](16-glossary.md) |
+| Requisitos / rastreabilidade | [03-requirements.md](03-requirements.md), [traceability.md](traceability.md) |
+| Fontes externas | [04-data-sources.md](04-data-sources.md) |
+| Agentes e contratos propostos | [05-agent-system.md](05-agent-system.md) |
+| Pipeline | [06-data-pipeline.md](06-data-pipeline.md) |
+| LLM e RAG | [07-llm-strategy.md](07-llm-strategy.md), [08-rag-strategy.md](08-rag-strategy.md) |
+| Dados | [09-data-model.md](09-data-model.md) |
+| Avaliação | [10-evaluation.md](10-evaluation.md) |
+| Segurança | [11-security-privacy.md](11-security-privacy.md) |
+| Operação | [12-observability.md](12-observability.md), [13-deployment.md](13-deployment.md) |
+| Planejamento e decisões | [14-roadmap.md](14-roadmap.md), [15-decisions.md](15-decisions.md), [open-questions.md](open-questions.md) |
+| Tecnologias | [technology-stack.md](technology-stack.md) |
+| Bibliografia e auditoria | [references.md](references.md), [context-audit.md](context-audit.md) |

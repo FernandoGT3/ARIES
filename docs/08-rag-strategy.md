@@ -1,0 +1,49 @@
+# Estratégia de RAG
+
+## Papel e status
+
+S1, pp.4,7–9, incorpora recuperação semântica/RAG à arquitetura conceitual. O texto prevê embeddings de documentos coletados e consulta a contexto antes de tarefas de análise. **Não há corpus indexado, modelo de embedding, índice ou pipeline RAG implementado.** A necessidade por tarefa e o detalhamento abaixo são propostas a avaliar, não seleção final.
+
+RAG é pertinente quando o documento isolado não fornece contexto suficiente e existe material externo autorizado, relevante e rastreável. Extração literal e classificação simples podem funcionar sem recuperação. Contexto não pode ser usado para atribuir ao documento fatos que ele não contém. Recuperar texto relevante não elimina alucinação.
+
+## Base de conhecimento candidata
+
+- Documentos científicos e oficiais selecionados, com tipo, data, versão e condições de uso.
+- Documentos coletados pertinentes, preservando origem, status editorial e duplicação.
+- Vocabulários/guias de domínio aprovados para normalização, caso sejam selecionados.
+
+Não indexar indiscriminadamente todo conteúdo como referência validada. Notícias e preprints mantêm seu status. Saídas geradas pelo próprio modelo não se tornam evidência primária. Correções e documentos removidos precisam refletir-se na recuperação. Curadoria e retenção: OQ-005/OQ-013.
+
+## Fluxo proposto
+
+| Passo | Contrato conceitual | Decisão pendente |
+|---|---|---|
+| Elegibilidade | Confirmar acesso/uso, tipo, qualidade e versão do documento | Critérios de entrada no corpus |
+| Chunking | Dividir por unidades legíveis, manter documento e localização do trecho | Tamanho, sobreposição e estratégia por formato |
+| Embeddings | Registrar modelo, versão, dimensão e transformação | Modelo e idiomas |
+| Indexação | Associar vetor ao chunk e seus metadados | FAISS candidato; backend e atualização TBD |
+| Recuperação | Buscar contexto segundo tarefa e filtros | Consulta, quantidade e corte TBD |
+| Reranking | Reordenar candidatos se houver benefício mensurável | Alternativa futura; nenhum reranker selecionado |
+| Montagem do contexto | Incluir trechos identificados, limites e instruções de uso | Orçamento de contexto e formato |
+| Geração/análise | Responder com suporte ou abster-se | Modelo/prompt e contrato da tarefa |
+| Verificação | Conferir existência e suporte de citações | Rubrica e processo humano |
+
+## Chunking e metadados
+
+Proposta: preservar títulos/seções e contexto de tabelas quando necessário; evitar cortar qualificadores e números de sua unidade/população. Cada chunk deve referenciar documento, versão, posição/página quando conhecida, idioma, origem, data/intervalo aplicável, tipo de publicação e condições de uso. Não inventar coordenadas em conteúdo que não as fornece.
+
+O identificador de chunk deve mudar quando seu conteúdo/versão mudar. Alteração de modelo de embedding requer estratégia de reindexação; vetores incompatíveis não devem ser misturados silenciosamente.
+
+## Recuperação e filtros
+
+Filtros candidatos: data disponível até a consulta, idioma, tipo de fonte, dimensão One Health, documento/versão elegível e permissões. Filtro excessivo pode reduzir recall; o efeito deve ser medido. Busca híbrida é alternativa discutida como evolução, não requisito implementado.
+
+Para avaliação retrospectiva de detecção, não recuperar documentos publicados depois do instante que está sendo simulado. Deduplicar republicações para não amplificar artificialmente uma evidência. Sem resultado relevante, declarar contexto insuficiente; não gerar referências de memória.
+
+## Citações e rastreabilidade
+
+Registrar consulta, filtros, candidatos recuperados, ranking/score quando disponível, chunks efetivamente enviados e resposta analisada. Citação válida exige que o chunk exista e sustente a afirmação; referência existente mas irrelevante continua sendo erro. URLs públicas de origem e identificadores internos atendem papéis diferentes.
+
+## Avaliação e próximos passos
+
+Comparar sem RAG versus com RAG no mesmo conjunto e tarefa; medir relevância/cobertura da recuperação, suporte das afirmações, factualidade, custo e latência. Reranking só entra se resolver falha observada. Ver RR-006, [10-evaluation.md](10-evaluation.md) e ADR-006. Parâmetros numéricos permanecem TBD.

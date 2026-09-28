@@ -1,0 +1,487 @@
+# Fontes de dados
+
+## Escopo e status
+
+Catálogo de fontes **consideradas**, sem conectores implementados. S1 p.6 apresenta uma lista ampla; pp.7–8 priorizam RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado. Não há conjunto final aprovado para o piloto. Fontes mencionadas somente no histórico/exemplos estão identificadas separadamente em cada ficha.
+
+URLs documentais não são endpoints implementados. Autenticação, frequência e termos não documentados permanecem TBD; não se presume acesso anônimo, gratuito ou licença aberta. Toda periodicidade deve ser compatível com a fonte e o objetivo de avaliação. A verificação externa V3/V4 localizou documentação, mas não testou integração.
+
+## Critérios propostos para habilitar uma fonte
+
+Confirmar pertinência AMR/One Health, publicador original, estabilidade do identificador, acesso permitido, campos disponíveis, limites/autenticação, licença por conteúdo, frequência, cobertura de idiomas/tempo, riscos de duplicação e custo. Criar fixture autorizada e teste de coleta/normalização. Registrar decisão em OQ-001 e ADR-004. Nenhuma ficha autoriza contornar autenticação, paywall ou bloqueio de acesso.
+
+## SRC-001 — RSS de portais oficiais e jornalísticos
+
+**Tipo:** Mecanismo de distribuição; a fonte editorial é cada portal.
+
+**URL/API:** TBD — feeds concretos não identificados em S1.
+
+**Método de acesso:** Leitura de feeds, prevista em S1.
+
+**Formato:** Feed estruturado; versão, campos e conteúdo completo TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Itens publicados, links, datas e metadados disponíveis. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Feed pode conter só resumo; duplicação e cobertura dependem do portal.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Avaliar por publicador e item, não pelo protocolo RSS.
+
+**Prioridade:** Grupo priorizado em S1, pp.6–7; feeds finais Open.
+
+**Status:** Established concept / Candidate; não implementada.
+
+## SRC-002 — NewsAPI
+
+**Tipo:** Agregador de notícias.
+
+**URL/API:** TBD — endpoint/plano não registrados em S1.
+
+**Método de acesso:** API considerada em S1; contrato a verificar.
+
+**Formato:** TBD — contrato não validado.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Metadados de notícia, origem e conteúdo permitido pelo contrato. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Cobertura, histórico, disponibilidade do texto e limites do plano TBD.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Agregação não valida editorialmente cada notícia.
+
+**Prioridade:** Priorizada em S1, pp.6–7; uso no piloto Open.
+
+**Status:** Candidate; não implementada.
+
+## SRC-003 — PubMed
+
+**Tipo:** Base bibliográfica científica.
+
+**URL/API:** [Documentação E-utilities](https://www.ncbi.nlm.nih.gov/sites/books/NBK25501/); endpoint exato do conector TBD.
+
+**Método de acesso:** PubMed API em S1; E-utilities identificado em V3.
+
+**Formato:** TBD por operação escolhida; não há parser implementado.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Identificador, título, autores, datas e resumo quando disponível; campos do piloto TBD. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Registro bibliográfico não garante texto integral nem confirmação de toda conclusão científica.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Avaliar desenho, revisão e conteúdo do estudo, não somente indexação.
+
+**Prioridade:** Priorizada em S1, pp.6–7.
+
+**Status:** Candidate; documentação localizada, integração não testada; não implementada.
+
+## SRC-004 — Europe PMC
+
+**Tipo:** Base e agregador de literatura científica.
+
+**URL/API:** [RESTful Web Service](https://europepmc.org/RestfulWebService), V4; endpoint da operação TBD.
+
+**Método de acesso:** API considerada em S1.
+
+**Formato:** TBD por operação; formatos não homologados.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Metadados, resumos e texto integral quando disponível e permitido. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Sobreposição com PubMed; acesso a metadados não garante licença do texto integral.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Distinguir artigo, preprint e outros tipos.
+
+**Prioridade:** Priorizada em S1, pp.6–7.
+
+**Status:** Candidate; documentação localizada, integração não testada; não implementada.
+
+## SRC-005 — SciELO
+
+**Tipo:** Coleção/plataforma de publicações científicas.
+
+**URL/API:** TBD — serviço e coleção a selecionar.
+
+**Método de acesso:** API/exportação/scraping: TBD, verificar opção permitida.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Metadados e conteúdo científico permitido. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Coleções, idiomas, cobertura e permissões variam; contrato TBD.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Avaliação por artigo e contexto de publicação.
+
+**Prioridade:** Considerada em S1 p.6; ordem do piloto Open.
+
+**Status:** Candidate; não implementada.
+
+## SRC-006 — ProMED
+
+**Tipo:** Vigilância baseada em relatos e fontes abertas.
+
+**URL/API:** [Página registrada no TCC](https://www.promedmail.org/about-promed); API/feed TBD; URL histórica não homologada nesta consolidação.
+
+**Método de acesso:** TBD — confirmar condições atuais de acesso automatizado.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Relatos, comentários, datas, locais e referências originais quando disponíveis. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Disponibilidade, autenticação e condições de reprodução não verificadas.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Preservar distinção entre relato, comentário e confirmação citada.
+
+**Prioridade:** Considerada em S1 pp.3,6; ordem do piloto Open.
+
+**Status:** Candidate; não implementada.
+
+## SRC-007 — HealthMap
+
+**Tipo:** Sistema agregador de vigilância epidemiológica.
+
+**URL/API:** TBD — interface de acesso a dados não definida em S1.
+
+**Método de acesso:** TBD; não assumir API aberta.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Registros agregados de eventos, localização, data e origem, se permitido. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Pode republicar fontes já coletadas; independência da evidência precisa ser verificada.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Deriva das fontes subjacentes; rastrear até a publicação original.
+
+**Prioridade:** Considerada em S1 pp.2–3,6.
+
+**Status:** Candidate; não implementada.
+
+## SRC-008 — PAHO / OPAS
+
+**Tipo:** Organização internacional; publicações oficiais.
+
+**URL/API:** TBD — seção, feed ou API específicos.
+
+**Método de acesso:** APIs/RSS/scraping controlado são possibilidades gerais de S1, não acesso confirmado por fonte.
+
+**Formato:** TBD — selecionar publicação concreta.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Boletins, relatórios, comunicados e metadados pertinentes. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Periodicidade, revisões e formatos podem variar por produto.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Fonte institucional; verificar data, escopo e afirmação original.
+
+**Prioridade:** Considerada em S1 p.6.
+
+**Status:** Candidate; não implementada.
+
+## SRC-009 — ECDC
+
+**Tipo:** Agência de saúde pública; publicações oficiais.
+
+**URL/API:** TBD — seção, feed ou API específicos.
+
+**Método de acesso:** TBD — verificar forma permitida para o produto selecionado.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Boletins, avaliações e relatórios pertinentes ao recorte. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Cobertura e recorte geográfico/produto precisam ser definidos.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Fonte institucional; manter qualificadores e status de avaliação.
+
+**Prioridade:** Considerada em S1 p.6.
+
+**Status:** Candidate; não implementada.
+
+## SRC-010 — WHO / OMS
+
+**Tipo:** Organização internacional; publicações oficiais.
+
+**URL/API:** [Página temática AMR](https://www.who.int/health-topics/antimicrobial-resistance), V1; produto/API de ingestão TBD.
+
+**Método de acesso:** TBD — página temática é referência, não endpoint de integração escolhido.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Publicações e comunicados pertinentes; conjunto efetivo TBD. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Revisões e diferentes produtos não devem ser tratados como eventos idênticos.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Fonte institucional; verificar evidência e data de cada afirmação.
+
+**Prioridade:** Considerada em S1 p.6.
+
+**Status:** Candidate; não implementada.
+
+## SRC-011 — ANVISA
+
+**Tipo:** Agência governamental; publicações oficiais.
+
+**URL/API:** TBD — seção, feed ou API específicos.
+
+**Método de acesso:** TBD — acesso automatizado permitido a confirmar.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Alertas, boletins e outros documentos pertinentes ao piloto. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Formato e frequência por tipo de publicação ainda abertos.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Fonte institucional; manter contexto regulatório e escopo do comunicado.
+
+**Prioridade:** Considerada em S1 p.6.
+
+**Status:** Candidate; não implementada.
+
+## SRC-012 — GDELT
+
+**Tipo:** Agregador de notícias e eventos.
+
+**URL/API:** TBD — produto e API a escolher.
+
+**Método de acesso:** TBD — S1 descreve a base, sem contrato de ingestão.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Notícias/metadados relevantes conforme produto selecionado. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Dados derivados não confirmam eventos; deduplicação e cobertura precisam de avaliação.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Rastrear publicador original; não atribuir certeza ao agregador.
+
+**Prioridade:** Discutida na fundamentação S1 p.3; não está no grupo técnico mais priorizado.
+
+**Status:** Candidate / prioridade Open; não implementada.
+
+## SRC-013 — CDC
+
+**Tipo:** Agência governamental; informação de saúde pública.
+
+**URL/API:** [Página citada em S1 p.13](https://www.cdc.gov/antimicrobial-resistance/data-research/facts-stats/index.html); produto/API de ingestão TBD.
+
+**Método de acesso:** TBD — referência bibliográfica não estabelece conector.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Informação institucional sobre AMR, se incluída no piloto. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** A página citada não é necessariamente uma fonte de eventos ou feed.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Fonte institucional; preservar limites do conteúdo.
+
+**Prioridade:** S1 p.13 e exemplos S2; não confirmado como fonte inicial de ingestão.
+
+**Status:** Open — referência confirmada; integração não definida; não implementada.
+
+## SRC-014 — Crossref
+
+**Tipo:** Infraestrutura/agregador de metadados científicos.
+
+**URL/API:** TBD — contrato não presente em S1.
+
+**Método de acesso:** TBD.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Possível enriquecimento bibliográfico; escopo a validar. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Metadados bibliográficos não substituem evidência no texto.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Avaliar qualidade/completude do registro e publicação original.
+
+**Prioridade:** Mencionada no histórico resumido S3/S2; sem prioridade aprovada.
+
+**Status:** Candidate / confirmar uso; não implementada.
+
+## SRC-015 — Semantic Scholar
+
+**Tipo:** Agregador e ferramenta de descoberta científica.
+
+**URL/API:** TBD — contrato não presente em S1.
+
+**Método de acesso:** TBD.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Possível descoberta/enriquecimento de publicações. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Cobertura, políticas de acesso e duplicação TBD.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Publicação original continua sendo a evidência.
+
+**Prioridade:** Mencionada no histórico resumido S3/S2.
+
+**Status:** Candidate / confirmar uso; não implementada.
+
+## SRC-016 — OpenAlex
+
+**Tipo:** Catálogo/agregador de informação científica.
+
+**URL/API:** TBD — contrato não presente em S1.
+
+**Método de acesso:** TBD.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Possível descoberta e metadados bibliográficos. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Cobertura, atualização e regras de acesso TBD.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Metadados não validam resultados científicos.
+
+**Prioridade:** Mencionada no histórico resumido S3/S2.
+
+**Status:** Candidate / confirmar uso; não implementada.
+
+## SRC-017 — Google News
+
+**Tipo:** Agregador/descoberta de notícias.
+
+**URL/API:** TBD — acesso automatizado não definido.
+
+**Método de acesso:** TBD; não presumir API pública ou permissão de scraping.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Possíveis links e metadados de notícias relevantes. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Duplicação, mudanças de acesso e condições de uso a verificar.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Avaliar publicador original e fontes citadas.
+
+**Prioridade:** Mencionada no histórico resumido S3/S2.
+
+**Status:** Candidate / confirmar uso; não implementada.
+
+## SRC-018 — EpiWATCH
+
+**Tipo:** Sistema de vigilância por fontes abertas; referência de pesquisa.
+
+**URL/API:** TBD — S1 utiliza estudo sobre o sistema, sem endpoint de dados.
+
+**Método de acesso:** TBD; não assumir disponibilidade de integração.
+
+**Formato:** TBD.
+
+**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+
+**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
+
+**Dados coletados:** Possíveis sinais/relatos apenas se acesso e uso forem acordados. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+
+**Limitações:** Estudo científico sobre sistema não estabelece acesso aos seus dados.
+
+**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
+
+**Confiabilidade:** Preservar origem e nível de confirmação de cada relato.
+
+**Prioridade:** Referência em S1 p.2; integração só sugerida no histórico.
+
+**Status:** Open — referência consolidada; integração não estabelecida; não implementada.
+
+## Metadados mínimos propostos
+
+Identidade da fonte/publicador, ID externo, URL original e de aquisição, data de publicação conhecida, instante da coleta, idioma, tipo de documento, versão/hash do conteúdo, licença/status de uso e relação com fontes republicadas. Campos ausentes devem permanecer explicitamente desconhecidos. Ver [09-data-model.md](09-data-model.md).
+
+## Lacunas
+
+Portais/RSS concretos, consultas, palavras-chave, janela temporal, endpoints, contas, limites e condições de uso: **TBD**. Não é possível deduzir esses contratos apenas da presença do nome de uma fonte no TCC.

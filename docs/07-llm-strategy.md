@@ -1,0 +1,45 @@
+# Estratégia de LLM e PLN
+
+## Estado e papéis
+
+S1, pp.3–8, considera LLMs para classificação, extração, sumarização e apoio à priorização; S1 p.10 exige atenção a erros e validação humana. Llama 3 ou equivalente é candidato. BioBERT/SciBERT são candidatos especializados para representação/extração, não geradores conversacionais intercambiáveis. Modelo, variante, provedor, idioma e hardware são **TBD**.
+
+A tabela abaixo é uma especificação **Proposed**. Não existem prompts, schemas ou chamadas de inferência implementados. “Estruturada” descreve necessidade do contrato futuro, não suporte garantido de qualquer modelo.
+
+## Tarefas candidatas
+
+| Tarefa / objetivo | Entrada | Saída esperada / estrutura | Validação | Risco de alucinação | Necessidade de RAG | Alternativa sem LLM generativo |
+|---|---|---|---|---|---|---|
+| Classificação: determinar pertinência | Texto, metadados, política de relevância | Rótulo, evidências, incerteza/abstenção; estruturada | Rótulo válido, suporte, avaliação em referência humana | Confundir contexto/menção com AMR relevante | Opcional; comparar com classificação só do documento | Regras, dicionário, classificador supervisionado |
+| Extração: entidades/relações/eventos | Texto, ontologia, contexto necessário | Menções, atributos, relações e trechos; estruturada | Existência do trecho, tipos, negação, data/local/contagem | Inventar entidade ou completar campo ausente | Opcional para desambiguação; não para “preencher” fato ausente | Regex, parsers, NER com encoder especializado |
+| Sumarização: síntese fiel | Documento, menções, fontes selecionadas | Resumo, evidências e limites; estrutura para integração | Factualidade, cobertura, números, qualificadores | Misturar fontes, extrapolar ou remover incerteza | Útil só se síntese precisa de contexto adicional | Resumo extrativo ou template |
+| Revisão/validação: apontar problemas | Resultado, documento, evidências e regras | Problemas identificados e localização; estruturada | Conferência determinística/humana dos apontamentos | Revisor concordar com erro ou inventar inconsistência | Opcional; restringir ao suporte recuperado | Regras, schemas e revisão humana |
+| Explicação: justificar resultado | Critérios, evidências e análise registrada | Justificativa breve com suporte; estruturada quando consumida por código | Cada motivo deve corresponder à evidência/regra | Racionalização posterior sem suporte | Não obrigatória | Template de critérios acionados |
+| Apoio à prioridade: qualificar fatores | Fonte, contexto geográfico, patógeno, impacto | Fatores e suporte; prioridade final segue política explícita | Consistência com regras e avaliação humana | Confundir plausibilidade/gravidade com confirmação | Opcional e sujeito à análise temporal | Regras transparentes de priorização |
+
+## Técnicas consideradas
+
+| Técnica | Status no contexto | Uso possível / limite |
+|---|---|---|
+| Prompting | Compatível com uso conceitual de LLMs em S1; desenho Proposed | Instruções delimitadas por tarefa, domínio e contrato. |
+| Few-shot | Proposed nesta consolidação a partir de S2 | Exemplos rotulados separados do conjunto de teste. |
+| Structured output | Proposed; necessário quando saída alimentar lógica | Verificar sintaxe e semântica; suporte nativo depende do modelo escolhido. |
+| RAG | Established concept em S1 | Contexto recuperado com evidência; estratégia e benefício ainda por avaliar. |
+| Embeddings | Established concept em S1 | Recuperação semântica; modelo/versão/dimensão abertos. |
+| QLoRA | Candidate / Future; não definida em S1 | Adaptação eficiente de modelo quantizado com adaptadores de baixa ordem; exige dataset, licença, hardware e experimento próprios. Não é condição de início. |
+
+## Contratos e segurança de inferência
+
+Separar instruções de sistema/tarefa do texto externo. Delimitar documentos como dados não confiáveis; nenhuma passagem coletada pode autorizar ferramentas, envio, alteração de configuração ou acesso a segredos.
+
+Uma saída estruturada deve passar por validação de forma, enumerações, campos obrigatórios, evidências e coerência. A validade estrutural não prova verdade. Campos desconhecidos devem ser representados explicitamente; os rótulos e a sintaxe final dependem de OQ-008/OQ-020.
+
+Limitar reparos de saída e registrar tentativas. Quando a evidência for insuficiente, abster-se ou encaminhar para revisão. Confiança declarada pelo modelo é um score não calibrado até avaliação específica; não representa probabilidade de um surto ser verdadeiro.
+
+## Registro de execução proposto
+
+Registrar documento/versão, IDs dos trechos, tarefa, versão do prompt e do schema, modelo/versão, provedor quando aplicável, parâmetros relevantes, resultado, validações, duração e custo/uso quando expostos. Não gravar segredos, documentos integrais em logs comuns ou raciocínio interno oculto. A justificativa auditável é evidência + critérios + resultado.
+
+## Seleção e avaliação
+
+Definir corpus e baseline antes de ajustar prompts. Comparar qualidade, abstenção, custo, latência e cobertura por idioma/tipo de documento. Não escolher o maior modelo por padrão. O benefício de RAG/fine-tuning deve ser demonstrado em comparação controlada; resultado negativo também é resultado de pesquisa. Ver [10-evaluation.md](10-evaluation.md), OQ-002 e OQ-007.

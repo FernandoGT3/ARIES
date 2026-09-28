@@ -1,0 +1,547 @@
+# Sistema de agentes
+
+## Contrato comum proposto
+
+S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. Todos são **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação; não são APIs existentes.
+
+Proposta de envelope lógico para qualquer resultado: `document_id`, `document_version`, `source_id`, `execution_id`, etapa, versão do componente/prompt/modelo/configuração, tempos de início/fim, status, referência ao payload, evidências e erro/abstenção quando aplicável. Nomes são conceituais e devem ser formalizados antes da implementação. Segredos e raciocínio interno oculto não pertencem ao envelope.
+
+Saídas referenciam documentos/versões; não modificam o original silenciosamente. Contratos e evidências devem ser verificáveis sem ler logs textuais. Um agente pode usar regras, parser ou modelo; não precisa usar LLM.
+
+## Interação
+
+A01/A02/A03 → A04 → A05 → A06 → A07 → A08 → A09 → A10 → A11 é o caminho principal. A05 também pode encaminhar item não pertinente para registro/arquivo e item incerto para revisão. A10 pode devolver feedback ao orquestrador; a etapa a repetir depende da falha, não exige reiniciar toda a coleta. Persistência acompanha o fluxo. RAG é serviço de apoio à análise, não um décimo segundo agente obrigatório. Ver [ARCHITECTURE.md](../ARCHITECTURE.md).
+
+As checagens locais de cada agente não substituem A10. A aprovação de uma versão não deve ser transferida automaticamente a uma análise nova. A política de liberação é OQ-009; o fluxo não autoriza notificações sem configuração e escopo definidos.
+
+## A01 — Coletor de Notícias
+
+Requisito: FR-001. Origem da responsabilidade: S1, pp.7–8.
+
+### Purpose
+
+Adquirir notícias pertinentes ao recorte configurado.
+
+### Responsibilities
+
+Consultar fontes habilitadas; registrar publicador e aquisição; preservar texto permitido e metadados.
+
+### Inputs
+
+Ficha de fonte, consulta/janela e cursor quando suportado. Credenciais entram por configuração segura, não pelo documento.
+
+### Outputs
+
+Documentos brutos ou referências de conteúdo, metadados da aquisição e resultado explícito da coleta.
+
+### Processing Steps
+
+Verificar configuração; consultar com limites da fonte; percorrer páginas; registrar origem e versão; entregar referência ao A04.
+
+### Dependencies
+
+Catálogo, acesso autorizado e persistência. RSS/NewsAPI priorizados; biblioteca de coleta TBD.
+
+### Failure Modes
+
+Indisponibilidade, limite de acesso, parser incompatível, notícia sem corpo, redirecionamento e duplicação.
+
+### Validation
+
+Conferir origem, URL, identificador e integridade. Retorno vazio e falha precisam ser distinguíveis. Não exigir data inexistente.
+
+### Observability
+
+Itens vistos/adquiridos, cursor, duração, resposta da fonte sem credenciais e motivo de falha.
+
+### Current Status
+
+Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+
+### Future Improvements
+
+Mais portais e coleta incremental; descoberta automática somente após regras de acesso.
+
+## A02 — Coletor de Publicações Científicas
+
+Requisito: FR-001. Origem da responsabilidade: S1, pp.7–8.
+
+### Purpose
+
+Adquirir registros científicos e conteúdo cujo uso seja permitido.
+
+### Responsibilities
+
+Preservar identificadores bibliográficos, tipo de publicação, autoria, datas e vínculos entre registros.
+
+### Inputs
+
+Fonte científica, consulta, período e cursor/identificador externo quando disponível.
+
+### Outputs
+
+Documento/publicação com metadados e indicação de resumo, texto integral ou somente registro bibliográfico.
+
+### Processing Steps
+
+Consultar; registrar identidade externa; obter conteúdo permitido; indicar campos ausentes; encaminhar ao A04.
+
+### Dependencies
+
+SRC-003/SRC-004 e demais fontes aprovadas; persistência. APIs PubMed/Europe PMC candidatas.
+
+### Failure Modes
+
+Metadados incompletos, DOI ausente, sobreposição de bases, texto indisponível e publicação corrigida.
+
+### Validation
+
+Não inventar DOI nem inferir revisão por pares apenas pela base. Identificar origem de cada registro e relações de duplicação.
+
+### Observability
+
+Registros por fonte/tipo, conteúdo disponível, duplicatas candidatas e falhas por operação.
+
+### Current Status
+
+Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+
+### Future Improvements
+
+Resolver versões, correções e retrações com regras documentadas; expansão de bases é futura.
+
+## A03 — Coletor de Fontes Oficiais
+
+Requisito: FR-001. Origem da responsabilidade: S1, pp.7–8.
+
+### Purpose
+
+Adquirir boletins, relatórios e comunicados institucionais.
+
+### Responsibilities
+
+Preservar instituição, produto, versão, URL original e datas identificadas.
+
+### Inputs
+
+Lista de produtos institucionais habilitados e política de acesso.
+
+### Outputs
+
+Documento institucional bruto/metadados e registro de aquisição.
+
+### Processing Steps
+
+Consultar interface permitida; obter documento; identificar alteração; preservar original; encaminhar ao A04.
+
+### Dependencies
+
+SRC-008 a SRC-011 e outras fontes aprovadas; parser por formato TBD. Scraping controlado é candidato quando necessário.
+
+### Failure Modes
+
+Mudança de página/PDF, documento sem texto extraível, bloqueio, alteração sem mudança de URL e remoção.
+
+### Validation
+
+Conferir instituição e documento. Não atribuir data de evento a partir da data de publicação.
+
+### Observability
+
+Produtos monitorados, versões novas, documentos não extraíveis e erros de acesso.
+
+### Current Status
+
+Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+
+### Future Improvements
+
+Suporte a formatos adicionais e OCR são possibilidades, não requisitos já selecionados.
+
+## A04 — Pré-processamento
+
+Requisito: FR-002. Origem da responsabilidade: S1, pp.7–8.
+
+### Purpose
+
+Produzir texto utilizável sem perder o original.
+
+### Responsibilities
+
+Limpar, deduplicar, padronizar, identificar idioma e traduzir quando necessário; registrar transformações.
+
+### Inputs
+
+Documento bruto, metadados e política de processamento.
+
+### Outputs
+
+Versão preparada, referência ao original, idioma e histórico de transformações/duplicação.
+
+### Processing Steps
+
+Detectar formato; extrair texto; remover ruído controladamente; avaliar duplicação; tratar idioma; padronizar e persistir versão.
+
+### Dependencies
+
+A01–A03, persistência e configuração. spaCy/scispaCy são candidatos de S1; tradutor e detector de idioma TBD.
+
+### Failure Modes
+
+Texto vazio/truncado, codificação, PDF escaneado, perda de tabelas, erro de tradução e falso agrupamento.
+
+### Validation
+
+Preservar números, negação, nomes e unidades. Testar repetição e versões; tradução não substitui original.
+
+### Observability
+
+Idioma, tamanho antes/depois, taxa de itens inutilizáveis, duplicatas e versão do transformador.
+
+### Current Status
+
+Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+
+### Future Improvements
+
+Alinhamento de trechos traduzidos, suporte multilíngue e deduplicação semântica após baseline.
+
+## A05 — Classificação de Relevância
+
+Requisito: FR-003. Origem da responsabilidade: S1, pp.7–8.
+
+### Purpose
+
+Identificar pertinência ao recorte do piloto.
+
+### Responsibilities
+
+Aplicar política de rótulos versionada; fornecer evidência e abster-se quando não houver suporte suficiente.
+
+### Inputs
+
+Texto preparado, metadados, definição de relevância e contexto recuperado se habilitado.
+
+### Outputs
+
+Classificação proposta, evidências, versão da análise, incerteza e estado de validação estrutural.
+
+### Processing Steps
+
+Validar entrada; aplicar baseline/modelo; verificar saída; conservar evidência; encaminhar pertinentes ao A06 e incertos à revisão.
+
+### Dependencies
+
+A04 e regras de domínio. Llama 3/equivalente candidato; baseline de regras ou classificador supervisionado proposto.
+
+### Failure Modes
+
+Saída inválida, falso negativo, mudança de idioma, palavra-chave fora de contexto e prompt injection no texto.
+
+### Validation
+
+Avaliar precision/recall/F1 em corpus separado. Falha de inferência nunca vira rótulo negativo.
+
+### Observability
+
+Distribuição de rótulos, abstenções, saída inválida, latência e custo quando mensurável.
+
+### Current Status
+
+Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+
+### Future Improvements
+
+Few-shot e calibração são propostas; RAG deve ser comparado, não presumido necessário.
+
+## A06 — Extração de Entidades e Eventos
+
+Requisito: FR-004. Origem da responsabilidade: S1, pp.7–8.
+
+### Purpose
+
+Representar afirmações epidemiológicas presentes no texto.
+
+### Responsibilities
+
+Extrair menções, atributos e relações com trechos de suporte; preservar desconhecidos, negação e incerteza.
+
+### Inputs
+
+Documento relevante/preparado, ontologia de extração e análises anteriores.
+
+### Outputs
+
+Menções e eventos candidatos, trechos, atributos extraídos e interpretação separada quando houver.
+
+### Processing Steps
+
+Identificar menções; ligar relações suportadas; atribuir datas/locais com contexto; validar estrutura e ancoragem; enviar ao A07.
+
+### Dependencies
+
+A05, texto do A04 e vocabulário TBD. LLM/BioBERT/SciBERT/scispaCy candidatos, com adaptação específica da tarefa.
+
+### Failure Modes
+
+Entidade alucinada, papel trocado, contagem sem unidade, confusão publicação/evento e ligação indevida de relatos.
+
+### Validation
+
+Verificar existência do trecho; negação e contexto; anotação humana por tipo de entidade/relação. Não confirmar surtos automaticamente.
+
+### Observability
+
+Menções por tipo, proporção sem suporte, campos desconhecidos e violações de contrato.
+
+### Current Status
+
+Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+
+### Future Improvements
+
+Extração de relações mais rica e vínculos entre documentos após validação do escopo.
+
+## A07 — Normalização de Entidades
+
+Requisito: FR-005. Origem da responsabilidade: S1, pp.7–8.
+
+### Purpose
+
+Associar menções a conceitos canônicos quando houver suporte.
+
+### Responsibilities
+
+Preservar forma original, candidatos, método, vocabulário/versão e ambiguidade.
+
+### Inputs
+
+Menções do A06 e contexto; vocabulários a escolher.
+
+### Outputs
+
+Associações propostas a conceitos ou indicação explícita de não resolução.
+
+### Processing Steps
+
+Normalizar representação superficial; buscar candidatos; verificar tipo/contexto; registrar correspondência e alternativas.
+
+### Dependencies
+
+A06, modelo conceitual e vocabulário TBD. Regras/dicionários são proposta inicial; similaridade/LLM opcionais.
+
+### Failure Modes
+
+Homônimos, siglas ambíguas, espécie/gênero confundidos, local incorreto e ausência no vocabulário.
+
+### Validation
+
+Não forçar correspondência. Separar erro de extração e erro de ligação; revisar amostra anotada.
+
+### Observability
+
+Taxa de resolução/abstenção, conflitos por tipo e versão do vocabulário.
+
+### Current Status
+
+Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+
+### Future Improvements
+
+Ontologias especializadas e linking geográfico após decisão OQ-010.
+
+## A08 — Sumarização
+
+Requisito: FR-006. Origem da responsabilidade: S1, pp.7–8.
+
+### Purpose
+
+Produzir síntese legível e verificável do conteúdo.
+
+### Responsibilities
+
+Manter qualificadores, fontes, datas e limites; separar resumo de interpretação.
+
+### Inputs
+
+Documento, entidades/eventos candidatos, metadados e contexto recuperado se aplicável.
+
+### Outputs
+
+Resumo com referências às evidências e informações ausentes importantes, sem criação de fatos.
+
+### Processing Steps
+
+Selecionar informação pertinente; produzir síntese; validar citações/números/qualificadores; encaminhar ao A09.
+
+### Dependencies
+
+A06/A07 e documento original. Llama 3/equivalente candidato; resumo extrativo/template proposto como baseline.
+
+### Failure Modes
+
+Omissão, combinação indevida de estudos, mudança de negação, extrapolação e citação sem suporte.
+
+### Validation
+
+Rubrica humana de factualidade, cobertura, clareza e consistência. Verificar cada afirmação material.
+
+### Observability
+
+Afirmações com/sem suporte, extensão, revisões, latência e custo.
+
+### Current Status
+
+Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+
+### Future Improvements
+
+Síntese de múltiplas fontes somente com deduplicação, temporalidade e evidência independentes verificáveis.
+
+## A09 — Priorização de Alertas
+
+Requisito: FR-007. Origem da responsabilidade: S1, pp.7–8.
+
+### Purpose
+
+Ordenar candidatos para atenção humana.
+
+### Responsibilities
+
+Considerar fonte, geografia, patógeno e impacto One Health conforme política futura; explicar contribuições.
+
+### Inputs
+
+Evento candidato, resumo, evidências e política versionada.
+
+### Outputs
+
+Prioridade candidata e justificativa verificável; não autorização automática de envio.
+
+### Processing Steps
+
+Verificar campos necessários; aplicar política; manter desconhecidos; registrar critérios; encaminhar ao A10.
+
+### Dependencies
+
+A08, evidências e política OQ-009. Regras explícitas propostas; IA/PLN podem apoiar conforme S1.
+
+### Failure Modes
+
+Pesos arbitrários, ausência de dados confundida com baixo risco, duplicação e prioridade tratada como certeza.
+
+### Validation
+
+Revisão por especialistas quando disponível; métricas de utilidade/carga de alertas; nenhum threshold aprovado.
+
+### Observability
+
+Distribuição de prioridade, razões, candidatos pendentes, divergência com revisão e duplicações.
+
+### Current Status
+
+Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+
+### Future Improvements
+
+Modelo multidimensional e política adaptativa somente após dados e avaliação.
+
+## A10 — Validação e Revisão
+
+Requisito: FR-008. Origem da responsabilidade: S1, pp.7–8.
+
+### Purpose
+
+Verificar evidências e decidir tratamento dos resultados.
+
+### Responsibilities
+
+Checar formato e suporte; permitir correção/aprovação/rejeição humana; registrar autor e motivo da decisão.
+
+### Inputs
+
+Documento, análises, evidências e prioridade candidata; política de revisão.
+
+### Outputs
+
+Decisão de validação, correções versionadas, pendências e pedido de reprocessamento se necessário.
+
+### Processing Steps
+
+Executar verificações objetivas; apresentar suporte ao revisor; registrar decisão; liberar elegíveis ou solicitar correção.
+
+### Dependencies
+
+A05–A09, persistência e interface/capacidade humana TBD. Revisor LLM é apoio opcional e não substitui humano.
+
+### Failure Modes
+
+Revisão sem evidência, conflito entre revisores, aprovação desatualizada e ausência de revisor disponível.
+
+### Validation
+
+Vincular decisão à versão analisada; preservar histórico. Mudança material deve invalidar/reavaliar elegibilidade segundo política.
+
+### Observability
+
+Fila lógica pendente, tempo de revisão, decisões, correções e motivos; sem expor identidade pessoal desnecessária em logs.
+
+### Current Status
+
+Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+
+### Future Improvements
+
+Protocolo de discordância/adjudicação e perfis de acesso após OQ-009/OQ-012.
+
+## A11 — Notificação e Visualização
+
+Requisito: FR-009. Origem da responsabilidade: S1, pp.7–8.
+
+### Purpose
+
+Disponibilizar resultados e histórico aos públicos previstos.
+
+### Responsibilities
+
+Exibir fonte e incerteza; aplicar elegibilidade e evitar notificações duplicadas; registrar resultados de entrega.
+
+### Inputs
+
+Resultado validado, metadados, referências e configuração de canal/público.
+
+### Outputs
+
+Apresentação/relatório e registro de tentativa/entrega quando houver canal habilitado.
+
+### Processing Steps
+
+Checar versão/validação; formatar resultado; persistir intenção; apresentar/enviar conforme autorização; registrar resposta.
+
+### Dependencies
+
+A10, persistência e canais TBD. Dashboard é conceitual; Streamlit/Grafana aparecem como candidatos no histórico, sem seleção.
+
+### Failure Modes
+
+Canal indisponível, envio duplicado, link inválido, conteúdo não autorizado e reenvio de versão obsoleta.
+
+### Validation
+
+Testar elegibilidade, não duplicação, informação de evidência e falhas de entrega. Nenhum envio real nesta fase.
+
+### Observability
+
+Itens exibidos, tentativas, falhas e atraso entre decisão e entrega; endereço de destinatário não deve aparecer em logs comuns.
+
+### Current Status
+
+Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+
+### Future Improvements
+
+Filtros por setor/tema, relatórios e outros canais após definição dos usuários.
+
+## Decisões pendentes comuns
+
+Contratos formais, vocabulário, estados, política de erros, limites de execução, ferramentas e versão dos modelos são TBD. Ver [open-questions.md](open-questions.md). Os locais propostos para código estão em [src/README.md](../src/README.md); não há diretórios de agentes funcionais nesta versão.

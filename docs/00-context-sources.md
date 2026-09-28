@@ -1,0 +1,56 @@
+# Fontes do contexto e convenções
+
+## Escopo da consolidação
+
+Data de corte: **2026-09-28**. Esta base consolida o que pôde ser efetivamente lido/recuperado; não afirma acesso integral a todas as conversas ou anexos do Projeto ChatGPT. Não foi fornecido repositório de implementação. O inventário acessível da pasta TCC apresentou somente o prompt de consolidação, além do PDF disponibilizado diretamente nesta sessão. Buscas adicionais não localizaram slides, artigos completos ou pareceres do orientador.
+
+## Inventário de evidências
+
+| ID | Fonte | Data / alcance | Uso e limite |
+|---|---|---|---|
+| S1 | `TCC I - Luiz Fernando de Cristo Moloni.pdf`, 13 páginas; título interno “Sistema de Agentes e LLMs para Monitoramento Inteligente de Notícias sobre Resistência Antimicrobiana” | Capa: 17/06/2026; revisão não informada | Texto integral extraído; figura p.8 e cronograma p.12 inspecionados visualmente. Fonte primária acadêmica. |
+| S2 | Instrução do usuário para esta consolidação | 28/09/2026 | Autoriza documentação completa, regras operacionais e propostas explicitamente identificadas; proíbe preencher lacunas e implementar funcionalidades. |
+| S3 | Histórico recuperado de conversas de junho | 12, 17, 18, 19 e 27/06/2026 | Sínteses de recuperação, não transcrições integrais. Reitera ausência de implementação no TCC I; tecnologias e fontes são alternativas. |
+| S4 | Histórico recuperado de briefings científicos | 09, 11, 18 e 25/09/2026 | Usuário pediu separar evidência consolidada e inicial. Extensões de modelo de eventos e prioridades são sugestões anteriores do assistente; não decisões aprovadas. Conteúdo de 25/09 incompleto. |
+| S5 | Histórico de preparação para Codex | 28/09/2026 | Intenção de transferir conhecimento ao Git. O uso ocasional de “AIRES” é normalizado para ARIES nesta base, conforme S1/S2. |
+| S6 | `Texto colado.txt`, prompt de consolidação | 28/09/2026 | Lido integralmente; reproduz a solicitação e exemplos a validar. Não é evidência independente de decisões passadas. |
+| V1 | OMS, página sobre resistência antimicrobiana | Consulta 28/09/2026 | Apoio externo à definição de domínio; não comprova decisões do TCC. Link em `references.md`. |
+| V2 | OMS, página One Health | Consulta 28/09/2026 | Apoio externo à definição de domínio. Recuperação por busca; abertura direta indisponível. |
+| V3 | NCBI, Entrez Programming Utilities Help | Consulta 28/09/2026 | Confirma documentação oficial de E-utilities; nenhum conector testado. |
+| V4 | Europe PMC, RESTful Web Service | Consulta 28/09/2026 | Confirma página oficial da API por busca; abertura direta retornou indisponibilidade. Contrato não foi homologado. |
+
+O PDF e as transcrições não são redistribuídos neste pacote. As referências a páginas são à ordem física do PDF, começando em 1. O artefato original permanece como fonte do usuário; arquivos e links pessoais transitórios não são dependências operacionais do repositório.
+
+## Mapa de leitura de S1
+
+| Páginas | Evidência |
+|---|---|
+| 1 | Autor, título, orientador, instituição e data nominal. |
+| 2–4 | Motivação, AMR/One Health, literatura e objetivo geral. |
+| 4–5 | Cinco objetivos específicos; método em revisão, desenvolvimento e avaliação. |
+| 6 | Declaração explícita de ausência de implementação/experimentos; fontes consideradas. |
+| 7–8 | Camadas, RAG, onze agentes, tecnologias candidatas e Figura 1. |
+| 9–11 | Discussões, limites, rastreabilidade, revisão humana e evolução incremental. |
+| 12 | Cronograma histórico de 2026. |
+| 13 | Doze entradas bibliográficas. |
+
+## Semântica de status
+
+| Termo | Significado |
+|---|---|
+| Established concept | Intenção/estrutura sustentada explicitamente por S1 ou instrução atual. Não prova implementação. |
+| Proposed | Proposta técnica ou metodológica documentada, sem aprovação final. Identificar se veio do TCC, do histórico ou desta consolidação. |
+| Candidate | Tecnologia/fonte em consideração. |
+| Open / TBD | Escolha ou informação necessária ainda não determinada. |
+| Planned | Entrega futura, sem evidência de conclusão. |
+| Implemented | Código existente identificado, com validação registrada. Nenhum componente recebe esse status nesta versão. |
+| Selected | Tecnologia cuja escolha final tenha evidência explícita. Nenhuma tecnologia de implementação recebe esse status aqui. |
+| TODO | Trabalho documental ou técnico necessário para preencher lacuna identificada. |
+
+Prioridades P0/P1/P2 são **propostas desta consolidação** para ordenar trabalho: essencial ao piloto, próximo incremento e evolução. Não são aprovação acadêmica nem níveis clínicos de urgência.
+
+## Tratamento de divergências
+
+Instrução explícita atual governa o escopo de trabalho. Para fatos históricos, preservar a evidência original e preferir decisão posterior somente quando claramente identificada como decisão. Uma sugestão recente do assistente não substitui uma decisão documentada. O PDF tem data nominal; não é possível estabelecer a ordem exata de todas as revisões.
+
+A hierarquia operacional para agentes está em [AGENTS.md](../AGENTS.md). Divergências específicas ficam em [context-audit.md](context-audit.md); escolhas arquiteturais em [15-decisions.md](15-decisions.md). Todas as decomposições adicionais — IDs, contratos, modelo de dados, métricas detalhadas e fases técnicas — são propostas editoriais desta consolidação quando S1 não as define.

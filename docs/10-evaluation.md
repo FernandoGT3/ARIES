@@ -1,0 +1,70 @@
+# Avaliação
+
+## O que já foi definido
+
+S1, p.5, estabelece avaliação da qualidade/precisão da classificação, clareza/qualidade dos resumos e pertinência dos alertas, com feedback qualitativo de especialistas do ARIES **quando possível**. Não estabelece fórmula de métricas, tamanho de corpus, protocolo de anotação, limiares ou participantes confirmados. “Precisão” no texto acadêmico não permite inferir que a métrica estatística precision tenha sido formalmente escolhida.
+
+Nenhum experimento, resultado ou validação empírica foi apresentado. Todas as métricas e protocolos detalhados abaixo são **Proposed** para operacionalizar AO-05 e S2.
+
+## Protocolo proposto
+
+1. Definir recorte, unidade de avaliação (documento, menção, afirmação, evento ou alerta) e classes.
+2. Selecionar corpus permitido com positivos, negativos e casos ambíguos, variedade de fontes/idiomas e períodos relevantes.
+3. Elaborar guia de anotação com exemplos de negação, data, AMR, dimensões One Health e grau de evidência.
+4. Fazer anotação humana; propor dupla anotação de uma amostra e adjudicação de discordâncias. Quantidade e especialistas: TBD.
+5. Separar dados para desenvolvimento e teste; agrupar duplicatas e relatos do mesmo evento para evitar vazamento entre partições. Em cenários temporais, respeitar disponibilidade da informação.
+6. Comparar baseline e alternativas com configuração versionada; não ajustar prompts/limiares com o teste final.
+7. Reportar denominadores, tamanho de amostra, incerteza, erros por estrato e limitações; preservar exemplos permitidos auditáveis.
+
+Representatividade e viés precisam ser discutidos: notícias cobrem eventos de modo desigual, as fontes mudam, e alguns setores/idiomas podem ter poucos exemplos. Ausência de cobertura não prova ausência de eventos.
+
+## Classificação
+
+Proposta: precision, recall e F1 por classe, além de matriz de confusão e cobertura/abstenção. Definir positivo e unidade antes de calcular.
+
+- Precision = TP / (TP + FP).
+- Recall (sensibilidade) = TP / (TP + FN).
+- F1 = 2 × precision × recall / (precision + recall).
+
+Denominador zero deve ser explicitado; não escolher uma convenção silenciosa. Em múltiplas classes, declarar macro/micro/média ponderada. A taxa de abstenção e a qualidade no subconjunto respondido devem aparecer juntas, para que recusar casos difíceis não pareça ganho sem custo.
+
+## Extração e normalização
+
+Proposta: precision/recall/F1 por entidade e relação. Reportar correspondência exata de trecho e, separadamente, critério relaxado quando definido. Evento correto exige conjunto de atributos e relações conforme protocolo; não basta acertar um patógeno.
+
+Medir ligação ao conceito canônico em amostra anotada, distinguindo erro de NER de erro de normalização. Avaliar negação, datas/intervalos, local, hospedeiro e contexto das contagens. Sem vocabulário de referência, não apresentar “acurácia de linking” como se estivesse definida.
+
+## Sumarização
+
+Rubrica humana proposta: factualidade, cobertura das informações relevantes, preservação de incertezas, clareza e consistência com fonte/análises. Escala e ponderação TBD. Avaliar afirmações materiais e seus suportes; similaridade de palavras com um resumo de referência não demonstra factualidade.
+
+## Alertas
+
+| Métrica proposta | Unidade/condição necessária | Limitação |
+|---|---|---|
+| Relevância / precisão dos alertas | Alertas avaliados por critério e população definidos | Aceitação pelo usuário não é confirmação científica. |
+| Sensibilidade | Conjunto de eventos relevantes conhecidos no recorte | Sem referência de eventos perdidos, não é estimável honestamente. |
+| Especificidade | TN/(TN+FP) com universo negativo definido | Não calcular sobre “todas as notícias da internet” sem amostragem definida. |
+| Taxa de falsos positivos | FP/(FP+TN) no universo negativo | Diferente de FP/(TP+FP), proporção de alertas incorretos. |
+| Tempo até identificação | Instantes de referência e de detecção comparáveis | Separar evento, primeira publicação disponível, coleta, detecção e validação. |
+| Carga e utilidade | Alertas por período, redundância e feedback documentado | Denominador, participantes e recorte precisam ser informados. |
+
+Latência de ingestão (coleta menos publicação conhecida), latência analítica e atraso de revisão são medidas diferentes. Comparação com confirmação oficial só é válida quando houver data de referência confiável. Não prometer detecção antecipada sem demonstração no corpus.
+
+## LLM e RAG
+
+| Métrica proposta | Definição operacional a adotar |
+|---|---|
+| Factualidade | Proporção de afirmações avaliadas como corretas segundo referência humana explícita. |
+| Grounding | Proporção de afirmações materiais sustentadas pelos trechos fornecidos. Correção externa e suporte no contexto são eixos diferentes. |
+| Hallucination rate | Proporção de afirmações avaliadas sem suporte/contraditórias conforme rubrica; declarar categorias e denominador. |
+| Structured output validity | Saídas que passam no contrato / tentativas; informar antes e depois de reparos. |
+| Retrieval relevance / recall@k | Relevância dos trechos e recuperação de evidências rotuladas, quando houver conjunto de referência. |
+| Citações válidas | Citações existentes e que sustentam a afirmação / citações avaliadas. |
+| Custo e latência | Por tarefa/documento e modelo, com origem de medidas e parâmetros. |
+
+Propor comparação baseline sem LLM, LLM sem RAG e LLM com RAG, respeitando disponibilidade de recursos. Não confundir modelo avaliador com referência humana perfeita. QLoRA só ganha experimento após dataset e baseline satisfatórios.
+
+## Critérios de conclusão e registro
+
+Valores-alvo, tolerâncias, tamanho amostral e análise estatística são **TBD (OQ-007/OQ-014)**. Antes do teste final, registrar protocolo e decisão sobre metas; depois, reportar resultados reais inclusive limitações. Artefatos esperados: versão de corpus, guia de anotação, partições, configurações, resultados agregados e análise de erros. Nada disso existe nesta versão além do plano.

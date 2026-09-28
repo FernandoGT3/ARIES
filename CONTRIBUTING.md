@@ -1,0 +1,33 @@
+# Contribuição
+
+## Ponto de partida
+
+Leia [AGENTS.md](AGENTS.md), [arquitetura](ARCHITECTURE.md), [fontes do contexto](docs/00-context-sources.md) e [roadmap](docs/14-roadmap.md). Este pacote é documental. Não há aplicação a instalar nem testes de runtime a executar.
+
+## Fluxo de uma mudança
+
+1. Registre problema, requisito, item do roadmap e resultado esperado.
+2. Confira o estado real dos arquivos e decisões abertas. Preserve alterações existentes.
+3. Explique escolha nova relevante em [ADR](docs/15-decisions.md), com origem e alternativas.
+4. Implemente somente o incremento autorizado; documente contratos e configuração.
+5. Valide comportamento e domínio com testes proporcionais, conforme [tests/README.md](tests/README.md).
+6. Atualize documentação, rastreabilidade e changelog no mesmo conjunto de alterações.
+
+## Ambiente
+
+Linguagem/versão, gerenciador de pacotes, comandos, dependências, CI e infraestrutura: **TBD**. O item P1-01 deverá estabelecer o ambiente. Python é candidato, não escolha formal. Não copie comandos de projetos externos como se funcionassem aqui.
+
+## Dados e experimentos
+
+Use somente fontes e dados cujo acesso/uso tenham sido conferidos. Mantenha originais, versões e procedência; exclua dados sensíveis de fixtures e logs. Uma nova fonte precisa da ficha em [04-data-sources.md](docs/04-data-sources.md) e de critérios de teste. Um experimento precisa de objetivo, conjunto de avaliação, baseline, versões e resultados verificáveis; não misture ajuste e teste final.
+
+## Checklist da revisão
+
+- Problema e comportamento resultante claros; requisito e fase identificados.
+- Mudança compatível com arquitetura ou ADR explicitando sua evolução.
+- Proveniência, incerteza, campos ausentes e falhas preservados.
+- Testes/comandos realmente executados e limitações informados.
+- Sem credenciais, corpus bruto privado, resultados inventados ou dependências não registradas.
+- Documentação, exemplos e links consistentes com o que existe.
+
+Não há convenção de branches, template de PR, licença de software ou responsáveis por aprovação formal definidos. Essas decisões constam nas questões abertas; não são obstáculos para revisão local autorizada.

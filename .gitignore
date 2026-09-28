@@ -1,0 +1,43 @@
+# Segredos locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dados operacionais locais; fixtures autorizadas devem ficar em tests/fixtures.
+data/*
+!data/README.md
+logs/
+artifacts/
+models/
+*.log
+
+# Arquivos temporários de editores e sistemas
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.ipynb_checkpoints/
+
+# Aplicáveis se o ambiente Python candidato for adotado
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+
+# Artefatos de empacotamento Python
+build/
+dist/
+*.egg-info/
+.eggs/
