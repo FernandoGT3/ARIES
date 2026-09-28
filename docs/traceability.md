@@ -2,7 +2,7 @@
 
 ## Convenções
 
-Cada linha relaciona requisito → componente → fonte → agente → armazenamento → avaliação → objetivo acadêmico. **Todas as associações técnicas são planejadas/propostas; não demonstram implementação.** O armazenamento é lógico, não tabela física. Fonte de documento e fonte de decisão acadêmica são explicitadas conforme o requisito.
+Cada linha relaciona requisito → componente → fonte → agente → armazenamento → avaliação → objetivo acadêmico. **A matriz conceitual abaixo mantém relações planejadas/propostas; o subconjunto implementado está registrado na seção final.** O armazenamento é lógico, não tabela física. Fonte de documento e fonte de decisão acadêmica são explicitadas conforme o requisito.
 
 Referências canônicas: [requisitos](03-requirements.md), [fontes](04-data-sources.md), [agentes](05-agent-system.md), [modelo](09-data-model.md), [avaliação](10-evaluation.md) e [objetivos AO](01-project-overview.md). IDs SRC são fichas candidatas; um intervalo não significa que todas serão integradas.
 
@@ -48,6 +48,31 @@ Referências canônicas: [requisitos](03-requirements.md), [fontes](04-data-sour
 
 ## Cobertura e manutenção
 
-Esta versão cobre FR-001–FR-013, NFR-001–NFR-010, RR-001–RR-007 e OR-001–OR-007: **37 requisitos**. Não há caminhos de implementação ou resultados empíricos a associar. Ao implementar, acrescentar referência ao módulo, teste/experimento e evidência de conclusão; não remover as relações conceituais originais sem registrar motivo.
+Esta versão cobre FR-001–FR-013, NFR-001–NFR-010, RR-001–RR-007 e OR-001–OR-007: **37 requisitos**. A fundação local possui caminhos e testes na seção seguinte; não há resultados científicos. Ao implementar, acrescentar referência ao módulo, teste/experimento e evidência de conclusão; não remover as relações conceituais originais sem registrar motivo.
 
 Uma associação a AO-05 representa contribuição à avaliação acadêmica, não avaliação já realizada. Participação de especialistas continua condicionada à disponibilidade documentada.
+
+## Evidência técnica histórica — S7 / ADR-014 / P1-01 parcial
+
+| Requisitos relacionados | Implementação | Verificação | Objetivo / limite |
+|---|---|---|---|
+| NFR-001/010; OR-007 | [contracts.py](../src/aries/contracts.py), [.python-version](../.python-version), [requirements.txt](../requirements.txt) | Testes offline e [ambiente reproduzível](development.md) | AO-02: fundação independente de SDK; não seleciona stack analítica ou persistência. |
+| NFR-002/004 | RawDocument e ExecutionRecord v1 | [test_contracts.py](../tests/test_contracts.py): preservação literal, hash, datas e vínculo de reexecução | AO-05: prepara auditabilidade; não há análise científica ou idempotência em banco. |
+| NFR-005/009 | [CLI local](../src/aries/__main__.py) | [test_cli.py](../tests/test_cli.py): saídas, falhas explícitas e ausência de corpo/URL/caminho em registros | AO-02/AO-05: diagnóstico local; sem retries ou backend de observabilidade. |
+| RR-002 | ADR-014, roadmap, documentação de ambiente | Arquivos existentes e 15 testes executados com sucesso | AO-02: separação explícita entre fundação implementada e pipeline planejado. |
+
+Em S7, FR-001/010/012 permaneceram Planned. S8 implementa o subconjunto local de FR-010 conforme a evidência seguinte.
+
+## Evidência atual — S8 / Foundation COMPLETED
+
+| Requisitos | Arquivos / decisão | Testes / evidência | Objetivo e limite |
+|---|---|---|---|
+| FR-010; NFR-001/010 | [repository.py](../src/aries/repository.py), [adapter SQLite](../src/aries/persistence/sqlite.py); ADR-005/015 | [test_repository.py](../tests/test_repository.py), uso pela CLI | AO-02: port próprio substituível; PostgreSQL apenas TARGET. |
+| NFR-002/003/004 | RawDocument, snapshots/hash e observações; ADR-016 | Roundtrip, replay, nova versão, recolheita e fontes distintas | AO-03/AO-05: identidade e proveniência locais; sem matching cross-source. |
+| NFR-005/009 | PersistenceError/StorageBusy, ExecutionRecord e CLI | Falhas, lock, rollback, corrupção, saída sanitizada e contadores | AO-02/AO-05: diagnóstico local, sem retries automáticos ou observabilidade IA. |
+| OR-001/007; NFR-001/010 | ADR-004/006/008/015, architecture/technology-stack | Contratos e implementação revisados; nenhum SDK alvo instalado | AO-02: multi-fonte e dois horizontes; PubMed ainda Planned. |
+| RR-002 | Roadmap, OQs, changelog e [ambiente](development.md) | 44 testes offline passaram; estado técnico separado do científico | AO-02: Foundation concluída não significa pipeline executado. |
+
+FR-001/012 permanecem Planned. DocumentRepository prepara futura ingestão, sem
+coletar ou agendar. Não há corpus real, modelo, embedding, avaliação científica ou
+notificação; capacidade-alvo não foi marcada Implemented.

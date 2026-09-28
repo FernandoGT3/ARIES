@@ -1,3 +1,5 @@
+> Cópia histórica da auditoria inicial. Consulte a [auditoria canônica](docs/context-audit.md) e a [fundação implementada em S7](docs/development.md) para a evolução posterior.
+
 # Auditoria do contexto
 
 ## Context Audit
@@ -24,7 +26,7 @@ Data de consolidação: **2026-09-28**. Esta é a base documental inicial solici
 
 ### Open Questions
 
-Vinte questões estão detalhadas em [open-questions.md](open-questions.md). As mais próximas da implementação são: fonte/recorte do piloto, linguagem e ambiente, persistência mínima, contratos de entrada/saída, modelo e corpus de avaliação. Priorização, política de revisão, normalização, acesso, retenção, deployment e canais precisam ser decididos antes dos incrementos que deles dependem.
+Vinte questões estão detalhadas em [open-questions.md](docs/open-questions.md). As mais próximas da implementação são: fonte/recorte do piloto, linguagem e ambiente, persistência mínima, contratos de entrada/saída, modelo e corpus de avaliação. Priorização, política de revisão, normalização, acesso, retenção, deployment e canais precisam ser decididos antes dos incrementos que deles dependem.
 
 **Nenhuma tecnologia de implementação foi marcada como Selected.**
 

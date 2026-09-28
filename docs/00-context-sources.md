@@ -14,6 +14,8 @@ Data de corte: **2026-09-28**. Esta base consolida o que pôde ser efetivamente 
 | S4 | Histórico recuperado de briefings científicos | 09, 11, 18 e 25/09/2026 | Usuário pediu separar evidência consolidada e inicial. Extensões de modelo de eventos e prioridades são sugestões anteriores do assistente; não decisões aprovadas. Conteúdo de 25/09 incompleto. |
 | S5 | Histórico de preparação para Codex | 28/09/2026 | Intenção de transferir conhecimento ao Git. O uso ocasional de “AIRES” é normalizado para ARIES nesta base, conforme S1/S2. |
 | S6 | `Texto colado.txt`, prompt de consolidação | 28/09/2026 | Lido integralmente; reproduz a solicitação e exemplos a validar. Não é evidência independente de decisões passadas. |
+| S7 | Tarefa atual de primeira implementação incremental e resposta sobre OQ-006 | 28/09/2026 | Autoriza o menor incremento de P1-01; usuário confirma Python 3.12 para a fundação. Evidência técnica em ADR-014, código e testes. Não é aprovação acadêmica ou do piloto científico. |
+| S8 | Instrução anexada para concluir P1-01 — Foundation | 28/09/2026 | Define dois horizontes, statuses tecnológicos, Python CONFIRMED, SQLite LOCAL/DEV, PostgreSQL TARGET, identidade/fingerprint, PubMed como primeira fatia e limites sem ingestão real. Implementação e verificações registradas em ADR-015/016. |
 | V1 | OMS, página sobre resistência antimicrobiana | Consulta 28/09/2026 | Apoio externo à definição de domínio; não comprova decisões do TCC. Link em `references.md`. |
 | V2 | OMS, página One Health | Consulta 28/09/2026 | Apoio externo à definição de domínio. Recuperação por busca; abertura direta indisponível. |
 | V3 | NCBI, Entrez Programming Utilities Help | Consulta 28/09/2026 | Confirma documentação oficial de E-utilities; nenhum conector testado. |
@@ -43,8 +45,8 @@ O PDF e as transcrições não são redistribuídos neste pacote. As referência
 | Candidate | Tecnologia/fonte em consideração. |
 | Open / TBD | Escolha ou informação necessária ainda não determinada. |
 | Planned | Entrega futura, sem evidência de conclusão. |
-| Implemented | Código existente identificado, com validação registrada. Nenhum componente recebe esse status nesta versão. |
-| Selected | Tecnologia cuja escolha final tenha evidência explícita. Nenhuma tecnologia de implementação recebe esse status aqui. |
+| Implemented | Código existente identificado, com validação registrada. Fundação local de S7/S8 tem código e testes; agentes, pipeline analítico e tecnologias-alvo continuam planejados. |
+| Selected | Tecnologia cuja escolha tenha evidência explícita e alcance definido. Python 3.12, venv e unittest estão selecionados para a fundação local (S7/ADR-014). |
 | TODO | Trabalho documental ou técnico necessário para preencher lacuna identificada. |
 
 Prioridades P0/P1/P2 são **propostas desta consolidação** para ordenar trabalho: essencial ao piloto, próximo incremento e evolução. Não são aprovação acadêmica nem níveis clínicos de urgência.
@@ -54,3 +56,10 @@ Prioridades P0/P1/P2 são **propostas desta consolidação** para ordenar trabal
 Instrução explícita atual governa o escopo de trabalho. Para fatos históricos, preservar a evidência original e preferir decisão posterior somente quando claramente identificada como decisão. Uma sugestão recente do assistente não substitui uma decisão documentada. O PDF tem data nominal; não é possível estabelecer a ordem exata de todas as revisões.
 
 A hierarquia operacional para agentes está em [AGENTS.md](../AGENTS.md). Divergências específicas ficam em [context-audit.md](context-audit.md); escolhas arquiteturais em [15-decisions.md](15-decisions.md). Todas as decomposições adicionais — IDs, contratos, modelo de dados, métricas detalhadas e fases técnicas — são propostas editoriais desta consolidação quando S1 não as define.
+
+## Status tecnológicos atuais (S8)
+
+CONFIRMED, LOCAL/DEV, TARGET, TARGET-PROTOTYPE, TARGET-CANDIDATE, OPEN, OPTIONAL e
+ALTERNATIVE são definidos em [technology-stack.md](technology-stack.md). São eixos
+distintos dos estados de implementação e da procedência histórica desta seção.
+Selected/Candidate/Open em documentos históricos não substituem as decisões atuais.

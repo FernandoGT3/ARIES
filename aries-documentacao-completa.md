@@ -1,3 +1,5 @@
+> Arquivo histórico da consolidação documental inicial, preservado como evidência. Não é a documentação operacional atual; consulte [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md) e [docs/development.md](docs/development.md).
+
 ```text
 aries/
 ├── README.md

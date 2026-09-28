@@ -23,7 +23,7 @@ Definições operacionais para leitura deste projeto. A adoção de um termo nã
 | RAG | Retrieval-Augmented Generation; recuperação de contexto combinada à geração/análise. |
 | Embedding | Representação numérica aprendida usada, por exemplo, para similaridade e recuperação. |
 | Vector Database | Sistema de armazenamento/consulta vetorial; capacidades operacionais variam e devem ser avaliadas. |
-| FAISS | Biblioteca candidata para indexação/busca vetorial; não substitui automaticamente banco e auditoria. |
+| FAISS | Backend TARGET-PROTOTYPE para futura busca vetorial; não implementado e não substitui PostgreSQL/documentos/auditoria. |
 | Chunk | Trecho indexável ligado a documento, versão e localização. |
 | Reranking | Reordenação dos itens recuperados por um segundo critério/modelo. |
 | NER / Named Entity Recognition | Identificação de menções a entidades e seus tipos no texto. |

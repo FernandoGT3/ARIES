@@ -20,7 +20,7 @@ Thumbs.db
 *.tmp
 .ipynb_checkpoints/
 
-# Aplicáveis se o ambiente Python candidato for adotado
+# Ambiente e caches Python
 .venv/
 venv/
 __pycache__/
@@ -41,3 +41,11 @@ build/
 dist/
 *.egg-info/
 .eggs/
+
+# Bancos locais de desenvolvimento e arquivos auxiliares SQLite
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*

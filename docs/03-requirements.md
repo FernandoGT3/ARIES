@@ -1,6 +1,6 @@
 # Requisitos
 
-IDs e prioridades foram atribuídos nesta consolidação. São requisitos para desenvolvimento futuro, salvo a entrega documental já realizada; não significam funcionalidades existentes. P0/P1/P2 estão definidos em [00-context-sources.md](00-context-sources.md). “Established concept” registra suporte no TCC. “Required by current task” registra regra explicitamente solicitada agora. Os objetivos AO-01–AO-05 estão em [01-project-overview.md](01-project-overview.md).
+IDs e prioridades foram atribuídos nesta consolidação. As tabelas registram o escopo completo dos requisitos; a entrega documental e o subconjunto de fundação abaixo já têm evidência, sem implicar conclusão integral dos requisitos. P0/P1/P2 estão definidos em [00-context-sources.md](00-context-sources.md). “Established concept” registra suporte no TCC. “Required by current task” registra regra explicitamente solicitada agora. Os objetivos AO-01–AO-05 estão em [01-project-overview.md](01-project-overview.md).
 
 Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à [avaliação](10-evaluation.md). Não há limiares numéricos de aceitação aprovados.
 
@@ -17,7 +17,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 | FR-007 | Propor prioridade usando fonte, localização, patógeno e impacto One Health. | Organizar candidatos à atenção de pesquisadores. | P1 | Established concept / Planned; fórmula Open | S1 p.5; AO-05 |
 | FR-008 | Validar/revisar resultados e permitir feedback humano. | Reduzir erros, sobretudo em alertas relevantes para saúde. | P0 | Established concept / Planned; política Open | S1 pp.7,10; S2; AO-05 |
 | FR-009 | Apresentar resultados e notificar itens elegíveis com histórico. | Disponibilizar informação útil aos públicos previstos. | P1 | Established concept / Planned; canais Open | S1 Figura 1, p.11; AO-05 |
-| FR-010 | Persistir documentos/metadados, resultados, evidências e histórico de processamento. | Permitir auditoria e reprocessamento. | P0 | Established concept / Planned; contrato Proposed | S1 pp.8,11; S2; AO-02/AO-05 |
+| FR-010 | Persistir documentos/metadados, resultados, evidências e histórico de processamento. | Permitir auditoria e reprocessamento. | P0 | Parcialmente Implemented: documentos locais; demais resultados Planned | S1 pp.8,11; S2; AO-02/AO-05 |
 | FR-011 | Permitir recuperação semântica de contexto para tarefas de análise. | Fundamentar resultados quando RAG trouxer benefício verificável. | P1 | Established concept / Planned; desenho Open | S1 pp.7–9; AO-04 |
 | FR-012 | Agendar tarefas e controlar reprocessamentos. | Coordenar coletas e dependências de execução. | P0 | Established concept / Planned | S1 pp.7–8; AO-02/AO-03 |
 | FR-013 | Representar atualizações, correções e vínculos entre relatos do mesmo evento. | Evitar duplicação e preservar evolução da evidência. | P2 | Proposed / Planned | Detalhamento desta consolidação; S4 parcial; AO-04/AO-05 |
@@ -28,7 +28,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 |---|---|---|---|---|---|
 | NFR-001 | Separar coleta, preparação, análise e persistência por contratos. | Permitir testes e substituições locais. | P0 | Established concept; contratos Proposed | S1 pp.7,10; S2; AO-02 |
 | NFR-002 | Rastrear resultado até fonte, trecho, versão e execução. | Tornar classificações e alertas verificáveis. | P0 | Required by current task / Planned | S1 p.11; S2; AO-05 |
-| NFR-003 | Repetir ingestão/tarefa sem multiplicar a mesma entidade ou entrega. | Suportar retries e retomadas. | P0 | Proposed / Planned | S2 solicita idempotência; regra detalhada aqui; AO-03 |
+| NFR-003 | Repetir ingestão/tarefa sem multiplicar a mesma entidade ou entrega. | Suportar retries e retomadas. | P0 | Implemented no replay documental local; demais entregas Planned | S2 solicita idempotência; regra detalhada aqui; AO-03 |
 | NFR-004 | Registrar versões de modelos, prompts, dados e configuração. | Reproduzir e comparar experimentos. | P0 | Proposed / Planned | S2; AO-05 |
 | NFR-005 | Tratar falhas com estado explícito e retries limitados. | Impedir perda silenciosa e ciclos infinitos. | P0 | Proposed / Planned | S1 p.10; S2; AO-02 |
 | NFR-006 | Manter segredos fora do código e limitar acesso aos dados. | Evitar exposição em repositório, logs e integrações. | P0 | Required by current task / Planned | S2; AO-02 |
@@ -53,14 +53,41 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 
 | ID | Descrição | Justificativa | Prioridade | Status | Origem |
 |---|---|---|---|---|---|
-| OR-001 | Definir fontes, idiomas, geografia, período e recorte AMR do piloto. | O escopo amplo não é contrato de teste. | P0 | Open — OQ-001/OQ-011 | Lacuna S1; AO-02/AO-03 |
+| OR-001 | Definir fontes, idiomas, geografia, período e recorte AMR do piloto. | O escopo amplo não é contrato de teste. | P0 | Fonte inicial CLOSED (OQ-001); recorte OPEN (OQ-011) | Lacuna S1; AO-02/AO-03 |
 | OR-002 | Definir volume, latência, disponibilidade e orçamento alvo. | Dimensionar solução e custo. | P1 | Open — OQ-014 | Lacuna S1; AO-02/AO-05 |
 | OR-003 | Definir rótulos de relevância, política de prioridade e aprovação de alertas. | Evitar decisões de domínio implícitas. | P0 | Open — OQ-008/OQ-009 | Lacuna S1; AO-04/AO-05 |
 | OR-004 | Definir responsáveis, acesso, retenção, uso e licença dos dados/código. | Estabelecer governança do protótipo. | P0 | Open — OQ-012/OQ-013/OQ-017 | Lacuna S1/S2; AO-02 |
 | OR-005 | Escolher ambiente, deployment e canais de apresentação/notificação. | Tornar operação executável. | P1 | Open — OQ-015/OQ-016 | Lacuna S1; AO-02 |
 | OR-006 | Definir ontologia e regras de normalização, eventos e evidência. | Evitar equivalências incorretas. | P0 | Open — OQ-008/OQ-010 | Lacuna S1/S4; AO-04 |
-| OR-007 | Escolher stack mínima e contratos de persistência/orquestração/modelos. | Permitir primeiro incremento verificável. | P0 | Open — OQ-002 a OQ-007 | Alternativas S1; AO-02 |
+| OR-007 | Escolher stack mínima e contratos de persistência/orquestração/modelos. | Permitir primeiro incremento verificável. | P0 | Foundation CLOSED; modelos e confirmação de candidatos OPEN | Alternativas S1; AO-02 |
 
 ## Alterações
 
 Não renumerar IDs publicados. Uma decisão posterior pode substituir um requisito; registrar motivo, referência e novo status. Atualizar a [matriz](traceability.md), o item do roadmap e o ADR correspondente no mesmo conjunto de alterações.
+
+## Alcance histórico implementado em S7 — P1-01 parcial
+
+| Requisitos | Evidência e limite |
+|---|---|
+| NFR-001/010; OR-007 | Contratos Python em memória independentes de SDK; venv/unittest e ausência de dependências externas registrados. Stack completa e adaptadores ainda abertos. |
+| NFR-002/004 | Texto, fonte, IDs/versão, datas e hash preservados; versões de schema/componente/configuração no registro local. Sem rastreabilidade ponta a ponta ou modelos. |
+| NFR-005/009 | Falhas locais explícitas, registro JSON com correlação e duração; sem retries, monitoramento ou histórico persistido. |
+| RR-002 | Status documental atualizado conforme arquivos e 15 testes efetivamente executados. Sem resultado científico. |
+
+No registro S7, FR-001/010/012 receberam contratos preparatórios, sem implementação; S8 amplia FR-010 conforme abaixo.
+Em S7, NFR-003 permaneceu Planned: validação/hash não demonstravam idempotência de persistência. Demais requisitos mantêm o alcance/status conceitual das tabelas.
+Arquivos, testes e objetivos estão na [matriz](traceability.md); comandos em
+[development.md](development.md) e decisão em ADR-014.
+
+## Alcance atual — S8 / P1-01 COMPLETED
+
+FR-010 está implementado para snapshots de RawDocument, identidade/fingerprint e
+histórico de coletas em SQLite LOCAL/DEV. Não abrange resultados analíticos,
+execuções duráveis ou alertas. NFR-003 tem replay idempotente local demonstrado;
+NFR-001/002/004/005/009/010 têm contratos, provenance, estados/contadores e adapters
+verificados no alcance Foundation. RR-002 distingue teste de engenharia de resultado
+científico. OR-007 encerra decisões da fundação, preservando candidatos e OPEN futuros.
+
+Fonte PubMed inicial e arquitetura multi-fonte estão CONFIRMED; consulta/recorte e
+acesso/uso continuam em P2-01 (OR-001/004). FR-001/002–009/011/012 não foram
+implementados. Arquivos/testes/objetivos: [matriz](traceability.md); ADR-015/016.

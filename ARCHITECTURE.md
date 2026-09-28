@@ -2,11 +2,80 @@
 
 ## Architecture Overview
 
-**Estado: arquitetura conceitual; nenhum componente funcional implementado neste pacote.** Base: S1, pp.6–11, incluindo Figura 1; convenções em [00-context-sources.md](docs/00-context-sources.md).
+**Estado: Foundation local implementada; pipeline de vigilância Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. Agentes A01–A11, LLM, RAG, PostgreSQL e frameworks-alvo não estão implementados. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
 
 O sistema é composto por agentes lógicos especializados, organizados em coleta, pré-processamento, inteligência/análise, persistência/comunicação, avaliação/feedback e alertas/visualização. Um componente de orquestração agenda coleta, dispara etapas e permite reprocessamentos. A arquitetura considera RAG como apoio à análise textual e à ligação entre respostas e evidências.
 
-“Multiagente” descreve a divisão de responsabilidades. Número de processos, workers, serviços, modelos e máquinas não está definido. A implementação mínima pode executar módulos no mesmo processo; essa é uma proposta de simplificação, não escolha formal.
+“Multiagente” descreve a divisão de responsabilidades. A fundação executa localmente em um processo, sem agentes autônomos ou SDKs. A topologia do pipeline, workers, serviços e modelos permanece aberta. Ver [ambiente](docs/development.md) e [contratos implementados](docs/09-data-model.md#contratos-v1-da-fundação-local).
+
+## Implementação local e arquitetura-alvo
+
+São dois horizontes distintos. A [tabela tecnológica canônica](docs/technology-stack.md)
+separa decisão tecnológica de evidência de implementação. SQLite é LOCAL/DEV;
+PostgreSQL é TARGET. Esta separação é CONFIRMED por S8/ADR-015.
+
+```mermaid
+flowchart LR
+    J["JSON local / fixture sintética"] --> CLI["CLI — composition root"]
+    CLI --> C["ARIES Core — Python 3.12 / RawDocument"]
+    CLI --> P["DocumentRepository — contrato próprio"]
+    P --> S["SQLite adapter — LOCAL/DEV"]
+    C --> E["ExecutionRecord / logs locais"]
+```
+
+O comando sem `--database` preserva seu comportamento de validação. Só o adapter
+importa sqlite3; a CLI escolhe a implementação, e o core não conhece o banco.
+Não há ORM ou dependência externa.
+
+```mermaid
+flowchart TD
+    SCI["Ciência: PubMed, Europe PMC, SciELO"] --> COL["Collectors específicos"]
+    NEWS["Notícias: RSS, NewsAPI"] --> COL
+    OFF["Oficiais: WHO, PAHO, ECDC, ANVISA"] --> COL
+    SUR["Vigilância: ProMED / fontes aprovadas"] --> COL
+    COL --> RAW["ARIES RawDocument"]
+    RAW --> REP["Repository / Raw storage"]
+    REP --> PRE["Preprocessing"]
+    PRE --> AI["Classificação / extração / normalização"]
+    AI --> CHECK["Checagens de formato e evidência"]
+    CHECK --> SUM["Sumarização / prioridade candidata"]
+    SUM --> HUMAN["Validação humana final"]
+    HUMAN --> ALERT["Alertas / visualização"]
+    REP -.-> PG["PostgreSQL — TARGET"]
+    REP -.-> V["Embeddings / FAISS — TARGET-PROTOTYPE"]
+    V --> RAG["Retrieval / contexto RAG"]
+    RAG -.-> AI
+    RAG -.-> SUM
+    LC["LangChain — TARGET-CANDIDATE"] -.-> AI
+    LG["LangGraph — TARGET-CANDIDATE"] -.-> COL
+    LG -.-> HUMAN
+    OBS["ExecutionRecord / logs; LangSmith OPTIONAL"] -.-> AI
+```
+
+Este segundo diagrama descreve o alvo, sem declarar componentes instalados.
+S8 contém uma visão abreviada com validação antes da priorização e uma cadeia
+mais detalhada com revisão depois. Preserva-se ADR-009/Figura 1: checagens locais
+podem anteceder prioridade; revisão final antecede notificação. A diferença não
+muda comportamento implementado, pois as etapas analíticas ainda não existem.
+
+| Boundary | Contrato ARIES | Implementação local / alvo |
+|---|---|---|
+| Core / Domain | RawDocument, ExecutionRecord; demais modelos em milestones próprios | Python 3.12 CONFIRMED; nenhum objeto interno de framework no domínio. |
+| Collection | `collect(request) -> Iterable[RawDocument]`, conceitual | Parsing/paginação/proveniência por fonte; PubMed primeiro em P2-01, sem conector agora. |
+| Persistence | DocumentRepository implementado | SQLite LOCAL/DEV; PostgreSQL TARGET, adapter futuro. |
+| AI / LLM | Contratos da aplicação, ainda por tarefa | Adapter LangChain TARGET-CANDIDATE quando útil. |
+| Embeddings / Retrieval | EmbeddingProvider e VectorStore conceituais | FAISS TARGET-PROTOTYPE; nenhuma interface Python sem consumidor. |
+| Orchestration | Workflow da aplicação | In-process local; LangGraph TARGET-CANDIDATE; CrewAI ALTERNATIVE. |
+| Observability | ExecutionRecord e saída JSON local | LangSmith OPTIONAL / OPEN, sem integração. |
+
+LangChain adapta providers, prompts, structured outputs, retrievers e embeddings;
+LangGraph coordena workflow/estado/transições/reprocessamento/human-in-the-loop.
+São complementares. `RawDocument` nunca será alias de LangChain Document.
+Um futuro adapter traduz os modelos ARIES para o framework, preservando IDs/evidência.
+
+PubMed é uma fatia vertical, não origem de campos exclusivos no core. Múltiplos
+collectors convergem para o mesmo RawDocument. O contrato completo de coleta está
+em [ADR-004](docs/15-decisions.md#adr-004--fontes-do-primeiro-piloto).
 
 ## Architectural Goals
 
@@ -53,7 +122,7 @@ flowchart TD
 | Preprocessing | Limpa, deduplica, traduz quando necessário e padroniza texto, preservando original. |
 | AI / NLP Analysis | Classifica relevância; extrai, normaliza e resume; propõe prioridade. |
 | Validation | Confere formato, evidências e conteúdo; mantém revisão humana, especialmente para maior prioridade. |
-| Persistence / Communication | Preserva documentos, resultados, versões, histórico e estado das tarefas. Mecanismos físicos abertos. |
+| Persistence / Communication | Preserva documentos, resultados, versões, histórico e estado das tarefas. SQLite LOCAL/DEV para documentos; PostgreSQL TARGET para evolução. |
 | Alerting / Visualization | Apresenta evidência e estado de validação; controla publicação/notificação conforme política futura. |
 | Orchestration / Feedback | Controla periodicidade, dependências, falhas e reprocessamento; não decide fatos científicos. |
 
@@ -77,9 +146,9 @@ Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e con
 
 | Serviço transversal | Responsabilidade | Dependências e falhas esperadas | Estado |
 |---|---|---|---|
-| Orquestrador | Agendamento, dependências e controle de tarefas | Configuração, estado; atraso, tarefa duplicada ou interrompida | Conceitual; scheduler/framework TBD |
-| Persistência | Identidade, versões, análises e auditoria | Acesso e contrato; escrita parcial, conflito e indisponibilidade | Conceitual; MongoDB/PostgreSQL abertos |
-| Recuperação/RAG | Encontrar contexto rastreável para análise | Corpus permitido, embeddings e metadados; ausência, evidência obsoleta ou irrelevante | Conceitual; FAISS candidato |
+| Orquestrador | Agendamento, dependências e controle de tarefas | Configuração, estado; atraso, tarefa duplicada ou interrompida | Planned; LangGraph TARGET-CANDIDATE; scheduler OPEN |
+| Persistência | Identidade, versões, análises e auditoria | Acesso e contrato; escrita parcial, conflito e indisponibilidade | Documentos locais Implemented em SQLite; PostgreSQL TARGET; demais resultados Planned |
+| Recuperação/RAG | Encontrar contexto rastreável para análise | Corpus permitido, embeddings e metadados; ausência, evidência obsoleta ou irrelevante | Planned; FAISS TARGET-PROTOTYPE |
 | Avaliação | Comparar resultados com referência humana e baselines | Corpus/rotulagem/método; vazamento, cobertura insuficiente | Planejada; protocolo detalhado proposto |
 
 As regras de negócio compartilhadas são: preservar origem; não confundir falha com negativo; não promover hipótese a fato; separar prioridade, confiança e validação; manter histórico de reprocessamento.
@@ -93,7 +162,7 @@ As regras de negócio compartilhadas são: preservar origem; não confundir falh
 5. Extrair entidades e eventos candidatos e normalizar conceitos. Enriquecimento por contexto não pode alterar silenciosamente o que a fonte afirma.
 6. Gerar resumo e prioridade candidata. S1 considera fonte, geolocalização, patógeno e potencial impacto One Health, sem fórmula ou limiar definidos.
 7. Validar conteúdo e evidências. No fluxo principal da Figura 1, a priorização antecede a validação; este pacote preserva essa ordem. Checagens automáticas locais podem ocorrer em qualquer etapa.
-8. Persistir decisão, evidências e estado antes de notificar. A implementação de atomicidade e idempotência é TBD.
+8. Persistir decisão, evidências e estado antes de notificar. Atomicidade/replay de documentos locais existem; idempotência de análises e notificações continua Planned.
 9. Exibir ou notificar conforme política elegível; registrar entrega e feedback. Reprocessar com nova versão de análise quando necessário.
 
 ```mermaid
@@ -114,18 +183,26 @@ Esse segundo diagrama detalha estados propostos; não define a taxonomia final d
 
 ## Persistence
 
-O texto do TCC prioriza **MongoDB ou PostgreSQL**. A Figura 1 nomeia um banco relacional. Isso não estabelece escolha final nem necessidade de usar ambos. Separar modelo lógico de tecnologia física resolve a leitura sem ocultar a divergência; ver ADR-005/OQ-003.
+Histórico de S1: MongoDB/PostgreSQL foram alternativas e a figura indicava banco
+relacional. S8 resolve a direção em ADR-005/015: SQLite LOCAL/DEV e PostgreSQL TARGET.
 
-- **Documentos:** conteúdo original permitido, metadados e versões. Local físico, política de retenção e armazenamento de objetos: TBD.
-- **Dados estruturados:** fontes, menções, eventos candidatos, análises, resumos, validações, alertas e execuções.
-- **Vetores:** projeção derivada do corpus; FAISS é candidato para índice mínimo. Não substitui identidade, documentos, auditoria ou backup.
-- **Histórico:** versões de conteúdo e processamento; modelos/prompts usados; evidências e estado das notificações.
+- **Implementado:** DocumentRepository, adapter SQLite, snapshots de RawDocument,
+  identidade externa única, hash do texto e observações de coleta. Regras em
+  [modelo de dados](docs/09-data-model.md#persistência-local-da-foundation) e ADR-016.
+- **Idempotência local:** replay reutiliza identidade/versão; nova coleta conserva
+  o instante; conteúdo/metadados alterados exigem nova versão explícita.
+- **Planejado:** PostgreSQL para persistência estruturada de documentos, análises,
+  entidades/eventos, classificações, validações, alertas, execuções e histórico.
+  Schema alvo, migrações e políticas operacionais entram com seus milestones.
+- **Vetores:** FAISS TARGET-PROTOTYPE é índice derivado para retrieval; não substitui
+  documentos, identidades, histórico ou PostgreSQL.
 
-O [modelo conceitual](docs/09-data-model.md) é proposta. Não há schema físico, migrations, escolha de transações ou garantia de consistência implementada.
+Não existe persistência analítica, schema PostgreSQL, backend vetorial ou auditoria
+completa do pipeline. Histórico de ExecutionRecord é emitido pela CLI, não persistido.
 
 ## Orchestration
 
-O scheduler é parte conceitual de S1. LangChain/LangGraph e CrewAI foram considerados para coordenação de agentes; não equivalem automaticamente ao scheduler de coleta, a uma fila durável ou ao transporte entre processos.
+O scheduler é parte conceitual de S1. LangGraph é TARGET-CANDIDATE para workflow stateful; CrewAI é ALTERNATIVE. LangChain tem função complementar de integração LLM/RAG. Essas escolhas não implementam scheduler de coleta, fila durável ou transporte entre processos (ADR-008).
 
 Workers, comunicação assíncrona, retries, controle de dependências e reprocessamento são necessidades a projetar. A Figura 1 inclui uma fila de mensagens; a discussão p.11 admite filas distribuídas como evolução. **Não há exigência consolidada de broker distribuído no primeiro piloto.**
 
@@ -139,7 +216,7 @@ Separe adaptador de modelo, prompt versionado, schema de saída, validação e l
 
 ## External Integrations
 
-S1 prioriza RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado quando necessário, e lista outras fontes relevantes. [04-data-sources.md](docs/04-data-sources.md) é o catálogo canônico. Endpoints não especificados, autenticação, limites, permissões e periodicidade estão TBD. Nenhuma integração foi testada neste pacote.
+S1 prioriza RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado quando necessário, e lista outras fontes relevantes. [04-data-sources.md](docs/04-data-sources.md) é o catálogo canônico. Endpoints não especificados, autenticação, limites, permissões e periodicidade estão TBD. PubMed foi escolhido por S8 para P2-01, mas nenhuma integração externa foi implementada ou testada.
 
 Uma organização citada não equivale a API disponível. RSS é mecanismo de acesso, não origem editorial. Informações de uma mesma publicação em múltiplos agregadores conservam uma ligação de procedência, sem multiplicar evidência independente.
 

@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "document_id": "synthetic-document-001",
+  "document_version": "fixture-v1",
+  "source_id": "synthetic-local",
+  "source_name": "Fixture sintética ARIES",
+  "external_id": null,
+  "original_url": "https://example.org/aries/synthetic-document-001",
+  "title": "Documento fictício para teste de contrato",
+  "collected_at": "2026-09-28T10:00:00-03:00",
+  "published_at_raw": "2026-06",
+  "language": "pt",
+  "original_text": "EXEMPLO SINTÉTICO — não houve confirmação de infecção ou transmissão.\nNenhuma contagem epidemiológica é apresentada.\n"
+}

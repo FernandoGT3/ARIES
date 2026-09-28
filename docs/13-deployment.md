@@ -2,7 +2,7 @@
 
 ## Situação atual
 
-Não há aplicação executável, servidor, container, infraestrutura, CI/CD ou ambiente cloud. S1 recomenda arquitetura mínima e admite evolução posterior. O TCC não seleciona GCP, AWS, Azure, Docker, Kubernetes ou qualquer serviço gerenciado. Conhecimentos profissionais do autor não devem ser convertidos em decisões deste projeto.
+Há CLI local em Python 3.12 com persistência SQLite LOCAL/DEV opcional, venv e testes offline (S8/ADR-015/016); comandos em [development.md](development.md). Não há servidor, container, infraestrutura, CI/CD ou ambiente cloud. S1 recomenda arquitetura mínima e admite evolução posterior. O TCC não seleciona GCP, AWS, Azure, Docker, Kubernetes ou qualquer serviço gerenciado. Conhecimentos profissionais do autor não devem ser convertidos em decisões deste projeto.
 
 ## Alternativas de desenho — propostas desta consolidação
 
@@ -13,17 +13,17 @@ Não há aplicação executável, servidor, container, infraestrutura, CI/CD ou 
 | Máquina/serviço hospedado | Coletas recorrentes e acesso por equipe | Orçamento, identidade, rede, segredos, uso dos dados e operação. |
 | Workers distribuídos | Concorrência/escala demonstradas por avaliação | Broker/estado, idempotência, observabilidade e recuperação. |
 
-Nenhuma alternativa foi escolhida. Não produzir arquivos de deploy que aparentem um ambiente funcional antes da implementação e da decisão aplicável.
+A fundação de desenvolvimento local foi escolhida em ADR-014; a implantação do pipeline permanece aberta (ADR-011). Não produzir arquivos de deploy que aparentem um ambiente funcional antes da implementação e da decisão aplicável.
 
 ## Contrato futuro de ambiente
 
-O item P1-01 deve definir versão da linguagem, dependências/lockfile, variáveis efetivamente consumidas, configuração de fonte, armazenamento mínimo e comandos reais de teste/execução. `.env.example` atual é apenas proposta comentada. Recursos de CPU/RAM/GPU dependem do modelo escolhido; não há capacidade numérica especificada.
+P1-01 já define a linguagem, ausência de dependências externas e comandos de teste/validação local. Não consome variáveis de ambiente da aplicação; `.env.example` documenta esse fato. Persistência local tem caminho explícito por --database e schema 1; configuração de fonte permanece para P2-01. PostgreSQL é TARGET, sem instalação ou deployment. Recursos de CPU/RAM/GPU dependem do modelo escolhido; não há capacidade numérica especificada.
 
 Ambientes de desenvolvimento, avaliação e produção podem ter separação de dados/chaves se forem criados. Não existe ambiente de produção nesta versão. Uso de APIs cobradas precisa de orçamento e limites pertinentes à tarefa.
 
 ## Persistência, backup e operação
 
-Formato de backup, recuperação, retenção, migrações, transações, escalabilidade e disponibilidade são TBD. Índice vetorial derivado pode ser reconstruído somente se documentos elegíveis e versões de transformação forem preservados; isso é meta de desenho, não procedimento implementado.
+Transações locais de save e reabertura de banco têm testes. Backup/restauração operacional, retenção, migrações para PostgreSQL, escala e disponibilidade permanecem OPEN. Índice vetorial derivado pode ser reconstruído somente se documentos elegíveis e versões de transformação forem preservados; isso é meta de desenho, não procedimento implementado.
 
 ## Gates propostos
 

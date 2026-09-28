@@ -1,6 +1,6 @@
 # Pipeline de dados
 
-Base: S1, pp.7–11. Responsabilidades e fluxo geral são conceituais; os contratos, estados e regras operacionais abaixo são **Proposed**. Não há pipeline executável.
+Base: S1, pp.7–11. Responsabilidades e fluxo geral são conceituais; os contratos, estados e regras operacionais abaixo são **Proposed**. Não há pipeline executável. A CLI de S8 verifica contratos e pode persistir RawDocument em SQLite LOCAL/DEV; não executa coleta ou análise abaixo. Ver [contratos v1](09-data-model.md#contratos-v1-da-fundação-local).
 
 ## Etapas e artefatos
 
@@ -27,11 +27,21 @@ O exemplo de fluxo do pedido colocava validação antes de priorização. Aqui, 
 
 ## Identidade, deduplicação e idempotência
 
-Proposta de identidade: fonte e identificador externo, quando estável; alternativa por URL canônica e versão/hash do conteúdo, com regras específicas por fonte. Nenhuma fórmula universal de chave foi aprovada.
+**CONFIRMED e implementado no alcance local:** identidade interna document_id
+independente da fonte; dupla externa (source_id, external_id) preferencial quando
+conhecida; content_sha256 complementar e determinístico, nunca identidade primária.
+Regras canônicas em [modelo de dados](09-data-model.md#persistência-local-da-foundation)
+e ADR-016. Replay não duplica documento/snapshot, e nova coleta conserva seu instante.
+Mudança de conteúdo/metadados exige novo token de versão; versões antigas permanecem.
 
-Deduplicação exata pode usar identidade/hash; deduplicação aproximada exige avaliação para não fundir documentos distintos. A mesma publicação em duas bases pode compartilhar identidade bibliográfica, mantendo as duas ocorrências de origem. Dois relatos do mesmo evento permanecem documentos distintos. Atualização na mesma URL pode criar versão nova.
+Mesma fonte/ID externo resolve para identidade interna existente. Sem ID externo,
+replay depende do ID interno fornecido. Mesmo hash em identidades diferentes não
+funde documentos. Sem matching cross-source, semântico ou por embeddings em P1-01.
+Republicações não constituem automaticamente evidência independente.
 
-Uma operação repetida deve retornar/reutilizar a identidade existente, sem criar novo alerta equivalente. Nova configuração/modelo gera nova análise com versão, não um novo documento fictício. Idempotência da entrega depende da identidade do candidato, decisão/versão e destino/canal; política e mecanismo de concorrência permanecem TBD.
+Nova análise/modelo deverá referenciar documento/versão existente, sem duplicar a
+identidade documental. Isso é direção para fases analíticas, ainda não implementadas.
+Idempotência de notificações depende de decisão/versão/destino e permanece futura.
 
 ## Lineage e metadados
 
@@ -53,7 +63,7 @@ Proposta operacional, independente do estado epidemiológico do evento:
 | needs_review | Saída incerta, conflito ou requisito de revisão humana. |
 | skipped | Etapa não aplicável, com motivo explícito. |
 
-Taxonomia, transições e persistência física: TBD. Estado do documento, da execução, da validação e do evento não devem compartilhar um único campo ambíguo.
+Para a CLI existem succeeded/failed_terminal/failed_retryable e persistência local de documentos. Demais estados, transições e persistência de execuções do pipeline continuam TBD. Estado do documento, da execução, da validação e do evento não devem compartilhar um único campo ambíguo.
 
 ## Erros, retries e retomada
 

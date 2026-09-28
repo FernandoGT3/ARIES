@@ -1,7 +1,14 @@
-# Configuração futura
+# Configuração local
 
-Contrato de configuração: **TBD**. Nenhum arquivo é carregado por uma aplicação nesta versão. `.env.example` contém apenas sugestões comentadas e não constitui configuração executável.
+A CLI recebe caminho do JSON e, opcionalmente, `--database CAMINHO_SQLITE`.
+Sem essa opção apenas valida; com ela persiste em SQLite LOCAL/DEV. O diretório
+pai precisa existir. Não há caminho padrão nem carregamento de `.env`/variáveis
+de aplicação. Exemplos e códigos de falha em [development.md](../docs/development.md).
 
-Separar fontes habilitadas/consultas, regras de domínio, parâmetros de processamento, modelos/prompts versionados e segredos. Versionar configurações não sensíveis usadas em experimentos; fornecer credenciais por ambiente. Validar configuração antes da execução e registrar sua versão/hash sem expor valores secretos.
+Limite de leitura: 1 MiB; versões local-validation-v1 / local-storage-v1 no registro.
+O adapter aceita timeout SQLite (padrão 5 s), sem retries; testes usam 0 para lock.
+Isso não define SLO ou política de fonte. PostgreSQL TARGET não está configurado.
 
-Quando houver código, atualizar exemplos, tipos/valores aceitos, padrões, validação e precedência. Não instalar/habilitar todas as alternativas candidatas.
+Configuração de consultas, fontes, modelos e providers virá com seus consumidores.
+Versionar parâmetros não sensíveis e atualizar `.env.example` apenas junto do
+código que consuma cada nome. Não habilitar tecnologias-alvo por padrão.

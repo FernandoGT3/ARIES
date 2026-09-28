@@ -1,18 +1,18 @@
 # Questões abertas
 
-Todas as questões abaixo têm **Status: Open** na data de consolidação (2026-09-28). Alternativas incluem opções históricas e propostas explicitamente identificadas; nenhuma resposta foi escolhida artificialmente. Responsável final por decisão e prazo: **TBD**. Fechar uma questão exige registrar evidência/decisão e atualizar ADRs e documentos dependentes.
+Na consolidação todas as questões estavam abertas. S7 iniciou Foundation; S8 encerra as decisões de P1-01 conforme ADR-004/005/006/008/015/016. Esta página preserva IDs/histórico e separa decisões CLOSED das pendências OPEN de fases posteriores. Responsáveis/prazos não registrados continuam **TBD**. Fechar uma questão exige registrar evidência/decisão e atualizar ADRs e documentos dependentes.
 
 ## OQ-001 — Quais fontes e consultas compõem o piloto?
 
-**Contexto:** S1 traz lista ampla e um grupo priorizado.
+**Contexto / histórico:** Lista de S1 não fixava a primeira fonte; S8 decide.
 
-**Alternativas:** Uma ou poucas fontes dentre RSS, NewsAPI, PubMed e Europe PMC; demais fontes após avaliação.
+**Decisão encerrada:** PubMed é a primeira fatia vertical de P2-01. A arquitetura
+é multi-fonte; P2-02 validará categoria diferente, preferencialmente RSS ou fonte
+oficial. Ver ADR-004. source_id/external_id são gerais; não há core PubMed.
 
-**Impactos:** Define coletor inicial, licença, cobertura e fixtures.
-
-**Informações necessárias:** Acesso disponível, conteúdo permitido, idiomas, janela temporal e pergunta experimental.
-
-**Status:** Open.
+**Status:** CLOSED no alcance de Foundation. Consultas e recorte pertencem a OQ-011;
+acesso/uso e fixture de fonte real serão conferidos em P2-01/OQ-013. Nenhum conector
+ou acesso real foi implementado em P1-01.
 
 ## OQ-002 — Qual modelo de linguagem será usado inicialmente?
 
@@ -28,51 +28,49 @@ Todas as questões abaixo têm **Status: Open** na data de consolidação (2026-
 
 ## OQ-003 — Qual será a persistência principal e o armazenamento bruto?
 
-**Contexto:** Texto oferece MongoDB/PostgreSQL; figura indica relacional.
+**Contexto / histórico:** S1 mantinha MongoDB/PostgreSQL; S8 decide dois horizontes.
 
-**Alternativas:** MongoDB ou PostgreSQL; local de documentos e índice derivado a definir separadamente.
+**Decisão encerrada:** SQLite LOCAL/DEV, usando sqlite3 padrão e DocumentRepository;
+PostgreSQL TARGET para persistência estruturada. Texto bruto e metadados locais são
+snapshots JSON preservados em SQLite. Identidade/versões/observações: ADR-016.
 
-**Impactos:** Contratos, migrações, auditoria e complexidade operacional.
-
-**Informações necessárias:** Padrões de consulta, tamanho, concorrência, retenção e ambiente mínimo.
-
-**Status:** Open.
+**Status:** CLOSED quanto a tecnologia e persistência da Foundation (ADR-005/015/016).
+Schema/migrações PostgreSQL entram no P6-01; armazenamento de outros formatos,
+retenção/backup e operação continuam dependentes de OQ-013/OQ-015.
 
 ## OQ-004 — Como orquestrar tarefas, agenda e reprocessamentos?
 
-**Contexto:** Scheduler é conceitual; framework e fila não selecionados.
+**Contexto:** Workflows futuros terão estado, reprocessamento e intervenção humana.
 
-**Alternativas:** LangChain/LangGraph ou CrewAI; execução modular simples é proposta desta consolidação; distribuição posterior se necessária.
+**Decisão atual:** LangGraph TARGET-CANDIDATE; CrewAI ALTERNATIVE; execução local
+in-process. LangChain é complementar para integração LLM/RAG, não concorrente
+obrigatório de LangGraph. Nenhum framework foi instalado (ADR-008/015).
 
-**Impactos:** Controle de falhas, dependências e custo de operação.
-
-**Informações necessárias:** Frequência, duração, paralelismo e necessidade de retomada durável.
-
-**Status:** Open.
+**Status:** OPEN para confirmação prática do LangGraph, scheduler, concorrência,
+retomada durável e necessidade/tecnologia de fila distribuída. O candidato
+preferencial já foi registrado e não será chamado CONFIRMED sem validação.
 
 ## OQ-005 — Qual desenho de recuperação e índice vetorial será usado?
 
-**Contexto:** RAG é conceitual, FAISS priorizado para mínimo.
+**Decisão encerrada:** FAISS TARGET-PROTOTYPE para a primeira busca semântica do
+protótipo, sem substituir PostgreSQL. LangChain é TARGET-CANDIDATE para integração
+quando útil; EmbeddingProvider/VectorStore são fronteiras conceituais (ADR-006/015).
 
-**Alternativas:** FAISS candidato; outros backends somente após requisitos; baseline sem RAG para comparação.
-
-**Impactos:** Curadoria, reindexação, custo e qualidade do contexto.
-
-**Informações necessárias:** Corpus elegível, modelo de embedding, idiomas, chunking, atualização e avaliação.
-
-**Status:** Open.
+**Status:** Backend do protótipo CLOSED; permanecem OPEN modelo/dimensão de
+embeddings, chunking, corpus elegível, parâmetros de retrieval, confirmação prática
+de LangChain e backend vetorial de produção. Não há RAG/índice implementado.
 
 ## OQ-006 — Qual linguagem, versão e ambiente de desenvolvimento?
 
-**Contexto:** Não há linguagem formalmente escolhida em S1.
+**Contexto / histórico:** Python começou como candidato; o usuário confirmou
+Python 3.12 localmente em S7 e o core/domain em S8.
 
-**Alternativas:** Python proposto nesta consolidação; outras escolhas requerem justificativa e compatibilidade.
+**Decisão:** Python 3.12 CONFIRMED; modelos próprios do ARIES. venv/unittest e
+sqlite3 da biblioteca padrão são suficientes à Foundation, sem dependências externas.
 
-**Impactos:** Dependências, testes, contratação de interfaces e reprodutibilidade.
-
-**Informações necessárias:** Recursos de execução, requisitos do modelo e convenções da equipe.
-
-**Status:** Open.
+**Status:** CLOSED (ADR-014/015). [Comandos](development.md) verificados com CPython
+3.12.3 / SQLite 3.45.1. Packaging, formatter, lint, type checker e CI podem ser
+adicionados por necessidade futura; não reabrem a linguagem.
 
 ## OQ-007 — Qual corpus e protocolo de avaliação?
 
@@ -220,7 +218,7 @@ Todas as questões abaixo têm **Status: Open** na data de consolidação (2026-
 
 ## OQ-019 — Qual cronograma e status acadêmico atuais?
 
-**Contexto:** PDF nominal de junho traz etapas futuras; nenhum código ou parecer posterior foi fornecido.
+**Contexto:** PDF nominal de junho traz etapas futuras. S7/S8 têm código/testes locais; não houve parecer docente ou atualização formal do cronograma acadêmico.
 
 **Alternativas:** Atualizar planejamento conforme evidência real, preservando cronograma histórico.
 
@@ -232,16 +230,29 @@ Todas as questões abaixo têm **Status: Open** na data de consolidação (2026-
 
 ## OQ-020 — Quais contratos formais de agentes, dados e configuração?
 
-**Contexto:** S1 não define schemas; este pacote propõe atributos lógicos.
+**Decisão encerrada para Foundation:** RawDocument e ExecutionRecord próprios do
+ARIES, identidade interna independente, dupla externa (source_id, external_id),
+SHA-256 complementar, DocumentRepository e adapter SQLite, configuração local
+explícita por CLI. Collector boundary definido em ADR-004, sem interface sem uso.
 
-**Alternativas:** Contratos tipados/estruturados compatíveis com a linguagem selecionada; schemas físicos após decisão.
+**Status:** CLOSED para P1-01 (ADR-015/016). O modelo canônico, identidade e
+persistência local não continuam abertos por inércia. Contratos específicos de
+payload/consulta/lote de collectors entram em P2-01. Schemas de classificação,
+entidades, eventos e alertas dependem das respectivas fases/OQ-008/OQ-010.
 
-**Impactos:** Integração, testes, evolução de versões e idempotência.
-
-**Informações necessárias:** Exemplos reais/fixtures, requisitos de consulta, estados e decisões OQ-003/OQ-006/OQ-008.
-
-**Status:** Open.
+**Evidência:** [modelo/contratos](09-data-model.md), [testes](../tests/README.md),
+[ambiente](development.md).
 
 ## Bloqueadores do primeiro incremento
 
-P1-01 depende do alcance mínimo de OQ-001, OQ-003, OQ-006 e OQ-020. Recorte e fixtures dependem também de OQ-011/OQ-013. Não é necessário resolver cloud, dashboard ou fine-tuning para estabelecer o primeiro fluxo local. As escolhas científicas de rótulos/corpus precisam ser feitas antes da avaliação da classificação.
+P1-01 não tem bloqueador aberto no escopo de Foundation definido em S8. Tecnologias
+TARGET-CANDIDATE continuam candidatas; sua confirmação não é critério de fechamento.
+
+Para P2-01: definir consulta/idioma/geografia/período (OQ-011), confirmar interface,
+limites, acesso e uso do PubMed (OQ-013), mapear payload/identidade/versão e registro
+de lote de execução. Modelos LLM/NLP/NER/embeddings, confirmação de LangChain e
+LangGraph, backend vetorial de produção, cloud/deploy, filas e observabilidade
+avançada permanecem OPEN. LangSmith é OPTIONAL / OPEN; CrewAI é ALTERNATIVE.
+
+Não há aprovação científica, corpus rotulado ou cronograma acadêmico atualizado
+implícitos no fechamento técnico da Foundation.

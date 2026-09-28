@@ -2,7 +2,7 @@
 
 ## Papel e status
 
-S1, pp.4,7–9, incorpora recuperação semântica/RAG à arquitetura conceitual. O texto prevê embeddings de documentos coletados e consulta a contexto antes de tarefas de análise. **Não há corpus indexado, modelo de embedding, índice ou pipeline RAG implementado.** A necessidade por tarefa e o detalhamento abaixo são propostas a avaliar, não seleção final.
+S1, pp.4,7–9, incorpora recuperação semântica/RAG à arquitetura conceitual. O texto prevê embeddings de documentos coletados e consulta a contexto antes de tarefas de análise. **Não há corpus indexado, modelo de embedding, índice ou pipeline RAG implementado.** S8 define FAISS TARGET-PROTOTYPE para busca semântica e LangChain TARGET-CANDIDATE quando útil. Necessidade por tarefa, embedding e parâmetros continuam a avaliar; backend de produção OPEN.
 
 RAG é pertinente quando o documento isolado não fornece contexto suficiente e existe material externo autorizado, relevante e rastreável. Extração literal e classificação simples podem funcionar sem recuperação. Contexto não pode ser usado para atribuir ao documento fatos que ele não contém. Recuperar texto relevante não elimina alucinação.
 
@@ -21,7 +21,7 @@ Não indexar indiscriminadamente todo conteúdo como referência validada. Notí
 | Elegibilidade | Confirmar acesso/uso, tipo, qualidade e versão do documento | Critérios de entrada no corpus |
 | Chunking | Dividir por unidades legíveis, manter documento e localização do trecho | Tamanho, sobreposição e estratégia por formato |
 | Embeddings | Registrar modelo, versão, dimensão e transformação | Modelo e idiomas |
-| Indexação | Associar vetor ao chunk e seus metadados | FAISS candidato; backend e atualização TBD |
+| Indexação | Associar vetor ao chunk e seus metadados | FAISS TARGET-PROTOTYPE; modelo/atualização e backend de produção OPEN |
 | Recuperação | Buscar contexto segundo tarefa e filtros | Consulta, quantidade e corte TBD |
 | Reranking | Reordenar candidatos se houver benefício mensurável | Alternativa futura; nenhum reranker selecionado |
 | Montagem do contexto | Incluir trechos identificados, limites e instruções de uso | Orçamento de contexto e formato |
@@ -47,3 +47,12 @@ Registrar consulta, filtros, candidatos recuperados, ranking/score quando dispon
 ## Avaliação e próximos passos
 
 Comparar sem RAG versus com RAG no mesmo conjunto e tarefa; medir relevância/cobertura da recuperação, suporte das afirmações, factualidade, custo e latência. Reranking só entra se resolver falha observada. Ver RR-006, [10-evaluation.md](10-evaluation.md) e ADR-006. Parâmetros numéricos permanecem TBD.
+
+## Boundaries do alvo (S8)
+
+Documento ARIES → chunking → EmbeddingProvider → VectorStore → retrieval/contexto
+→ LLM → resultado com suporte. VectorStore terá adapter FAISS no protótipo;
+LangChain poderá integrar etapas quando validado e útil. São fronteiras conceituais,
+sem interfaces vazias em Python. PostgreSQL TARGET armazena documentos/metadados e
+histórico; FAISS não o substitui. P7-01a/b/c organiza essa evolução sem renumerar IDs
+históricos. Nenhum embedding, índice vetorial ou RAG existe em P1-01.

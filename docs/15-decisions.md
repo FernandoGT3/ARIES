@@ -1,6 +1,6 @@
 # Decisões arquiteturais — ADR
 
-Registros criados em **2026-09-28**. A data abaixo é a do registro documental; não atribui retroativamente uma aprovação formal às discussões de junho. `Established concept` significa apoio explícito no TCC; `Accepted` em ADR-010 refere-se somente à instrução atual do usuário. Nenhum ADR afirma componente implementado ou tecnologia Selected.
+Registros criados em **2026-09-28**. A data abaixo é a do registro documental; não atribui retroativamente uma aprovação formal às discussões de junho. `Established concept` significa apoio explícito no TCC; ADR-001–013 preservam o contexto da consolidação; ADR-014 registra a primeira fundação sob S7. S8 atualiza ADR-004/005/006/008 e acrescenta ADR-015/016, com histórico explícito e status tecnológicos conforme technology-stack.md.
 
 ## ADR-001 — Foco em AMR e Saúde Única
 
@@ -52,51 +52,85 @@ Registros criados em **2026-09-28**. A data abaixo é a do registro documental; 
 
 ## ADR-004 — Fontes do primeiro piloto
 
-**Status:** Proposed.
+**Status:** CONFIRMED para a sequência multi-fonte por S8; collectors Planned.
 
-**Date:** 2026-09-28 (registro; data original de decisão formal, quando aplicável: TBD).
+**Date:** 2026-09-28; atualização S8 na mesma data.
 
-**Context:** Lista ampla de fontes precisa virar recorte executável.
+**Context / histórico:** S1 priorizou fontes sem fixar piloto; na consolidação S6
+e em S7 a escolha ficou Proposed. S8 define PubMed como primeira fatia vertical,
+sem autorizar acesso real em Foundation.
 
-**Decision:** Ainda não há conjunto final. Considerar o grupo priorizado em S1 e selecionar acesso viável com contrato verificável.
+**Decision:** P2-01 implementará primeiro PubMed (SRC-003; source_id futuro `pubmed`,
+external_id PMID quando realmente fornecido). P2-02 validará segunda categoria,
+preferencialmente RSS ou fonte oficial. PubMed não é o centro do domínio.
+Coletores científicos, jornalísticos, oficiais e de vigilância convergem para
+RawDocument próprio do ARIES.
 
-**Alternatives:** RSS, NewsAPI, PubMed API e Europe PMC; demais fontes conforme necessidade.
+**Collector boundary (contrato conceitual):** `collect(request) -> Iterable[RawDocument]`.
+Request incluirá fonte habilitada, consulta/recorte e limites definidos em P2;
+configuração, cursor, paginação, parsing, proveniência e falhas da fonte pertencem
+ao collector. Um iterador vazio significa coleta bem-sucedida sem itens, não falha.
+Falha deve ser explícita; o consumidor preservará itens já salvos e registrará a
+tentativa. Classificação, extração, RAG, resumos e alertas ficam fora do collector.
+A aplicação encaminha RawDocument ao repository; o collector não chama sqlite3.
+Não criar interface Python até haver consumidor/conector concreto em P2-01.
 
-**Consequences:** Escolha determina fixture, coleta, licenças e cobertura.
+**Alternatives:** Europe PMC/SciELO, RSS/NewsAPI, WHO/PAHO/ECDC/ANVISA e ProMED
+permanecem no catálogo, com acesso/termos a verificar. Matching cross-source é futuro.
 
-**References:** S1 pp.6–7; FR-001; OQ-001/OQ-011/OQ-013.
+**Consequences:** A seleção da primeira fonte está encerrada; consulta, janela,
+idioma/geografia e condições de uso são pré-condições operacionais de P2-01
+(OQ-011/OQ-013), sem impedir Foundation. Fixture atual é sintética, sem payload PubMed.
+
+**References:** S1 pp.6–7; S8; FR-001; NFR-001/010; AO-02/AO-03; OQ-001.
 
 ## ADR-005 — Persistência principal
 
-**Status:** Open.
+**Status:** SQLite LOCAL/DEV (Implemented); PostgreSQL TARGET (Planned), por S8.
 
-**Date:** 2026-09-28 (registro; data original de decisão formal, quando aplicável: TBD).
+**Date:** 2026-09-28; atualização S8 na mesma data.
 
-**Context:** Figura indica banco relacional; texto mantém MongoDB ou PostgreSQL.
+**Context / histórico:** Figura de S1 indicava banco relacional; texto mantinha
+MongoDB/PostgreSQL. S6/S7 deixaram a decisão Open. S8 escolhe PostgreSQL para o alvo
+e SQLite exclusivamente para desenvolvimento/testes do protótipo incremental.
 
-**Decision:** TBD. Preservar modelo lógico sem impor banco ou duplicar backends por inferência.
+**Decision:** Aplicação usa DocumentRepository próprio do ARIES. SQLite implementa
+contrato e schema locais de documentos, versões e coletas, sem ORM. PostgreSQL
+terá adapter futuro no P6-01. Core/modelos não importam bancos/frameworks.
 
-**Alternatives:** MongoDB ou PostgreSQL; armazenamento bruto e índice vetorial definidos separadamente.
+**Alternatives:** MongoDB preservado como alternativa histórica, sem ser decisão
+atual. Não instalar PostgreSQL nem introduzir ORM para concluir Foundation.
 
-**Consequences:** Schemas e migrações aguardam decisão; proveniência continua sendo requisito.
+**Consequences:** SQLite não é banco definitivo. FAISS cuida de similaridade
+vetorial do protótipo e não substitui persistência estruturada. Schema local,
+idempotência e falhas estão em ADR-016; schema/migrações PostgreSQL, análises,
+retenção e backup dependem dos milestones futuros.
 
-**References:** S1 p.8 e Figura 1; FR-010; OQ-003/OQ-020.
+**References:** S1 p.8; S8; ADR-015/016; FR-010; NFR-003/010; OQ-003/OQ-020.
 
 ## ADR-006 — RAG como apoio rastreável à análise
 
-**Status:** Established concept; implementation Open.
+**Status:** Established concept; FAISS TARGET-PROTOTYPE, LangChain TARGET-CANDIDATE;
+implementação de RAG Planned.
 
-**Date:** 2026-09-28 (registro; data original de decisão formal, quando aplicável: TBD).
+**Date:** 2026-09-28; atualização S8.
 
-**Context:** S1 incorpora recuperação de contexto e embeddings à arquitetura.
+**Context / histórico:** S1 incorpora recuperação/embeddings e prioriza FAISS.
+S6/S7 mantiveram backend candidato. S8 escolhe FAISS para a busca do protótipo,
+sem selecionar embedding ou banco vetorial de produção.
 
-**Decision:** Manter capacidade conceitual de RAG; especificação/ativação por tarefa e momento de implementação dependem de avaliação.
+**Decision:** Manter RAG como apoio rastreável, ativado por tarefa/avaliação.
+Fluxo futuro: documento → chunking → EmbeddingProvider → VectorStore (adapter FAISS)
+→ retrieval/contexto → LLM → resultado com suporte. LangChain será avaliado para
+integração quando útil; o domínio mantém seus próprios modelos.
 
-**Alternatives:** Baseline sem RAG; FAISS candidato; recursos de produção futuros.
+**Alternatives:** Baselines sem RAG; outras soluções de produção OPEN.
 
-**Consequences:** Corpus/recuperação têm de ser auditáveis; RAG não garante verdade e não bloqueia o baseline inicial.
+**Consequences:** Nenhuma interface vetorial vazia, corpus, embedding, índice ou
+framework instalado em P1-01. FAISS não substitui PostgreSQL. Corpus/recuperação
+precisam ser auditáveis; RAG não garante verdade nem bloqueia classificação inicial.
 
-**References:** S1 pp.4,7–9,11; FR-011; OQ-005.
+**References:** S1 pp.4,7–9,11; S8; ADR-015; FR-011; OQ-005.
 
 ## ADR-007 — Modelos e adaptação
 
@@ -116,19 +150,26 @@ Registros criados em **2026-09-28**. A data abaixo é a do registro documental; 
 
 ## ADR-008 — Orquestração e fila
 
-**Status:** Open.
+**Status:** LangGraph TARGET-CANDIDATE; CrewAI ALTERNATIVE; fila/scheduler OPEN.
 
-**Date:** 2026-09-28 (registro; data original de decisão formal, quando aplicável: TBD).
+**Date:** 2026-09-28; atualização S8.
 
-**Context:** Scheduler/fila aparecem na figura, mas texto adia complexidade distribuída.
+**Context / histórico:** S1/S6/S7 consideravam frameworks e fila sem seleção. S8
+indica LangGraph como candidato preferencial, ainda sujeito a validação prática.
 
-**Decision:** Manter agendamento, estado e reprocessamento como responsabilidades; mecanismo e necessidade de broker TBD.
+**Decision:** Execução local simples in-process em Foundation. LangGraph é candidato
+a workflows stateful, transições, reprocessamento e human-in-the-loop. LangChain
+é candidato a integração LLM/RAG, não alternativa mutuamente exclusiva. Core e
+contratos permanecem independentes de ambos.
 
-**Alternatives:** LangChain/LangGraph, CrewAI; execução modular simples proposta; distribuição posterior.
+**Alternatives:** CrewAI preservado como ALTERNATIVE; não implementado e não reaberto
+como escolha competitiva obrigatória a cada milestone. Broker distribuído permanece OPEN.
 
-**Consequences:** Não adicionar broker obrigatório ao piloto sem necessidade; preservar idempotência e erros.
+**Consequences:** Não instalar frameworks, filas ou scheduler nesta tarefa.
+Tentativas locais registram falhas; não existe motor de retries ou grafo implementado.
+LangSmith é OPTIONAL / OPEN para observabilidade avançada de IA (ADR-015).
 
-**References:** S1 pp.7–8,10–11; FR-012; OQ-004.
+**References:** S1 pp.7–8,10–11; S8; FR-012; OQ-004.
 
 ## ADR-009 — Rastreabilidade e revisão de alertas
 
@@ -213,3 +254,119 @@ Registros criados em **2026-09-28**. A data abaixo é a do registro documental; 
 ## Atualização
 
 Preserve o registro de decisões substituídas, indicando novo ADR e motivo. Para fechar uma decisão Open, registrar quem/qual tarefa a decidiu, data, critérios e efeito nos requisitos/contratos. A atualização deve refletir implementação real quando houver e manter [open-questions.md](open-questions.md) sincronizado.
+
+## ADR-014 — Fundação local e contratos mínimos de P1-01
+
+**Status:** Accepted — registro histórico de S7; fundação inicial Implemented. Estendido por S8/ADR-015/016 e atualizações ADR-004/005/006/008.
+
+**Date:** 2026-09-28.
+
+**Context:** A inspeção de S7 encontrou somente documentação, 37 arquivos versionados,
+sem código, testes ou dependências. P1-01 é o primeiro milestone técnico aberto.
+OQ-006 mantinha Python como candidato. O usuário confirmou explicitamente:
+“Adotar Python 3.12 para a fundação”. Fonte/recorte e persistência continuam abertos.
+
+**Decision:** Usar Python 3.12.x, `venv` e `unittest`, sem dependências externas.
+Executar do checkout com `PYTHONPATH=src`; packaging, lint, formatter, type checker
+e CI ficam para necessidade demonstrada. Implementar contratos v1 imutáveis em
+`src/aries/contracts.py` e um validador JSON local em `src/aries/__main__.py`.
+Preservar publicação como representação original não interpretada, instante de
+coleta com timezone, texto original e hash UTF-8; registrar tentativas finalizadas
+sem inferir fatos científicos. Fixture sintética é insumo de teste, não fonte do piloto.
+
+**Alternatives:** Instalar frameworks de schemas/testes ou um backend de build
+agora acrescentaria dependências sem necessidade do incremento. Escolher fonte,
+banco ou orquestração para viabilizar testes locais anteciparia decisões abertas.
+
+**Consequences:** Ambiente local e testes são reproduzíveis sem rede. Não há pacote
+instalável nem agente de coleta/análise; modelo físico e política de identidade
+continuam abertos. IDs de documento/versão vêm do chamador, sem promessa de
+idempotência. Só `succeeded` e `failed_terminal` estão implementados para tentativas
+finalizadas; demais estados operacionais permanecem propostos. P1-01 fica parcial.
+
+**Evidence:** [ambiente e comandos](development.md), [contratos](09-data-model.md#contratos-v1-da-fundação-local),
+`tests/test_contracts.py`, `tests/test_cli.py`: 15 testes offline passaram em CPython 3.12.3.
+
+**References:** S7; P1-01; NFR-001/002/004/005/009/010; RR-002; OR-007;
+AO-02/AO-05; OQ-006/OQ-020. Não substitui ADR-004/005/008/011 nem fecha a stack futura.
+
+## ADR-015 — Dois horizontes e fronteiras tecnológicas
+
+**Status:** CONFIRMED como direção arquitetural por instrução explícita S8;
+status de cada tecnologia mantido separadamente. Implementação verificada em P1-01.
+
+**Date:** 2026-09-28.
+
+**Context:** S8 solicita concluir Foundation e distingue implementação incremental
+local da arquitetura-alvo. Atualiza escolhas anteriormente abertas sem atribuí-las
+retroativamente ao TCC. Não autoriza ingestão real ou instalação de frameworks.
+
+**Decision:** Core e modelos canônicos em Python 3.12 CONFIRMED, independentes de
+SDKs. SQLite LOCAL/DEV implementa DocumentRepository; PostgreSQL TARGET terá seu
+adapter futuro. LangChain para integração LLM/RAG e LangGraph para workflows são
+TARGET-CANDIDATE, complementares e sujeitos a validação prática. FAISS é
+TARGET-PROTOTYPE para busca vetorial, não substitui PostgreSQL. LangSmith é
+OPTIONAL / OPEN; CrewAI permanece ALTERNATIVE. Não criar ports de IA/vetores sem uso.
+
+**Alternatives:** MongoDB e tecnologias históricas continuam registrados como
+alternativas históricas, sem competir silenciosamente com o alvo decidido em S8.
+ORM, serviços distribuídos e banco de produção não são necessários à Foundation.
+
+**Consequences:** Implementação local in-process e sqlite3 padrão, sem dependências
+externas. Domínio não importa SQLite, PostgreSQL, LangChain, LangGraph ou FAISS.
+Um futuro adapter deve cumprir o mesmo contrato de repositório. Escolha de modelo,
+embeddings, confirmação dos frameworks, backend vetorial de produção, fila/cloud e
+observabilidade avançada continuam OPEN. Não há implementação da arquitetura-alvo.
+
+**References:** S8; ADR-003/005/006/008/014; P1-01; NFR-001/010; OR-007; AO-02.
+
+## ADR-016 — Identidade, versões e persistência local de documentos
+
+**Status:** CONFIRMED para Foundation por S8; contrato e evidência em
+[modelo de dados](09-data-model.md#persistência-local-da-foundation).
+
+**Date:** 2026-09-28.
+
+**Context:** A v1 já recebe IDs internos e calcula SHA-256 sobre texto UTF-8 literal.
+S8 exige identidade independente do fingerprint, replay determinístico e preservação
+de proveniência. Não há banco anterior ou contratos de identidade implementados.
+
+**Decision:** DocumentRepository oferece save, get (última versão ou versão explícita),
+get_by_external_identity e collection_times (histórico de aquisições). O primeiro
+save conserva document_id do chamador; futuros collectors devem gerar ID próprio
+(por exemplo UUID), sem derivá-lo de PMID/URL/hash. Identidade externa é
+(source_id, external_id), com comparação exata e unicidade quando external_id existe.
+Duplicata externa retorna o ID interno já existente; conflito com outro ID interno
+já cadastrado falha explicitamente. Sem external_id, apenas document_id identifica
+replay; hash ou URL isolados não autorizam fusão de documentos.
+
+O hash atual content_sha256 permanece inalterado: SHA-256 do texto exato UTF-8,
+null para texto desconhecido. Mesmo hash não prova igualdade de metadados nem
+independência de evidência. Não há matching cross-source ou semântico.
+
+Documento/versão são snapshots imutáveis. Replay de versão exige mesmos campos de
+evidência, exceto instante de coleta, IDs de entrada e versão proposta. Mudança de
+conteúdo ou metadados sob token de versão já existente gera VERSION_CONFLICT;
+o chamador deve fornecer nova versão. Nova versão proposta com evidência igual à
+última reutiliza a última; evidência alterada com token novo cria novo snapshot.
+Replay explícito de versão antiga não a promove a última. Cada instante de coleta
+é conservado em observações separadas, sem duplicar a mesma tupla documento/versão/
+representação ISO do instante. O snapshot mantém seu collected_at original.
+
+**Consequences:** save retorna CREATED, VERSION_CREATED ou UNCHANGED e documento
+canônico; pode registrar nova observação mesmo quando UNCHANGED. Schema SQLite 1
+usa documents, document_versions e document_collections. Transação atômica curta,
+restrições de unicidade e BEGIN IMMEDIATE protegem check+write. Erros de conflito,
+lock, incompatibilidade e corrupção são explícitos; não há retry automático,
+migração destrutiva ou promessa exactly-once. Históricos analíticos e execuções
+duráveis ficam para milestones próprios.
+
+**References:** S8; P1-01; FR-010; NFR-001/002/003/005/010; AO-02/AO-03/AO-05.
+
+### Validação adicional de contratos em S8
+
+RawDocument rejeita strings com surrogate Unicode isolado e precisão temporal
+acima de microssegundos em collected_at, evitando erro de escrita UTF-8 e truncamento
+silencioso de instantes pelo parser datetime. Entradas válidas anteriores e o hash
+permanecem compatíveis. Publicação continua literal em published_at_raw. Testes
+incluem concorrência de duas conexões para a mesma identidade externa.

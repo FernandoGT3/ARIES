@@ -1,3 +1,5 @@
+> Registro histórico da consolidação S1–S6, preservado abaixo. A evolução posterior de S7/S8 está em [development.md](development.md) e ADR-014/015/016: Foundation Python com persistência SQLite local e testes; agentes/pipeline e tecnologias-alvo continuam planejados. As afirmações de ausência de código abaixo referem-se ao momento desta auditoria.
+
 # Auditoria do contexto
 
 ## Context Audit

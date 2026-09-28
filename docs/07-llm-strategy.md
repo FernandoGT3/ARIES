@@ -43,3 +43,13 @@ Registrar documento/versão, IDs dos trechos, tarefa, versão do prompt e do sch
 ## Seleção e avaliação
 
 Definir corpus e baseline antes de ajustar prompts. Comparar qualidade, abstenção, custo, latência e cobertura por idioma/tipo de documento. Não escolher o maior modelo por padrão. O benefício de RAG/fine-tuning deve ser demonstrado em comparação controlada; resultado negativo também é resultado de pesquisa. Ver [10-evaluation.md](10-evaluation.md), OQ-002 e OQ-007.
+
+## Integração-alvo definida em S8
+
+LangChain é **TARGET-CANDIDATE** preferencial para providers, prompts, structured
+outputs, embeddings/retrievers e RAG quando útil. Confirmação prática permanece
+OPEN; não há instalação ou chamada de LLM em Foundation. Modelos centrais são
+Python próprio; adapters futuros convertem ARIES RawDocument/resultados em tipos
+externos, preservando evidência. LangGraph é complementar para workflow/state,
+CrewAI ALTERNATIVE e LangSmith OPTIONAL / OPEN. Modelo LLM/NLP/NER continua OPEN.
+Ver [ADR-015](15-decisions.md#adr-015--dois-horizontes-e-fronteiras-tecnológicas).

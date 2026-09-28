@@ -2,7 +2,7 @@
 
 ## Escopo e status
 
-Catálogo de fontes **consideradas**, sem conectores implementados. S1 p.6 apresenta uma lista ampla; pp.7–8 priorizam RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado. Não há conjunto final aprovado para o piloto. Fontes mencionadas somente no histórico/exemplos estão identificadas separadamente em cada ficha.
+Catálogo de fontes **consideradas**, sem conectores implementados. S1 p.6 apresenta uma lista ampla; pp.7–8 priorizam RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado. S8/ADR-004 define PubMed como primeira fatia de P2-01 em uma arquitetura multi-fonte; recorte operacional e acesso ainda serão verificados antes da coleta. Fontes mencionadas somente no histórico/exemplos estão identificadas separadamente em cada ficha.
 
 URLs documentais não são endpoints implementados. Autenticação, frequência e termos não documentados permanecem TBD; não se presume acesso anônimo, gratuito ou licença aberta. Toda periodicidade deve ser compatível com a fonte e o objetivo de avaliação. A verificação externa V3/V4 localizou documentação, mas não testou integração.
 
@@ -84,9 +84,9 @@ Confirmar pertinência AMR/One Health, publicador original, estabilidade do iden
 
 **Confiabilidade:** Avaliar desenho, revisão e conteúdo do estudo, não somente indexação.
 
-**Prioridade:** Priorizada em S1, pp.6–7.
+**Prioridade:** Primeira fatia vertical CONFIRMED por S8/ADR-004 para P2-01; historicamente priorizada em S1.
 
-**Status:** Candidate; documentação localizada, integração não testada; não implementada.
+**Status:** Escolha da primeira fonte CONFIRMED; conector Planned. Nenhum HTTP, endpoint homologado, consulta executada ou integração implementada em P1-01.
 
 ## SRC-004 — Europe PMC
 
@@ -485,3 +485,22 @@ Identidade da fonte/publicador, ID externo, URL original e de aquisição, data 
 ## Lacunas
 
 Portais/RSS concretos, consultas, palavras-chave, janela temporal, endpoints, contas, limites e condições de uso: **TBD**. Não é possível deduzir esses contratos apenas da presença do nome de uma fonte no TCC.
+
+## Insumo local de testes (S7)
+
+A [fixture sintética](../tests/fixtures/README.md) testa contratos de P1-01 sem
+fonte externa. `synthetic-local` não é ficha SRC nem coletor e não é evidência de acesso externo. OQ-001 foi resolvida por decisão S8;
+recorte e uso real permanecem OQ-011/OQ-013. Nenhum endpoint ou condição de acesso foi homologado em S7.
+
+## Collector boundary e múltiplas categorias (S8)
+
+Ciência (PubMed/Europe PMC/SciELO), notícias (RSS/NewsAPI), fontes oficiais
+(WHO/PAHO/ECDC/ANVISA) e vigilância (ProMED/fontes aprovadas) são categorias do
+alvo. Payload específico → collector → RawDocument é a fronteira canônica.
+Responsabilidades e contrato conceitual mínimo: [ADR-004](15-decisions.md#adr-004--fontes-do-primeiro-piloto).
+
+`source_id` identifica a origem concreta: `pubmed` corresponde a SRC-003; um futuro
+feed RSS terá ID próprio do publicador/feed, não apenas `rss`. `external_id`
+conserva o identificador estável da fonte (PMID real quando fornecido pelo PubMed).
+Repository resolve dupla externa e retorna ID interno canônico. URLs/hash não
+são identidade primária. Não há matching entre fontes nesta fase.

@@ -10,7 +10,7 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-Esta versão contém documentação e placeholders documentais. Não existe implementação funcional, suíte de testes, ambiente de execução ou infraestrutura neste pacote. As fontes não demonstram implementação posterior ao relatório. Inspecione o repositório a cada sessão: arquivos adicionados posteriormente podem mudar o estado observado. Nunca anuncie uma execução ou um resultado que não verificou.
+P1-01 — Foundation está implementado em `src/aries/`: RawDocument/ExecutionRecord, CLI de validação/persistência local, DocumentRepository e adapter SQLite com testes offline. Python 3.12 é CONFIRMED, SQLite LOCAL/DEV e PostgreSQL TARGET (S8/ADR-015/016). Comandos e limites estão em `docs/development.md`. Agentes A01–A11, ingestão real, persistência analítica e tecnologias-alvo continuam sem implementação. Inspecione o repositório a cada sessão. Nunca anuncie uma execução ou um resultado que não verificou.
 
 ## Context Precedence
 
@@ -31,6 +31,7 @@ Essa ordem organiza a intenção do projeto; não sobrepõe instruções de sist
 - Leia `ARCHITECTURE.md` antes de mudar componentes, fluxo, contratos ou persistência.
 - Separe coleta, preparação textual, inferência, lógica de domínio e persistência.
 - Um agente lógico não exige processo separado, LLM próprio ou serviço distribuído.
+- Respeite os dois horizontes e os status de `docs/technology-stack.md`: LangChain/LangGraph TARGET-CANDIDATE, FAISS TARGET-PROTOTYPE, CrewAI ALTERNATIVE e LangSmith OPTIONAL / OPEN. Não transforme candidatos em confirmados nem introduza tecnologias-alvo sem escopo.
 - Não escolha framework, LLM, banco, fila ou cloud silenciosamente.
 - RAG é apoio à análise; não é evidência de veracidade nem pré-requisito universal de todo processamento.
 - Registre mudanças relevantes em ADR e atualize a matriz de rastreabilidade.
@@ -42,7 +43,7 @@ Consulte `src/README.md` para locais propostos. Use `/tests` para testes futuros
 
 ## Coding Standards
 
-Linguagem, versão, gerenciador de dependências, formatter, linter e framework de testes são TBD. Ao iniciar código, registre essas escolhas e comandos exatos. Use nomes claros, interfaces explícitas, funções com responsabilidade limitada e tratamento tipado de estados quando a linguagem permitir. Evite acoplar domínio a SDK de fornecedor. Registre dependências e versões reproduzíveis no manifesto/lockfile pertinente. Não simule uma API de biblioteca cuja compatibilidade não foi conferida.
+Fundação: Python 3.12.x, `venv` e `unittest`, sqlite3 como adapter LOCAL/DEV, sem dependências externas; comandos em `docs/development.md` e manifesto em `requirements.txt`. Formatter, linter, type checker, empacotamento e CI permanecem abertos. Registre novas escolhas e comandos exatos. Use nomes claros, interfaces explícitas, funções com responsabilidade limitada e tratamento tipado de estados quando a linguagem permitir. Evite acoplar domínio a SDK de fornecedor. Registre dependências e versões reproduzíveis no manifesto/lockfile pertinente. Não simule uma API de biblioteca cuja compatibilidade não foi conferida.
 
 ## Data Engineering Rules
 
@@ -102,7 +103,7 @@ Nunca hardcode credenciais. Use variáveis de ambiente ou mecanismo de segredos 
 
 > Never preserve an outdated architectural description simply because it already exists in the repository.
 
-Use português para explicações; preserve nomes técnicos e IDs estáveis. Separe `Established concept`, `Proposed`, `Open`, `Planned` e `Implemented`, conforme `docs/00-context-sources.md`. Só use `Implemented` com arquivo e verificação identificáveis. Cite a origem de decisões históricas; não atribua propostas novas ao TCC. Centralize detalhes no documento canônico e prefira links à repetição.
+Use português para explicações; preserve nomes técnicos e IDs estáveis. Separe status de entrega (`Established concept`, `Proposed`, `Planned`, `Implemented`, `COMPLETED`) dos status tecnológicos CONFIRMED/LOCAL/DEV/TARGET/TARGET-PROTOTYPE/TARGET-CANDIDATE/OPEN/OPTIONAL/ALTERNATIVE, conforme `docs/00-context-sources.md` e `docs/technology-stack.md`. Só use `Implemented` com arquivo e verificação identificáveis. Cite a origem de decisões históricas; não atribua propostas novas ao TCC. Centralize detalhes no documento canônico e prefira links à repetição.
 
 ## Git / Change Rules
 
@@ -130,4 +131,4 @@ Não inventar implementação; resultados científicos; endpoints/autenticaçõe
 
 ## Open Decisions
 
-Consulte `docs/open-questions.md`: OQ-001 a OQ-020. Para o próximo incremento, priorize fontes/recorte do piloto, linguagem/ambiente, persistência mínima, contratos e avaliação. O restante permanece aberto até ser necessário ou explicitamente decidido.
+Consulte `docs/open-questions.md`: OQ-001 a OQ-020. Próximo milestone: P2-01 — ingestão mínima PubMed; definir consulta/recorte/acesso/uso e contrato do collector antes de HTTP real. Python, RawDocument, identidade documental, SQLite local e PostgreSQL alvo já estão decididos; não reabrir por inércia. O restante permanece aberto até ser necessário ou explicitamente decidido.

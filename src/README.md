@@ -1,21 +1,23 @@
-# Código-fonte futuro
+# Código-fonte
 
-Não há implementação nesta pasta. A tabela é um mapa **Proposed** para futuras tarefas, sem criar módulos vazios que pareçam funcionais. Linguagem e estrutura final: OQ-006/OQ-020.
+Implementado em `src/aries/`: `contracts.py` (RawDocument/ExecutionRecord v1), `repository.py` (DocumentRepository), `persistence/sqlite.py` (adapter SQLite LOCAL/DEV) e `__main__.py` (validação/persistência opcional de JSON). Python 3.12 CONFIRMED e biblioteca padrão, conforme ADR-014/015/016. Comandos em [development.md](../docs/development.md).
+
+A tabela abaixo continua **Proposed** para futuras tarefas; os módulos de agentes não existem. Os caminhos foram ajustados ao namespace `aries`, sem criar pastas vazias. Contratos específicos de agentes serão adicionados nos milestones próprios; Foundation está encerrada em OQ-020.
 
 | Caminho proposto | Responsabilidade | Referências |
 |---|---|---|
-| `src/collection/` | A01–A03; adaptadores de fontes | FR-001; catálogo de fontes |
-| `src/preprocessing/` | A04 | FR-002; pipeline |
-| `src/classification/` | A05 | FR-003; estratégia LLM; P4-01 |
-| `src/extraction/` | A06 | FR-004; modelo conceitual |
-| `src/normalization/` | A07 | FR-005; ontologia TBD |
-| `src/summarization/` | A08 | FR-006; avaliação de resumos |
-| `src/prioritization/` | A09 | FR-007; política TBD |
-| `src/validation/` | A10 | FR-008; revisão humana |
-| `src/presentation/` | A11 | FR-009; canais TBD |
-| `src/retrieval/` | Corpus, chunks e recuperação | FR-011; RAG |
-| `src/persistence/` | Interfaces de armazenamento | FR-010; backend TBD |
-| `src/orchestration/` | Agenda, estado, dependências e retomadas | FR-012; transporte TBD |
-| `src/domain/` | Contratos e regras compartilhados sem SDK de fornecedor | NFR-001/NFR-010 |
+| `src/aries/collection/` | A01–A03; adaptadores de fontes | FR-001; catálogo de fontes |
+| `src/aries/preprocessing/` | A04 | FR-002; pipeline |
+| `src/aries/classification/` | A05 | FR-003; estratégia LLM; P4-01 |
+| `src/aries/extraction/` | A06 | FR-004; modelo conceitual |
+| `src/aries/normalization/` | A07 | FR-005; ontologia TBD |
+| `src/aries/summarization/` | A08 | FR-006; avaliação de resumos |
+| `src/aries/prioritization/` | A09 | FR-007; política TBD |
+| `src/aries/validation/` | A10 | FR-008; revisão humana |
+| `src/aries/presentation/` | A11 | FR-009; canais TBD |
+| `src/aries/retrieval/` | Corpus, chunks e recuperação | FR-011; RAG |
+| `src/aries/persistence/` | Adapter SQLite implementado; PostgreSQL TARGET futuro, via port `repository.py` | FR-010; ADR-005/016 |
+| `src/aries/orchestration/` | Agenda, estado, dependências e retomadas | FR-012; transporte TBD |
+| `src/aries/domain/` | Contratos e regras compartilhados sem SDK de fornecedor | NFR-001/NFR-010 |
 
 Consultar [AGENTS.md](../AGENTS.md) e [05-agent-system.md](../docs/05-agent-system.md) antes de implementar. Uma tarefa de classificação começa por verificar contratos, preparação e avaliação, não por presumir que esses caminhos existem.

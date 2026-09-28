@@ -2,7 +2,7 @@
 
 ## Estado e objetivo
 
-S1, Figura 1 e p.11, prevê auditoria e histórico. Esta especificação operacional é **Proposed**; nenhum backend de logs, métricas, traces ou alertas operacionais está configurado. O objetivo é explicar o caminho de cada documento e detectar falhas sem confundir ausência de dados com ausência de eventos.
+S1, Figura 1 e p.11, prevê auditoria e histórico. A especificação do pipeline é **Proposed**; nenhum backend de logs, métricas, traces ou alertas operacionais está configurado. S7/S8 implementaram registro JSON por execução da CLI local, com IDs, componente/versões, início/fim, duração, tentativa, estado, contadores opcionais e código de erro. Locks de persistência são failed_retryable, sem retries automáticos. LangSmith é OPTIONAL / OPEN, não implementado. Contrato e limites em [development.md](development.md). O objetivo é explicar o caminho de cada documento e detectar falhas sem confundir ausência de dados com ausência de eventos.
 
 ## Registros propostos
 
@@ -32,4 +32,4 @@ Volume, disponibilidade, atraso máximo, orçamento e limiares são **TBD**. Ale
 
 ## Validação futura
 
-Um teste de fluxo deve permitir localizar fonte, documento/versão, tentativa e saída sem buscar texto livre nos logs. Simular falha transitória, saída inválida e retry; verificar que o histórico permanece íntegro e sem segredo. Não há evidência dessa execução nesta versão.
+Um teste de fluxo deve permitir localizar fonte, documento/versão, tentativa e saída sem buscar texto livre nos logs. Simular falha transitória, saída inválida e retry; verificar que o histórico permanece íntegro e sem segredo. A validação local de contrato e falhas tem testes em `tests/test_cli.py`; histórico de coletas/snapshots tem testes em tests/test_repository.py; fluxo analítico, retries e histórico durável de execuções continuam futuros.

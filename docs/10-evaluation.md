@@ -68,3 +68,18 @@ Propor comparação baseline sem LLM, LLM sem RAG e LLM com RAG, respeitando dis
 ## Critérios de conclusão e registro
 
 Valores-alvo, tolerâncias, tamanho amostral e análise estatística são **TBD (OQ-007/OQ-014)**. Antes do teste final, registrar protocolo e decisão sobre metas; depois, reportar resultados reais inclusive limitações. Artefatos esperados: versão de corpus, guia de anotação, partições, configurações, resultados agregados e análise de erros. Nada disso existe nesta versão além do plano.
+
+## Verificação de engenharia da fundação (S7)
+
+A suíte offline de P1-01 executou 15 testes com sucesso em Python 3.12.3,
+conforme [development.md](development.md) e [tests/README.md](../tests/README.md).
+São verificações de contratos, proveniência e erros em fixture sintética, sem
+corpus científico, anotadores ou modelos. Não constituem experimento empírico
+sobre AMR, métricas de classificação ou homologação do protótipo.
+
+## Verificação de Foundation (S8)
+
+A suíte ampliada cobre persistência local, identidade, fingerprint, versões,
+coletas, falhas e limites multi-fonte sem rede. São testes de engenharia em dados
+sintéticos; não constituem avaliação empírica da vigilância. Registro de comandos
+atuais e resultado completo em [development.md](development.md).

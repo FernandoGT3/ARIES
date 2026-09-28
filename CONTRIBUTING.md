@@ -2,7 +2,7 @@
 
 ## Ponto de partida
 
-Leia [AGENTS.md](AGENTS.md), [arquitetura](ARCHITECTURE.md), [fontes do contexto](docs/00-context-sources.md) e [roadmap](docs/14-roadmap.md). Este pacote é documental. Não há aplicação a instalar nem testes de runtime a executar.
+Leia [AGENTS.md](AGENTS.md), [arquitetura](ARCHITECTURE.md), [fontes do contexto](docs/00-context-sources.md) e [roadmap](docs/14-roadmap.md). Foundation inclui port/repositório SQLite LOCAL/DEV e testes offline; pipeline de vigilância e tecnologias-alvo ainda não estão implementados.
 
 ## Fluxo de uma mudança
 
@@ -15,7 +15,7 @@ Leia [AGENTS.md](AGENTS.md), [arquitetura](ARCHITECTURE.md), [fontes do contexto
 
 ## Ambiente
 
-Linguagem/versão, gerenciador de pacotes, comandos, dependências, CI e infraestrutura: **TBD**. O item P1-01 deverá estabelecer o ambiente. Python é candidato, não escolha formal. Não copie comandos de projetos externos como se funcionassem aqui.
+Python 3.12.x, `venv` e `unittest`, sem dependências externas, conforme ADR-014. Siga os comandos de [development.md](docs/development.md). Empacotamento, formatter, linter, type checker, CI e infraestrutura permanecem abertos; não adicione ferramentas sem necessidade demonstrada.
 
 ## Dados e experimentos
 

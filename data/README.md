@@ -7,3 +7,10 @@ Organização futura possível: bruto permitido, versões preparadas, derivados,
 Corpus privado, dados pessoais, credenciais, embeddings de conteúdo não autorizado e modelos pesados não devem entrar no Git. Fixtures pequenas autorizadas devem ser mantidas em `tests/fixtures/`, com origem e finalidade. Conteúdo sintético precisa ser identificado.
 
 Retenção, remoção, compartilhamento, backup e tratamento de licenças: OQ-013. Não presumir autorização de redistribuição por uma fonte ser pública.
+
+## Banco local da Foundation (S8)
+
+A opção `--database data/aries.sqlite3` persiste a fixture sintética/documento local
+no adapter SQLite LOCAL/DEV. Esse banco e sidecars são ignorados pelo Git. Não há
+corpus coletado, banco PostgreSQL ou índice FAISS. Não promover o arquivo local a
+banco definitivo: [contratos e limites](../docs/development.md).

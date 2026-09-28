@@ -1,33 +1,71 @@
-# Stack tecnológica
+# Stack tecnológica — implementação local e arquitetura-alvo
 
-Fonte principal: S1, pp.7–11. **Não há tecnologia de implementação Selected.** O termo “priorizado” no texto acadêmico expressa recomendação conceitual, não configuração ou dependência instalada. Versões, licenças de modelos, custos e compatibilidade devem ser verificados na seleção; este documento não faz recomendação baseada em ranking atual de produtos.
+Decisões atuais: **S8**, instrução explícita de conclusão de P1-01 em 2026-09-28.
+Histórico acadêmico: S1 e ADR-001–014. Não atribuir decisões de S8 ao TCC I.
+A escolha tecnológica e o estado de implementação são eixos separados.
 
-| Categoria | Tecnologia | Status | Justificativa / origem |
+## Vocabulário de status tecnológico
+
+| Status | Significado |
+|---|---|
+| CONFIRMED | Decisão arquitetural estabelecida; não implica que toda capacidade esteja implementada. |
+| LOCAL/DEV | Tecnologia empregada apenas no desenvolvimento/protótipo incremental local. |
+| TARGET | Tecnologia planejada para a arquitetura-alvo; implementação em milestone próprio. |
+| TARGET-PROTOTYPE | Escolha para uma capacidade do protótipo, sem definir produção. |
+| TARGET-CANDIDATE | Candidato preferencial, sujeito a validação prática antes de confirmação. |
+| OPEN | Escolha ainda não tomada. |
+| OPTIONAL | Capacidade não necessária ao funcionamento central. |
+| ALTERNATIVE | Alternativa registrada à tecnologia preferencial. |
+
+`Implemented`, `Planned` e `COMPLETED` descrevem evidência de entrega, não status
+tecnológico. Os termos históricos Selected/Candidate/Open nos registros S1–S7
+não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
+
+## Decisões atuais
+
+| Role | Technology | Status | Implemented Now? |
 |---|---|---|---|
-| Linguagem | Python | Candidate | Proposta desta consolidação para integrar o ecossistema de PLN estudado; não consta como escolha explícita em S1. |
-| API de aplicação | TBD | Open | TCC não escolhe framework nem define contrato HTTP. |
-| APIs externas | PubMed API / E-utilities; Europe PMC; NewsAPI | Candidate | Priorizadas em S1; acessos reais e condições por confirmar. |
-| Coleta por feed | RSS | Candidate | Priorizado em S1; feeds concretos TBD. |
-| Scraping | Scraping controlado | Candidate | S1 permite quando necessário; biblioteca final não definida. |
-| Bibliotecas de scraping | Scrapy, BeautifulSoup, Selenium | Candidate | Histórico resumido/exemplos da discussão; não seleção final documentada no PDF. |
-| Database | MongoDB ou PostgreSQL | Open | S1, p.8, mantém alternativas; Figura 1 mostra relacional. Não escolher ambos por inferência. |
-| Document storage | Backend de documentos/arquivos TBD | Open | Requer preservar conteúdo e versões; não há object store selecionado. |
-| Vector Store | FAISS | Candidate | S1 prioriza busca vetorial mínima. Biblioteca de índice, não substituto do banco de metadados. |
-| Vector Database de produção | TBD | Open | Discussão p.11 trata como evolução. Nenhum produto especificado. |
-| LLM | Llama 3 ou equivalente | Candidate | Opção de S1 para classificação, extração e sumarização; variante e hospedagem abertas. |
-| Encoder biomédico/científico | BioBERT ou SciBERT | Candidate | S1 para apoio à extração; requer avaliar tarefa/modelo/cabeça de inferência apropriados. |
-| PLN | spaCy / scispaCy | Candidate | S1 para processamento linguístico; cobertura de idiomas deve ser verificada. |
-| Embeddings | Sentence Transformers | Candidate | S1; modelo, dimensão e normalização ainda abertos. |
-| Integração de modelos | Hugging Face Transformers | Candidate | S1; biblioteca, não escolha de modelo por si só. |
-| Orchestration de agentes | LangChain/LangGraph ou CrewAI | Candidate | S1 considera alternativas; LangChain/LangGraph não precisam ser tratados como produtos mutuamente exclusivos. |
-| Scheduler | TBD | Open | Responsabilidade conceitual definida; mecanismo de agendamento não escolhido. |
-| Queue / workers | TBD | Open | Fila no diagrama; distribuição adiada no texto. Não há broker obrigatório no piloto. |
-| Dashboard | Streamlit ou Grafana | Candidate | Sugestões recuperadas em S3, ausentes como seleção em S1. Requisitos de interação ainda TBD. |
-| Cloud | TBD | Open | Nenhum provedor escolhido para o TCC. |
-| Containers | TBD | Open | Possibilidade operacional proposta; Docker não é decisão histórica confirmada. |
-| Testes, lint e CI | TBD | Open | Devem ser definidos no ambiente mínimo, compatíveis com a linguagem escolhida. |
-| Fine-tuning | QLoRA | Candidate / Future | Citada como possibilidade no contexto e em S2; sem estudo experimental, dataset ou aprovação em S1. |
+| Core/domain | Python 3.12 | CONFIRMED | Sim: contratos próprios, CLI, port e adapter local. |
+| Ambiente/testes | venv, unittest, biblioteca padrão | LOCAL/DEV | Sim; sem dependências externas. |
+| LLM integration | LangChain | TARGET-CANDIDATE | Não. |
+| Embeddings/RAG integration | LangChain quando útil | TARGET-CANDIDATE | Não. |
+| Multi-agent orchestration | LangGraph | TARGET-CANDIDATE | Não; execução atual in-process. |
+| AI observability | LangSmith | OPTIONAL / OPEN | Não. |
+| Alternative framework | CrewAI | ALTERNATIVE | Não. |
+| Prototype vector search | FAISS | TARGET-PROTOTYPE | Não. |
+| Local structured persistence | SQLite / sqlite3 | LOCAL/DEV | Sim: DocumentRepository, schema local 1. |
+| Target structured persistence | PostgreSQL | TARGET | Não. |
+| Modelo LLM/provider | A decidir; Llama 3/equivalente no histórico | OPEN | Não. |
+| Modelo NLP/NER | A decidir; BioBERT/SciBERT/spaCy/scispaCy no histórico | OPEN | Não. |
+| Modelo de embeddings | A decidir; Sentence Transformers/Transformers no histórico | OPEN | Não. |
+| Banco vetorial de produção | A decidir | OPEN | Não; FAISS não fecha produção. |
+| Fila distribuída, scheduler, cloud/deploy | A decidir quando necessário | OPEN | Não. |
+| API web, dashboard, notificações | A decidir | OPEN | Não. |
+| Packaging, formatter, lint, type checker e CI | A decidir quando necessário | OPEN | Não. |
+| Adaptação QLoRA | Possibilidade futura | OPTIONAL / OPEN | Não. |
 
-## Como formalizar uma escolha
+## Responsabilidades e substituição
 
-Registrar tarefa/volume alvo, idioma, licença, custo estimado, requisitos de hardware/privacidade, alternativas comparadas, resultado de experimento quando existir e responsável pela decisão. Atualizar o ADR correspondente, dependências, configuração e roadmap. Não selecionar um componente para solucionar uma necessidade ainda não demonstrada.
+LangChain e LangGraph são complementares: o primeiro é candidato a adaptar
+modelos, structured outputs, prompts, providers, embeddings e retrievers; o segundo
+coordena workflow, estado, transições, reprocessamento e human-in-the-loop.
+A confirmação prática de ambos continua aberta. CrewAI permanece alternativa.
+O core não usa tipos de nenhum desses frameworks.
+
+SQLite é um adapter local substituível pelo futuro adapter PostgreSQL através de
+DocumentRepository. PostgreSQL destina-se a documentos/metadados, resultados,
+entidades/eventos, alertas, execuções e histórico conforme os milestones. FAISS
+é um índice derivado de vetores para similaridade/recuperação; não substitui essas
+responsabilidades, identidade ou auditoria. EmbeddingProvider/VectorStore são
+fronteiras conceituais, sem interfaces Python vazias em P1-01.
+
+MongoDB continua documentado como alternativa histórica de S1/ADR-005, não é o alvo
+atual. APIs/feeds continuam específicos por collector. PubMed é apenas a primeira
+fatia de P2-01; a arquitetura contempla ciência, notícias, fontes oficiais e vigilância.
+
+## Evolução e versões
+
+Introduzir adapters/frameworks apenas quando houver uso e teste concretos, com
+versões/dependências reproduzíveis e critérios de qualidade/custo. Não há APIs de
+framework homologadas nesta fase. Ver [ADR-015](15-decisions.md#adr-015--dois-horizontes-e-fronteiras-tecnológicas),
+[arquitetura](../ARCHITECTURE.md), [ambiente](development.md) e [roadmap](14-roadmap.md).

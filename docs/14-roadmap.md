@@ -2,7 +2,7 @@
 
 ## Estado e leitura
 
-O TCC I documenta avanços conceituais; implementação e avaliação ficam para continuidade. As fases técnicas abaixo são **Proposed**, com IDs criados nesta consolidação. Dependências são de entregáveis, não de datas presumidas. Não existem tarefas de código concluídas neste pacote.
+O TCC I documenta avanços conceituais; implementação e avaliação ficam para continuidade. As fases técnicas abaixo são **Proposed**, com IDs criados nesta consolidação. Dependências são de entregáveis, não de datas presumidas. S7 iniciou P1-01. S8 redefine seu fechamento como Foundation e conclui contratos, persistência local e decisões local/alvo (ADR-015/016). Consultas/acesso reais são critérios de P2-01. Resultados técnicos não representam avaliação científica.
 
 ## Cronograma histórico de S1
 
@@ -25,27 +25,63 @@ O histórico recuperado contém uma versão com revisão em março–abril. Pres
 | Fase / item | Objetivo | Entregáveis | Dependências | Critérios de conclusão | Status |
 |---|---|---|---|---|---|
 | Phase 0 — P0-01: definição acadêmica/arquitetural | Consolidar conhecimento disponível | Este pacote, requisitos, ADRs, fontes, auditoria | S1/S2 e contexto recuperável | Conceito rastreável, propostas/lacunas explícitas; parecer docente registrado quando houver | Base documental criada; validação acadêmica TBD |
-| Phase 1 — P1-01: contrato do piloto e ambiente | Tornar um primeiro incremento implementável | Recorte/fonte inicial, linguagem/versão, dependências, comandos, contrato mínimo de documento/execução e fixture permitida | P0-01; OQ-001/OQ-003/OQ-006/OQ-020 no alcance necessário | Uma configuração reproduzível e verificável, sem alegar conectores completos; escolhas em ADR | Open; próximo item técnico recomendado |
-| Phase 2 — P2-01: ingestão mínima | Adquirir um tipo de fonte selecionado | Primeiro coletor, persistência mínima de bruto/metadados, histórico de tentativas | P1-01; acesso e uso confirmados | Fixture e integração autorizada demonstram origem, repetição sem duplicação e erro explícito | Planned |
-| Phase 3 — P3-01: preparação | Produzir versão textual utilizável | Limpeza, deduplicação, tratamento de idioma e transformação rastreável | P2-01; idiomas do piloto | Casos de texto ausente, atualização, duplicação, datas e negação preservados | Planned |
+| Phase 1 — P1-01: Foundation (contrato do piloto e ambiente) | Estabelecer fundação local compatível com o alvo | Python, RawDocument/ExecutionRecord, identidade/fingerprint, repository SQLite, collector boundary, configuração/testes, decisões multi-fonte/local-alvo | P0-01; decisões S8 | Critérios de S8 atendidos por código, testes offline e documentação; sem ingestão real | COMPLETED — S8; evidência abaixo |
+| Phase 2 — P2-01: Minimum ingestion / PubMed vertical slice | Primeiro collector real | PubMed, mapeamento RawDocument, aplicação usando repository, histórico de tentativas/lotes | P1-01; consulta/recorte OQ-011 e acesso/uso OQ-013 confirmados | Fixture e integração autorizada demonstram parsing, proveniência, paginação/erros e repetição sem duplicação | Planned; próximo milestone |
+| Phase 2 — P2-02: validação multi-fonte | Validar segundo collector de outra categoria | RSS ou fonte oficial, contratos canônicos compartilhados | P2-01; fonte/uso específicos | Consumidor sem lógica específica de fonte; ambas as origens preservadas | Planned |
+| Phase 3 — P3-01: preparação | Produzir versão textual utilizável | Limpeza, deduplicação, tratamento de idioma e transformação rastreável | P2-01/P2-02; idiomas do piloto | Casos de texto ausente, atualização, duplicação, datas e negação preservados | Planned |
 | Phase 4 — P4-01: classificação | Avaliar relevância AMR/One Health | Guia de rótulos, baseline, classificador candidato, evidência e abstenção | P3-01; OQ-002/OQ-007/OQ-008; pequeno corpus rotulado | Contrato validado e métricas com denominadores; metas definidas antes de teste final | Planned |
 | Phase 5 — P5-01: extração/normalização | Representar entidades e eventos | Menções ancoradas, eventos candidatos, ligação canônica quando possível | P4-01; OQ-010/OQ-020 | Testes de negação, local/data, ambiguidade e suporte; avaliação em amostra anotada | Planned |
-| Phase 6 — P6-01: persistência completa | Expandir armazenamento mínimo | Contratos de análises, validações, evidências, versões e retenção | P2-01/P5-01; OQ-003/OQ-013/OQ-020 | Reprocessamento auditável; origem→resultado recuperável; estratégia de migração definida se aplicável | Planned |
-| Phase 7 — P7-01: sumarização e experimento RAG | Testar síntese contextualizada | Baseline de resumo, rubrica; corpus/chunks/índice e comparação com RAG quando pertinente | P5-01/P6-01; OQ-005/OQ-007 | Avaliação de suporte, cobertura, recuperação e custo; decisão de manter/ajustar RAG baseada em evidência | Planned |
+| Phase 6 — P6-01: persistência completa | Expandir persistência estruturada; adapter PostgreSQL TARGET quando justificado | Contratos de análises, validações, evidências, versões e retenção | P2-01/P5-01; decisões ADR-005/016; OQ-013 e contratos analíticos | Reprocessamento auditável; origem→resultado recuperável; estratégia de migração definida se aplicável | Planned |
+| Phase 7 — P7-01: sumarização e experimento RAG | Testar síntese contextualizada | Subitens P7-01a → P7-01b → P7-01c abaixo; mantém ID histórico de síntese/RAG | P5-01/P6-01; OQ-005/OQ-007 | Avaliação de suporte, cobertura, recuperação e custo; decisão de manter/ajustar RAG baseada em evidência | Planned |
+| Phase 7 — P7-01a: embeddings / vector search | Busca semântica do protótipo | EmbeddingProvider, VectorStore e adapter FAISS TARGET-PROTOTYPE | P5-01/P6-01; embedding/corpus definidos | Proveniência de chunks e recuperação offline verificável | Planned |
+| Phase 7 — P7-01b: RAG | Recuperar contexto rastreável | Retrieval/contexto, adapter LangChain se validado/útil | P7-01a; tarefa/avaliação definidas | Comparação com baseline, citações e ausência de contexto tratadas | Planned |
+| Phase 7 — P7-01c: sumarização | Síntese qualificada | Baseline de resumo, rubrica e integração de contexto quando pertinente | P5-01/P6-01; P7-01b para experimento com RAG | Suporte, cobertura, custo e limites avaliados | Planned |
 | Phase 8 — P8-01: prioridade candidata | Ordenar itens úteis | Política explícita, critérios/fatores e justificativas | P7-01; OQ-009 | Casos de teste e revisão do significado de prioridade, sem equiparar prioridade a confirmação | Planned |
 | Phase 9 — P9-01: revisão humana operacional | Integrar decisão e feedback | Interface/fluxo mínimo de revisão, histórico e tratamento de correções | P6-01/P8-01; OQ-009/OQ-012 | Decisão vinculada à versão; reanálise não reutiliza aprovação silenciosa | Planned |
 | Phase 10 — P10-01: dashboard/notificação | Apresentar resultados elegíveis | Visão de evidência/status e canal escolhido quando autorizado | P9-01; OQ-015/OQ-016 | Fontes/qualificadores visíveis; falha/duplicação de envio tratadas e testadas | Planned |
 | Phase 11 — P11-01: avaliação integrada | Medir utilidade do protótipo | Experimento final, métricas, análise de erros e limitações | Protocolo RR-007; componentes em escopo; corpus separado | Relatório reproduzível com resultados reais e feedback quando obtido | Planned |
 | Phase 12 — P12-01: robustez para operação | Evoluir além do piloto conforme necessidade | Segurança/operação, backup/recuperação, monitoramento e escala necessários | P11-01; responsáveis e metas OQ-012/OQ-014/OQ-015 | Critérios de operação demonstrados; produção explicitamente decidida | Future / fora da entrega documental |
 
-Persistência mínima começa em Phase 2; Phase 6 a amplia. Revisão humana e avaliação de amostras começam antes das fases de interface e avaliação integrada. Não deixar segurança, proveniência, controle de erro e testes para o fim. RAG não bloqueia o baseline de classificação nem a primeira sumarização.
+Persistência local de documentos foi antecipada para P1-01 por S8; P2-01 a utiliza e P6-01 a amplia para resultados estruturados e PostgreSQL quando justificado. Revisão humana e avaliação de amostras começam antes das fases de interface e avaliação integrada. Não deixar segurança, proveniência, controle de erro e testes para o fim. RAG não bloqueia o baseline de classificação nem a primeira sumarização.
 
 ## Como escolher a próxima tarefa
 
 Para uma solicitação sobre classificação, abrir P4-01, FR-003 e a especificação A05. Verificar P1/P2/P3 e corpus/rotulagem. Se não estiverem prontos, informar a dependência concreta e executar o incremento prévio autorizado que a resolva; não inventar módulos existentes ou dados rotulados.
 
-O próximo passo natural é **P1-01**, focado no contrato do piloto: selecionar uma fonte inicial dentre as priorizadas, fixar recorte e formato mínimo, decidir linguagem/ambiente e estratégia mínima de persistência, então estabelecer fixture e comandos reproduzíveis. A consolidação atual não executa essa implementação nem escolhe silenciosamente a fonte.
+O próximo passo é **P2-01 — Minimum ingestion / PubMed vertical slice**, fora desta
+entrega. Antes de HTTP real, definir consulta/recorte e confirmar acesso/uso. P1-01
+não exige validar LangChain/LangGraph, instalar alvos ou coletar PubMed.
+
+A ordem atual é P1-01 → P2-01 → P2-02 → P3-01 → P4-01 → P5-01 → P6-01 →
+P7-01a/b/c → P8-01 → P9-01 → P10-01 → P11-01 → P12-01. IDs históricos não foram
+renumerados; subitens explicitam busca vetorial, RAG e sumarização. O baseline
+sem RAG permanece permitido e avaliação de amostras acompanha cada incremento.
+
+### Evidência do incremento de fundação (S7)
+
+- `src/aries/contracts.py`: RawDocument e ExecutionRecord v1; `src/aries/__main__.py`: validação local de JSON.
+- `.python-version`, `requirements.txt`, `tests/fixtures/raw_document.json`, `tests/test_contracts.py`, `tests/test_cli.py`.
+- [Comandos e limites](development.md): 15 testes offline passaram em CPython 3.12.3.
+- Nenhuma coleta, persistência, classificação ou avaliação científica foi implementada. A fixture não resolve a escolha da fonte real.
 
 ## Atualização de status
 
 Ao concluir um item, registrar arquivos, decisão, comando/experimento realizado e resultado. Não marcar fase inteira concluída por um único teste parcial. Prazos atualizados e responsáveis devem ser definidos com o autor/orientação; datas de julho–outubro do PDF não se deslocam automaticamente para o calendário atual.
+
+## Fechamento P1-01 — S8
+
+**COMPLETED** no escopo Foundation explicitado por S8, não no sentido de piloto
+científico ou ingestão real. Critérios anteriores que exigiam recorte e acesso
+externos foram movidos explicitamente a P2-01 conforme a tarefa, preservando o
+histórico de S7 acima.
+
+| Critério | Evidência |
+|---|---|
+| Ambiente e modelos próprios estáveis | Python 3.12, venv, unittest; RawDocument/ExecutionRecord; fixture e testes anteriores preservados. |
+| Identidade/fingerprint e persistência funcional | ADR-016, DocumentRepository, adapter SQLite, versões imutáveis e histórico de coleta. |
+| Fronteira de collectors / multi-fonte | ADR-004 e ARCHITECTURE; PubMed primeiro, segunda categoria em P2-02. |
+| Dois horizontes e status explícitos | ADR-005/006/008/015 e technology-stack; nenhum alvo instalado. |
+| Decisões encerradas e residuais claros | OQ-001/003/006/020 CLOSED no alcance Foundation; residuais de OQ-004/005 explicitados. |
+| Verificação reproduzível | 44 testes offline passaram; comandos e evidências em development.md. |
+
+Não houve implementação de P2-01, HTTP, LLM, embeddings, FAISS ou notificações.

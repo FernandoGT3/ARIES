@@ -4,7 +4,7 @@
 
 S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. Todos são **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação; não são APIs existentes.
 
-Proposta de envelope lógico para qualquer resultado: `document_id`, `document_version`, `source_id`, `execution_id`, etapa, versão do componente/prompt/modelo/configuração, tempos de início/fim, status, referência ao payload, evidências e erro/abstenção quando aplicável. Nomes são conceituais e devem ser formalizados antes da implementação. Segredos e raciocínio interno oculto não pertencem ao envelope.
+Proposta de envelope lógico para qualquer resultado: `document_id`, `document_version`, `source_id`, `execution_id`, etapa, versão do componente/prompt/modelo/configuração, tempos de início/fim, status, referência ao payload, evidências e erro/abstenção quando aplicável. Nomes são conceituais; o subconjunto local de tentativa finalizada está formalizado em ExecutionRecord v1 (S7/ADR-014), conforme [modelo de dados](09-data-model.md#contratos-v1-da-fundação-local). O envelope analítico completo permanece proposto. Segredos e raciocínio interno oculto não pertencem ao envelope.
 
 Saídas referenciam documentos/versões; não modificam o original silenciosamente. Contratos e evidências devem ser verificáveis sem ler logs textuais. Um agente pode usar regras, parser ou modelo; não precisa usar LLM.
 
@@ -88,7 +88,7 @@ Consultar; registrar identidade externa; obter conteúdo permitido; indicar camp
 
 ### Dependencies
 
-SRC-003/SRC-004 e demais fontes aprovadas; persistência. APIs PubMed/Europe PMC candidatas.
+PubMed/SRC-003 é a primeira fatia futura confirmada por S8; SRC-004 e demais fontes conforme expansão. DocumentRepository já existe; nenhum coletor/API real foi implementado.
 
 ### Failure Modes
 
@@ -544,4 +544,20 @@ Filtros por setor/tema, relatórios e outros canais após definição dos usuár
 
 ## Decisões pendentes comuns
 
-Contratos formais, vocabulário, estados, política de erros, limites de execução, ferramentas e versão dos modelos são TBD. Ver [open-questions.md](open-questions.md). Os locais propostos para código estão em [src/README.md](../src/README.md); não há diretórios de agentes funcionais nesta versão.
+Além dos contratos locais de documento e tentativa finalizada (ADR-014), contratos dos agentes, vocabulário, estados do pipeline, política de erros, limites de execução e versões de modelos são TBD. Ver [open-questions.md](open-questions.md). Os locais propostos para código estão em [src/README.md](../src/README.md); não há diretórios de agentes funcionais nesta versão.
+
+## Fronteiras implementadas e alvos (S8)
+
+O port DocumentRepository e seu adapter SQLite LOCAL/DEV estão implementados.
+RawDocument permanece o modelo canônico multi-fonte; agentes A01–A11 continuam
+Planned. O contrato conceitual comum de collectors está em ADR-004; sua interface
+Python será introduzida com uso concreto em P2-01, sem coletores vazios.
+
+LangGraph é TARGET-CANDIDATE para workflow/estado/reprocessamento/human-in-the-loop;
+LangChain é TARGET-CANDIDATE complementar para integrações LLM/RAG. CrewAI é
+ALTERNATIVE, LangSmith OPTIONAL / OPEN. Nenhum foi instalado. Modelos de domínio
+não dependem de tipos de framework; ver [technology-stack.md](technology-stack.md).
+
+ExecutionRecord v1 mantém vínculo por documento e ganhou contadores opcionais e
+failed_retryable. Registro de lote por fonte, inclusive coleta vazia, cursor e
+metadata de consulta serão definidos/versionados com P2-01; não existe orquestrador.
