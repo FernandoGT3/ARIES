@@ -277,3 +277,34 @@ para simular atualização. Não se repetiu o live PubMed em S10: compatibilidad
 replay foram verificados offline, e o smoke S9 permanece registrado acima. O teste
 multi-fonte principal usa collectors reais com transportes sintéticos no mesmo banco,
 não substitui seus parsers nem o repository. Não é experimento científico.
+
+## Validação final — S10 / P2-02
+
+Em 2026-09-29, os comandos da seção Ambiente e reprodução passaram:
+
+| Verificação | Resultado |
+|---|---|
+| pytest com PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 | **234 passed, 82 subtests passed**; conftest bloqueia sockets/DNS, sem integração externa |
+| Ruff check / format --check | PASSED / PASSED |
+| mypy | PASSED, 15 módulos em src |
+| compileall src/tests/scripts | PASSED |
+| check_links | 216 links/âncoras internos, 0 problemas |
+| git diff --check | PASSED |
+| CLIs | Help PubMed/RSS e testes de ingestão/replay offline passaram; CLI JSON histórica preservada |
+| Integração multi-fonte | Uma instância repository/SQLite, 6 identidades, 7 snapshots após alteração RSS e 15 observações; integrity_check=ok, sem violações FK |
+
+Os seis arquivos Python de testes do baseline c9a0334 (incluindo conftest) foram
+comparados byte a byte e permanecem intactos. Contratos, repository, adapter SQLite,
+parser/CLI PubMed, manifests e workflow também não mudaram. O ajuste PubMed limita-se
+à extração de primitivas HTTP comuns; seus testes existentes continuam passando.
+Novo teste de metadata alterada verifica mesmo hash com snapshot distinto;
+validação de XML/URL, falha recuperável e bloqueio DNS têm casos adicionais.
+
+Revisão do diff e dos arquivos candidatos não encontrou credencial, contato real,
+banco ou corpus real entre eles; artefatos live estão ignorados. Âncoras anteriores
+dos títulos alterados foram preservadas por IDs HTML explícitos. O compilado
+histórico recebeu apenas uma nota de encaminhamento às OQs atuais.
+
+P2-02 **COMPLETED** no escopo técnico. CI remoto do baseline VERIFIED; alterações
+locais de P2-02 ainda PENDING remoto, sem push. Próximo milestone: P3-01: preparação,
+conforme o roadmap. Nenhuma etapa posterior implementada.
