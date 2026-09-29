@@ -15,7 +15,7 @@ Leia [AGENTS.md](AGENTS.md), [arquitetura](ARCHITECTURE.md), [fontes do contexto
 
 ## Ambiente
 
-Python 3.12.x, `venv` e `unittest`, sem dependências externas, conforme ADR-014. Siga os comandos de [development.md](docs/development.md). Empacotamento, formatter, linter, type checker, CI e infraestrutura permanecem abertos; não adicione ferramentas sem necessidade demonstrada.
+Python 3.12.x, venv/pip, Ruff, mypy e pytest preservando unittest (S9/ADR-017). Runtime sem terceiros; ferramentas fixadas em requirements-dev.txt. Execute os checks de [development.md](docs/development.md), iguais ao workflow GitHub Actions. Suíte padrão bloqueia rede; smoke PubMed é manual e separado. Packaging e infraestrutura continuam abertos.
 
 ## Dados e experimentos
 

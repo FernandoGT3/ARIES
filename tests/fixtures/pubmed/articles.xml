@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2026//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_260101.dtd">
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">900000001</PMID>
+      <DateRevised><Year>2026</Year><Month>09</Month><Day>20</Day></DateRevised>
+      <Article PubModel="Print-Electronic">
+        <Journal><Title>Revista Sintética</Title><JournalIssue><PubDate><Year>2026</Year><Month>Sep</Month></PubDate></JournalIssue></Journal>
+        <ArticleTitle>Teste de AMR &amp; <i>Saúde Única</i></ArticleTitle>
+        <Abstract>
+          <AbstractText Label="OBJETIVO" NlmCategory="OBJECTIVE">Exemplo <i>sintético</i> — ação &amp; ambiente.</AbstractText>
+          <AbstractText Label="RESULTADOS" NlmCategory="RESULTS">Não houve confirmação de transmissão.</AbstractText>
+        </Abstract>
+        <AuthorList><Author><LastName>Exemplo</LastName><ForeName>Autora</ForeName></Author><Author><CollectiveName>Grupo Fictício</CollectiveName></Author></AuthorList>
+        <Language>por</Language><Language>eng</Language>
+        <PublicationTypeList><PublicationType UI="D000001">Journal Article</PublicationType></PublicationTypeList>
+      </Article>
+      <MeshHeadingList><MeshHeading><DescriptorName UI="D000002">Synthetic term</DescriptorName><QualifierName>test</QualifierName></MeshHeading></MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData><ArticleIdList><ArticleId IdType="pubmed">900000001</ArticleId><ArticleId IdType="doi">10.0000/synthetic</ArticleId></ArticleIdList></PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation><PMID>900000002</PMID><Article><ArticleTitle>Sem abstract</ArticleTitle><Journal><JournalIssue><PubDate><MedlineDate>2025 Winter-2026 Spring</MedlineDate></PubDate></JournalIssue></Journal></Article></MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation><PMID>900000003</PMID><Article><Abstract><AbstractText>Resumo simples sintético.</AbstractText></Abstract><Journal><JournalIssue><PubDate><Year>2024</Year></PubDate></JournalIssue></Journal></Article></MedlineCitation>
+  </PubmedArticle>
+</PubmedArticleSet>

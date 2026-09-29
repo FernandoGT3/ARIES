@@ -2,7 +2,7 @@
 
 ## Escopo e status
 
-Catálogo de fontes **consideradas**, sem conectores implementados. S1 p.6 apresenta uma lista ampla; pp.7–8 priorizam RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado. S8/ADR-004 define PubMed como primeira fatia de P2-01 em uma arquitetura multi-fonte; recorte operacional e acesso ainda serão verificados antes da coleta. Fontes mencionadas somente no histórico/exemplos estão identificadas separadamente em cada ficha.
+Catálogo multi-fonte. PubMed possui collector implementado em S9; demais fontes continuam candidatas, sem conectores. S1 p.6 apresenta uma lista ampla; pp.7–8 priorizam RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado. S8/ADR-004 define PubMed como primeira fatia de P2-01 em uma arquitetura multi-fonte; o acesso técnico foi verificado em S9; a estratégia científica das consultas permanece OPEN. Fontes mencionadas somente no histórico/exemplos estão identificadas separadamente em cada ficha.
 
 URLs documentais não são endpoints implementados. Autenticação, frequência e termos não documentados permanecem TBD; não se presume acesso anônimo, gratuito ou licença aberta. Toda periodicidade deve ser compatível com a fonte e o objetivo de avaliação. A verificação externa V3/V4 localizou documentação, mas não testou integração.
 
@@ -64,29 +64,22 @@ Confirmar pertinência AMR/One Health, publicador original, estabilidade do iden
 
 ## SRC-003 — PubMed
 
-**Tipo:** Base bibliográfica científica.
+**Tipo:** Base bibliográfica científica; primeira fatia técnica, não fonte central.
 
-**URL/API:** [Documentação E-utilities](https://www.ncbi.nlm.nih.gov/sites/books/NBK25501/); endpoint exato do conector TBD.
+**Status:** Collector Implemented em S9/ADR-018; evidência offline e status live em
+[development.md](development.md). Estratégia científica AMR/One Health OPEN (OQ-011).
 
-**Método de acesso:** PubMed API em S1; E-utilities identificado em V3.
+**Acesso:** ESearch/EFetch XML oficiais. Query fornecida pelo chamador, email/tool
+identificam o cliente e chave opcional vem do ambiente. Sem scraping, PMC ou full text.
 
-**Formato:** TBD por operação escolhida; não há parser implementado.
+**Dados:** PMID, título, abstract disponível, datas literais, idiomas e metadata
+bibliográfica. [Mapeamento e limites](09-data-model.md#evolução-p2-01--contratos-v2).
 
-**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+**Confiabilidade:** Indexação não confirma conclusões nem implica revisão por pares.
+Abstract não é artigo completo; ausência de abstract é válida.
 
-**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
-
-**Dados coletados:** Identificador, título, autores, datas e resumo quando disponível; campos do piloto TBD. Coleta planejada; nenhum dado foi coletado nesta consolidação.
-
-**Limitações:** Registro bibliográfico não garante texto integral nem confirmação de toda conclusão científica.
-
-**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
-
-**Confiabilidade:** Avaliar desenho, revisão e conteúdo do estudo, não somente indexação.
-
-**Prioridade:** Primeira fatia vertical CONFIRMED por S8/ADR-004 para P2-01; historicamente priorizada em S1.
-
-**Status:** Escolha da primeira fonte CONFIRMED; conector Planned. Nenhum HTTP, endpoint homologado, consulta executada ou integração implementada em P1-01.
+**Uso:** Acesso técnico conferido abaixo; licença de cada conteúdo e política geral
+de retenção/redistribuição permanecem OQ-013. Fixtures locais são sintéticas.
 
 ## SRC-004 — Europe PMC
 
@@ -504,3 +497,37 @@ feed RSS terá ID próprio do publicador/feed, não apenas `rss`. `external_id`
 conserva o identificador estável da fonte (PMID real quando fornecido pelo PubMed).
 Repository resolve dupla externa e retorna ID interno canônico. URLs/hash não
 são identidade primária. Não há matching entre fontes nesta fase.
+
+## Verificação oficial de acesso PubMed — S9
+
+Consulta em **2026-09-28**, antes da implementação HTTP. Fontes primárias:
+
+| Fonte oficial | Condição verificada / aplicação |
+|---|---|
+| [NCBI: E-utilities In-Depth](https://www.ncbi.nlm.nih.gov/sites/books/NBK25499/) (revisão indicada: 04/03/2026) | ESearch em `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi`: db, term, retmode; retstart/retmax delimitam IDs. PubMed limita ESearch aos primeiros 10000 resultados. EFetch em `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi`: db, lista id e retmode=xml. Para listas acima de cerca de 200 IDs recomenda POST. Incluir tool e email; caracteres da query precisam de URL encoding. |
+| [NCBI: Usage Guidelines](https://www.ncbi.nlm.nih.gov/sites/books/NBK25497/) e [guia NCBI E-Utilities](https://eutilities.github.io/site/API_Key/usageandkey/) | Até 3 requisições/s por IP sem chave; padrão até 10/s com api_key. Grandes trabalhos nos fins de semana ou 21h–5h Eastern nos dias úteis. Registro de tool/email é incentivado; exigido para restaurar acesso bloqueado. Apenas enviar parâmetros não comprova registro. Não foi enviado email de registro nesta tarefa. History/batching é recomendado para grandes volumes. |
+| [NCBI: políticas de uso e disclaimer](https://www.ncbi.nlm.nih.gov/home/about/policies/) | Exibir aviso NCBI; abstracts podem ter copyright de autores/editoras. Acesso público não autoriza redistribuição irrestrita. O ARIES mostra link do aviso no help e na execução. Nenhum corpus real é versionado. |
+| [NLM: elementos PubMed XML](https://www.nlm.nih.gov/bsd/licensee/data_elements_doc.html) e [datas de publicação](https://www.nlm.nih.gov/bsd/licensee/elements_article_source.html) | Tags exportadas distinguem datas, estrutura do resumo e metadata bibliográfica. Preservar componentes disponíveis e sua origem, sem completar mês/dia. A documentação histórica de elementos não é tratada como garantia de schema completo atual. |
+
+**Escolhas locais do ARIES, não limites alegados da NCBI:** até 1000 registros por
+execução, lotes de 1–100 (padrão 20), query obrigatória até 2000 caracteres. ESearch
+captura uma lista limitada uma vez; EFetch percorre lotes dessa lista. `limited` na
+saída explicita recorte. Não usa History/EDirect nem oferece coleta exaustiva.
+
+Padrão 2 requisições/s, configurável até o limite verificado segundo presença de
+chave. Limitador é por instância sequencial: operador deve coordenar outros processos
+que compartilham IP/chave. Execuções grandes devem respeitar os horários oficiais;
+este protótipo não implementa scheduler. Timeout socket 20 s (máximo configurável 60),
+resposta até 8 MiB, HTTPS fixo, redirects rejeitados. Timeout não é deadline total.
+
+Não foi encontrada receita específica de backoff nas páginas NCBI consultadas.
+Política local: até 3 tentativas, backoff exponencial a partir de 1 s; somente
+falhas de rede/timeout e HTTP 408/429/500/502/503/504. TLS, demais HTTP, parsing,
+resposta parcial e erro de contrato não são repetidos automaticamente. Retry-After
+numérico ou HTTP-date é respeitado conforme [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after);
+se exigir mais de 60 s, encerra como recuperável, sem repetir antes do prazo.
+Mensagem de erro XML/HTTP 200 é SOURCE_ERROR, nunca coleta vazia. Bloqueio 403 é
+terminal: não contorna controles, não segue outros hosts e não insiste.
+
+**Limite da verificação:** consultar documentação não comprova disponibilidade da
+API nem resultado científico. Registro de execução live separado em development.md.

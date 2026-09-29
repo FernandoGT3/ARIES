@@ -26,7 +26,8 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 | Role | Technology | Status | Implemented Now? |
 |---|---|---|---|
 | Core/domain | Python 3.12 | CONFIRMED | Sim: contratos próprios, CLI, port e adapter local. |
-| Ambiente/testes | venv, unittest, biblioteca padrão | LOCAL/DEV | Sim; sem dependências externas. |
+| Ambiente/testes | venv/pip, pytest preservando unittest | LOCAL/DEV | Sim; dependências de engenharia fixadas, runtime somente biblioteca padrão. |
+| Qualidade/CI | Ruff, mypy, GitHub Actions | CONFIRMED por S9 | Checks locais passam, workflow configurado; execução remota não verificada. |
 | LLM integration | LangChain | TARGET-CANDIDATE | Não. |
 | Embeddings/RAG integration | LangChain quando útil | TARGET-CANDIDATE | Não. |
 | Multi-agent orchestration | LangGraph | TARGET-CANDIDATE | Não; execução atual in-process. |
@@ -41,7 +42,8 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 | Banco vetorial de produção | A decidir | OPEN | Não; FAISS não fecha produção. |
 | Fila distribuída, scheduler, cloud/deploy | A decidir quando necessário | OPEN | Não. |
 | API web, dashboard, notificações | A decidir | OPEN | Não. |
-| Packaging, formatter, lint, type checker e CI | A decidir quando necessário | OPEN | Não. |
+| Packaging instalável | A decidir quando necessário | OPEN | Não; execução pelo checkout. |
+| Raw/Object storage | A decidir | OPEN | Não; SQLite preserva somente snapshots canônicos locais. |
 | Adaptação QLoRA | Possibilidade futura | OPTIONAL / OPEN | Não. |
 
 ## Responsabilidades e substituição
@@ -69,3 +71,5 @@ Introduzir adapters/frameworks apenas quando houver uso e teste concretos, com
 versões/dependências reproduzíveis e critérios de qualidade/custo. Não há APIs de
 framework homologadas nesta fase. Ver [ADR-015](15-decisions.md#adr-015--dois-horizontes-e-fronteiras-tecnológicas),
 [arquitetura](../ARCHITECTURE.md), [ambiente](development.md) e [roadmap](14-roadmap.md).
+
+S9/ADR-017/018 acrescenta baseline de engenharia e cliente PubMed em urllib/ElementTree. Não altera status dos frameworks/modelos/bancos-alvo; runtime sem biblioteca HTTP externa.

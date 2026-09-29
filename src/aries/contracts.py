@@ -1,11 +1,12 @@
-"""Contratos v1 em memória, independentes de fontes, modelos e persistência."""
+"""Contratos v1/v2 em memória, independentes de fontes, modelos e persistência."""
 
+import json
+import re
 from dataclasses import dataclass, fields
 from datetime import datetime
 from enum import StrEnum
 from hashlib import sha256
-import re
-from typing import Mapping
+from typing import Any, Mapping
 from urllib.parse import urlsplit
 
 
@@ -29,6 +30,31 @@ def _instant(name: str, value: object) -> None:
         raise ContractError(f"{name}: instante com timezone obrigatório")
 
 
+def _metadata(value: str | None) -> str:
+    """JSON objeto canônico e imutável; dados específicos não viram campos de domínio."""
+    _text("metadata_json", value)
+    if not isinstance(value, str) or len(value.encode("utf-8")) > 1_048_576:
+        raise ContractError("metadata_json: excede 1 MiB")
+
+    def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, item in pairs:
+            if key in result:
+                raise ContractError("metadata_json: chave duplicada")
+            result[key] = item
+        return result
+
+    try:
+        data = json.loads(value, object_pairs_hook=unique)
+        if not isinstance(data, dict):
+            raise ContractError("metadata_json: objeto obrigatório")
+        encoded = json.dumps(data, ensure_ascii=False, sort_keys=True, allow_nan=False)
+        encoded.encode("utf-8")
+        return encoded
+    except (ValueError, TypeError, RecursionError, UnicodeError) as error:
+        raise ContractError("metadata_json: objeto JSON válido obrigatório") from error
+
+
 @dataclass(frozen=True, kw_only=True)
 class RawDocument:
     """Documento sem transformação; IDs são atribuídos pelo chamador.
@@ -50,13 +76,16 @@ class RawDocument:
     published_at_raw: str | None = None
     language: str | None = None
     schema_version: str = "1"
+    metadata_json: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("document_id", "document_version", "source_id", "source_name"):
             _text(name, getattr(self, name))
         for name in ("external_id", "title", "published_at_raw", "language"):
             _text(name, getattr(self, name), optional=True)
-        if self.schema_version != "1":
+        if self.schema_version == "2":
+            object.__setattr__(self, "metadata_json", _metadata(self.metadata_json))
+        elif self.schema_version != "1" or self.metadata_json is not None:
             raise ContractError("schema_version: versão não suportada")
         _text("original_url", self.original_url)
         try:
@@ -95,7 +124,8 @@ class RawDocument:
             raise ContractError("document: objeto obrigatório")
         if set(data) - {field.name for field in fields(cls)}:
             raise ContractError("document: campos desconhecidos")
-        values = dict(data)
+        # A fronteira dinâmica é validada integralmente por __post_init__.
+        values: dict[str, Any] = dict(data)
         collected_at = values.get("collected_at")
         if not isinstance(collected_at, str):
             raise ContractError("collected_at: string ISO 8601 obrigatória")
@@ -139,12 +169,21 @@ class ExecutionRecord:
     duplicate_count: int | None = None
     error_count: int | None = None
     schema_version: str = "1"
+    scope: str = "document"
+    metadata_json: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("execution_id", "stage", "component_version", "configuration_version"):
             _text(name, getattr(self, name))
-        if self.schema_version != "1":
-            raise ContractError("schema_version: versão não suportada")
+        if self.schema_version == "2" and self.scope == "source":
+            _text("source_id", self.source_id)
+            if self.document_id is not None or self.document_version is not None:
+                raise ContractError("scope: lote não referencia um único documento")
+            object.__setattr__(self, "metadata_json", _metadata(self.metadata_json))
+        elif (
+            self.schema_version != "1" or self.scope != "document" or self.metadata_json is not None
+        ):
+            raise ContractError("schema_version: versão/escopo não suportado")
         for name in ("started_at", "finished_at"):
             _instant(name, getattr(self, name))
         if self.finished_at < self.started_at:
@@ -161,7 +200,10 @@ class ExecutionRecord:
         if self.status == ExecutionStatus.SUCCEEDED and self.error_count not in (None, 0):
             raise ContractError("error_count: incompatível com sucesso")
         references = (self.document_id, self.document_version, self.source_id)
-        if any(value is not None for value in references) or self.status == ExecutionStatus.SUCCEEDED:
+        if self.scope == "document" and (
+            any(value is not None for value in references)
+            or self.status == ExecutionStatus.SUCCEEDED
+        ):
             for name in ("document_id", "document_version", "source_id"):
                 _text(name, getattr(self, name))
         if self.status == ExecutionStatus.SUCCEEDED:

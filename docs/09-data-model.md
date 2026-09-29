@@ -105,8 +105,8 @@ conta falhas da operação. VERSION_CREATED não é identidade nova nem duplicat
 está explícito em persistence_outcome, sem forçar soma dos contadores.
 
 Mantêm-se os campos, fixture e invariantes da v1; component_version passa a 0.2.0.
-A v1 ainda é por documento; registro agregado por collector/fonte (incluindo zero
-itens e metadata de cursor/consulta) será uma evolução versionada em P2-01.
+A v1 continua por documento; S9 implementa o registro agregado por fonte (incluindo
+zero itens e consulta) na v2 descrita abaixo, sem cursor durável.
 Não afrouxar a exigência atual de referência completa em sucesso para simular lotes.
 Não há histórico durável de execuções, estado humano, modelo/prompt ou análise.
 
@@ -170,3 +170,58 @@ VersionConflict, IncompatibleDatabase e CorruptStorage. A CLI expõe somente có
 sanitizados. Testes em [test_repository.py](../tests/test_repository.py) cobrem replay,
 versões, offsets, campos ausentes, corrupção, lock, rollback, reabertura e fontes distintas.
 Não há armazenamento de resultados analíticos, execuções ou notificações nesta fase.
+
+## Evolução P2-01 — contratos v2
+
+S9/ADR-018 mantém todos os contratos v1 e o schema SQLite 1. A v2 é opt-in:
+RawDocument exige schema_version="2" e metadata_json válido. O campo genérico é
+string JSON imutável, objeto com chaves únicas, Unicode válido e valores finitos;
+limite 1 MiB e serialização canônica. Não há campos PubMed específicos no core.
+V1 rejeita metadata não nula. Snapshot anterior sem o campo é lido como None.
+
+### Mapeamento do collector PubMed
+
+| Campo | Regra |
+|---|---|
+| source_id / source_name | pubmed / PubMed; SRC-003. |
+| external_id | PMID, obrigatório, dígitos positivos; nunca DOI/hash. |
+| document_id / document_version | UUIDs candidatos; aplicação/repository resolvem identidade e versão conforme ADR-016/018. |
+| original_url | URL canônica `https://pubmed.ncbi.nlm.nih.gov/{PMID}/`. |
+| title | ArticleTitle com itertext: Unicode/entidades XML preservados como texto; ausente permanece None. |
+| original_text | Apenas Abstract/AbstractText, se presente. Seções na ordem, labels seguidos de `: `, separadas por newline. Sem limpeza linguística/tradução; markup inline vira seu texto. Ausência é None, não título nem full text. |
+| content_sha256 | SHA-256 UTF-8 do original_text assim extraído; a regra de P1 permanece. |
+| published_at_raw | Valores literais presentes em Journal/JournalIssue/PubDate, concatenados em ordem por espaço; MedlineDate preservado. Para livro usa Book/PubDate; fallback ArticleDate. Sem converter a datetime ou preencher componentes. |
+| collected_at | UTC no recebimento de cada lote EFetch; separado da publicação. |
+| language | Primeiro Language declarado, sem inferir idioma; todos preservados em metadata. |
+| metadata_json | content_scope (abstract/title_only/metadata_only); seções com label/category/text; journal, authors, publication_types, identifiers (inclui DOI quando fornecido), idiomas, MeSH, partes/atributos/caminho da data, versão do PMID, DateRevised/Completed e provenance (endpoint sem segredos, formato, parser_version, record_type). |
+
+Suporta PubmedArticle e PubmedBookArticle. Campos opcionais ausentes não invalidam
+registro. Não extrai texto PMC/publisher, OtherAbstract, afiliações completas ou todos
+os elementos XML. Não guarda XML integral nem fidelidade byte a byte do markup;
+metadata não é decisão de object storage. Preserva apenas o mapeamento explícito
+acima. Tipo editorial não equivale a verificação de evidência científica.
+
+Metadata estável participa da comparação de snapshots; a query pertence à execução,
+portanto consultar o mesmo registro por outra query não cria versão. Alterar DOI,
+título ou metadata pode criar snapshot com mesmo fingerprint do abstract. Primeira
+persistência conserva UUID; repetição usa identidade canônica retornada. Sem matching
+entre fontes. Reversão real de conteúdo cria nova versão, sem apagar a intermediária.
+
+### Execução agregada de fonte
+
+ExecutionRecord v2 exige scope="source", source_id e metadata_json e proíbe
+IDs de documento individuais. Aceita sucesso com zero itens. V1 mantém exigência de
+referência completa no sucesso; não se inventa documento para representar lote.
+
+processed_count conta documentos válidos entregues ao consumidor; created_count
+identidades criadas; duplicate_count snapshots reutilizados; error_count falhas
+terminais da execução (0 ou 1, pois ela para na primeira falha). Retry HTTP recuperado
+não é falha final. IngestionResult adiciona updated_count e recibos de
+(document_id, document_version, external_id, outcome, content_sha256) por save.
+Metadata da execução contém query, limites e failed_external_id quando identificável.
+
+attempt=1 identifica esta invocação; cada tentativa HTTP tem seu próprio evento com
+execution_id, fonte, operação, número, timestamp, duração, status/código sanitizado.
+Configuração pública e resultado ESearch acompanham a saída CLI. Email, API key,
+URLs com parâmetros e conteúdo textual não entram nos logs. Execuções são emitidas,
+não persistidas no banco; salvar stdout/stderr localmente permite auditoria posterior.

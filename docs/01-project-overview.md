@@ -22,7 +22,7 @@ Objetivo geral: desenvolver e avaliar um protótipo que monitore notícias, publ
 
 ## Escopo e fronteiras
 
-Inclui notícias, pesquisa científica, boletins e informação institucional pertinente a AMR/One Health; triagem, entidades/eventos, resumos, prioridade e apresentação rastreável. PubMed foi escolhido em S8 como primeira fatia de uma arquitetura multi-fonte; países, idiomas, patógenos, consultas e janelas temporais do piloto ainda precisam ser delimitados antes de P2-01.
+Inclui notícias, pesquisa científica, boletins e informação institucional pertinente a AMR/One Health; triagem, entidades/eventos, resumos, prioridade e apresentação rastreável. PubMed foi escolhido em S8 como primeira fatia de uma arquitetura multi-fonte; S9 implementa a capacidade técnica com query configurável. Países, idiomas, patógenos e janelas do piloto científico permanecem OQ-011 OPEN, sem bloquear a integração técnica.
 
 Não há requisito consolidado de diagnóstico individual, prescrição, vigilância laboratorial própria, confirmação automática de surto, inferência causal, estimativa de prevalência ou emissão autônoma de alertas públicos. Nenhum desses usos deve ser inferido da palavra “inteligente”.
 
@@ -32,7 +32,7 @@ Pesquisadores avaliam relevância e evidência; desenvolvedores implementam mód
 
 ## Método e estado
 
-O método acadêmico de S1 organiza revisão da literatura, desenvolvimento experimental e avaliação. Os resultados preliminares são escopo, levantamento de fontes, arquitetura, agentes e estudo de ferramentas. S1 não apresenta dataset rotulado, protótipo, benchmarks ou experimentos. Posteriormente, S7 iniciou e S8 concluiu Foundation com contratos, persistência SQLite LOCAL/DEV e testes offline, descrita em [development.md](development.md); não há pipeline de vigilância ou avaliação científica executada. O roadmap técnico detalha a continuidade, sem substituir o cronograma acadêmico histórico.
+O método acadêmico de S1 organiza revisão da literatura, desenvolvimento experimental e avaliação. Os resultados preliminares são escopo, levantamento de fontes, arquitetura, agentes e estudo de ferramentas. S1 não apresenta dataset rotulado, protótipo, benchmarks ou experimentos. Posteriormente, S7 iniciou e S8 concluiu Foundation com contratos, persistência SQLite LOCAL/DEV e testes offline, descrita em [development.md](development.md); S9 acrescenta ingestão PubMed testada offline e baseline de engenharia. Não há pipeline analítico ou avaliação científica executada; status live em development.md. O roadmap técnico detalha a continuidade, sem substituir o cronograma acadêmico histórico.
 
 ## Índice canônico
 

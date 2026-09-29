@@ -1,5 +1,9 @@
-# Scripts futuros
+# Scripts de desenvolvimento
 
-Nenhum script operacional é fornecido nesta versão. Coleta, execução, reprocessamento, indexação e avaliação só devem ganhar comandos após definição dos contratos e do ambiente.
+`python scripts/check_links.py` valida destinos e âncoras dos links Markdown locais
+em arquivos versionados e não ignorados pelo Git, sem rede. Retorna 1 ao encontrar
+problemas. Incluído no CI; não verifica URLs externas nem referências bibliográficas.
 
-Quando criar um script, documentar objetivo, entradas, configuração, efeitos, como testar e como tratar falhas. Não embutir segredos, caminhos pessoais, comandos destrutivos ou chamadas cobradas por padrão. Bibliotecas de domínio pertencem a `src/`; scripts são entradas operacionais finas.
+A ingestão live usa a CLI explícita, descrita em [development.md](../docs/development.md).
+Não há scheduler, indexação ou experimento automático. Código da aplicação permanece
+em src; scripts não devem embutir credenciais nem iniciar coleta implicitamente.

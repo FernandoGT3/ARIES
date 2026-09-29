@@ -27,12 +27,20 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "document", type=Path, help="Arquivo JSON local no contrato RawDocument v1"
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:2] == ["ingest", "pubmed"]:
+        from aries.pubmed_cli import main as pubmed_main
+
+        return pubmed_main(arguments[2:])
+    parser = argparse.ArgumentParser(
+        description=__doc__, epilog="Ingestão explícita: python -m aries ingest pubmed --help"
     )
     parser.add_argument(
-        "--database", type=Path,
+        "document", type=Path, help="Arquivo JSON local no contrato RawDocument v1/v2"
+    )
+    parser.add_argument(
+        "--database",
+        type=Path,
         help="Persiste localmente em SQLite; o diretório pai deve existir",
     )
     args = parser.parse_args(argv)
@@ -80,7 +88,9 @@ def main(argv: list[str] | None = None) -> int:
         status=(
             ExecutionStatus.SUCCEEDED
             if error_code is None
-            else (ExecutionStatus.FAILED_RETRYABLE if retryable else ExecutionStatus.FAILED_TERMINAL)
+            else (
+                ExecutionStatus.FAILED_RETRYABLE if retryable else ExecutionStatus.FAILED_TERMINAL
+            )
         ),
         document_id=document.document_id if document else None,
         document_version=document.document_version if document else None,
@@ -88,7 +98,9 @@ def main(argv: list[str] | None = None) -> int:
         error_code=error_code,
         processed_count=1 if document else 0,
         created_count=int(outcome == SaveOutcome.CREATED) if args.database is not None else None,
-        duplicate_count=int(outcome == SaveOutcome.UNCHANGED) if args.database is not None else None,
+        duplicate_count=int(outcome == SaveOutcome.UNCHANGED)
+        if args.database is not None
+        else None,
         error_count=int(error_code is not None),
     )
     output = asdict(record)

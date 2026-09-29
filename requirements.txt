@@ -1,2 +1,2 @@
-# Fundação P1-01: nenhuma dependência externa de execução ou teste.
-# Python 3.12.x; venv, unittest e demais módulos pertencem à biblioteca padrão.
+# Runtime: Python 3.12.x e biblioteca padrão; nenhuma dependência externa.
+# Ferramentas de engenharia e transitivas fixadas em requirements-dev.txt.

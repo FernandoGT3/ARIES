@@ -2,7 +2,7 @@
 
 ## Contrato comum proposto
 
-S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. Todos são **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação; não são APIs existentes.
+S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; os demais são **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação; não são APIs existentes.
 
 Proposta de envelope lógico para qualquer resultado: `document_id`, `document_version`, `source_id`, `execution_id`, etapa, versão do componente/prompt/modelo/configuração, tempos de início/fim, status, referência ao payload, evidências e erro/abstenção quando aplicável. Nomes são conceituais; o subconjunto local de tentativa finalizada está formalizado em ExecutionRecord v1 (S7/ADR-014), conforme [modelo de dados](09-data-model.md#contratos-v1-da-fundação-local). O envelope analítico completo permanece proposto. Segredos e raciocínio interno oculto não pertencem ao envelope.
 
@@ -88,7 +88,7 @@ Consultar; registrar identidade externa; obter conteúdo permitido; indicar camp
 
 ### Dependencies
 
-PubMed/SRC-003 é a primeira fatia futura confirmada por S8; SRC-004 e demais fontes conforme expansão. DocumentRepository já existe; nenhum coletor/API real foi implementado.
+PubMed/SRC-003 está implementado por S9: client HTTP, parser e collector; aplicação entrega ao DocumentRepository. SRC-004 e demais fontes dependem de expansão. Smoke live PASSED; condições técnicas verificadas no catálogo.
 
 ### Failure Modes
 
@@ -104,7 +104,7 @@ Registros por fonte/tipo, conteúdo disponível, duplicatas candidatas e falhas 
 
 ### Current Status
 
-Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+Parcialmente Implemented: PubMed em src/aries/collection/, com testes offline. Escopo científico das queries e outras fontes continuam OPEN; smoke live PASSED.
 
 ### Future Improvements
 
@@ -549,9 +549,9 @@ Além dos contratos locais de documento e tentativa finalizada (ADR-014), contra
 ## Fronteiras implementadas e alvos (S8)
 
 O port DocumentRepository e seu adapter SQLite LOCAL/DEV estão implementados.
-RawDocument permanece o modelo canônico multi-fonte; agentes A01–A11 continuam
-Planned. O contrato conceitual comum de collectors está em ADR-004; sua interface
-Python será introduzida com uso concreto em P2-01, sem coletores vazios.
+RawDocument permanece o modelo canônico multi-fonte. S9 implementa a interface
+Collector, PubMed/A02 e consumidor de ingestão; demais agentes continuam Planned.
+ADR-004 é estendido por ADR-018 com comportamento real, sem coletores vazios.
 
 LangGraph é TARGET-CANDIDATE para workflow/estado/reprocessamento/human-in-the-loop;
 LangChain é TARGET-CANDIDATE complementar para integrações LLM/RAG. CrewAI é
@@ -559,5 +559,5 @@ ALTERNATIVE, LangSmith OPTIONAL / OPEN. Nenhum foi instalado. Modelos de domíni
 não dependem de tipos de framework; ver [technology-stack.md](technology-stack.md).
 
 ExecutionRecord v1 mantém vínculo por documento e ganhou contadores opcionais e
-failed_retryable. Registro de lote por fonte, inclusive coleta vazia, cursor e
-metadata de consulta serão definidos/versionados com P2-01; não existe orquestrador.
+failed_retryable. S9 acrescenta ExecutionRecord v2 por fonte, inclusive coleta vazia e metadata de
+consulta. Não há cursor durável nem orquestrador; detalhes no modelo de dados.

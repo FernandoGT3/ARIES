@@ -2,7 +2,7 @@
 
 ## Architecture Overview
 
-**Estado: Foundation local implementada; pipeline de vigilância Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. Agentes A01–A11, LLM, RAG, PostgreSQL e frameworks-alvo não estão implementados. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
+**Estado: Foundation e ingestão mínima PubMed implementadas; pipeline analítico Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; demais agentes, LLM, RAG, PostgreSQL e frameworks-alvo não estão implementados. Validação live de P2 passou; S9/ADR-017/018. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
 
 O sistema é composto por agentes lógicos especializados, organizados em coleta, pré-processamento, inteligência/análise, persistência/comunicação, avaliação/feedback e alertas/visualização. Um componente de orquestração agenda coleta, dispara etapas e permite reprocessamentos. A arquitetura considera RAG como apoio à análise textual e à ligação entre respostas e evidências.
 
@@ -16,6 +16,11 @@ PostgreSQL é TARGET. Esta separação é CONFIRMED por S8/ADR-015.
 
 ```mermaid
 flowchart LR
+    API["PubMed E-utilities"] --> HTTP["PubMedHttpClient"]
+    HTTP --> COL["PubMedCollector / parser"]
+    COL --> ING["ingestion / validação"]
+    ING --> C
+    ING --> P
     J["JSON local / fixture sintética"] --> CLI["CLI — composition root"]
     CLI --> C["ARIES Core — Python 3.12 / RawDocument"]
     CLI --> P["DocumentRepository — contrato próprio"]
@@ -25,7 +30,7 @@ flowchart LR
 
 O comando sem `--database` preserva seu comportamento de validação. Só o adapter
 importa sqlite3; a CLI escolhe a implementação, e o core não conhece o banco.
-Não há ORM ou dependência externa.
+Não há ORM ou dependência externa de runtime; ferramentas de engenharia estão em requirements-dev.txt.
 
 ```mermaid
 flowchart TD
@@ -61,7 +66,7 @@ muda comportamento implementado, pois as etapas analíticas ainda não existem.
 | Boundary | Contrato ARIES | Implementação local / alvo |
 |---|---|---|
 | Core / Domain | RawDocument, ExecutionRecord; demais modelos em milestones próprios | Python 3.12 CONFIRMED; nenhum objeto interno de framework no domínio. |
-| Collection | `collect(request) -> Iterable[RawDocument]`, conceitual | Parsing/paginação/proveniência por fonte; PubMed primeiro em P2-01, sem conector agora. |
+| Collection | `Collector.collect(CollectionRequest) -> Iterator[RawDocument]`, implementado | PubMed client/parser/collector; aplicação separada usa repository; outras fontes futuras. |
 | Persistence | DocumentRepository implementado | SQLite LOCAL/DEV; PostgreSQL TARGET, adapter futuro. |
 | AI / LLM | Contratos da aplicação, ainda por tarefa | Adapter LangChain TARGET-CANDIDATE quando útil. |
 | Embeddings / Retrieval | EmbeddingProvider e VectorStore conceituais | FAISS TARGET-PROTOTYPE; nenhuma interface Python sem consumidor. |
@@ -128,7 +133,7 @@ flowchart TD
 
 ## Components
 
-Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **Todos estão Planned**, sem interface implementada. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
+Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **A02 está parcialmente implementado** na fatia PubMed; os demais estão Planned. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
 
 | ID / componente | Responsabilidade | Entrada → saída | Relação principal |
 |---|---|---|---|
@@ -206,7 +211,7 @@ O scheduler é parte conceitual de S1. LangGraph é TARGET-CANDIDATE para workfl
 
 Workers, comunicação assíncrona, retries, controle de dependências e reprocessamento são necessidades a projetar. A Figura 1 inclui uma fila de mensagens; a discussão p.11 admite filas distribuídas como evolução. **Não há exigência consolidada de broker distribuído no primeiro piloto.**
 
-Contrato operacional proposto: cada tarefa identifica documento/versão, etapa e configuração; mantém estado e tentativas; retries são limitados, diferenciam falhas transitórias e respeitam a fonte. A escrita repetida da mesma operação não deve multiplicar documentos ou notificações. Transporte, agendamento, backoff, timeout e estratégia de coordenação são TBD. “At least once” e “exactly once” não são garantias existentes.
+Contrato operacional proposto: cada tarefa identifica documento/versão, etapa e configuração; mantém estado e tentativas; retries são limitados, diferenciam falhas transitórias e respeitam a fonte. A escrita repetida da mesma operação não deve multiplicar documentos ou notificações. Transporte HTTP, backoff, rate limit e timeout PubMed estão implementados em S9; agendamento e coordenação entre processos continuam TBD. “At least once” e “exactly once” não são garantias existentes.
 
 ## LLM Layer
 
@@ -216,7 +221,7 @@ Separe adaptador de modelo, prompt versionado, schema de saída, validação e l
 
 ## External Integrations
 
-S1 prioriza RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado quando necessário, e lista outras fontes relevantes. [04-data-sources.md](docs/04-data-sources.md) é o catálogo canônico. Endpoints não especificados, autenticação, limites, permissões e periodicidade estão TBD. PubMed foi escolhido por S8 para P2-01, mas nenhuma integração externa foi implementada ou testada.
+S1 prioriza RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado quando necessário, e lista outras fontes relevantes. [04-data-sources.md](docs/04-data-sources.md) é o catálogo canônico. PubMed foi escolhido por S8 e implementado em S9 com verificação oficial de acesso e testes offline; smoke live PASSED. Endpoint fixo, condições e limites estão no catálogo. Outras fontes, permissões gerais de retenção e periodicidade continuam TBD.
 
 Uma organização citada não equivale a API disponível. RSS é mecanismo de acesso, não origem editorial. Informações de uma mesma publicação em múltiplos agregadores conservam uma ligação de procedência, sem multiplicar evidência independente.
 
@@ -229,3 +234,13 @@ Ambiente local, containers e cloud são alternativas a decidir, detalhadas em [1
 O primeiro protótipo deve permitir validar o caminho coleta → preparação → classificação → extração, acrescentando persistência e evidência desde o início. Sumarização, prioridade, RAG, revisão e visualização entram incrementalmente, como em S1, pp.11–12.
 
 Evoluções possíveis: corpus maior, múltiplos idiomas, índice vetorial com recursos operacionais adicionais, filas distribuídas, processamento concorrente, interfaces e acesso multiusuário. QLoRA, reranking e busca híbrida são alternativas a estudar; não compromissos do piloto. A escala futura depende da avaliação e de necessidade demonstrada. Consulte [roadmap](docs/14-roadmap.md) e [ADRs](docs/15-decisions.md).
+
+## Fatia técnica P2-01 (S9)
+
+[ADR-018](docs/15-decisions.md#adr-018--primeira-fatia-pubmed-e-evolução-mínima-dos-contratos)
+define a fronteira `collection/` → RawDocument → `ingestion.py` → DocumentRepository.
+O collector não faz SQL; contrato e aplicação não conhecem XML/urllib. CLI compõe
+adapters. RawDocument v2 usa metadata_json genérico imutável; ExecutionRecord v2
+suporta fonte/lote, inclusive vazio. V1 e schema SQLite 1 continuam compatíveis.
+Configuração por CLI/ambiente, sem novo gerenciador/ORM. [Engineering baseline](docs/development.md)
+usado localmente e configurado em GitHub Actions; execução remota não verificada.

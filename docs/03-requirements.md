@@ -8,7 +8,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 
 | ID | Descrição | Justificativa | Prioridade | Status | Origem |
 |---|---|---|---|---|---|
-| FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Established concept / Planned | S1 pp.4–7; AO-03 |
+| FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Parcialmente Implemented: PubMed técnico em P2-01; demais fontes Planned | S1 pp.4–7; S9; AO-03 |
 | FR-002 | Limpar, deduplicar, padronizar e tratar tradução dos textos quando necessário. | Reduzir ruído e heterogeneidade preservando o original. | P0 | Established concept / Planned | S1 pp.7,10; AO-03/AO-04 |
 | FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Established concept / Planned | S1 pp.5,7; AO-04 |
 | FR-004 | Extrair entidades e eventos candidatos com evidência textual. | Representar patógeno, doença, lugar, data e evento sem inventar fatos. | P0 | Established concept / Planned | S1 pp.5,7; AO-04 |
@@ -79,7 +79,7 @@ Em S7, NFR-003 permaneceu Planned: validação/hash não demonstravam idempotên
 Arquivos, testes e objetivos estão na [matriz](traceability.md); comandos em
 [development.md](development.md) e decisão em ADR-014.
 
-## Alcance atual — S8 / P1-01 COMPLETED
+## Alcance histórico — S8 / P1-01 COMPLETED
 
 FR-010 está implementado para snapshots de RawDocument, identidade/fingerprint e
 histórico de coletas em SQLite LOCAL/DEV. Não abrange resultados analíticos,
@@ -91,3 +91,13 @@ científico. OR-007 encerra decisões da fundação, preservando candidatos e OP
 Fonte PubMed inicial e arquitetura multi-fonte estão CONFIRMED; consulta/recorte e
 acesso/uso continuam em P2-01 (OR-001/004). FR-001/002–009/011/012 não foram
 implementados. Arquivos/testes/objetivos: [matriz](traceability.md); ADR-015/016.
+
+## Alcance atual — S9 / P2-01
+
+FR-001 parcialmente implementado: consulta PubMed configurável, XML bibliográfico,
+lotes e RawDocument. FR-010 mantém snapshots/coletas locais. NFR-001–007/009/010
+possuem evidência no [collector, aplicação e testes](traceability.md#evidência-s9--p2-01).
+Baseline de qualidade satisfaz o alcance de engenharia de OR-007. RR-002 distingue
+127 testes offline de validação live e científica. P2-01 COMPLETED com smoke real separado e replay verificado. OR-001/OQ-011 continuam abertos para estratégia científica;
+OR-004/OQ-013 têm acesso técnico PubMed conferido, sem fechar governança de dados.
+FR-002–009/011/012 permanecem Planned. Não houve processamento analítico.

@@ -370,3 +370,78 @@ acima de microssegundos em collected_at, evitando erro de escrita UTF-8 e trunca
 silencioso de instantes pelo parser datetime. Entradas válidas anteriores e o hash
 permanecem compatíveis. Publicação continua literal em published_at_raw. Testes
 incluem concorrência de duas conexões para a mesma identidade externa.
+
+## ADR-017 — Baseline de engenharia de P2-01A
+
+**Status:** CONFIRMED por S9; Implemented e verificado localmente.
+
+**Date:** 2026-09-28.
+
+**Context:** P1 tinha 44 testes unittest e nenhum lint, type checker ou CI. S9
+seleciona explicitamente Ruff, mypy, pytest e GitHub Actions, mantendo Python 3.12.
+
+**Decision:** venv/pip e requirements-dev.txt com versões diretas/transitivas exatas;
+requirements.txt permanece manifesto de runtime sem terceiros. pyproject.toml
+centraliza Ruff (E4/E7/E9/F/I, 100 colunas), mypy (todo src, assinaturas obrigatórias,
+check_untyped_defs/warn_return_any/warn_unused_ignores) e pytest. Testes ficam fora
+do mypy nesta etapa; testes unittest são executados pelo pytest sem remoção.
+A única fronteira Any explícita é a desserialização validada no construtor.
+CI em push/pull_request, Python 3.12, contents:read, sem secrets de usuário e sem
+PubMed. A instalação de ferramentas no runner requer rede; os testes não.
+
+**Alternatives:** strict=true, migração integral dos testes e novo gerenciador não
+são necessários. Packaging instalável continua OPEN. A formatação de P1 é mecânica.
+
+**Consequences:** Mudanças posteriores precisam passar os mesmos comandos locais
+[documentados](development.md). O bloqueio de sockets/DNS em tests/conftest.py
+impede rede acidental. Configurar workflow não prova execução no GitHub.
+
+**References:** S9; P2-01A; NFR-001/004/010; RR-002; OR-007; AO-02/AO-05.
+
+## ADR-018 — Primeira fatia PubMed e evolução mínima dos contratos
+
+**Status:** CONFIRMED por S9; Implemented com testes offline; validação live registrada
+separadamente em [development.md](development.md#live-smoke-test).
+
+**Date:** 2026-09-28.
+
+**Context:** P1 preserva identidade/repository, mas RawDocument v1 não possui metadata
+e ExecutionRecord v1 exige documento em sucesso. Uma coleta vazia não pode simular
+um documento. OQ-011 tratava query científica como bloqueadora; S9 separa capacidade
+técnica e validação científica. A instrução atual prevalece, mantendo OQ-011 OPEN.
+
+**Decision:** CollectionRequest e Collector próprios com consumidor real. urllib
+síncrono para HTTP e ElementTree para XML, sem nova dependência de runtime. Endpoint
+HTTPS fixo, sem redirects, timeout, payload limitado, XML sem entidades declaradas,
+rate limit e retries testáveis. Condições oficiais e escolhas locais em
+[fontes](04-data-sources.md#verificação-oficial-de-acesso-pubmed--s9).
+ESearch captura no máximo 1000 IDs em uma resposta; EFetch pagina essa lista em
+lotes de até 100, sem repetir uma busca mutável entre páginas. Não é harvest completo.
+A aplicação, separada do collector, valida RawDocument e usa DocumentRepository.
+
+RawDocument v2 acrescenta somente metadata_json, objeto JSON validado, canônico e
+armazenado como string imutável. Campos PubMed ficam nesse envelope, não no core.
+A v1 e bancos P1 continuam legíveis; nenhuma migração do schema SQLite 1 é necessária.
+ExecutionRecord v2 exige scope=source, source_id e metadata_json, sem IDs de documento;
+a v1 preserva suas invariantes. Query/limites ficam na execução; metadata estável do
+registro entra no snapshot. Detalhes em [contratos](09-data-model.md#evolução-p2-01--contratos-v2).
+
+**Identity:** Mantém ADR-016: (pubmed, PMID), ID interno independente do hash/PMID.
+Collector gera candidatos UUID; aplicação reutiliza ID existente e repository retorna
+identidade canônica inclusive em concorrência. Token novo propõe snapshot; mesma
+evidência reutiliza anterior, mudança textual ou de metadata cria versão. SHA-256
+continua sendo somente fingerprint do texto. Consulta/coleta não entram na evidência
+comparada, evitando versões por mera mudança de query/instante. Sem matching cross-source.
+
+**Consequences:** Falha interrompe a execução, conserva documentos já salvos e gera
+registro final com contadores/recibos. Falha de página não equivale a zero resultados.
+Tentativas HTTP são eventos JSON correlacionados; não existe armazenamento durável
+de execuções, retomada por cursor ou XML bruto integral. Raw/object storage OPEN.
+Abstracts não são full text; datas parciais não são completadas. Sem inferência de AMR.
+
+**Roadmap:** S9 chama o próximo passo de P3 — Multi-source ingestion validation;
+corresponde ao escopo histórico P2-02. Preservam-se IDs, explicitando o alias, sem
+confundir com P3-01 (preparação) e sem implementar o segundo collector nesta tarefa.
+
+**References:** S9/V5; ADR-004/015/016/017; FR-001/010; NFR-001–007/009/010;
+RR-002; AO-02/AO-03/AO-05. Sem alteração dos status tecnológicos-alvo.

@@ -33,3 +33,11 @@ Volume, disponibilidade, atraso máximo, orçamento e limiares são **TBD**. Ale
 ## Validação futura
 
 Um teste de fluxo deve permitir localizar fonte, documento/versão, tentativa e saída sem buscar texto livre nos logs. Simular falha transitória, saída inválida e retry; verificar que o histórico permanece íntegro e sem segredo. A validação local de contrato e falhas tem testes em `tests/test_cli.py`; histórico de coletas/snapshots tem testes em tests/test_repository.py; fluxo analítico, retries e histórico durável de execuções continuam futuros.
+
+## Ingestão PubMed — S9
+
+ExecutionRecord v2 por fonte, inclusive zero registros, inclui contadores e estado
+final. Recibos ligam execução a snapshots; eventos HTTP registram tentativas, código
+sanitizado, tempo e correlação. Retentativas recuperadas não inflam error_count final.
+Saída JSON stdout/stderr, sem email/chave ou documento completo. Não existe backend
+ou histórico durável de execução. [Semântica e comandos](development.md).

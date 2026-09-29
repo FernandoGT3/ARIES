@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-09-28 — P2-01 concluído com smoke live PASSED (S9)
+
+- Baseline Ruff/mypy/pytest, preservando 44 testes unittest, versões exatas de ferramentas e CI em push/pull_request sem PubMed/secrets.
+- Contratos v2 retrocompatíveis para metadata imutável e execução por fonte, inclusive zero documentos; schema SQLite 1 preservado.
+- Cliente PubMed ESearch/EFetch, query configurável, lotes, timeout, rate limit, retries e tratamento explícito de falhas.
+- Parser bibliográfico preserva PMID, abstracts/labels, Unicode, datas parciais, metadata e proveniência, sem representar resumo como full text.
+- Aplicação separa collector de repository; replay e snapshots mantêm identidade, histórico de coletas e evidências anteriores.
+- CLI antiga preservada, ingestão manual explícita e configuração NCBI via ambiente; fixtures inteiramente sintéticas e bloqueio de rede nos testes.
+- 127 testes offline passaram; condições oficiais verificadas, ADR-017/018, requisitos e documentos sincronizados.
+- Smoke live PASSED: 3 registros, replay 0 novos/3 duplicados; contato somente no ambiente. Próximo P3 multi-fonte corresponde ao escopo P2-02 histórico. Nenhuma etapa analítica implementada.
+
 ## 2026-09-28 — P1-01 Foundation concluída (S8)
 
 - Dois horizontes explícitos: implementação local e arquitetura-alvo; status tecnológicos canônicos.

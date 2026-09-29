@@ -69,8 +69,8 @@ Python 3.12 localmente em S7 e o core/domain em S8.
 sqlite3 da biblioteca padrão são suficientes à Foundation, sem dependências externas.
 
 **Status:** CLOSED (ADR-014/015). [Comandos](development.md) verificados com CPython
-3.12.3 / SQLite 3.45.1. Packaging, formatter, lint, type checker e CI podem ser
-adicionados por necessidade futura; não reabrem a linguagem.
+3.12.3 / SQLite 3.45.1. S9/ADR-017 confirma Ruff, mypy, pytest e GitHub Actions (configurados e verificados
+localmente). Packaging continua OPEN; isso não reabre a linguagem.
 
 ## OQ-007 — Qual corpus e protocolo de avaliação?
 
@@ -236,8 +236,8 @@ SHA-256 complementar, DocumentRepository e adapter SQLite, configuração local
 explícita por CLI. Collector boundary definido em ADR-004, sem interface sem uso.
 
 **Status:** CLOSED para P1-01 (ADR-015/016). O modelo canônico, identidade e
-persistência local não continuam abertos por inércia. Contratos específicos de
-payload/consulta/lote de collectors entram em P2-01. Schemas de classificação,
+persistência local não continuam abertos por inércia. S9/ADR-018 fecha os contratos técnicos de consulta/collector e lote da fatia PubMed,
+com RawDocument/ExecutionRecord v2 compatíveis e testes offline. Schemas de classificação,
 entidades, eventos e alertas dependem das respectivas fases/OQ-008/OQ-010.
 
 **Evidência:** [modelo/contratos](09-data-model.md), [testes](../tests/README.md),
@@ -248,11 +248,23 @@ entidades, eventos e alertas dependem das respectivas fases/OQ-008/OQ-010.
 P1-01 não tem bloqueador aberto no escopo de Foundation definido em S8. Tecnologias
 TARGET-CANDIDATE continuam candidatas; sua confirmação não é critério de fechamento.
 
-Para P2-01: definir consulta/idioma/geografia/período (OQ-011), confirmar interface,
-limites, acesso e uso do PubMed (OQ-013), mapear payload/identidade/versão e registro
-de lote de execução. Modelos LLM/NLP/NER/embeddings, confirmação de LangChain e
+S9 separa capacidade técnica de query e estratégia científica: OQ-011 continua
+OPEN e não bloqueia o collector configurável. Interface, limites e acesso técnico
+PubMed foram verificados; payload/identidade/versão/lote estão implementados. Verificação live passou e está registrada em development.md. OQ-013 continua OPEN para retenção,
+licença por conteúdo, redistribuição e outras fontes. Raw/object storage permanece OPEN. Modelos LLM/NLP/NER/embeddings, confirmação de LangChain e
 LangGraph, backend vetorial de produção, cloud/deploy, filas e observabilidade
 avançada permanecem OPEN. LangSmith é OPTIONAL / OPEN; CrewAI é ALTERNATIVE.
 
 Não há aprovação científica, corpus rotulado ou cronograma acadêmico atualizado
 implícitos no fechamento técnico da Foundation.
+
+## Resolução técnica S9 e decisões residuais
+
+**CLOSED no escopo técnico:** Ruff/mypy/pytest/CI, contrato Collector, consulta
+configurável, identidade PMID, parsing e lotes PubMed, persistência e replay testados
+offline. ADR-017/018; P2-01 concluído com smoke real separado.
+
+**OPEN:** estratégia científica AMR/One Health (OQ-011), conjunto final de fontes,
+raw/object storage, LLM, embedding/NLP/NER, confirmação prática de LangChain/LangGraph,
+backend vetorial de produção, scheduler, filas, cloud/deploy, governança e demais
+questões futuras. Nenhum sucesso técnico de query pode fechar avaliação científica.

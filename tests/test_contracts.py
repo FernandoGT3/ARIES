@@ -37,20 +37,32 @@ class RawDocumentTests(unittest.TestCase):
     def test_publication_representation_is_not_reinterpreted(self):
         for value in ("2026", "2026-06", "2026-06-17", "17/06/2026", "2026-06-17T10:00:00-03:00"):
             with self.subTest(value=value):
-                self.assertEqual(replace(self.document, published_at_raw=value).published_at_raw, value)
+                self.assertEqual(
+                    replace(self.document, published_at_raw=value).published_at_raw, value
+                )
 
     def test_content_changes_do_not_change_supplied_document_identity(self):
         changed = replace(self.document, original_text=self.document.original_text + " ")
         self.assertEqual(changed.document_id, self.document.document_id)
         self.assertNotEqual(changed.content_sha256, self.document.content_sha256)
-        self.assertEqual(RawDocument.from_mapping(self.payload).content_sha256, self.document.content_sha256)
+        self.assertEqual(
+            RawDocument.from_mapping(self.payload).content_sha256, self.document.content_sha256
+        )
 
     def test_frozen_document(self):
         with self.assertRaises(FrozenInstanceError):
             self.document.original_text = "alterado"
 
     def test_rejects_missing_required_fields(self):
-        for field in ("document_id", "document_version", "source_id", "source_name", "original_url", "collected_at", "original_text"):
+        for field in (
+            "document_id",
+            "document_version",
+            "source_id",
+            "source_name",
+            "original_url",
+            "collected_at",
+            "original_text",
+        ):
             with self.subTest(field=field):
                 payload = dict(self.payload)
                 del payload[field]
@@ -59,12 +71,25 @@ class RawDocumentTests(unittest.TestCase):
 
     def test_rejects_invalid_field_types_and_values(self):
         cases = {
-            "document_id": (None, "", 0), "document_version": (" ",),
-            "source_id": (None,), "source_name": (False,), "external_id": (0,),
-            "title": ([],), "language": ("",), "published_at_raw": (2026,),
-            "original_text": ({}, False, "\ud800"), "schema_version": (2, "2"),
+            "document_id": (None, "", 0),
+            "document_version": (" ",),
+            "source_id": (None,),
+            "source_name": (False,),
+            "external_id": (0,),
+            "title": ([],),
+            "language": ("",),
+            "published_at_raw": (2026,),
+            "original_text": ({}, False, "\ud800"),
+            "schema_version": (2, "2"),
             "collected_at": ("bad", "2026-09-28", "2026-09-28T10:00:00", None),
-            "original_url": ("file:///tmp/x", "https:///missing", "https://u:p@example.org", "https://example.org:bad", "https://[bad", "https://exa mple.org"),
+            "original_url": (
+                "file:///tmp/x",
+                "https:///missing",
+                "https://u:p@example.org",
+                "https://example.org:bad",
+                "https://[bad",
+                "https://exa mple.org",
+            ),
         }
         for field, values in cases.items():
             for value in values:
@@ -95,27 +120,46 @@ class RawDocumentTests(unittest.TestCase):
 class ExecutionRecordTests(unittest.TestCase):
     def setUp(self):
         self.record = ExecutionRecord(
-            execution_id="execution-001", stage="validate_document", component_version="0.1.0",
-            configuration_version="local-validation-v1", status=ExecutionStatus.SUCCEEDED,
+            execution_id="execution-001",
+            stage="validate_document",
+            component_version="0.1.0",
+            configuration_version="local-validation-v1",
+            status=ExecutionStatus.SUCCEEDED,
             started_at=datetime(2026, 9, 28, tzinfo=timezone.utc),
             finished_at=datetime(2026, 9, 28, 0, 0, 1, tzinfo=timezone.utc),
-            document_id="synthetic-document-001", document_version="fixture-v1", source_id="synthetic-local",
+            document_id="synthetic-document-001",
+            document_version="fixture-v1",
+            source_id="synthetic-local",
         )
 
     def test_finalized_failure_can_precede_document_identification(self):
-        failure = replace(self.record, status=ExecutionStatus.FAILED_TERMINAL,
-                          document_id=None, document_version=None, source_id=None, error_code="INVALID_DOCUMENT")
+        failure = replace(
+            self.record,
+            status=ExecutionStatus.FAILED_TERMINAL,
+            document_id=None,
+            document_version=None,
+            source_id=None,
+            error_code="INVALID_DOCUMENT",
+        )
         self.assertEqual(failure.error_code, "INVALID_DOCUMENT")
         self.assertEqual(failure.attempt, 1)
 
     def test_rejects_inconsistent_execution(self):
         cases = [
-            {"attempt": 0}, {"attempt": True}, {"attempt": 1.5},
+            {"attempt": 0},
+            {"attempt": True},
+            {"attempt": 1.5},
             {"finished_at": self.record.started_at - timedelta(seconds=1)},
-            {"started_at": datetime(2026, 9, 28)}, {"status": "succeeded"},
-            {"document_id": None}, {"document_version": None}, {"source_id": None},
-            {"error_code": "FAILURE"}, {"status": ExecutionStatus.FAILED_TERMINAL},
-            {"component_version": ""}, {"configuration_version": None}, {"schema_version": "2"},
+            {"started_at": datetime(2026, 9, 28)},
+            {"status": "succeeded"},
+            {"document_id": None},
+            {"document_version": None},
+            {"source_id": None},
+            {"error_code": "FAILURE"},
+            {"status": ExecutionStatus.FAILED_TERMINAL},
+            {"component_version": ""},
+            {"configuration_version": None},
+            {"schema_version": "2"},
         ]
         for changes in cases:
             with self.subTest(changes=changes):
@@ -130,8 +174,14 @@ class ExecutionRecordTests(unittest.TestCase):
 
     def test_optional_counts_preserve_unknown_and_zero(self):
         self.assertIsNone(self.record.processed_count)
-        measured = replace(self.record, component="aries.local", processed_count=1,
-                           created_count=0, duplicate_count=1, error_count=0)
+        measured = replace(
+            self.record,
+            component="aries.local",
+            processed_count=1,
+            created_count=0,
+            duplicate_count=1,
+            error_count=0,
+        )
         self.assertEqual(measured.created_count, 0)
         for field in ("processed_count", "created_count", "duplicate_count", "error_count"):
             for invalid in (-1, True, 1.5):
@@ -141,8 +191,12 @@ class ExecutionRecordTests(unittest.TestCase):
             replace(self.record, error_count=1)
 
     def test_transient_failure_is_distinct_and_explicit(self):
-        failed = replace(self.record, status=ExecutionStatus.FAILED_RETRYABLE,
-                         error_code="STORAGE_BUSY", error_count=1)
+        failed = replace(
+            self.record,
+            status=ExecutionStatus.FAILED_RETRYABLE,
+            error_code="STORAGE_BUSY",
+            error_count=1,
+        )
         self.assertEqual(failed.status.value, "failed_retryable")
 
 

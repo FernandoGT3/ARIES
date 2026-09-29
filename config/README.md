@@ -1,14 +1,10 @@
 # Configuração local
 
-A CLI recebe caminho do JSON e, opcionalmente, `--database CAMINHO_SQLITE`.
-Sem essa opção apenas valida; com ela persiste em SQLite LOCAL/DEV. O diretório
-pai precisa existir. Não há caminho padrão nem carregamento de `.env`/variáveis
-de aplicação. Exemplos e códigos de falha em [development.md](../docs/development.md).
+JSON local: caminho e --database opcional. PubMed: comando `ingest pubmed`, query e
+banco obrigatórios, limites/timeout/retries via opções e NCBI_EMAIL/NCBI_TOOL/NCBI_API_KEY
+via ambiente. `.env` não é carregado; [.env.example](../.env.example) só contém nomes.
+Sem banco padrão, pai deve existir. Credenciais não entram em fixtures, logs ou Git.
 
-Limite de leitura: 1 MiB; versões local-validation-v1 / local-storage-v1 no registro.
-O adapter aceita timeout SQLite (padrão 5 s), sem retries; testes usam 0 para lock.
-Isso não define SLO ou política de fonte. PostgreSQL TARGET não está configurado.
-
-Configuração de consultas, fontes, modelos e providers virá com seus consumidores.
-Versionar parâmetros não sensíveis e atualizar `.env.example` apenas junto do
-código que consuma cada nome. Não habilitar tecnologias-alvo por padrão.
+Parâmetros, limites e códigos estão centralizados em [development.md](../docs/development.md).
+Condições oficiais em [fontes](../docs/04-data-sources.md#verificação-oficial-de-acesso-pubmed--s9).
+Configuração científica final continua aberta. Nenhuma tecnologia-alvo é ativada.

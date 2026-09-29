@@ -13,10 +13,10 @@ Consolidação documental: **2026-09-28**. Fonte acadêmica principal: PDF com d
 | Dimensão | Situação evidenciada |
 |---|---|
 | Arquitetura conceitual | Documentada no TCC: camadas, agentes especializados, persistência, RAG, avaliação e visualização. |
-| Componentes implementados | P1-01 COMPLETED: contratos v1, CLI local, DocumentRepository e SQLite LOCAL/DEV, com testes offline. Agentes A01–A11 ainda Planned. |
-| Artefatos existentes aqui | Documentação, pacote `src/aries/`, fixture sintética e suíte `unittest`; comandos em [development.md](docs/development.md). |
-| Componentes planejados | Coleta, pré-processamento, classificação, extração, normalização de entidades, sumarização, priorização, validação e apresentação. |
-| Decisões pendentes | Recorte/acesso do PubMed, modelos LLM/NLP/embeddings, confirmação de frameworks candidatos, dataset/alertas, deploy e operação. Decisões tecnológicas atuais abaixo. |
+| Componentes implementados | P1-01 COMPLETED; P2-01 implementado offline: cliente/collector PubMed, contratos v2 compatíveis, CLI e persistência SQLite. Smoke live PASSED; A02 parcial. |
+| Artefatos existentes aqui | Documentação, pacote `src/aries/`, fixtures sintéticas e suíte `pytest` (inclui unittest); comandos em [development.md](docs/development.md). |
+| Componentes planejados | Coletores adicionais, pré-processamento, classificação, extração, normalização de entidades, sumarização, priorização, validação e apresentação. |
+| Decisões pendentes | Query científica e demais fontes, modelos LLM/NLP/embeddings, confirmação de frameworks candidatos, dataset/alertas, deploy e operação. Decisões tecnológicas atuais abaixo. |
 
 Um prazo no cronograma não comprova conclusão. “Consolidado” neste pacote pode significar **decisão conceitual**, nunca implementação implícita. Consulte [fontes e convenções](docs/00-context-sources.md) e [auditoria](docs/context-audit.md).
 
@@ -52,8 +52,9 @@ ADR-004/005/006/008/015/016; [tabela canônica e definições](docs/technology-s
 
 Core e modelos próprios não dependem de framework. LangChain e LangGraph são
 complementares; FAISS não substitui PostgreSQL. SQLite não é banco definitivo.
-Nenhuma dependência externa foi instalada. PubMed será a primeira fatia de ingestão,
-seguida de categoria diferente; ARIES é multi-fonte, sem collector real nesta versão.
+Runtime sem terceiros; ferramentas de engenharia fixadas em requirements-dev.txt.
+PubMed é a primeira fatia implementada, seguida futuramente de categoria diferente.
+ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 ## Organização
 
@@ -66,7 +67,7 @@ seguida de categoria diferente; ARIES é multi-fonte, sem collector real nesta v
 | [src/README.md](src/README.md) | Fundação implementada e mapa dos módulos futuros. |
 | [tests/README.md](tests/README.md) | Suíte offline e estratégia de testes futuros. |
 | [scripts/README.md](scripts/README.md) | Lugar reservado para automações futuras. |
-| [config/README.md](config/README.md) | Política de configuração; contratos pendentes. |
+| [config/README.md](config/README.md) | Configuração local e PubMed; segredos via ambiente. |
 | [data/README.md](data/README.md) | Proveniência, dados locais e fixtures. |
 | [notebooks/README.md](notebooks/README.md) | Experimentos futuros e reprodutibilidade. |
 
@@ -74,19 +75,20 @@ seguida de categoria diferente; ARIES é multi-fonte, sem collector real nesta v
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. Próximo milestone: **P2-01 — Minimum ingestion / PubMed vertical slice**. Foundation está concluída; antes de coletar, definir consulta/recorte e verificar acesso/uso. Não instalar tecnologias-alvo apenas por estarem planejadas.
+3. P2-01 está **COMPLETED**. Próximo recomendado: **P3 — Multi-source ingestion validation** (escopo histórico P2-02). Query científica continua aberta; não instalar tecnologias-alvo apenas por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:
 
 ```sh
-python3.12 -m venv --without-pip .venv
-PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt
+.venv/bin/pytest
 PYTHONPATH=src .venv/bin/python -m aries tests/fixtures/raw_document.json
 PYTHONPATH=src .venv/bin/python -m aries tests/fixtures/raw_document.json --database data/aries.sqlite3
 ```
 
-O comando sem `--database` apenas valida o JSON. Com a opção, salva a fixture sintética em SQLite local; repetir reutiliza identidade/versão. Ambos emitem registro JSON de execução. Nenhum acessa fontes externas. Ambiente, saídas e falhas estão em [development.md](docs/development.md). Nenhuma variável de ambiente da aplicação é consumida; `.env.example` informa esse limite.
+O comando sem `--database` apenas valida o JSON. Com a opção, salva a fixture sintética em SQLite local; repetir reutiliza identidade/versão. Ambos emitem registro JSON de execução. Nenhum acessa fontes externas. Ambiente, saídas e falhas estão em [development.md](docs/development.md). A ingestão externa exige comando separado `python -m aries ingest pubmed`, query e banco explícitos e NCBI_EMAIL no ambiente; [comandos, limites e smoke](docs/development.md#ingestão-pubmed-manual). NCBI_TOOL/NCBI_API_KEY são opcionais; `.env` não é carregado automaticamente. A query de demonstração não é estratégia científica validada.
 
 Exemplo de instrução futura ao Codex:
 

@@ -10,7 +10,7 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-P1-01 — Foundation está implementado em `src/aries/`: RawDocument/ExecutionRecord, CLI de validação/persistência local, DocumentRepository e adapter SQLite com testes offline. Python 3.12 é CONFIRMED, SQLite LOCAL/DEV e PostgreSQL TARGET (S8/ADR-015/016). Comandos e limites estão em `docs/development.md`. Agentes A01–A11, ingestão real, persistência analítica e tecnologias-alvo continuam sem implementação. Inspecione o repositório a cada sessão. Nunca anuncie uma execução ou um resultado que não verificou.
+P1-01 — Foundation está implementado em `src/aries/`: RawDocument/ExecutionRecord, CLI de validação/persistência local, DocumentRepository e adapter SQLite com testes offline. Python 3.12 é CONFIRMED, SQLite LOCAL/DEV e PostgreSQL TARGET (S8/ADR-015/016). Comandos e limites estão em `docs/development.md`. P2-01 tem cliente/collector PubMed, aplicação de ingestão e contratos v2 compatíveis; testes offline passam, smoke live PASSED. A02 está parcial; demais agentes, persistência analítica e tecnologias-alvo continuam sem implementação. Inspecione o repositório a cada sessão. Nunca anuncie uma execução ou um resultado que não verificou.
 
 ## Context Precedence
 
@@ -43,7 +43,7 @@ Consulte `src/README.md` para locais propostos. Use `/tests` para testes futuros
 
 ## Coding Standards
 
-Fundação: Python 3.12.x, `venv` e `unittest`, sqlite3 como adapter LOCAL/DEV, sem dependências externas; comandos em `docs/development.md` e manifesto em `requirements.txt`. Formatter, linter, type checker, empacotamento e CI permanecem abertos. Registre novas escolhas e comandos exatos. Use nomes claros, interfaces explícitas, funções com responsabilidade limitada e tratamento tipado de estados quando a linguagem permitir. Evite acoplar domínio a SDK de fornecedor. Registre dependências e versões reproduzíveis no manifesto/lockfile pertinente. Não simule uma API de biblioteca cuja compatibilidade não foi conferida.
+Python 3.12.x, venv/pip, sqlite3 LOCAL/DEV e runtime sem terceiros. S9/ADR-017 adota Ruff, mypy, pytest (preserva unittest) e GitHub Actions; configurações em pyproject.toml, versões exatas em requirements-dev.txt e comandos em docs/development.md. Packaging continua aberto. Suíte padrão bloqueia rede; smoke PubMed somente por CLI explícita, com identificação NCBI no ambiente. Registre novas escolhas e comandos exatos. Use nomes claros, interfaces explícitas, funções com responsabilidade limitada e tratamento tipado de estados quando a linguagem permitir. Evite acoplar domínio a SDK de fornecedor. Registre dependências e versões reproduzíveis no manifesto/lockfile pertinente. Não simule uma API de biblioteca cuja compatibilidade não foi conferida.
 
 ## Data Engineering Rules
 
@@ -131,4 +131,4 @@ Não inventar implementação; resultados científicos; endpoints/autenticaçõe
 
 ## Open Decisions
 
-Consulte `docs/open-questions.md`: OQ-001 a OQ-020. Próximo milestone: P2-01 — ingestão mínima PubMed; definir consulta/recorte/acesso/uso e contrato do collector antes de HTTP real. Python, RawDocument, identidade documental, SQLite local e PostgreSQL alvo já estão decididos; não reabrir por inércia. O restante permanece aberto até ser necessário ou explicitamente decidido.
+Consulte `docs/open-questions.md`: OQ-001 a OQ-020. P2-01 está implementado offline, com verificação live bem-sucedida registrada em docs/development.md. Próximo recomendado: P3 — Multi-source ingestion validation (escopo histórico P2-02), não confundir com P3-01/preparação. Query científica permanece OQ-011 OPEN; acesso técnico PubMed verificado em S9, sem fechar governança geral de OQ-013. Python, RawDocument, identidade documental, SQLite local e PostgreSQL alvo já estão decididos; não reabrir por inércia. O restante permanece aberto até ser necessário ou explicitamente decidido.

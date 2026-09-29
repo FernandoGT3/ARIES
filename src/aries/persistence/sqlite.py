@@ -126,7 +126,8 @@ class SQLiteDocumentRepository:
         version = self._connection.execute("PRAGMA user_version").fetchone()[0]
         application = self._connection.execute("PRAGMA application_id").fetchone()[0]
         tables = {
-            row[0] for row in self._connection.execute(
+            row[0]
+            for row in self._connection.execute(
                 "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
             )
         }
@@ -221,8 +222,13 @@ class SQLiteDocumentRepository:
                     """INSERT INTO document_versions
                        (document_id, document_version, payload, content_sha256, stored_at)
                        VALUES (?, ?, ?, ?, ?)""",
-                    (saved.document_id, saved.document_version, _payload(saved),
-                     saved.content_sha256, datetime.now(timezone.utc).isoformat()),
+                    (
+                        saved.document_id,
+                        saved.document_version,
+                        _payload(saved),
+                        saved.content_sha256,
+                        datetime.now(timezone.utc).isoformat(),
+                    ),
                 )
             self._connection.execute(
                 """INSERT INTO document_collections VALUES (?, ?, ?)
