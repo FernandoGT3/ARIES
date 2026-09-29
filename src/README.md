@@ -2,12 +2,12 @@
 
 Implementado em `src/aries/`: `contracts.py` (RawDocument/ExecutionRecord v1), `repository.py` (DocumentRepository), `persistence/sqlite.py` (adapter SQLite LOCAL/DEV) e `__main__.py` (validação/persistência opcional de JSON). S9 acrescenta collection/ (port, HTTP, parser e collector PubMed), ingestion.py (aplicação) e pubmed_cli.py (composition root). Contratos v2 compatíveis; Python 3.12 CONFIRMED e runtime biblioteca padrão, conforme ADR-014–019. S10 acrescenta RSS 2.0, rss_cli.py, primitivas HTTP comuns e requests tipados por collector; aplicação/repository são compartilhados. Comandos em [development.md](../docs/development.md).
 
-A tabela indica módulos futuros, exceto collection/ e persistence/ implementados parcialmente. Os caminhos foram ajustados ao namespace `aries`, sem criar pastas vazias. Contratos específicos de agentes serão adicionados nos milestones próprios; Foundation está encerrada em OQ-020.
+S11/ADR-020 acrescenta preprocessing/ (PreparedDocument/Preprocessor/serviço/port), persistence/prepared_sqlite.py e prepare_cli.py. Raw e derivado têm arquivos SQLite distintos; sem dependência nova. A tabela indica módulos futuros, exceto collection/, preprocessing/ e persistence/ implementados parcialmente. Os caminhos foram ajustados ao namespace `aries`, sem criar pastas vazias. Contratos específicos de agentes serão adicionados nos milestones próprios; Foundation está encerrada em OQ-020.
 
 | Caminho proposto | Responsabilidade | Referências |
 |---|---|---|
 | `src/aries/collection/` | PubMed/A02 e RSS/A01/A03 parcial Implemented; outras integrações futuras | FR-001; catálogo de fontes |
-| `src/aries/preprocessing/` | A04 | FR-002; pipeline |
+| `src/aries/preprocessing/` | A04 determinístico Implemented; detecção/tradução futuras | FR-002; pipeline |
 | `src/aries/classification/` | A05 | FR-003; estratégia LLM; P4-01 |
 | `src/aries/extraction/` | A06 | FR-004; modelo conceitual |
 | `src/aries/normalization/` | A07 | FR-005; ontologia TBD |

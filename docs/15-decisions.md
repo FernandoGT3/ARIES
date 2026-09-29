@@ -487,3 +487,54 @@ verificada por feed; aliases e deduplicação cross-source não são implementad
 
 **References:** S10/V6; ADR-004/016/018; P2-02; FR-001/010; NFR-001–007/009/010;
 RR-002; AO-02/AO-03/AO-05. OQ-011/OQ-021 e Raw/Object Storage permanecem OPEN.
+
+## ADR-020 — Preparação determinística e versões derivadas locais
+
+**Status:** CONFIRMED no escopo técnico autorizado por S11; Implemented e verificado offline em P3-01.
+
+**Date:** 2026-09-29.
+
+**Context:** P3-01: preparação exige versão textual utilizável, limpeza, deduplicação,
+tratamento de idioma e transformação rastreável. A04 prevê persistir a versão
+preparada. RawDocument é evidência imutável; ADR-016/schema 1 e seus consumidores
+continuam compatíveis. Não existe contrato preparado anterior no código.
+
+**Decision:** PreparedDocument é o único contrato derivado. Preprocessor recebe um
+RawDocument, sem conhecer collectors/fontes, e aplica a política fixa versionada
+preprocessing-v1 / preparation-default-v1. Título e corpo ficam separados; nulo e
+vazio são distintos. Idioma é metadata declarada, sem detecção/tradução. Operações,
+warnings, runtime, instante, referência ao snapshot e fingerprints são preservados.
+
+PreparedDocumentRepository salva somente derivados em **outro arquivo SQLite
+LOCAL/DEV**, application_id ARIP/schema 1. O banco bruto ARIE/schema 1 permanece
+intacto, sem migração, tabela extra ou dependência de resultados analíticos. A CLI
+exige ambos os caminhos e pares explícitos documento/versão; no máximo 100 entradas.
+
+**Identity / replay (definidos antes da persistência):** prepared_id é SHA-256 da
+lista JSON canônica [source_document_id, source_document_version,
+transformation_version, configuration_version]. input_sha256 cobre o snapshot
+RawDocument completo, com collected_at ISO 8601. content_sha256 cobre o texto
+preparado UTF-8 (None continua None); output_sha256 cobre título, texto e idioma.
+JSON usa chaves ordenadas, ensure_ascii=True e separadores compactos. Fingerprints
+não fundem documentos. Mesmo prepared_id e evidência derivada retornam UNCHANGED,
+preservando created_at inicial; conteúdo/input diferente sob a mesma chave é
+PREPARATION_CONFLICT, sem overwrite. Mudança de snapshot ou transformação produz
+outra chave; versões antigas permanecem. A deduplicação documental de ADR-016 é
+reutilizada, não reimplementada; matching semântico/cross-source/eventos é excluído.
+
+**Consequences:** há dois arquivos a conservar juntos. Não existe FK entre bancos,
+nem transação distribuída. O serviço lê snapshot exato pelo port bruto e o derivado
+permite validar sua origem por ID/versão/hash; ausência ou divergência é erro explícito.
+Execuções usam ExecutionRecord v1 por documento, emitido em JSON, sem histórico
+operacional durável. Lote continua após falhas esperadas por item e retorna falha
+agregada; saves anteriores permanecem. Erros de banco são sanitizados; sem retry
+automático da preparação. Conteúdo ausente/vazio é sucesso com warning, nunca
+resultado negativo de classificação.
+
+**Alternatives:** migrar o schema bruto ou inserir derivados na tabela de snapshots
+criaria acoplamento desnecessário; persistência apenas em memória não atende A04.
+Um armazenamento local separado é reversível por adapter futuro. Essa decisão não
+seleciona object storage, retenção, schema PostgreSQL ou topologia de produção.
+
+**References:** S11; P3-01; FR-002/010; NFR-001–006/009/010; RR-002;
+AO-02/AO-03/AO-04/AO-05. PostgreSQL TARGET e demais status tecnológicos preservados.

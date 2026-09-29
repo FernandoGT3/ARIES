@@ -1,6 +1,6 @@
 # Pipeline de dados
 
-Base: S1, pp.7–11. Responsabilidades e fluxo geral são conceituais; os contratos, estados e regras operacionais abaixo são **Proposed**. S9 implementa PubMed e S10 valida RSS 2.0 no mesmo fluxo: coleta/parsing → RawDocument → validação → repository/SQLite. A CLI local de S8 permanece disponível; etapas analíticas abaixo continuam propostas. Ver [contratos v1](09-data-model.md#contratos-v1-da-fundação-local).
+Base: S1, pp.7–11. Responsabilidades e fluxo geral são conceituais; os contratos, estados e regras operacionais abaixo são **Proposed**. S9 implementa PubMed e S10 valida RSS 2.0 no mesmo fluxo: coleta/parsing → RawDocument → validação → repository/SQLite. A CLI local de S8 permanece disponível; S11 implementa a preparação determinística descrita na seção final. Etapas analíticas abaixo continuam propostas. Ver [contratos v1](09-data-model.md#contratos-v1-da-fundação-local).
 
 ## Etapas e artefatos
 
@@ -98,3 +98,58 @@ mesmo hash/ID externo sem fusão, replay com novas observações e atualização
 apagar versões. Falha posterior conserva saves anteriores e marca a execução.
 Summary permanece original_text com escopo feed_summary; não é preparação, full
 text ou análise. Raw/Object Storage = OPEN; SQLite salva apenas o mapeamento canônico.
+
+## Preparação implementada — P3-01 / S11
+
+```text
+RawDocument snapshot (DocumentRepository, versão explícita)
+    → Preprocessor.prepare
+    → PreparedDocument
+    → PreparedDocumentRepository (SQLite derivado separado)
+```
+
+PreparationService faz seleção/leitura/save e registros de execução. Preprocessor
+transforma somente dados, sem imports de collectors, banco, HTTP ou branch por fonte.
+PubMed e RSS usam a mesma implementação. Contratos, chaves e fingerprints estão no
+[modelo preparado](09-data-model.md#prepareddocument--p3-01); decisão ADR-020.
+
+Política fixa **preprocessing-v1 / preparation-default-v1**:
+
+1. Ausência permanece None, inclusive título. Não substituir abstract/summary por título.
+2. Somente quando há markup literal: converter subset HTML simples e balanceado
+   (b/strong/i/em/a/span, p/div/li/ul/ol/blockquote/h1–h6 e br). Blocos/quebras
+   viram newlines; texto e entidades HTML ficam no resultado; atributos de
+   formatação/links não entram no texto. Não visitar URLs nem executar conteúdo.
+3. Tags desconhecidas, tabelas, sub/sup/math, scripts, comentários, declarações ou
+   markup malformado conservam **todo o campo literal** com warning. Isso evita
+   achatar `10<sup>3</sup>` para `103` ou perder semântica não suportada. O resultado
+   é texto, não HTML sanitizado para renderização; futura UI deve tratá-lo como texto.
+4. Aplicar Unicode NFC, CRLF/CR → LF, whitespace restante (exceto LF) → espaço, remover espaços
+   nas bordas de linhas/campo e limitar sequências de newlines a duas. NFC preserva
+   distinções de compatibilidade como µ/μ e expoentes; NFKC não é aplicado.
+5. Preservar case, acentos, pontuação, negação, números, datas, unidades e tokens.
+   **Cleaning != semantic simplification.** Sem stopword removal, stemming,
+   lematização, tradução, correção científica ou normalização de entidades.
+6. Idioma: retirar whitespace externo e normalizar casing somente no padrão simples
+   idioma de 2–3 letras com região opcional (2 letras/3 dígitos). `PT-br` → `pt-BR`;
+   `eng` e `por` permanecem assim, sem equivalência ISO inventada. Valores fora do
+   subset permanecem literais com language:unmapped; ausência vira None/unknown.
+   Não é validação completa do registro BCP 47 nem detecção de idioma.
+
+O algoritmo usa a biblioteca padrão, conforme
+[HTMLParser](https://docs.python.org/3.12/library/html.parser.html) e
+[unicodedata](https://docs.python.org/3.12/library/unicodedata.html), consultados em
+2026-09-29. Versões Python/UCD são registradas. HTMLParser não valida balanceamento;
+o subset local exige balanceamento e preserva o campo quando não pode convertê-lo.
+
+| Escopo de deduplicação | Estado |
+|---|---|
+| Replay de coleta e identidade documental determinística | IMPLEMENTED em ADR-016, reutilizado sem segunda estratégia. |
+| Replay de preparação da mesma versão/transformação/configuração | IMPLEMENTED em ADR-020; UNCHANGED, sem novo derivado artificial. |
+| Event deduplication | NOT IMPLEMENTED / OUT OF SCOPE de P3-01. |
+| Semantic / near-duplicate / cross-source deduplication | NOT IMPLEMENTED / OUT OF SCOPE; OPEN/FUTURE. |
+
+Fingerprint igual não elimina documento nem representa confirmação independente.
+Data de publicação/coleta fica no snapshot; nenhuma data de evento é inferida.
+Idioma do piloto permanece OQ-011 OPEN. **Language detection = PLANNED / FUTURE;
+Translation = PLANNED / FUTURE**, sempre como transformação derivada rastreável.

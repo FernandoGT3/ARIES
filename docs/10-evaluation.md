@@ -83,3 +83,18 @@ A suíte ampliada cobre persistência local, identidade, fingerprint, versões,
 coletas, falhas e limites multi-fonte sem rede. São testes de engenharia em dados
 sintéticos; não constituem avaliação empírica da vigilância. Registro de comandos
 atuais e resultado completo em [development.md](development.md).
+
+
+## Verificação de preparação — S11 / P3-01
+
+Testes de engenharia offline, sem corpus científico: normalização conservadora,
+markup real de RSS sintético, preservação de negação/números/unidades/genes/espécies,
+textos multilíngues, metadados de idioma e ausência de conteúdo. Determinismo de
+fingerprints, lineage exato, replay, novas versões, corrupção/lock e falhas parciais
+são verificados, incluindo collectors reais PubMed/RSS no mesmo Preprocessor.
+
+[Suíte](../tests/README.md) e [resultados/comandos](development.md#validação-local--s11--p3-01)
+registram 293 testes e 82 subtestes. Os casos não medem recall de eventos, qualidade
+de classificação, tradução ou confirmação epidemiológica. Markup não suportado
+permanece literal com warning; cobertura de novos formatos e corpus real exige
+avaliação própria. P3-01 não fecha OQ-007/008/010/011/014 nem define thresholds.

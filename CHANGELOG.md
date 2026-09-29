@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-09-29 — P3-01: preparação concluído no escopo técnico (S11)
+
+- CI remoto final P2-02 VERIFIED: e75126a, Quality/run 36610733386, todos os checks passaram; evidência em development.md, sem novo push.
+- PreparedDocument e Preprocessor comum a PubMed/RSS: Unicode/whitespace, subset HTML conservador, idioma declarado, operações/warnings e fingerprints; raw imutável.
+- ADR-020: snapshots preparados em SQLite local separado, port próprio, chave por documento/versão/transformação/configuração; replay e histórico sem merge por hash.
+- PreparationService e CLI prepare com seleção explícita de até 100 snapshots, ExecutionRecord, erros sanitizados e falha parcial; CLIs de ingestão preservadas.
+- 59 novos testes, total 293 + 82 subtestes offline, baseline P1/P2 preservado; nenhuma dependência nova, coleta live ou tecnologia-alvo instalada.
+- Documentação/roadmap/rastreabilidade sincronizados. P4-01: classificação é o próximo milestone; detecção/tradução, semântica/eventos e decisões científicas continuam futuras.
+- CI remoto P3-01 PENDING: alteração local sem push; êxito de P2-02 não é atribuído a P3-01.
+
 ## 2026-09-29 — P2-02 Multi-source ingestion validation concluído (S10)
 
 - ID canônico P2-02 normalizado; P3-01: preparação e demais IDs preservados.

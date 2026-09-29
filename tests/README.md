@@ -2,7 +2,7 @@
 
 Execute `.venv/bin/pytest` na raiz após instalar requirements-dev.txt. Configuração
 em pyproject.toml; [comandos completos](../docs/development.md). Os 44 testes unittest
-de P1 continuam presentes. S10 preserva os 127 testes P2-01; a suíte expandida tem 234 testes, mais 82 subtestes.
+de P1 continuam presentes. S10 preserva os 127 testes P2-01; a suíte P2-02 tinha 234 testes, mais 82 subtestes. S11 preserva integralmente esse baseline e acrescenta 59 testes de P3-01: 293 testes, mais 82 subtestes.
 
 | Arquivos | Cobertura |
 |---|---|
@@ -11,6 +11,9 @@ de P1 continuam presentes. S10 preserva os 127 testes P2-01; a suíte expandida 
 | test_pubmed_http.py | Transporte falso/urllib isolado, timeout/TLS/HTTP, retries limitados, Retry-After, rate limit, configuração, tamanho e redirects bloqueados. |
 | test_rss.py / test_rss_http.py | RSS 2.0, Unicode, opcionais, GUID/URL, datas, XML limitado/inseguro, timeout/retry/HTTP/redirects, CLI, snapshots e falha parcial. |
 | test_multisource.py | Dois collectors reais → mesma aplicação → mesma instância repository/SQLite. Mesmo ID/hash entre fontes não funde documentos; replay e histórico/integridade. |
+| test_preprocessing.py | PreparedDocument, Unicode/whitespace/markup, símbolos/negação/datas, idiomas/ausências, determinismo, linhagem e conteúdo malicioso inerte. |
+| test_prepared_repository.py | Derivados em SQLite separado, replay/versões, ausência de fusão por hash, conflitos/corrupção/lock e raw compatível. |
+| test_preparation_service.py | Collectors PubMed/RSS reais → mesmo Preprocessor → derivado; raw intacto, lineage, novos snapshots/transformação, CLI limitada e falhas parciais. |
 | conftest.py | Fixture autouse bloqueia sockets/DNS para impedir rede acidental, incluindo chamadas feitas por testes unittest executados pelo pytest. |
 
 Fixtures são pequenas e inteiramente sintéticas; IDs numéricos PubMed não representam

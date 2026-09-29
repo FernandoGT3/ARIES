@@ -1,6 +1,6 @@
 # Modelo de dados conceitual inicial
 
-**Status: modelo amplo Proposed; contratos locais v1 Implemented conforme seção final (S7/ADR-014).** S1 descreve documentos, metadados, entidades, eventos, vetores e histórico, mas não fornece schema. Entidades e atributos desta seção são proposta desta consolidação a partir de S1/S2. Apenas o schema SQLite local 1 de documentos/versões/coletas está implementado em S8; não é schema aprovado de produção ou dos demais modelos conceituais.
+**Status: modelo amplo Proposed; RawDocument/ExecutionRecord v1/v2 e PreparedDocument Implemented nas seções técnicas abaixo (S7–S11).** S1 descreve documentos, metadados, entidades, eventos, vetores e histórico, mas não fornece schema. Entidades e atributos desta seção são proposta desta consolidação a partir de S1/S2. O schema SQLite bruto ARIE/1 de S8 e o derivado ARIP/1 de S11 estão implementados em arquivos separados; não são schemas aprovados de produção ou dos demais modelos conceituais.
 
 ## Entidades
 
@@ -267,3 +267,71 @@ pelo tipo de requisição. CollectionRequest preserva query/max_records/batch_si
 PubMed; FeedRequest contém max_records. Source/URL ficam em RSSSource. O consumidor
 não lê query, feed URL ou HTTP e não tem ramificação por fonte. Falha interrompe a
 execução e conserva saves anteriores; malformed XML falha antes de entregar itens.
+
+## PreparedDocument — P3-01
+
+**Implemented** em [preprocessing/contracts.py](../src/aries/preprocessing/contracts.py),
+[Preprocessor](../src/aries/preprocessing/pipeline.py) e
+[PreparedDocumentRepository](../src/aries/preprocessing/repository.py); ADR-020/S11.
+É a versão preparada de DocumentVersion, sem criar outro contrato NormalizedDocument.
+RawDocument v1/v2 permanece imutável e compatível. Classificação, entidades, scores,
+embeddings e resultados de modelos não fazem parte desse contrato.
+
+| Campo / propriedade | Contrato implementado |
+|---|---|
+| source_document_id / source_document_version | Referência obrigatória ao snapshot bruto exato; nunca latest ou external_id. |
+| prepared_text / normalized_title | Textos separados, sem concatenação/fallback de título para corpo. None = ausente; string vazia = conteúdo vazio após preparação. |
+| language / language_original | Idioma declarado com casing seguro de código simples / valor literal da fonte. None quando ausente; códigos desconhecidos conservados com warning. Sem detecção, tradução ou confiança. |
+| transformation_version / configuration_version | preprocessing-v1 / preparation-default-v1 na implementação atual; política fixa, sem flags ou aliases latest. |
+| created_at | Instante de criação com timezone, não data da publicação/coleta/evento. Replay conserva o primeiro instante persistido. |
+| operations / warnings | Tuplas imutáveis: etapas executadas por campo e avisos de conteúdo ausente/vazio, markup preservado e idioma desconhecido/não mapeado. Operação registrada pode não alterar um texto já normalizado. |
+| runtime_version / unicode_version | Implementação e versão exata do Python; versão UCD usada. Registradas para reprodução, sem modelo/prompt. |
+| schema_version | "1"; validação rejeita campos desconhecidos, tipos inválidos, fingerprints inconsistentes e instantes sem timezone. |
+| prepared_id | SHA-256 da lista JSON [source_document_id, source_document_version, transformation_version, configuration_version]. Identidade do derivado, não do documento/evento. |
+| input_sha256 | SHA-256 do RawDocument completo via asdict, com collected_at.isoformat(). Inclui metadata e identidade; não apenas texto. |
+| content_sha256 | SHA-256 UTF-8 do prepared_text exato; None para texto ausente, hash próprio para vazio. |
+| output_sha256 | SHA-256 do objeto {normalized_title, prepared_text, language}. Exclui relógio e identidade; é fingerprint, não chave de merge. |
+
+JSON usado nos fingerprints tem chaves ordenadas, ensure_ascii=True e separadores
+compactos. to_mapping/from_mapping permitem roundtrip e verificação; matches_source
+confere referência e hash do snapshot. URL, ID externo, datas e metadata completas
+continuam no bruto, sem cópia indiscriminada no derivado. Não há mapa de offsets:
+qualquer extração futura deverá indicar se seus trechos pertencem ao preparado ou
+original; posições não podem ser transferidas automaticamente entre versões.
+
+### Persistência preparada local
+
+[prepared_sqlite.py](../src/aries/persistence/prepared_sqlite.py) implementa save/get
+em **arquivo separado**, application_id ARIP/schema 1, tabela prepared_documents.
+Colunas: prepared_id, referência ao snapshot, versões de transformação/configuração,
+payload JSON completo e output_sha256; chave composta única equivalente à identidade
+derivada. O banco ARIE/schema 1 e as três tabelas brutas permanecem intactos.
+
+save retorna PreparedSaveResult(document canônico, CREATED/UNCHANGED). Mesma chave
+com evidência idêntica, exceto created_at, reutiliza o registro inicial. Divergência
+(inclusive input_sha256, operações ou runtime) gera PREPARATION_CONFLICT; atualizar
+transformação/configuração explicitamente quando o comportamento mudar. Chaves
+novas conservam versões anteriores, mesmo se fingerprints de conteúdo coincidirem.
+Mesmo conteúdo em identidades/fontes diferentes nunca provoca fusão.
+
+BEGIN IMMEDIATE, timeout 5 s e rollback por operação; sem retries automáticos.
+Leitura revalida contrato, identidade e fingerprints. Erros de banco/lock/corrupção
+reutilizam os códigos existentes; formatos ARIE/ARIP não são intercambiáveis.
+Não há FK entre arquivos: conservar os dois bancos juntos. O serviço resolve o
+snapshot antes de preparar; auditoria deve conferir matches_source após leitura.
+Perder o banco bruto perde a evidência, mesmo com o derivado intacto. Não há migração
+PostgreSQL, object storage, retenção ou transação distribuída implementados.
+
+### Execução da preparação
+
+PreparationService reutiliza ExecutionRecord v1 por documento, stage=prepare_document,
+component=aries.preprocessing e versões da transformação/configuração. processed_count
+conta snapshots recuperados; created_count conta derivados novos; duplicate_count
+conta UNCHANGED; error_count é 0/1. Falha antes de recuperar origem não inventa
+source_id: recibo mantém requested_document_id/version fora do ExecutionRecord.
+
+Texto ausente/vazio produz sucesso com warning, sem classificação implícita.
+Falhas de contrato, snapshot ausente ou persistência são explícitas. Lote de 1–100
+seleções continua após erro esperado por item; sucesso anterior permanece e a CLI
+retorna exit 1 se houver falha. Cada tentativa tem UUID/tempos próprios; o derivado
+canônico conserva created_at original. Execuções são emitidas, não armazenadas.

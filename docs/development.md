@@ -1,10 +1,11 @@
-# Desenvolvimento local — Foundation, PubMed e RSS
+# Desenvolvimento local — Foundation, ingestão e preparação
 
 <a id="desenvolvimento-local--foundation-e-p2-01"></a>
 
 P1-01 COMPLETED. P2-01 **COMPLETED**: baseline de
 engenharia e ingestão técnica PubMed verificados offline e com smoke real. Evidência live abaixo.
 P2-02 **COMPLETED** em S10: RSS, integração offline comum e smoke ECDC/replay PASSED.
+P3-01: preparação **COMPLETED** no escopo determinístico de S11; seção operacional abaixo.
 Não implica validação científica AMR/One Health nem conclusão do pipeline.
 
 ## Ambiente e reprodução
@@ -149,8 +150,7 @@ workflow **Quality**, SHA `c9a0334c3293740c45650c18b2fe8ca403d4a910`,
 status completed / conclusion success; criado 2026-09-29T13:06:10Z e finalizado
 2026-09-29T13:06:32Z. Job quality e todos os checks concluíram com sucesso.
 Consulta read-only via gh; nenhum push feito para esta verificação.
-Essa evidência não verifica alterações locais posteriores de P2-02, cujo CI remoto
-permanece PENDING até uma execução do respectivo commit.
+Essa evidência histórica não verifica P2-02. A [verificação remota final de P2-02](#verificação-remota-final--p2-02--s11) abaixo confirma e75126a posteriormente em S11.
 
 <a id="validação-registrada"></a>
 
@@ -202,13 +202,14 @@ novo smoke: os resultados podem mudar com atualizações da fonte.
 
 ## Limites e próximo milestone
 
-Não há pré-processamento linguístico, classificação, LLM, embeddings, FAISS, RAG,
+Preparação determinística local está implementada em S11. Não há detecção/tradução,
+classificação, LLM, embeddings, FAISS, RAG,
 revisão, alertas, PostgreSQL ou deployment. XML integral, execução durável, restart
 por cursor, busca exaustiva e fontes além de PubMed/RSS não estão implementados. Modelos e
 frameworks-alvo mantêm seus status. Query científica permanece OQ-011 OPEN.
 
-Próximo recomendado: **P3-01: preparação** — produzir versão textual utilizável;
-limpeza, deduplicação, tratamento de idioma e transformação rastreável. Ainda Planned.
+Próximo recomendado: **P4-01: classificação**, com guia de rótulos, corpus e
+decisões de modelo próprias. P3-01: preparação foi concluído tecnicamente em S11.
 
 ## RSS manual — P2-02
 
@@ -305,6 +306,113 @@ banco ou corpus real entre eles; artefatos live estão ignorados. Âncoras anter
 dos títulos alterados foram preservadas por IDs HTML explícitos. O compilado
 histórico recebeu apenas uma nota de encaminhamento às OQs atuais.
 
-P2-02 **COMPLETED** no escopo técnico. CI remoto do baseline VERIFIED; alterações
-locais de P2-02 ainda PENDING remoto, sem push. Próximo milestone: P3-01: preparação,
-conforme o roadmap. Nenhuma etapa posterior implementada.
+P2-02 **COMPLETED** no escopo técnico. No fechamento S10, CI remoto do baseline
+estava VERIFIED e alterações locais de P2-02 PENDING remoto, sem push. S11 verifica
+o commit final abaixo. P3-01: preparação era o próximo milestone, sem implementação
+em S10; sua execução posterior está registrada nas seções seguintes.
+
+## Verificação remota final — P2-02 / S11
+
+**P2-02 CI remote = VERIFIED**, consulta read-only via gh em 2026-09-29.
+Commit final de P2-02: `e75126a2035483dd78cb6b65a11eef837b9f527b`
+(`docs: record final P2-02 validation`), correspondente ao HEAD e origin/main
+inspecionados antes de P3-01. Workflow **Quality**,
+[run 36610733386](https://github.com/FernandoGT3/ARIES/actions/runs/36610733386),
+status **completed**, conclusion **success**. Criado 2026-09-29T18:15:13Z,
+finalizado 2026-09-29T18:15:35Z. Job quality: 18:15:16Z–18:15:34Z.
+Instalação, Ruff check/format, mypy, pytest, compileall, links e diff check
+concluíram com sucesso. Esta evidência encerra o PENDING histórico de S10;
+não verifica alterações locais posteriores de P3-01. Nenhum push foi executado.
+
+## Preparação offline — P3-01
+
+P3-01: preparação opera sobre snapshots já persistidos, sem HTTP. Política fixa
+preprocessing-v1 / preparation-default-v1, sem dependência ou segredo novo.
+[Regras e limites](06-data-pipeline.md#preparação-implementada--p3-01--s11) e
+[contrato/persistência](09-data-model.md#prepareddocument--p3-01) são canônicos.
+
+Exemplo reproduzível inteiramente sintético na raiz (o diretório data já existe):
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries tests/fixtures/raw_document.json --database data/preparation-demo-raw.sqlite3
+PYTHONPATH=src .venv/bin/python -m aries prepare \
+  --database data/preparation-demo-raw.sqlite3 \
+  --prepared-database data/preparation-demo-derived.sqlite3 \
+  --document synthetic-document-001 fixture-v1
+# Repetir a preparação conserva prepared_id/created_at e retorna unchanged.
+```
+
+--database precisa ser arquivo existente; --prepared-database é outro arquivo,
+com pai existente. Mesmos caminhos, symlinks ou hardlinks são recusados. ARIE/ARIP
+são formatos separados; nenhuma migração ou alteração dos snapshots brutos.
+Para documentos coletados, usar **IDs internos/versões retornados nos recibos**,
+não PMID/GUID. Repetir --document ID VERSION para lote de até 100; não existe
+seleção implícita por fonte, latest, varredura do corpus ou coleta automática.
+CLIs antigas, ingest pubmed e ingest rss permanecem disponíveis.
+
+Exit 0: lote completo em stdout. Exit 1: lote com falha em stderr, incluindo
+recibos dos itens bem-sucedidos; o processamento continua após erros esperados.
+Exit 2: configuração inválida/argparse. Registro por item contém ExecutionRecord,
+IDs/fingerprints/outcome/warnings, sem texto, título, URL ou caminho. RAW_DOCUMENT_NOT_FOUND,
+INVALID_PREPARED_DOCUMENT, PREPARATION_CONFLICT e códigos de armazenamento são
+explícitos; lock é failed_retryable, sem retry automático. Salvar JSON emitido em
+arquivo local ignorado para auditoria de tentativas; execuções não são duráveis no banco.
+
+Leitura e conferência de lineage sem rede (substituir PREPARED_ID pelo recibo):
+
+```python
+from aries.persistence.prepared_sqlite import SQLitePreparedDocumentRepository
+from aries.persistence.sqlite import SQLiteDocumentRepository
+
+with SQLiteDocumentRepository("data/preparation-demo-raw.sqlite3") as raw:
+    with SQLitePreparedDocumentRepository("data/preparation-demo-derived.sqlite3") as prepared:
+        result = prepared.get("PREPARED_ID")
+        if result is not None:
+            source = raw.get(result.source_document_id, result.source_document_version)
+            assert source is not None and result.matches_source(source)
+            # source preserva URL, external_id, datas, texto e metadata originais.
+```
+
+Conservar os dois bancos juntos: não há FK entre arquivos. fingerprints e IDs
+permitem detectar origem divergente, não recuperar um bruto perdido. Não há mapa
+de offsets entre textos. Markup fora do subset é conservado com warning para revisão;
+conteúdo ausente não significa resultado científico negativo. Runtimes diferentes
+sob a mesma chave podem gerar PREPARATION_CONFLICT: preservar o ambiente registrado
+ou versionar explicitamente o componente/configuração antes de reprocessar.
+
+## Validação local — S11 / P3-01
+
+Baseline anterior executado: **234 passed, 82 subtests passed**. Suíte ampliada:
+**293 passed, 82 subtests passed**, com sockets/DNS bloqueados, transportes sintéticos
+e SQLite temporário. Sem novos smokes PubMed/RSS, modelos, credenciais ou dados reais.
+Testes em test_preprocessing.py, test_prepared_repository.py e test_preparation_service.py.
+
+Integração: os dois collectors reais → mesmo ingest/repository bruto → **mesmo
+Preprocessor** → repository preparado. Seis documentos brutos; após atualização
+RSS, sete snapshots/sete observações. Oito derivados incluindo atualização e versão
+de componente simulada **somente no teste**. Replay é UNCHANGED; originais e derivados
+anteriores permanecem recuperáveis. Ambos os bancos: integrity_check=ok e
+foreign_key_check sem violações (sem FK entre arquivos, conforme ADR-020).
+
+Checks finais executados em 2026-09-29:
+
+| Comando/verificação | Resultado |
+|---|---|
+| .venv/bin/ruff check | PASSED |
+| .venv/bin/ruff format --check | PASSED |
+| .venv/bin/mypy | PASSED, 22 módulos em src |
+| PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q | 293 passed, 82 subtests passed |
+| .venv/bin/python -m compileall -q src tests scripts | PASSED |
+| .venv/bin/python scripts/check_links.py | 242 links/âncoras locais, 0 problemas |
+| git diff --check | PASSED |
+| CLI real python -m aries em diretório temporário | Fixture → raw → prepare → replay: created/unchanged; mesmo prepared_id, raw byte a byte intacto e integridade de ambos os bancos OK. |
+| Comparação com HEAD e75126a | 31 arquivos de testes/fixtures/contratos/coletores/repository bruto/ingestão/manifests/CI/env-example byte a byte intactos. |
+
+Revisão dos arquivos alterados/novos e busca de padrões de credenciais não encontrou
+segredo, contato real, banco ou corpus real nos candidatos ao versionamento. Nenhuma
+dependência adicionada; formatos e serviços-alvo permanecem futuros.
+
+P3-01 COMPLETED no alcance técnico de S11; não representa avaliação científica.
+CI remoto de P2-02 VERIFIED acima; CI remoto de P3-01 **PENDING**, pois as mudanças
+são locais e não houve push. Próximo: **P4-01: classificação**, condicionado a guia
+de rótulos, corpus e decisões OQ-002/OQ-007/OQ-008; não implementado nesta sessão.

@@ -99,7 +99,21 @@ Planned. Nenhum segundo collector ou tecnologia de IA incluído.
 | FR-010; NFR-002/003/004 | RawDocument v2/schema 1 existentes; GUID/URL com source-id | [test_rss.py](../tests/test_rss.py) e integração: hash não une fontes, replay, metadata, snapshots e observações; AO-03/AO-05. |
 | NFR-005/006/009 | [RSS HTTP](../src/aries/collection/rss_http.py), [CLI](../src/aries/rss_cli.py), ExecutionRecord | [test_rss_http.py](../tests/test_rss_http.py): timeout/status/redirects/Retry-After/limites; falha parcial e recibos; AO-02/AO-05. |
 | NFR-007; OR-004 | [Condições ECDC](04-data-sources.md#verificação-oficial-rss-ecdc--s10--p2-02), OQ-013/OQ-021 | V6, smoke local sem publicar conteúdo; licença/retenção gerais OPEN; AO-03. |
-| RR-002; OR-007 | Roadmap canônico e [evidência de execução](development.md) | 234 testes + 82 subtestes offline, checks e RSS live PASSED; CI remoto confirmado somente para baseline c9a0334. Sem avaliação científica. |
+| RR-002; OR-007 | Roadmap canônico e [evidência de execução](development.md) | 234 testes + 82 subtestes offline, checks e RSS live PASSED; CI remoto final e75126a VERIFIED posteriormente em S11 (Quality/run 36610733386). Sem avaliação científica. |
 
-P2-02 COMPLETED; FR-001 continua parcial no catálogo completo. P3-01 e etapas
-analíticas não foram implementados; nenhuma tecnologia-alvo foi instalada.
+P2-02 COMPLETED; FR-001 continua parcial no catálogo completo. P3-01 ainda não havia sido implementado em S10; etapas
+analíticas continuam futuras; nenhuma tecnologia-alvo foi instalada.
+
+
+## Evidência S11 — P3-01
+
+| Requisitos | Implementação / decisão | Verificação e objetivo |
+|---|---|---|
+| FR-002; NFR-001/010 | [Preprocessor](../src/aries/preprocessing/pipeline.py), [PreparedDocument](../src/aries/preprocessing/contracts.py); ADR-020 | [test_preprocessing.py](../tests/test_preprocessing.py): Unicode, markup, negação, símbolos, datas, idioma, ausências; AO-03/AO-04. |
+| FR-010; NFR-002/003/004 | [Port preparado](../src/aries/preprocessing/repository.py), [SQLite derivado](../src/aries/persistence/prepared_sqlite.py) | [test_prepared_repository.py](../tests/test_prepared_repository.py): roundtrip, replay, histórico, hash/linhagem e conflitos; AO-02/AO-05. |
+| NFR-001/002/005/006/009 | [Serviço](../src/aries/preprocessing/service.py), [CLI](../src/aries/prepare_cli.py), ExecutionRecord v1 | [test_preparation_service.py](../tests/test_preparation_service.py): ambos collectors reais, mesmo processamento, raw intacto, lote parcial, seleção limitada, logs seguros, erros; AO-02/AO-03/AO-05. |
+| RR-002; NFR-004 | [Validação local](development.md#validação-local--s11--p3-01) e CI final P2-02 | 293 testes + 82 subtestes offline; P3-01 local, sem smoke novo ou avaliação científica; AO-02/AO-05. |
+
+FR-002 parcial no conjunto completo (detecção/tradução futuras). P3-01 COMPLETED
+somente no alcance autorizado de preparação determinística; P4-01 não iniciado.
+Event/semantic/cross-source deduplication NOT IMPLEMENTED / OUT OF SCOPE.

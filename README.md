@@ -13,9 +13,9 @@ Consolidação documental: **2026-09-28**. Fonte acadêmica principal: PDF com d
 | Dimensão | Situação evidenciada |
 |---|---|
 | Arquitetura conceitual | Documentada no TCC: camadas, agentes especializados, persistência, RAG, avaliação e visualização. |
-| Componentes implementados | P1-01, P2-01A, P2-01 e P2-02 COMPLETED: PubMed + RSS 2.0 → RawDocument → mesma aplicação/repository/SQLite. Smokes live PASSED; A01/A02/A03 parciais, sem análise. |
+| Componentes implementados | P1-01, P2-01A, P2-01, P2-02 e P3-01 COMPLETED no alcance técnico: PubMed + RSS → RawDocument → Preprocessor comum → PreparedDocument persistido. Smokes P2 PASSED; preparação verificada offline; sem análise científica. |
 | Artefatos existentes aqui | Documentação, pacote `src/aries/`, fixtures sintéticas e suíte `pytest` (inclui unittest); comandos em [development.md](docs/development.md). |
-| Componentes planejados | Coletores adicionais, pré-processamento, classificação, extração, normalização de entidades, sumarização, priorização, validação e apresentação. |
+| Componentes planejados | Coletores adicionais, detecção de idioma/tradução, classificação, extração, normalização de entidades, sumarização, priorização, validação e apresentação. |
 | Decisões pendentes | Query científica e demais fontes, modelos LLM/NLP/embeddings, confirmação de frameworks candidatos, dataset/alertas, deploy e operação. Decisões tecnológicas atuais abaixo. |
 
 Um prazo no cronograma não comprova conclusão. “Consolidado” neste pacote pode significar **decisão conceitual**, nunca implementação implícita. Consulte [fontes e convenções](docs/00-context-sources.md) e [auditoria](docs/context-audit.md).
@@ -76,7 +76,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P2-02 está **COMPLETED**. Próximo recomendado: **P3-01: preparação** (escopo histórico preservado). Query científica continua aberta; não instalar tecnologias-alvo apenas por estarem planejadas.
+3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a; P3-01 local PENDING remoto. Próximo: **P4-01: classificação**, com rótulos/corpus/decisões próprias. Query científica continua aberta; não instalar tecnologias-alvo por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:

@@ -27,14 +27,14 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 |---|---|---|---|
 | Core/domain | Python 3.12 | CONFIRMED | Sim: contratos próprios, CLI, port e adapter local. |
 | Ambiente/testes | venv/pip, pytest preservando unittest | LOCAL/DEV | Sim; dependências de engenharia fixadas, runtime somente biblioteca padrão. |
-| Qualidade/CI | Ruff, mypy, GitHub Actions | CONFIRMED por S9 | Checks locais passam, workflow configurado; CI remoto VERIFIED para c9a0334 (development.md). |
+| Qualidade/CI | Ruff, mypy, GitHub Actions | CONFIRMED por S9 | Checks locais passam, workflow configurado; CI remoto final P2-02 VERIFIED para e75126a; P3-01 local PENDING remoto (development.md). |
 | LLM integration | LangChain | TARGET-CANDIDATE | Não. |
 | Embeddings/RAG integration | LangChain quando útil | TARGET-CANDIDATE | Não. |
 | Multi-agent orchestration | LangGraph | TARGET-CANDIDATE | Não; execução atual in-process. |
 | AI observability | LangSmith | OPTIONAL / OPEN | Não. |
 | Alternative framework | CrewAI | ALTERNATIVE | Não. |
 | Prototype vector search | FAISS | TARGET-PROTOTYPE | Não. |
-| Local structured persistence | SQLite / sqlite3 | LOCAL/DEV | Sim: DocumentRepository, schema local 1. |
+| Local structured persistence | SQLite / sqlite3 | LOCAL/DEV | Sim: DocumentRepository (ARIE/1) e PreparedDocumentRepository (ARIP/1), arquivos locais separados. |
 | Target structured persistence | PostgreSQL | TARGET | Não. |
 | Modelo LLM/provider | A decidir; Llama 3/equivalente no histórico | OPEN | Não. |
 | Modelo NLP/NER | A decidir; BioBERT/SciBERT/spaCy/scispaCy no histórico | OPEN | Não. |
@@ -55,7 +55,7 @@ A confirmação prática de ambos continua aberta. CrewAI permanece alternativa.
 O core não usa tipos de nenhum desses frameworks.
 
 SQLite é um adapter local substituível pelo futuro adapter PostgreSQL através de
-DocumentRepository. PostgreSQL destina-se a documentos/metadados, resultados,
+DocumentRepository e PreparedDocumentRepository. PostgreSQL destina-se a documentos/metadados, resultados,
 entidades/eventos, alertas, execuções e histórico conforme os milestones. FAISS
 é um índice derivado de vetores para similaridade/recuperação; não substitui essas
 responsabilidades, identidade ou auditoria. EmbeddingProvider/VectorStore são
@@ -73,3 +73,6 @@ framework homologadas nesta fase. Ver [ADR-015](15-decisions.md#adr-015--dois-ho
 [arquitetura](../ARCHITECTURE.md), [ambiente](development.md) e [roadmap](14-roadmap.md).
 
 S9/ADR-017/018 acrescenta baseline de engenharia e cliente PubMed em urllib/ElementTree. Não altera status dos frameworks/modelos/bancos-alvo; runtime sem biblioteca HTTP externa.
+
+S11/ADR-020 acrescenta preparação determinística e persistência de derivados locais,
+com stdlib e sem dependência nova. Todos os status tecnológicos acima permanecem.

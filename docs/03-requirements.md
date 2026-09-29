@@ -9,7 +9,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 | ID | Descrição | Justificativa | Prioridade | Status | Origem |
 |---|---|---|---|---|---|
 | FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Parcialmente Implemented: PubMed em P2-01 e RSS 2.0 em P2-02; demais integrações Planned | S1 pp.4–7; S9/S10; AO-03 |
-| FR-002 | Limpar, deduplicar, padronizar e tratar tradução dos textos quando necessário. | Reduzir ruído e heterogeneidade preservando o original. | P0 | Established concept / Planned | S1 pp.7,10; AO-03/AO-04 |
+| FR-002 | Limpar, deduplicar, padronizar e tratar tradução dos textos quando necessário. | Reduzir ruído e heterogeneidade preservando o original. | P0 | Parcialmente Implemented em P3-01; limpeza conservadora, replay e metadata de idioma; tradução/detecção futuras | S1 pp.7,10; S11; AO-03/AO-04 |
 | FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Established concept / Planned | S1 pp.5,7; AO-04 |
 | FR-004 | Extrair entidades e eventos candidatos com evidência textual. | Representar patógeno, doença, lugar, data e evento sem inventar fatos. | P0 | Established concept / Planned | S1 pp.5,7; AO-04 |
 | FR-005 | Normalizar entidades preservando a menção original e ambiguidades. | Associar variantes sem apagar evidência. | P1 | Established concept / Planned | S1 p.7; AO-04 |
@@ -17,7 +17,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 | FR-007 | Propor prioridade usando fonte, localização, patógeno e impacto One Health. | Organizar candidatos à atenção de pesquisadores. | P1 | Established concept / Planned; fórmula Open | S1 p.5; AO-05 |
 | FR-008 | Validar/revisar resultados e permitir feedback humano. | Reduzir erros, sobretudo em alertas relevantes para saúde. | P0 | Established concept / Planned; política Open | S1 pp.7,10; S2; AO-05 |
 | FR-009 | Apresentar resultados e notificar itens elegíveis com histórico. | Disponibilizar informação útil aos públicos previstos. | P1 | Established concept / Planned; canais Open | S1 Figura 1, p.11; AO-05 |
-| FR-010 | Persistir documentos/metadados, resultados, evidências e histórico de processamento. | Permitir auditoria e reprocessamento. | P0 | Parcialmente Implemented: documentos locais; demais resultados Planned | S1 pp.8,11; S2; AO-02/AO-05 |
+| FR-010 | Persistir documentos/metadados, resultados, evidências e histórico de processamento. | Permitir auditoria e reprocessamento. | P0 | Parcialmente Implemented: documentos brutos e preparados locais; resultados analíticos/execuções duráveis Planned | S1 pp.8,11; S2; AO-02/AO-05 |
 | FR-011 | Permitir recuperação semântica de contexto para tarefas de análise. | Fundamentar resultados quando RAG trouxer benefício verificável. | P1 | Established concept / Planned; desenho Open | S1 pp.7–9; AO-04 |
 | FR-012 | Agendar tarefas e controlar reprocessamentos. | Coordenar coletas e dependências de execução. | P0 | Established concept / Planned | S1 pp.7–8; AO-02/AO-03 |
 | FR-013 | Representar atualizações, correções e vínculos entre relatos do mesmo evento. | Evitar duplicação e preservar evolução da evidência. | P2 | Proposed / Planned | Detalhamento desta consolidação; S4 parcial; AO-04/AO-05 |
@@ -105,7 +105,7 @@ OQ-013 encerra o acesso técnico PubMed; OR-004/OQ-021 mantêm governança de da
 FR-002–009/011/012 permanecem Planned. Não houve processamento analítico.
 
 
-## Alcance atual — S10 / P2-02
+## Alcance histórico — S10 / P2-02
 
 FR-001 parcialmente implementado para PubMed e RSS 2.0 configurável (ECDC no smoke);
 FR-010 reutiliza schema local. NFR-001/010: mesmo port/aplicação demonstrados por
@@ -116,3 +116,16 @@ registros por fonte. NFR-007/OR-004: condições ECDC conferidas, OQ-013 técnic
 OQ-021 governança OPEN. RR-002: engenharia/live não demonstram validade científica.
 FR-002–009/011/012 continuam Planned; P3-01 não implementado. Evidência completa na
 [matriz](traceability.md#evidência-s10--p2-02).
+
+
+## Alcance atual — S11 / P3-01
+
+FR-002 parcial: limpeza conservadora, versão preparada, idioma declarado e replay
+idempotente; tradução/detecção ficam FUTURE. FR-010 inclui persistência de derivados.
+NFR-001/010: fronteiras próprias independentes de fonte/banco/modelo; NFR-002/004:
+referência exata, fingerprints e versões de transformação/configuração/runtime;
+NFR-003: deduplicação documental existente e replay da preparação, sem merge por hash;
+NFR-005/006/009: estados/erros/contadores, lote parcial e recibos sem corpo ou segredos.
+RR-002: testes de engenharia não são validação científica. FR-003–009/011/012 continuam
+Planned; decisões OQ-011/OQ-021 e ontologia/modelos não são encerradas. Evidência na
+[matriz](traceability.md#evidência-s11--p3-01).

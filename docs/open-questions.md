@@ -298,6 +298,21 @@ questões futuras. Nenhum sucesso técnico de query pode fechar avaliação cien
 
 Boundary de coleta heterogênea validado por testes no mesmo SQLite e RSS live PASSED.
 OQ-013 CLOSED no alcance técnico; OQ-021 OPEN recebe a governança antes agregada.
-ID P2-02 é canônico e P3-01: preparação permanece futuro. Atom/ETag/Last-Modified,
+ID P2-02 é canônico; P3-01: preparação ainda era futuro em S10 e foi implementado no alcance descrito abaixo em S11. Atom/ETag/Last-Modified,
 matching cross-source e novas fontes não foram decididos como próximos entregáveis.
 Raw/Object Storage = OPEN; não houve escolha de bucket/backend ou retenção.
+
+
+## Resolução técnica S11 — P3-01
+
+ADR-020 encerra somente contrato PreparedDocument, política determinística versionada,
+replay e persistência derivada local, vinculada ao snapshot bruto. A04/FR-002 permanecem
+parciais no escopo conceitual completo. Não foi necessário escolher modelo, ontologia,
+framework ou recorte científico. Não se reabre OQ-003: SQLite LOCAL/DEV e PostgreSQL
+TARGET continuam decididos; arquivo derivado local não é schema/migração de produção.
+
+**OPEN / FUTURE:** idiomas/queries/recorte OQ-011, governança OQ-021, formatos de
+raw/object storage, tradução/detecção futura, corpus/rótulos OQ-007/008, ontologia
+OQ-010, NLP/LLM/embeddings, confirmação de LangChain/LangGraph, backend vetorial de
+produção, scheduler/filas e deploy. Packaging e operação permanecem abertos.
+P4-01: classificação é o próximo milestone; não está implementado.

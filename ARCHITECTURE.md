@@ -2,7 +2,7 @@
 
 ## Architecture Overview
 
-**Estado: Foundation e ingestão PubMed/RSS implementadas; pipeline analítico Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. Agentes analíticos, LLM, RAG, PostgreSQL e frameworks-alvo não estão implementados. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
+**Estado: Foundation, ingestão PubMed/RSS e P3-01: preparação implementadas; análise científica Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. Agentes analíticos, LLM, RAG, PostgreSQL e frameworks-alvo não estão implementados. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. S11/ADR-020 acrescenta PreparedDocument/Preprocessor, serviço e persistência derivada, verificados offline. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
 
 O sistema é composto por agentes lógicos especializados, organizados em coleta, pré-processamento, inteligência/análise, persistência/comunicação, avaliação/feedback e alertas/visualização. Um componente de orquestração agenda coleta, dispara etapas e permite reprocessamentos. A arquitetura considera RAG como apoio à análise textual e à ligação entre respostas e evidências.
 
@@ -30,6 +30,12 @@ flowchart LR
     CLI --> P["DocumentRepository — contrato próprio"]
     P --> S["SQLite adapter — LOCAL/DEV"]
     C --> E["ExecutionRecord / logs locais"]
+    P --> SEL["prepare — snapshot explícito"]
+    SEL --> PRE["Preprocessor — determinístico"]
+    PRE --> PD["PreparedDocument"]
+    PD --> PR["PreparedDocumentRepository"]
+    PR --> PS["SQLite derivado separado — LOCAL/DEV"]
+    SEL --> E
 ```
 
 O comando sem `--database` preserva seu comportamento de validação. Só o adapter
@@ -71,7 +77,8 @@ muda comportamento implementado, pois as etapas analíticas ainda não existem.
 |---|---|---|
 | Core / Domain | RawDocument, ExecutionRecord; demais modelos em milestones próprios | Python 3.12 CONFIRMED; nenhum objeto interno de framework no domínio. |
 | Collection | `Collector[RequestT].collect(request) -> Iterator[RawDocument]`, implementado | PubMed e RSS usam requisições próprias; aplicação única conhece apenas metadata pública da execução (ADR-019). |
-| Persistence | DocumentRepository implementado | SQLite LOCAL/DEV; PostgreSQL TARGET, adapter futuro. |
+| Preparation | Preprocessor: RawDocument → PreparedDocument; PreparationService coordena leitura/save | Implemented, source-agnostic, in-process; sem NLP/LLM. |
+| Persistence | DocumentRepository e PreparedDocumentRepository implementados | Dois arquivos SQLite LOCAL/DEV, raw e derivado separados; PostgreSQL TARGET, adapter futuro. |
 | AI / LLM | Contratos da aplicação, ainda por tarefa | Adapter LangChain TARGET-CANDIDATE quando útil. |
 | Embeddings / Retrieval | EmbeddingProvider e VectorStore conceituais | FAISS TARGET-PROTOTYPE; nenhuma interface Python sem consumidor. |
 | Orchestration | Workflow da aplicação | In-process local; LangGraph TARGET-CANDIDATE; CrewAI ALTERNATIVE. |
@@ -137,7 +144,7 @@ flowchart TD
 
 ## Components
 
-Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **A01/A02/A03 estão parcialmente implementados**: RSS de notícias oficiais e PubMed; os agentes analíticos estão Planned. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
+Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **A01/A02/A03/A04 estão parcialmente implementados**: RSS/PubMed e preparação determinística; detecção/tradução e os agentes analíticos estão Planned. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
 
 | ID / componente | Responsabilidade | Entrada → saída | Relação principal |
 |---|---|---|---|
@@ -156,7 +163,7 @@ Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e con
 | Serviço transversal | Responsabilidade | Dependências e falhas esperadas | Estado |
 |---|---|---|---|
 | Orquestrador | Agendamento, dependências e controle de tarefas | Configuração, estado; atraso, tarefa duplicada ou interrompida | Planned; LangGraph TARGET-CANDIDATE; scheduler OPEN |
-| Persistência | Identidade, versões, análises e auditoria | Acesso e contrato; escrita parcial, conflito e indisponibilidade | Documentos locais Implemented em SQLite; PostgreSQL TARGET; demais resultados Planned |
+| Persistência | Identidade, versões, análises e auditoria | Acesso e contrato; escrita parcial, conflito e indisponibilidade | Documentos brutos/preparados locais Implemented em SQLite; PostgreSQL TARGET; resultados analíticos Planned |
 | Recuperação/RAG | Encontrar contexto rastreável para análise | Corpus permitido, embeddings e metadados; ausência, evidência obsoleta ou irrelevante | Planned; FAISS TARGET-PROTOTYPE |
 | Avaliação | Comparar resultados com referência humana e baselines | Corpus/rotulagem/método; vazamento, cobertura insuficiente | Planejada; protocolo detalhado proposto |
 
@@ -198,7 +205,10 @@ relacional. S8 resolve a direção em ADR-005/015: SQLite LOCAL/DEV e PostgreSQL
 - **Implementado:** DocumentRepository, adapter SQLite, snapshots de RawDocument,
   identidade externa única, hash do texto e observações de coleta. Regras em
   [modelo de dados](docs/09-data-model.md#persistência-local-da-foundation) e ADR-016.
-- **Idempotência local:** replay reutiliza identidade/versão; nova coleta conserva
+- **Derivados implementados (S11):** PreparedDocumentRepository e adapter em outro
+  arquivo SQLite ARIP/schema 1, vinculados ao bruto por ID/versão/input_sha256.
+  Sem FK entre arquivos; conservar ambos. [Contrato e limites](docs/09-data-model.md#prepareddocument--p3-01).
+- **Idempotência local:** preparação reutiliza derivado da mesma versão/política; coleta reutiliza identidade/versão; nova coleta conserva
   o instante; conteúdo/metadados alterados exigem nova versão explícita.
 - **Planejado:** PostgreSQL para persistência estruturada de documentos, análises,
   entidades/eventos, classificações, validações, alertas, execuções e histórico.
@@ -263,4 +273,15 @@ recusa de redirects e cálculo Retry-After; comportamento NCBI permanece especí
 [Teste multi-fonte](tests/test_multisource.py) demonstra mesmo ID externo/hash em
 fontes distintas, proveniência, replay e histórico sem fusão. Fonte não precisa ser
 conhecida pelo consumidor. Coletores não acessam SQL. Sem schema novo, outro banco,
-framework, LLM, pré-processamento, object storage ou scheduler. Próximo: P3-01.
+framework, LLM, pré-processamento, object storage ou scheduler em S10. P3-01 é implementado posteriormente em S11, abaixo.
+
+
+## Incremento local S11 — P3-01: preparação
+
+RawDocument → Preprocessor → PreparedDocument, com PreparationService e seleção
+explícita de snapshots. O mesmo componente processa PubMed/RSS sem ramificação por
+fonte. Texto original e metadata permanecem no banco bruto; derivados/versões em
+SQLite separado, conforme ADR-020. Limpeza conservadora e metadata de idioma
+estão implementadas; tradução/detecção e análise científica permanecem futuras.
+Regras canônicas no [pipeline](docs/06-data-pipeline.md#preparação-implementada--p3-01--s11).
+Não há mudança dos status tecnológicos-alvo, migração de raw ou framework adicional.

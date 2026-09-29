@@ -29,7 +29,7 @@ O histórico recuperado contém uma versão com revisão em março–abril. Pres
 | Phase 2 — P2-01: Minimum ingestion / PubMed vertical slice | Primeiro collector real | Baseline P2-01A, PubMed, RawDocument, aplicação/repository e registros de execução | P1-01; acesso técnico OQ-013 verificado; query configurável (estratégia científica OQ-011 OPEN) | Checks e testes offline passam; smoke real separado confirma acesso antes de COMPLETED | COMPLETED (S9/ADR-018) |
 | Phase 2 — P2-01A: Engineering baseline | Qualidade reproduzível | Ruff, mypy, pytest e workflow GitHub Actions | P1-01; S9 | Checks locais passam; testes preservados; CI configurado sem PubMed/secrets | COMPLETED; CI remoto VERIFIED para c9a0334 (development.md) |
 | Phase 2 — P2-02: Multi-source ingestion validation | Validar segundo collector de outra categoria | RSS ou fonte oficial, contratos canônicos compartilhados | P2-01; fonte/uso específicos | Consumidor comum, integração PubMed/RSS no mesmo SQLite, identidade/replay/histórico e smoke RSS verificados | COMPLETED (S10/ADR-019) |
-| Phase 3 — P3-01: preparação | Produzir versão textual utilizável | Limpeza, deduplicação, tratamento de idioma e transformação rastreável | P2-01/P2-02; idiomas do piloto | Casos de texto ausente, atualização, duplicação, datas e negação preservados | Planned |
+| Phase 3 — P3-01: preparação | Produzir versão textual utilizável | Limpeza, deduplicação, tratamento de idioma e transformação rastreável | P2-01/P2-02; idiomas do piloto | Casos de texto ausente, atualização, duplicação, datas e negação preservados | COMPLETED no escopo técnico S11/ADR-020; evidência abaixo |
 | Phase 4 — P4-01: classificação | Avaliar relevância AMR/One Health | Guia de rótulos, baseline, classificador candidato, evidência e abstenção | P3-01; OQ-002/OQ-007/OQ-008; pequeno corpus rotulado | Contrato validado e métricas com denominadores; metas definidas antes de teste final | Planned |
 | Phase 5 — P5-01: extração/normalização | Representar entidades e eventos | Menções ancoradas, eventos candidatos, ligação canônica quando possível | P4-01; OQ-010/OQ-020 | Testes de negação, local/data, ambiguidade e suporte; avaliação em amostra anotada | Planned |
 | Phase 6 — P6-01: persistência completa | Expandir persistência estruturada; adapter PostgreSQL TARGET quando justificado | Contratos de análises, validações, evidências, versões e retenção | P2-01/P5-01; decisões ADR-005/016; OQ-021 e contratos analíticos | Reprocessamento auditável; origem→resultado recuperável; estratégia de migração definida se aplicável | Planned |
@@ -50,10 +50,10 @@ Persistência local de documentos foi antecipada para P1-01 por S8; P2-01 a util
 Para uma solicitação sobre classificação, abrir P4-01, FR-003 e a especificação A05. Verificar P1/P2/P3 e corpus/rotulagem. Se não estiverem prontos, informar a dependência concreta e executar o incremento prévio autorizado que a resolva; não inventar módulos existentes ou dados rotulados.
 
 S9 conclui P2-01 e S10 conclui **P2-02 — Multi-source ingestion validation**,
-com saneamento documental, integração offline comum e smoke RSS PASSED. Próximo:
-**P3-01: preparação** — produzir versão textual utilizável; limpeza, deduplicação,
-tratamento de idioma e transformação rastreável. Permanece Planned, sem implementação
-nesta tarefa. Não renomear nem antecipar suas decisões.
+com saneamento documental, integração offline comum e smoke RSS PASSED. S11 conclui
+**P3-01: preparação**, preservando título/objetivo/entregáveis/dependências/critérios
+históricos da tabela. Próximo: **P4-01: classificação**; exige guia de rótulos,
+corpus e decisões próprias, não implementados em S11.
 
 A ordem atual é P1-01 → P2-01 → P2-02 → P3-01 → P4-01 → P5-01 → P6-01 →
 P7-01a/b/c → P8-01 → P9-01 → P10-01 → P11-01 → P12-01. IDs históricos não foram
@@ -109,5 +109,28 @@ hash sem fusão, replay e histórico. 234 testes offline + 82 subtestes, checks 
 e smoke ECDC/replay PASSED; [comandos e resultados](development.md).
 
 OQ-013 técnico CLOSED e OQ-021 governança OPEN. CI_REMOTE_EXECUTION=VERIFIED para o
-baseline c9a0334; P2-02 local ainda sem execução remota, PENDING. Não houve push.
-Raw/Object Storage OPEN; P3-01, análise e tecnologias-alvo não implementados.
+baseline c9a0334 no fechamento S10; então P2-02 local estava PENDING remoto.
+**Atualização S11: P2-02 CI remote = VERIFIED para e75126a**, conforme run e checks
+em development.md. Não houve push pelo agente. Raw/Object Storage OPEN; P3-01 foi
+implementado posteriormente em S11; análise e tecnologias-alvo permanecem futuras.
+
+
+## Evidência S11 — P3-01: preparação
+
+**COMPLETED no alcance técnico autorizado por S11.** Nome, objetivo, entregáveis,
+dependências e critérios históricos da tabela preservados. A dependência de idiomas
+do piloto não implica detector/tradutor: S11 autoriza metadata declarada conservada;
+recorte científico de idiomas permanece OQ-011 OPEN.
+
+| Critério histórico | Evidência implementada |
+|---|---|
+| Versão textual utilizável / limpeza | Preprocessor determinístico e PreparedDocument; Unicode/whitespace, subset de markup sem perda de símbolos/negação; originais preservados. |
+| Texto ausente | None/vazio distintos, título separado, warning explícito; sem conteúdo inventado. |
+| Atualização e duplicação | Replay UNCHANGED; nova versão bruta/transformação distinguível; histórico preservado; deduplicação de ADR-016 reutilizada. |
+| Datas e negação preservadas | Testes de datas literais/parciais no raw/texto, números/unidades/nomes e negação; nenhuma inferência de data do evento. |
+| Idioma e transformação rastreável | Metadata declarada, pipeline/config/runtime, operações/warnings/input/output hashes e referência ao snapshot. |
+| Multi-fonte e reprodução | Mesmos Preprocessor/serviço para collectors PubMed/RSS; SQLite separado e CLI limitada; 293 testes + 82 subtestes offline. |
+
+Decisão ADR-020; [validação e comandos](development.md#validação-local--s11--p3-01).
+Sem classificação, tradução, deduplicação semântica/cross-source/eventos ou IA.
+CI remoto P3-01 PENDING, mudanças locais; isso não altera o VERIFIED final de P2-02.

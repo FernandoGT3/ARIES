@@ -2,7 +2,7 @@
 
 ## Contrato comum proposto
 
-S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; A01/A03 têm aquisição RSS de notícias oficiais parcialmente **Implemented** em S10. Agentes analíticos permanecem **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação; não são APIs existentes.
+S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; A01/A03 têm aquisição RSS de notícias oficiais parcialmente **Implemented** em S10. A04 tem preparação determinística parcialmente **Implemented** em S11; detecção/tradução e agentes analíticos permanecem **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação; não são APIs existentes.
 
 Proposta de envelope lógico para qualquer resultado: `document_id`, `document_version`, `source_id`, `execution_id`, etapa, versão do componente/prompt/modelo/configuração, tempos de início/fim, status, referência ao payload, evidências e erro/abstenção quando aplicável. Nomes são conceituais; o subconjunto local de tentativa finalizada está formalizado em ExecutionRecord v1 (S7/ADR-014), conforme [modelo de dados](09-data-model.md#contratos-v1-da-fundação-local). O envelope analítico completo permanece proposto. Segredos e raciocínio interno oculto não pertencem ao envelope.
 
@@ -184,7 +184,7 @@ Detectar formato; extrair texto; remover ruído controladamente; avaliar duplica
 
 ### Dependencies
 
-A01–A03, persistência e configuração. spaCy/scispaCy são candidatos de S1; tradutor e detector de idioma TBD.
+A01–A03, RawDocument, DocumentRepository e PreparedDocumentRepository. Implementação determinística usa stdlib; spaCy/scispaCy permanecem candidatos, detector/tradutor futuros.
 
 ### Failure Modes
 
@@ -200,7 +200,7 @@ Idioma, tamanho antes/depois, taxa de itens inutilizáveis, duplicatas e versão
 
 ### Current Status
 
-Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+Parcialmente Implemented em P3-01/S11/ADR-020: Preprocessor e PreparationService em src/aries/preprocessing/, PreparedDocument, SQLite derivado separado e CLI prepare. Limpeza conservadora, metadata de idioma e replay testados com PubMed/RSS no mesmo componente. Detecção/tradução e deduplicação semântica/eventos não implementadas. [Política e limites](06-data-pipeline.md#preparação-implementada--p3-01--s11).
 
 ### Future Improvements
 
@@ -544,7 +544,7 @@ Filtros por setor/tema, relatórios e outros canais após definição dos usuár
 
 ## Decisões pendentes comuns
 
-Além dos contratos locais de documento e tentativa finalizada (ADR-014), contratos dos agentes, vocabulário, estados do pipeline, política de erros, limites de execução e versões de modelos são TBD. Ver [open-questions.md](open-questions.md). Os locais propostos para código estão em [src/README.md](../src/README.md); não há diretórios de agentes funcionais nesta versão.
+Além dos contratos locais de documento e tentativa finalizada (ADR-014), contratos dos agentes, vocabulário, estados do pipeline, política de erros, limites de execução e versões de modelos são TBD. Ver [open-questions.md](open-questions.md). Os locais propostos para código estão em [src/README.md](../src/README.md); collection/ e preprocessing/ têm implementação; demais caminhos dependem de seus milestones.
 
 ## Fronteiras implementadas e alvos (S8)
 
@@ -552,7 +552,7 @@ O port DocumentRepository e seu adapter SQLite LOCAL/DEV estão implementados.
 RawDocument permanece o modelo canônico multi-fonte. S9 implementa a interface
 Collector, PubMed/A02 e consumidor de ingestão; S10 acrescenta RSS/A01/A03 parcial,
 validando o mesmo consumidor com duas fontes. ADR-004/018 são estendidos por ADR-019.
-Demais agentes continuam Planned, sem coletores ou interfaces vazios.
+S11 implementa a fatia determinística de A04 (ADR-020). Demais agentes continuam Planned, sem interfaces vazias.
 
 LangGraph é TARGET-CANDIDATE para workflow/estado/reprocessamento/human-in-the-loop;
 LangChain é TARGET-CANDIDATE complementar para integrações LLM/RAG. CrewAI é
