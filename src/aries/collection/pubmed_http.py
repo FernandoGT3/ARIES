@@ -7,20 +7,28 @@ import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from email.message import Message
-from email.utils import parsedate_to_datetime
 from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request, build_opener
 
 from aries import __version__
 from aries.collection import CollectionError
+from aries.collection.http_common import (
+    TRANSIENT_STATUSES,
+    AttemptObserver,
+    retry_delay,
+)
+from aries.collection.http_common import (
+    HttpResponse as HttpResponse,
+)
+from aries.collection.http_common import (
+    NoRedirect as _NoRedirect,
+)
 from aries.contracts import ContractError
 
 BASE_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
-TRANSIENT_STATUSES = {408, 429, 500, 502, 503, 504}
 
 
 @dataclass(frozen=True)
@@ -60,22 +68,7 @@ class PubMedConfig:
             raise ContractError("max_attempts: inteiro entre 1 e 3 obrigatório")
 
 
-@dataclass(frozen=True)
-class HttpResponse:
-    status: int
-    body: bytes
-    retry_after: str | None = None
-
-
 Transport = Callable[[str, Mapping[str, str], float], HttpResponse]
-AttemptObserver = Callable[[dict[str, object]], None]
-
-
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(
-        self, req: Request, fp: object, code: int, msg: str, headers: Message, newurl: str
-    ) -> None:
-        return None
 
 
 def urllib_transport(operation: str, parameters: Mapping[str, str], timeout: float) -> HttpResponse:
@@ -129,21 +122,7 @@ class PubMedHttpClient:
         self._last_request: float | None = None
 
     def _retry_delay(self, header: str | None, attempt: int) -> float:
-        delay = self.config.backoff_seconds * 2 ** (attempt - 1)
-        if header:
-            try:
-                parsed = (
-                    float(header)
-                    if header.isascii() and header.isdigit()
-                    else (parsedate_to_datetime(header) - self.now()).total_seconds()
-                )
-                if parsed == math.inf:
-                    return math.inf
-                if math.isfinite(parsed):
-                    delay = max(delay, parsed)
-            except (ValueError, TypeError, OverflowError):
-                pass  # Header inválido: mantém backoff explícito, nunca ignora o erro HTTP.
-        return float(delay)
+        return retry_delay(header, attempt, self.config.backoff_seconds, self.now())
 
     def request(self, operation: str, parameters: Mapping[str, str]) -> bytes:
         params = {

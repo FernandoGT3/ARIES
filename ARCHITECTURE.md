@@ -2,7 +2,7 @@
 
 ## Architecture Overview
 
-**Estado: Foundation e ingestão mínima PubMed implementadas; pipeline analítico Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; demais agentes, LLM, RAG, PostgreSQL e frameworks-alvo não estão implementados. Validação live de P2 passou; S9/ADR-017/018. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
+**Estado: Foundation e ingestão PubMed/RSS implementadas; pipeline analítico Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. Agentes analíticos, LLM, RAG, PostgreSQL e frameworks-alvo não estão implementados. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
 
 O sistema é composto por agentes lógicos especializados, organizados em coleta, pré-processamento, inteligência/análise, persistência/comunicação, avaliação/feedback e alertas/visualização. Um componente de orquestração agenda coleta, dispara etapas e permite reprocessamentos. A arquitetura considera RAG como apoio à análise textual e à ligação entre respostas e evidências.
 
@@ -18,7 +18,11 @@ PostgreSQL é TARGET. Esta separação é CONFIRMED por S8/ADR-015.
 flowchart LR
     API["PubMed E-utilities"] --> HTTP["PubMedHttpClient"]
     HTTP --> COL["PubMedCollector / parser"]
-    COL --> ING["ingestion / validação"]
+    COL --> RAW["RawDocument v2"]
+    FEED["RSS oficial configurado"] --> RSSHTTP["RSSHttpClient"]
+    RSSHTTP --> RSSCOL["RSSCollector / parser RSS 2.0"]
+    RSSCOL --> RAW
+    RAW --> ING["ingestion / validação"]
     ING --> C
     ING --> P
     J["JSON local / fixture sintética"] --> CLI["CLI — composition root"]
@@ -66,7 +70,7 @@ muda comportamento implementado, pois as etapas analíticas ainda não existem.
 | Boundary | Contrato ARIES | Implementação local / alvo |
 |---|---|---|
 | Core / Domain | RawDocument, ExecutionRecord; demais modelos em milestones próprios | Python 3.12 CONFIRMED; nenhum objeto interno de framework no domínio. |
-| Collection | `Collector.collect(CollectionRequest) -> Iterator[RawDocument]`, implementado | PubMed client/parser/collector; aplicação separada usa repository; outras fontes futuras. |
+| Collection | `Collector[RequestT].collect(request) -> Iterator[RawDocument]`, implementado | PubMed e RSS usam requisições próprias; aplicação única conhece apenas metadata pública da execução (ADR-019). |
 | Persistence | DocumentRepository implementado | SQLite LOCAL/DEV; PostgreSQL TARGET, adapter futuro. |
 | AI / LLM | Contratos da aplicação, ainda por tarefa | Adapter LangChain TARGET-CANDIDATE quando útil. |
 | Embeddings / Retrieval | EmbeddingProvider e VectorStore conceituais | FAISS TARGET-PROTOTYPE; nenhuma interface Python sem consumidor. |
@@ -133,7 +137,7 @@ flowchart TD
 
 ## Components
 
-Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **A02 está parcialmente implementado** na fatia PubMed; os demais estão Planned. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
+Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **A01/A02/A03 estão parcialmente implementados**: RSS de notícias oficiais e PubMed; os agentes analíticos estão Planned. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
 
 | ID / componente | Responsabilidade | Entrada → saída | Relação principal |
 |---|---|---|---|
@@ -221,7 +225,7 @@ Separe adaptador de modelo, prompt versionado, schema de saída, validação e l
 
 ## External Integrations
 
-S1 prioriza RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado quando necessário, e lista outras fontes relevantes. [04-data-sources.md](docs/04-data-sources.md) é o catálogo canônico. PubMed foi escolhido por S8 e implementado em S9 com verificação oficial de acesso e testes offline; smoke live PASSED. Endpoint fixo, condições e limites estão no catálogo. Outras fontes, permissões gerais de retenção e periodicidade continuam TBD.
+S1 prioriza RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado quando necessário, e lista outras fontes relevantes. [04-data-sources.md](docs/04-data-sources.md) é o catálogo canônico. PubMed foi escolhido por S8 e implementado em S9 com verificação oficial de acesso e testes offline; smoke live PASSED. Endpoint fixo, condições e limites estão no catálogo. S10 valida RSS/ECDC com endpoint configurável, conforme catálogo. Outras integrações, permissões gerais de retenção (OQ-021) e periodicidade continuam TBD.
 
 Uma organização citada não equivale a API disponível. RSS é mecanismo de acesso, não origem editorial. Informações de uma mesma publicação em múltiplos agregadores conservam uma ligação de procedência, sem multiplicar evidência independente.
 
@@ -243,4 +247,20 @@ O collector não faz SQL; contrato e aplicação não conhecem XML/urllib. CLI c
 adapters. RawDocument v2 usa metadata_json genérico imutável; ExecutionRecord v2
 suporta fonte/lote, inclusive vazio. V1 e schema SQLite 1 continuam compatíveis.
 Configuração por CLI/ambiente, sem novo gerenciador/ORM. [Engineering baseline](docs/development.md)
-usado localmente e configurado em GitHub Actions; execução remota não verificada.
+usado localmente e configurado em GitHub Actions; CI_REMOTE_EXECUTION = VERIFIED para c9a0334; evidência em development.md.
+
+
+## Validação multi-fonte P2-02 (S10)
+
+PubMedCollector e RSSCollector convergem em RawDocument v2, ingest() e
+DocumentRepository, com a mesma instância SQLite/schema 1 no teste de integração.
+[ADR-019](docs/15-decisions.md#adr-019--contrato-de-coleta-validado-por-pubmed-e-rss)
+remove o acoplamento residual da metadata de execução a query/batch_size: parâmetros
+são tipados por collector, e a aplicação trata apenas contrato, identidade, saves,
+contadores e erros. HTTP compartilhado contém somente resposta, códigos transitórios,
+recusa de redirects e cálculo Retry-After; comportamento NCBI permanece específico.
+
+[Teste multi-fonte](tests/test_multisource.py) demonstra mesmo ID externo/hash em
+fontes distintas, proveniência, replay e histórico sem fusão. Fonte não precisa ser
+conhecida pelo consumidor. Coletores não acessam SQL. Sem schema novo, outro banco,
+framework, LLM, pré-processamento, object storage ou scheduler. Próximo: P3-01.

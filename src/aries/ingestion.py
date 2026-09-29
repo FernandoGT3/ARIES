@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from aries import __version__
-from aries.collection import CollectionError, CollectionRequest, Collector
+from aries.collection import CollectionError, CollectionParameters, Collector
 from aries.contracts import ContractError, ExecutionRecord, ExecutionStatus, RawDocument
 from aries.repository import DocumentRepository, PersistenceError, SaveOutcome
 
@@ -39,11 +39,11 @@ class IngestionResult:
         return result
 
 
-def source_record(
+def source_record[RequestT: CollectionParameters](
     *,
     execution_id: str,
-    collector: Collector,
-    request: CollectionRequest,
+    collector: Collector[RequestT],
+    request: RequestT,
     started_at: datetime,
     finished_at: datetime,
     processed: int = 0,
@@ -60,7 +60,7 @@ def source_record(
         stage="ingest_documents",
         component=collector.component,
         component_version=f"{__version__}/{collector.version}",
-        configuration_version="ingestion-v1",
+        configuration_version="ingestion-v2",
         source_id=collector.source_id,
         started_at=started_at,
         finished_at=finished_at,
@@ -78,18 +78,16 @@ def source_record(
         error_code=error_code,
         metadata_json=json.dumps(
             {
-                "query": request.query,
-                "max_records": request.max_records,
-                "batch_size": request.batch_size,
+                **request.execution_metadata(),
                 "failed_external_id": failed_external_id,
             }
         ),
     )
 
 
-def ingest(
-    collector: Collector,
-    request: CollectionRequest,
+def ingest[RequestT: CollectionParameters](
+    collector: Collector[RequestT],
+    request: RequestT,
     repository: DocumentRepository,
     *,
     execution_id: str | None = None,

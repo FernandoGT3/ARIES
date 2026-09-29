@@ -8,7 +8,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 
 | ID | Descrição | Justificativa | Prioridade | Status | Origem |
 |---|---|---|---|---|---|
-| FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Parcialmente Implemented: PubMed técnico em P2-01; demais fontes Planned | S1 pp.4–7; S9; AO-03 |
+| FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Parcialmente Implemented: PubMed em P2-01 e RSS 2.0 em P2-02; demais integrações Planned | S1 pp.4–7; S9/S10; AO-03 |
 | FR-002 | Limpar, deduplicar, padronizar e tratar tradução dos textos quando necessário. | Reduzir ruído e heterogeneidade preservando o original. | P0 | Established concept / Planned | S1 pp.7,10; AO-03/AO-04 |
 | FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Established concept / Planned | S1 pp.5,7; AO-04 |
 | FR-004 | Extrair entidades e eventos candidatos com evidência textual. | Representar patógeno, doença, lugar, data e evento sem inventar fatos. | P0 | Established concept / Planned | S1 pp.5,7; AO-04 |
@@ -56,7 +56,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 | OR-001 | Definir fontes, idiomas, geografia, período e recorte AMR do piloto. | O escopo amplo não é contrato de teste. | P0 | Fonte inicial CLOSED (OQ-001); recorte OPEN (OQ-011) | Lacuna S1; AO-02/AO-03 |
 | OR-002 | Definir volume, latência, disponibilidade e orçamento alvo. | Dimensionar solução e custo. | P1 | Open — OQ-014 | Lacuna S1; AO-02/AO-05 |
 | OR-003 | Definir rótulos de relevância, política de prioridade e aprovação de alertas. | Evitar decisões de domínio implícitas. | P0 | Open — OQ-008/OQ-009 | Lacuna S1; AO-04/AO-05 |
-| OR-004 | Definir responsáveis, acesso, retenção, uso e licença dos dados/código. | Estabelecer governança do protótipo. | P0 | Open — OQ-012/OQ-013/OQ-017 | Lacuna S1/S2; AO-02 |
+| OR-004 | Definir responsáveis, acesso, retenção, uso e licença dos dados/código. | Estabelecer governança do protótipo. | P0 | Open — OQ-012/OQ-021/OQ-017 | Lacuna S1/S2; AO-02 |
 | OR-005 | Escolher ambiente, deployment e canais de apresentação/notificação. | Tornar operação executável. | P1 | Open — OQ-015/OQ-016 | Lacuna S1; AO-02 |
 | OR-006 | Definir ontologia e regras de normalização, eventos e evidência. | Evitar equivalências incorretas. | P0 | Open — OQ-008/OQ-010 | Lacuna S1/S4; AO-04 |
 | OR-007 | Escolher stack mínima e contratos de persistência/orquestração/modelos. | Permitir primeiro incremento verificável. | P0 | Foundation CLOSED; modelos e confirmação de candidatos OPEN | Alternativas S1; AO-02 |
@@ -92,12 +92,27 @@ Fonte PubMed inicial e arquitetura multi-fonte estão CONFIRMED; consulta/recort
 acesso/uso continuam em P2-01 (OR-001/004). FR-001/002–009/011/012 não foram
 implementados. Arquivos/testes/objetivos: [matriz](traceability.md); ADR-015/016.
 
-## Alcance atual — S9 / P2-01
+<a id="alcance-atual--s9--p2-01"></a>
+
+## Alcance histórico — S9 / P2-01
 
 FR-001 parcialmente implementado: consulta PubMed configurável, XML bibliográfico,
 lotes e RawDocument. FR-010 mantém snapshots/coletas locais. NFR-001–007/009/010
 possuem evidência no [collector, aplicação e testes](traceability.md#evidência-s9--p2-01).
 Baseline de qualidade satisfaz o alcance de engenharia de OR-007. RR-002 distingue
 127 testes offline de validação live e científica. P2-01 COMPLETED com smoke real separado e replay verificado. OR-001/OQ-011 continuam abertos para estratégia científica;
-OR-004/OQ-013 têm acesso técnico PubMed conferido, sem fechar governança de dados.
+OQ-013 encerra o acesso técnico PubMed; OR-004/OQ-021 mantêm governança de dados aberta.
 FR-002–009/011/012 permanecem Planned. Não houve processamento analítico.
+
+
+## Alcance atual — S10 / P2-02
+
+FR-001 parcialmente implementado para PubMed e RSS 2.0 configurável (ECDC no smoke);
+FR-010 reutiliza schema local. NFR-001/010: mesmo port/aplicação demonstrados por
+[teste multi-fonte](../tests/test_multisource.py). NFR-002/003/004: GUID/URL com fonte,
+proveniência, replay/observações e snapshots históricos; hash não une fontes.
+NFR-005/006/009: falhas explícitas, XML limitado, HTTP sanitizado/retry limitado e
+registros por fonte. NFR-007/OR-004: condições ECDC conferidas, OQ-013 técnico CLOSED,
+OQ-021 governança OPEN. RR-002: engenharia/live não demonstram validade científica.
+FR-002–009/011/012 continuam Planned; P3-01 não implementado. Evidência completa na
+[matriz](traceability.md#evidência-s10--p2-02).

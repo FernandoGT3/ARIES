@@ -8,3 +8,8 @@ Sem banco padrão, pai deve existir. Credenciais não entram em fixtures, logs o
 Parâmetros, limites e códigos estão centralizados em [development.md](../docs/development.md).
 Condições oficiais em [fontes](../docs/04-data-sources.md#verificação-oficial-de-acesso-pubmed--s9).
 Configuração científica final continua aberta. Nenhuma tecnologia-alvo é ativada.
+
+
+RSS: `ingest rss` exige --source-id próprio, --feed-url HTTPS público verificado e
+--database; --source-name e limites são opcionais. Não há URL default, autenticação
+RSS, query científica implícita ou .env autoload. Ver [comandos/limites](../docs/development.md#rss-manual--p2-02).

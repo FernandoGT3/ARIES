@@ -6,7 +6,7 @@ Organização futura possível: bruto permitido, versões preparadas, derivados,
 
 Corpus privado, dados pessoais, credenciais, embeddings de conteúdo não autorizado e modelos pesados não devem entrar no Git. Fixtures pequenas autorizadas devem ser mantidas em `tests/fixtures/`, com origem e finalidade. Conteúdo sintético precisa ser identificado.
 
-Retenção, remoção, compartilhamento, backup e tratamento de licenças: OQ-013. Não presumir autorização de redistribuição por uma fonte ser pública.
+Retenção, remoção, compartilhamento, backup e tratamento de licenças: OQ-021. Não presumir autorização de redistribuição por uma fonte ser pública.
 
 ## Banco local da Foundation (S8)
 

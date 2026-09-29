@@ -7,11 +7,10 @@ Na consolidação todas as questões estavam abertas. S7 iniciou Foundation; S8 
 **Contexto / histórico:** Lista de S1 não fixava a primeira fonte; S8 decide.
 
 **Decisão encerrada:** PubMed é a primeira fatia vertical de P2-01. A arquitetura
-é multi-fonte; P2-02 validará categoria diferente, preferencialmente RSS ou fonte
-oficial. Ver ADR-004. source_id/external_id são gerais; não há core PubMed.
+é multi-fonte; P2-02 validou RSS de notícias oficiais em S10/ADR-019. Ver ADR-004. source_id/external_id são gerais; não há core PubMed.
 
 **Status:** CLOSED no alcance de Foundation. Consultas e recorte pertencem a OQ-011;
-acesso/uso e fixture de fonte real serão conferidos em P2-01/OQ-013. Nenhum conector
+acesso técnico foi conferido em P2-01/OQ-013; uso/retenção seguem OQ-021. Nenhum conector
 ou acesso real foi implementado em P1-01.
 
 ## OQ-002 — Qual modelo de linguagem será usado inicialmente?
@@ -36,7 +35,7 @@ snapshots JSON preservados em SQLite. Identidade/versões/observações: ADR-016
 
 **Status:** CLOSED quanto a tecnologia e persistência da Foundation (ADR-005/015/016).
 Schema/migrações PostgreSQL entram no P6-01; armazenamento de outros formatos,
-retenção/backup e operação continuam dependentes de OQ-013/OQ-015.
+retenção/backup e operação continuam dependentes de OQ-021/OQ-015.
 
 ## OQ-004 — Como orquestrar tarefas, agenda e reprocessamentos?
 
@@ -144,17 +143,22 @@ localmente). Packaging continua OPEN; isso não reabre a linguagem.
 
 **Status:** Open.
 
-## OQ-013 — Quais condições de uso e retenção de dados?
+<a id="oq-013--quais-condições-de-uso-e-retenção-de-dados"></a>
 
-**Contexto:** Fontes públicas têm contratos variados; política não fornecida.
+## OQ-013 — PubMed technical access
 
-**Alternativas:** Guardar conteúdo permitido ou somente metadados/referências quando exigido; prazos TBD.
+**Status:** CLOSED — acesso técnico verificado em S9, 2026-09-28; escopo separado por S10 em 2026-09-29.
 
-**Impactos:** Corpus, RAG, auditabilidade, compartilhamento e remoção.
+**Decisão/evidência:** ESearch/EFetch XML oficiais implementados em P2-01/ADR-018.
+Identificação por email/tool, API key opcional; limites oficiais de 3 requisições/s
+por IP sem chave e 10/s com chave no padrão. O protótipo usa 2/s, até 1000 registros,
+lotes até 100 e retries limitados. Registro de tool/email junto à NCBI não foi realizado.
+[Documentação NCBI/NLM e condições técnicas](04-data-sources.md#verificação-oficial-de-acesso-pubmed--s9).
+[Smoke de 2026-09-28](development.md#live-smoke-test): ESearch/EFetch e replay PASSED,
+3 documentos, 3 snapshots e 6 observações; identificação somente no ambiente.
 
-**Informações necessárias:** Termos por fonte/documento, dados pessoais e necessidades de pesquisa.
-
-**Status:** Open.
+**Histórico:** a questão reunia acesso e governança. A parte de licença, retenção
+e redistribuição foi transferida para OQ-021, sem inferir permissão uniforme.
 
 ## OQ-014 — Quais metas de volume, latência, custo e qualidade?
 
@@ -237,11 +241,31 @@ explícita por CLI. Collector boundary definido em ADR-004, sem interface sem us
 
 **Status:** CLOSED para P1-01 (ADR-015/016). O modelo canônico, identidade e
 persistência local não continuam abertos por inércia. S9/ADR-018 fecha os contratos técnicos de consulta/collector e lote da fatia PubMed,
-com RawDocument/ExecutionRecord v2 compatíveis e testes offline. Schemas de classificação,
+com RawDocument/ExecutionRecord v2 compatíveis e testes offline. S10/ADR-019 valida
+a fronteira com PubMed + RSS sem mudar schemas. Schemas de classificação,
 entidades, eventos e alertas dependem das respectivas fases/OQ-008/OQ-010.
 
 **Evidência:** [modelo/contratos](09-data-model.md), [testes](../tests/README.md),
 [ambiente](development.md).
+
+## OQ-021 — PubMed content licensing, retention and redistribution
+
+**Status:** OPEN. Split from historical OQ-013 during P2-02 preparation.
+
+**Contexto:** acesso técnico encerrado em OQ-013 não resolve direitos do conteúdo.
+Metadata bibliográfica, abstracts e full text têm condições distintas; direitos
+podem pertencer a autores/publishers. PubMed não implica uma licença uniforme.
+
+**Informações necessárias:** condições por fonte/documento e tipo de conteúdo;
+retenção/remoção local, permissões de redistribuição, artefatos que podem ser
+armazenados/compartilhados, dados pessoais, atribuição e tratamento de correções.
+Raw/Object Storage = OPEN; formato, backend e política de retenção futura precisam
+respeitar essas condições. SQLite LOCAL/DEV e fixtures sintéticas não encerram isso.
+
+**Alcance:** começa no PubMed, preserva as pendências de governança multi-fonte da
+OQ-013 histórica. Cada novo feed tem condições próprias no catálogo; não herda
+licença do PubMed. Responsável e prazos: TBD. Ver OR-004, NFR-007, OQ-015/OQ-017 e
+[catálogo de fontes](04-data-sources.md).
 
 ## Bloqueadores do primeiro incremento
 
@@ -250,7 +274,7 @@ TARGET-CANDIDATE continuam candidatas; sua confirmação não é critério de fe
 
 S9 separa capacidade técnica de query e estratégia científica: OQ-011 continua
 OPEN e não bloqueia o collector configurável. Interface, limites e acesso técnico
-PubMed foram verificados; payload/identidade/versão/lote estão implementados. Verificação live passou e está registrada em development.md. OQ-013 continua OPEN para retenção,
+PubMed foram verificados; payload/identidade/versão/lote estão implementados. Verificação live passou e está registrada em development.md. OQ-021 continua OPEN para retenção,
 licença por conteúdo, redistribuição e outras fontes. Raw/object storage permanece OPEN. Modelos LLM/NLP/NER/embeddings, confirmação de LangChain e
 LangGraph, backend vetorial de produção, cloud/deploy, filas e observabilidade
 avançada permanecem OPEN. LangSmith é OPTIONAL / OPEN; CrewAI é ALTERNATIVE.
@@ -268,3 +292,12 @@ offline. ADR-017/018; P2-01 concluído com smoke real separado.
 raw/object storage, LLM, embedding/NLP/NER, confirmação prática de LangChain/LangGraph,
 backend vetorial de produção, scheduler, filas, cloud/deploy, governança e demais
 questões futuras. Nenhum sucesso técnico de query pode fechar avaliação científica.
+
+
+## Resolução S10 — P2-02
+
+Boundary de coleta heterogênea validado por testes no mesmo SQLite e RSS live PASSED.
+OQ-013 CLOSED no alcance técnico; OQ-021 OPEN recebe a governança antes agregada.
+ID P2-02 é canônico e P3-01: preparação permanece futuro. Atom/ETag/Last-Modified,
+matching cross-source e novas fontes não foram decididos como próximos entregáveis.
+Raw/Object Storage = OPEN; não houve escolha de bucket/backend ou retenção.

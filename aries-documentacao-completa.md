@@ -1,5 +1,7 @@
 > Arquivo histórico da consolidação documental inicial, preservado como evidência. Não é a documentação operacional atual; consulte [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md) e [docs/development.md](docs/development.md).
 
+> Nota S10: referências históricas a OQ-013 sobre uso/retenção foram desdobradas em OQ-013 técnico CLOSED e OQ-021 de governança OPEN. Consulte o [registro atual](docs/open-questions.md). O conteúdo histórico abaixo não foi reescrito.
+
 ```text
 aries/
 ├── README.md

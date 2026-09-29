@@ -62,7 +62,7 @@ O diagrama cobre um subconjunto e não define schema físico. Análises multidoc
 
 SQLite é LOCAL/DEV, PostgreSQL é TARGET (S8/ADR-005/015). O schema local está
 na seção de Foundation; regras analíticas, schema PostgreSQL, migrações, retenção,
-remoção e backup continuam ligados aos milestones e a OQ-013/OQ-015. Não existe
+remoção e backup continuam ligados aos milestones e a OQ-021/OQ-015. Não existe
 backend vetorial implementado. FAISS é TARGET-PROTOTYPE para futuro índice derivado.
 
 ## Contratos v1 da fundação local
@@ -225,3 +225,45 @@ execution_id, fonte, operação, número, timestamp, duração, status/código s
 Configuração pública e resultado ESearch acompanham a saída CLI. Email, API key,
 URLs com parâmetros e conteúdo textual não entram nos logs. Execuções são emitidas,
 não persistidas no banco; salvar stdout/stderr localmente permite auditoria posterior.
+
+## Mapeamento RSS — P2-02
+
+RSSCollector em `collection/rss.py` entrega o **mesmo RawDocument v2** e o consumidor
+usa o **mesmo DocumentRepository/schema SQLite 1**. Nenhum campo novo no core.
+Contratos v1/v2 e ADR-016 permanecem; decisão de boundary em ADR-019.
+
+| Campo / metadata | Regra implementada |
+|---|---|
+| source_id / source_name | Configurados por feed; nome opcional usa source_id. IDs rss e pubmed são reservados e rejeitados pelo collector RSS; não reaproveitar o ID de um feed para outro. |
+| external_id | GUID não vazio, retirando apenas whitespace externo; isPermaLink=true (padrão RSS) exige URL HTTP(S). GUID opaco exige isPermaLink=false. Na ausência de GUID, URL absoluta do item declarada em link. Sem título/hash como identidade. |
+| original_url | Link HTTP(S) válido do item, ou GUID URL quando permalink. Sem URL do item o contrato falha, mesmo com GUID opaco; não substitui pela URL genérica do feed. URL relativa/inválida/credenciais falha; URLs não são visitadas nem normalizadas por heurística. |
+| document_id / document_version | UUIDs candidatos; resolução canônica pelo repository. Mesma dupla externa/evidência reutiliza snapshot e acrescenta observação. Texto ou metadata relevante alterada cria snapshot na mesma identidade. |
+| title / original_text | title / description literal após decodificação XML; CDATA e HTML escapado permanecem texto, inclusive tags HTML literais. Ausência/branco vira None; não substitui description por título. Não há limpeza/tradução/full-text fetching. |
+| content_sha256 | Regra original: SHA-256 UTF-8 de original_text, fingerprint, nunca identidade. Mesmo hash entre fontes não une documentos. |
+| published_at_raw | pubDate literal, sem completar data/timezone. Metadata publication_date_status: missing, invalid, valid ou unknown_timezone; parsing RFC apenas diagnóstico, não altera o valor. Não infere data do evento. |
+| collected_at | UTC no recebimento da resposta; não participa da comparação de snapshots. |
+| language | dc:language do item, senão language declarado no channel, senão None; sem detecção. |
+| metadata_json | transport=rss; content_scope=feed_summary quando há description, senão metadata_only; feed_title/feed_language, GUID/atributo, item_link_raw, identity_method, authors (author/dc:creator), categories/value/domain, updated_at_raw (dcterms:modified, fallback atom:updated), publication_date_status, provenance/feed_url/format/rss-2.0/parser_version. |
+
+A estabilidade/unicidade de GUID/URL é responsabilidade editorial da fonte;
+configuração exige verificação dessa semântica. GUID duplicado no recorte falha
+explicitamente, sem sobrescrita. Sem GUID nem URL: MISSING_ITEM_IDENTITY. Mudança
+posterior de GUID ou transição URL→GUID pode criar outra identidade; resolução de
+aliases/matching cross-source está fora do escopo. Parâmetros/fragmentos de URL do
+item são conservados; não se inventa canonicalização. URLs sem estabilidade exigem
+outra estratégia documentada antes de habilitar a fonte.
+
+RSS 2.0 UTF-8 apenas, campos textuais simples/CDATA; elementos singulares duplicados
+ou markup XML aninhado neles falham. Título, resumo, autoria/categorias e datas são
+opcionais. Namespace dc:creator/language e dcterms:modified são suportados; demais
+extensões (incluindo content:encoded/full text) não são adquiridas. Datas de build do
+channel e headers HTTP não entram no snapshot, evitando versões artificiais por
+rebuild do feed. Cada invocação mapeia no máximo o número pedido; não há paginação
+nem promessa de cobertura dos itens restantes/históricos.
+
+ExecutionRecord v2 mantém contadores/erros/recibos existentes. O pequeno protocolo
+CollectionParameters expõe apenas execution_metadata(); Collector é parametrizado
+pelo tipo de requisição. CollectionRequest preserva query/max_records/batch_size
+PubMed; FeedRequest contém max_records. Source/URL ficam em RSSSource. O consumidor
+não lê query, feed URL ou HTTP e não tem ramificação por fonte. Falha interrompe a
+execução e conserva saves anteriores; malformed XML falha antes de entregar itens.

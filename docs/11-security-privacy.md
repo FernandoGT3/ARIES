@@ -30,4 +30,4 @@ Manter documento e versão, evidência de cada afirmação, modelo/prompt/config
 
 ## Próximas definições
 
-Resolver OQ-012/OQ-013/OQ-017 para uso/compartilhamento e atribuição de responsabilidades. Não há política de retenção numérica, chave de criptografia, provedor de identidade ou canal de incidente escolhido; todos são TBD.
+Resolver OQ-012/OQ-021/OQ-017 para uso/compartilhamento e atribuição de responsabilidades. Não há política de retenção numérica, chave de criptografia, provedor de identidade ou canal de incidente escolhido; todos são TBD.

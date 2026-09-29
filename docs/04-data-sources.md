@@ -2,7 +2,7 @@
 
 ## Escopo e status
 
-Catálogo multi-fonte. PubMed possui collector implementado em S9; demais fontes continuam candidatas, sem conectores. S1 p.6 apresenta uma lista ampla; pp.7–8 priorizam RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado. S8/ADR-004 define PubMed como primeira fatia de P2-01 em uma arquitetura multi-fonte; o acesso técnico foi verificado em S9; a estratégia científica das consultas permanece OPEN. Fontes mencionadas somente no histórico/exemplos estão identificadas separadamente em cada ficha.
+Catálogo multi-fonte. PubMed foi implementado em S9; S10 acrescenta RSS 2.0 genérico e valida ECDC/SRC-009. Demais integrações continuam candidatas. S1 p.6 apresenta uma lista ampla; pp.7–8 priorizam RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado. S8/ADR-004 define PubMed como primeira fatia de P2-01 em uma arquitetura multi-fonte; o acesso técnico foi verificado em S9; a estratégia científica das consultas permanece OPEN. Fontes mencionadas somente no histórico/exemplos estão identificadas separadamente em cada ficha.
 
 URLs documentais não são endpoints implementados. Autenticação, frequência e termos não documentados permanecem TBD; não se presume acesso anônimo, gratuito ou licença aberta. Toda periodicidade deve ser compatível com a fonte e o objetivo de avaliação. A verificação externa V3/V4 localizou documentação, mas não testou integração.
 
@@ -14,17 +14,17 @@ Confirmar pertinência AMR/One Health, publicador original, estabilidade do iden
 
 **Tipo:** Mecanismo de distribuição; a fonte editorial é cada portal.
 
-**URL/API:** TBD — feeds concretos não identificados em S1.
+**URL/API:** feeds concretos não identificados em S1; S10 verifica o feed ECDC de notícias na seção final.
 
 **Método de acesso:** Leitura de feeds, prevista em S1.
 
-**Formato:** Feed estruturado; versão, campos e conteúdo completo TBD.
+**Formato:** RSS 2.0 UTF-8 implementado em S10; Atom/RSS 1.0 futuros. Description não é full text.
 
-**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
+**Autenticação:** Depende do feed. ECDC verificado sem credenciais; demais feeds exigem conferência.
 
 **Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
 
-**Dados coletados:** Itens publicados, links, datas e metadados disponíveis. Coleta planejada; nenhum dado foi coletado nesta consolidação.
+**Dados coletados:** Itens, links, datas e metadata disponíveis. S10 implementa o mapeamento RSS e verifica três itens ECDC, sem versionar conteúdo real.
 
 **Limitações:** Feed pode conter só resumo; duplicação e cobertura dependem do portal.
 
@@ -34,7 +34,7 @@ Confirmar pertinência AMR/One Health, publicador original, estabilidade do iden
 
 **Prioridade:** Grupo priorizado em S1, pp.6–7; feeds finais Open.
 
-**Status:** Established concept / Candidate; não implementada.
+**Status:** RSSCollector genérico Implemented em S10/P2-02; source-id/URL configuráveis, testes offline e smoke ECDC PASSED.
 
 ## SRC-002 — NewsAPI
 
@@ -79,7 +79,7 @@ bibliográfica. [Mapeamento e limites](09-data-model.md#evolução-p2-01--contra
 Abstract não é artigo completo; ausência de abstract é válida.
 
 **Uso:** Acesso técnico conferido abaixo; licença de cada conteúdo e política geral
-de retenção/redistribuição permanecem OQ-013. Fixtures locais são sintéticas.
+de retenção/redistribuição permanecem OQ-021. Fixtures locais são sintéticas.
 
 ## SRC-004 — Europe PMC
 
@@ -215,27 +215,15 @@ de retenção/redistribuição permanecem OQ-013. Fixtures locais são sintétic
 
 **Tipo:** Agência de saúde pública; publicações oficiais.
 
-**URL/API:** TBD — seção, feed ou API específicos.
+**Status:** Fatia News/press releases via RSS 2.0 **Implemented** em S10/P2-02,
+source_id=ecdc_news; smoke live PASSED. Outros produtos/formatos continuam Candidate.
 
-**Método de acesso:** TBD — verificar forma permitida para o produto selecionado.
+**Acesso e condições:** [verificação oficial RSS ECDC](#verificação-oficial-rss-ecdc--s10--p2-02)
+centraliza URL, método, formato, data, autenticação, termos, frequência e limitações.
 
-**Formato:** TBD.
-
-**Autenticação:** TBD — confirmar na documentação/contrato da fonte antes da implementação.
-
-**Frequência esperada:** TBD — nenhuma cadência numérica foi definida no projeto.
-
-**Dados coletados:** Boletins, avaliações e relatórios pertinentes ao recorte. Coleta planejada; nenhum dado foi coletado nesta consolidação.
-
-**Limitações:** Cobertura e recorte geográfico/produto precisam ser definidos.
-
-**Licença / termos de uso:** TBD — registrar versão, URL e condições aplicáveis a conteúdo, armazenamento e redistribuição.
-
-**Confiabilidade:** Fonte institucional; manter qualificadores e status de avaliação.
-
-**Prioridade:** Considerada em S1 p.6.
-
-**Status:** Candidate; não implementada.
+**Dados:** metadados e description do feed; sem abrir páginas/PDFs. Fonte institucional
+não confirma automaticamente afirmações. Recorte AMR/One Health e periodicidade
+permanecem OPEN. Origem no catálogo: S1 p.6; escolha técnica de feed: S10.
 
 ## SRC-010 — WHO / OMS
 
@@ -477,13 +465,13 @@ Identidade da fonte/publicador, ID externo, URL original e de aquisição, data 
 
 ## Lacunas
 
-Portais/RSS concretos, consultas, palavras-chave, janela temporal, endpoints, contas, limites e condições de uso: **TBD**. Não é possível deduzir esses contratos apenas da presença do nome de uma fonte no TCC.
+Além de PubMed e do feed ECDC verificado, portais/feeds concretos, consultas científicas, janela temporal e condições por integração continuam **TBD**. Não é possível deduzir esses contratos apenas da presença do nome de uma fonte no TCC.
 
 ## Insumo local de testes (S7)
 
 A [fixture sintética](../tests/fixtures/README.md) testa contratos de P1-01 sem
 fonte externa. `synthetic-local` não é ficha SRC nem coletor e não é evidência de acesso externo. OQ-001 foi resolvida por decisão S8;
-recorte e uso real permanecem OQ-011/OQ-013. Nenhum endpoint ou condição de acesso foi homologado em S7.
+recorte e uso real permaneciam OQ-011/OQ-013 (histórico; uso/retenção agora OQ-021). Nenhum endpoint ou condição de acesso foi homologado em S7.
 
 ## Collector boundary e múltiplas categorias (S8)
 
@@ -531,3 +519,36 @@ terminal: não contorna controles, não segue outros hosts e não insiste.
 
 **Limite da verificação:** consultar documentação não comprova disponibilidade da
 API nem resultado científico. Registro de execução live separado em development.md.
+
+## Verificação oficial RSS ECDC — S10 / P2-02
+
+Verificado em **2026-09-29** (V6), antes do smoke. Fonte escolhida: **ECDC,
+News/press releases**, SRC-009 distribuída pelo mecanismo SRC-001; source_id
+configurado **ecdc_news**, transport **rss**. Não é feed exclusivo de AMR:
+seleção de relevância/cobertura científica continua OQ-011 OPEN.
+
+| Item | Evidência / condição |
+|---|---|
+| Diretório oficial | [ECDC RSS feeds](https://www.ecdc.europa.eu/en/rss-feeds), atualizado em 29/01/2026; link News/press releases. |
+| Endpoint oficial | [ECDC news feed](https://www.ecdc.europa.eu/en/taxonomy/term/1307/feed). Não derivado de scraping. |
+| Formato | GET retornou 200, application/rss+xml; charset=utf-8, RSS 2.0, 10 itens e 7681 bytes em 2026-09-29T13:22:21Z. |
+| Acesso/autenticação | Feed público indicado para assinatura; acesso observado sem autenticação. Nenhuma chave/conta utilizada. |
+| Limites/frequência/SLA | Rate limit numérico, frequência garantida e SLA: **TBD / NOT DOCUMENTED** nas páginas consultadas. Uma consulta pelo serviço de navegação retornou 429; verificação direta posterior retornou 200. Isso não estabelece limite oficial. |
+| Licença | [ECDC intellectual property notices](https://www.ecdc.europa.eu/en/ecdc-intellectual-property-notices): salvo indicação contrária, material cujo copyright pertence ao ECDC é CC BY 4.0. Exige atribuição ao ECDC, link da licença e indicação de modificações. Conteúdo de terceiros está excluído dessa permissão geral. |
+| Armazenamento/redistribuição | Permissão de reprodução/adaptação/distribuição conforme as condições acima; direitos de terceiros devem ser conferidos por item. Prazo local de retenção e política específica para arquivo de feeds: **TBD / NOT DOCUMENTED**. OQ-021 mantém governança aberta. Smoke local não publica corpus. |
+| Limitações | Janela finita de itens, possível mudança/remoção; não prova completude histórica, pertinência AMR, independência de evidência ou confirmação epidemiológica. Description é conteúdo do feed, nunca presumido full text; links não são visitados. |
+
+Política **local**, não atribuída ao ECDC: uma resposta por execução manual,
+max-records limita itens mapeados (não bytes baixados), timeout socket padrão 20 s
+(máximo 60 s), resposta até 2 MiB. Até 3 tentativas para rede/timeout ou
+408/429/500/502/503/504, com backoff 1/2 s e Retry-After; espera acima de 60 s
+encerra como recuperável, sem repetir antes do prazo. Redirects são rejeitados,
+não seguidos. 403 é terminal. Sem agendamento, polling ou consultas concorrentes;
+ETag/Last-Modified e polling condicional: FUTURE. Demais condições por feed devem
+ser verificadas pelo operador antes de configurar uma nova origem.
+
+Parser conforme [RSS 2.0](https://www.rssboard.org/rss-specification), com subset
+explicitado no [modelo RSS](09-data-model.md#mapeamento-rss--p2-02). Atom/RDF RSS 1.0
+continuam futuros. [Proteções e limites XML da biblioteca padrão](https://docs.python.org/3.12/library/xml.html)
+orientam limites locais de bytes, profundidade e nós, recusa de DTD/entidades e
+UTF-8 obrigatório. Nenhum XML é executado ou resolve recursos externos.

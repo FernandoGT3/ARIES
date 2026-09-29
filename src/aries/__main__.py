@@ -32,8 +32,12 @@ def main(argv: list[str] | None = None) -> int:
         from aries.pubmed_cli import main as pubmed_main
 
         return pubmed_main(arguments[2:])
+    if arguments[:2] == ["ingest", "rss"]:
+        from aries.rss_cli import main as rss_main
+
+        return rss_main(arguments[2:])
     parser = argparse.ArgumentParser(
-        description=__doc__, epilog="Ingestão explícita: python -m aries ingest pubmed --help"
+        description=__doc__, epilog="Ingestão explícita: python -m aries ingest {pubmed,rss} --help"
     )
     parser.add_argument(
         "document", type=Path, help="Arquivo JSON local no contrato RawDocument v1/v2"

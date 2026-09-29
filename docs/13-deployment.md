@@ -2,7 +2,7 @@
 
 ## Situação atual
 
-Há CLI local em Python 3.12 com persistência SQLite LOCAL/DEV opcional, venv e testes offline (S8/ADR-015/016); comandos em [development.md](development.md). S9 configura CI GitHub Actions (execução remota não verificada). Não há servidor, container, CD, infraestrutura ou ambiente cloud. S1 recomenda arquitetura mínima e admite evolução posterior. O TCC não seleciona GCP, AWS, Azure, Docker, Kubernetes ou qualquer serviço gerenciado. Conhecimentos profissionais do autor não devem ser convertidos em decisões deste projeto.
+Há CLI local em Python 3.12 com persistência SQLite LOCAL/DEV opcional, venv e testes offline (S8/ADR-015/016); comandos em [development.md](development.md). S9 configura CI GitHub Actions (CI remoto VERIFIED para c9a0334; evidência em development.md). Não há servidor, container, CD, infraestrutura ou ambiente cloud. S1 recomenda arquitetura mínima e admite evolução posterior. O TCC não seleciona GCP, AWS, Azure, Docker, Kubernetes ou qualquer serviço gerenciado. Conhecimentos profissionais do autor não devem ser convertidos em decisões deste projeto.
 
 ## Alternativas de desenho — propostas desta consolidação
 

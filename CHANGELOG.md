@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-09-29 — P2-02 Multi-source ingestion validation concluído (S10)
+
+- ID canônico P2-02 normalizado; P3-01: preparação e demais IDs preservados.
+- OQ-013 CLOSED para acesso técnico PubMed; OQ-021 OPEN para licença/retenção/redistribuição.
+- CI remoto Quality VERIFIED para c9a0334, com run/data/SHA em development.md; P2-02 local ainda PENDING remoto; sem push.
+- RSSCollector genérico 2.0 UTF-8, source-id/URL explícitos, GUID/URL, metadata/proveniência e summary distinto de full text; sem scraping.
+- CLI RSS, HTTP limitado e retry/Retry-After, XML sem DTD/entidades; primitivas HTTP comuns preservam comportamento PubMed.
+- ADR-019: request tipado por collector e metadata pública da execução; mesmo RawDocument/aplicação/repository/schema SQLite 1.
+- 234 testes e 82 subtestes offline: fontes com mesmo ID/hash distintas, replay, versões/histórico e integridade; bloqueio de rede preservado.
+- Smoke ECDC PASSED: 3 criados; replay 3 duplicados, 0 versões novas; 3 snapshots/6 observações. Condições oficiais e limites documentados.
+- Próximo P3-01: preparação; sem NLP/LLM/RAG, scheduler, PostgreSQL ou object storage.
+
 ## 2026-09-28 — P2-01 concluído com smoke live PASSED (S9)
 
 - Baseline Ruff/mypy/pytest, preservando 44 testes unittest, versões exatas de ferramentas e CI em push/pull_request sem PubMed/secrets.
@@ -9,7 +21,7 @@
 - Aplicação separa collector de repository; replay e snapshots mantêm identidade, histórico de coletas e evidências anteriores.
 - CLI antiga preservada, ingestão manual explícita e configuração NCBI via ambiente; fixtures inteiramente sintéticas e bloqueio de rede nos testes.
 - 127 testes offline passaram; condições oficiais verificadas, ADR-017/018, requisitos e documentos sincronizados.
-- Smoke live PASSED: 3 registros, replay 0 novos/3 duplicados; contato somente no ambiente. Próximo P3 multi-fonte corresponde ao escopo P2-02 histórico. Nenhuma etapa analítica implementada.
+- Smoke live PASSED: 3 registros, replay 0 novos/3 duplicados; contato somente no ambiente. Próximo P2-02 — Multi-source ingestion validation (ID retificado em S10). Nenhuma etapa analítica implementada.
 
 ## 2026-09-28 — P1-01 Foundation concluída (S8)
 

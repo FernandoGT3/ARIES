@@ -18,3 +18,10 @@ não deve ser resolvido/citado. O DOCTYPE é ilustrativo e nunca é carregado no
 Incluem abstracts estruturado, simples e ausente, metadata incompleta, Unicode e
 datas parciais; variantes menores são geradas pelos testes. Não constituem corpus,
 validação científica ou decisão de object storage/licença geral do projeto.
+
+
+RSS: `rss/news.xml` é inteiramente sintético, URLs example.org, autores fictícios e
+nenhum evento real. Reutiliza deliberadamente um ID e texto da fixture PubMed para
+validar ausência de fusão cross-source no teste multi-fonte. Não copia conteúdo do
+ECDC; não representa raw/object storage nem licença de corpus. Itens cobrem GUID
+opaco, fallback URL, permalink, ausência de título/resumo, CDATA/HTML literal e datas.

@@ -2,13 +2,21 @@
 
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, TypeVar
 
 from aries.contracts import ContractError, RawDocument
 
 
+class CollectionParameters(Protocol):
+    def execution_metadata(self) -> dict[str, object]:
+        """Parâmetros públicos da execução; nunca credenciais ou conteúdo coletado."""
+        ...
+
+
 @dataclass(frozen=True)
 class CollectionRequest:
+    """Consulta PubMed preservada por compatibilidade com P2-01."""
+
     query: str
     max_records: int = 100
     batch_size: int = 20
@@ -25,6 +33,9 @@ class CollectionRequest:
             if type(value) is not int or not 1 <= value <= upper:
                 raise ContractError(f"{name}: fora do limite local")
 
+    def execution_metadata(self) -> dict[str, object]:
+        return {"query": self.query, "max_records": self.max_records, "batch_size": self.batch_size}
+
 
 class CollectionError(RuntimeError):
     """Erro sanitizado; não contém URL de requisição, resposta ou credenciais."""
@@ -38,11 +49,14 @@ class CollectionError(RuntimeError):
         super().__init__(code)
 
 
-class Collector(Protocol):
+RequestT = TypeVar("RequestT", bound=CollectionParameters, contravariant=True)
+
+
+class Collector(Protocol[RequestT]):
     source_id: str
     component: str
     version: str
 
-    def collect(self, request: CollectionRequest) -> Iterator[RawDocument]:
+    def collect(self, request: RequestT) -> Iterator[RawDocument]:
         """Vazio significa sucesso; falha explícita conserva itens já entregues."""
         ...

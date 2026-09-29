@@ -27,12 +27,12 @@ O histórico recuperado contém uma versão com revisão em março–abril. Pres
 | Phase 0 — P0-01: definição acadêmica/arquitetural | Consolidar conhecimento disponível | Este pacote, requisitos, ADRs, fontes, auditoria | S1/S2 e contexto recuperável | Conceito rastreável, propostas/lacunas explícitas; parecer docente registrado quando houver | Base documental criada; validação acadêmica TBD |
 | Phase 1 — P1-01: Foundation (contrato do piloto e ambiente) | Estabelecer fundação local compatível com o alvo | Python, RawDocument/ExecutionRecord, identidade/fingerprint, repository SQLite, collector boundary, configuração/testes, decisões multi-fonte/local-alvo | P0-01; decisões S8 | Critérios de S8 atendidos por código, testes offline e documentação; sem ingestão real | COMPLETED — S8; evidência abaixo |
 | Phase 2 — P2-01: Minimum ingestion / PubMed vertical slice | Primeiro collector real | Baseline P2-01A, PubMed, RawDocument, aplicação/repository e registros de execução | P1-01; acesso técnico OQ-013 verificado; query configurável (estratégia científica OQ-011 OPEN) | Checks e testes offline passam; smoke real separado confirma acesso antes de COMPLETED | COMPLETED (S9/ADR-018) |
-| Phase 2 — P2-01A: Engineering baseline | Qualidade reproduzível | Ruff, mypy, pytest e workflow GitHub Actions | P1-01; S9 | Checks locais passam; testes preservados; CI configurado sem PubMed/secrets | COMPLETED localmente; execução GitHub não verificada |
-| P3 — Multi-source ingestion validation (ID histórico P2-02) | Validar segundo collector de outra categoria | RSS ou fonte oficial, contratos canônicos compartilhados | P2-01; fonte/uso específicos | Consumidor sem lógica específica de fonte; ambas as origens preservadas | Planned |
+| Phase 2 — P2-01A: Engineering baseline | Qualidade reproduzível | Ruff, mypy, pytest e workflow GitHub Actions | P1-01; S9 | Checks locais passam; testes preservados; CI configurado sem PubMed/secrets | COMPLETED; CI remoto VERIFIED para c9a0334 (development.md) |
+| Phase 2 — P2-02: Multi-source ingestion validation | Validar segundo collector de outra categoria | RSS ou fonte oficial, contratos canônicos compartilhados | P2-01; fonte/uso específicos | Consumidor comum, integração PubMed/RSS no mesmo SQLite, identidade/replay/histórico e smoke RSS verificados | COMPLETED (S10/ADR-019) |
 | Phase 3 — P3-01: preparação | Produzir versão textual utilizável | Limpeza, deduplicação, tratamento de idioma e transformação rastreável | P2-01/P2-02; idiomas do piloto | Casos de texto ausente, atualização, duplicação, datas e negação preservados | Planned |
 | Phase 4 — P4-01: classificação | Avaliar relevância AMR/One Health | Guia de rótulos, baseline, classificador candidato, evidência e abstenção | P3-01; OQ-002/OQ-007/OQ-008; pequeno corpus rotulado | Contrato validado e métricas com denominadores; metas definidas antes de teste final | Planned |
 | Phase 5 — P5-01: extração/normalização | Representar entidades e eventos | Menções ancoradas, eventos candidatos, ligação canônica quando possível | P4-01; OQ-010/OQ-020 | Testes de negação, local/data, ambiguidade e suporte; avaliação em amostra anotada | Planned |
-| Phase 6 — P6-01: persistência completa | Expandir persistência estruturada; adapter PostgreSQL TARGET quando justificado | Contratos de análises, validações, evidências, versões e retenção | P2-01/P5-01; decisões ADR-005/016; OQ-013 e contratos analíticos | Reprocessamento auditável; origem→resultado recuperável; estratégia de migração definida se aplicável | Planned |
+| Phase 6 — P6-01: persistência completa | Expandir persistência estruturada; adapter PostgreSQL TARGET quando justificado | Contratos de análises, validações, evidências, versões e retenção | P2-01/P5-01; decisões ADR-005/016; OQ-021 e contratos analíticos | Reprocessamento auditável; origem→resultado recuperável; estratégia de migração definida se aplicável | Planned |
 | Phase 7 — P7-01: sumarização e experimento RAG | Testar síntese contextualizada | Subitens P7-01a → P7-01b → P7-01c abaixo; mantém ID histórico de síntese/RAG | P5-01/P6-01; OQ-005/OQ-007 | Avaliação de suporte, cobertura, recuperação e custo; decisão de manter/ajustar RAG baseada em evidência | Planned |
 | Phase 7 — P7-01a: embeddings / vector search | Busca semântica do protótipo | EmbeddingProvider, VectorStore e adapter FAISS TARGET-PROTOTYPE | P5-01/P6-01; embedding/corpus definidos | Proveniência de chunks e recuperação offline verificável | Planned |
 | Phase 7 — P7-01b: RAG | Recuperar contexto rastreável | Retrieval/contexto, adapter LangChain se validado/útil | P7-01a; tarefa/avaliação definidas | Comparação com baseline, citações e ausência de contexto tratadas | Planned |
@@ -49,10 +49,11 @@ Persistência local de documentos foi antecipada para P1-01 por S8; P2-01 a util
 
 Para uma solicitação sobre classificação, abrir P4-01, FR-003 e a especificação A05. Verificar P1/P2/P3 e corpus/rotulagem. Se não estiverem prontos, informar a dependência concreta e executar o incremento prévio autorizado que a resolva; não inventar módulos existentes ou dados rotulados.
 
-S9 implementa P2-01 e conclui sua verificação live. O próximo milestone
-recomendado é **P3 — Multi-source ingestion validation**, alias do escopo P2-02
-histórico. Usar RSS ou fonte oficial como segundo collector, sem implementar agora.
-P3-01 histórico significa preparação e permanece posterior à validação multi-fonte.
+S9 conclui P2-01 e S10 conclui **P2-02 — Multi-source ingestion validation**,
+com saneamento documental, integração offline comum e smoke RSS PASSED. Próximo:
+**P3-01: preparação** — produzir versão textual utilizável; limpeza, deduplicação,
+tratamento de idioma e transformação rastreável. Permanece Planned, sem implementação
+nesta tarefa. Não renomear nem antecipar suas decisões.
 
 A ordem atual é P1-01 → P2-01 → P2-02 → P3-01 → P4-01 → P5-01 → P6-01 →
 P7-01a/b/c → P8-01 → P9-01 → P10-01 → P11-01 → P12-01. IDs históricos não foram
@@ -96,4 +97,17 @@ CLI pubmed_cli.py, contratos v2. 127 testes offline passaram; Ruff/mypy/compilea
 verificados. Comandos, CI remoto e status live: [development.md](development.md).
 P2-01 **COMPLETED** após smoke real: 3 registros criados, replay com 3 duplicados,
 leitura e integridade SQLite confirmadas; evidência em development.md. Query científica não é bloqueadora técnica por decisão explícita S9;
-permanece OPEN. Nenhum P3 ou componente de IA implementado.
+permanece OPEN. Nenhum P2-02, P3-01 ou componente de IA foi implementado em S9.
+
+
+## Evidência S10 — P2-02 COMPLETED
+
+RSS 2.0 genérico em collection/rss.py e rss_http.py; CLI rss_cli.py. ADR-019 valida
+requests específicos e saída RawDocument comum; nenhum schema/core/repository novo.
+Teste PubMed + RSS na mesma instância/banco prova proveniência, dupla externa,
+hash sem fusão, replay e histórico. 234 testes offline + 82 subtestes, checks locais
+e smoke ECDC/replay PASSED; [comandos e resultados](development.md).
+
+OQ-013 técnico CLOSED e OQ-021 governança OPEN. CI_REMOTE_EXECUTION=VERIFIED para o
+baseline c9a0334; P2-02 local ainda sem execução remota, PENDING. Não houve push.
+Raw/Object Storage OPEN; P3-01, análise e tecnologias-alvo não implementados.

@@ -1,7 +1,10 @@
-# Desenvolvimento local — Foundation e P2-01
+# Desenvolvimento local — Foundation, PubMed e RSS
+
+<a id="desenvolvimento-local--foundation-e-p2-01"></a>
 
 P1-01 COMPLETED. P2-01 **COMPLETED**: baseline de
 engenharia e ingestão técnica PubMed verificados offline e com smoke real. Evidência live abaixo.
+P2-02 **COMPLETED** em S10: RSS, integração offline comum e smoke ECDC/replay PASSED.
 Não implica validação científica AMR/One Health nem conclusão do pipeline.
 
 ## Ambiente e reprodução
@@ -140,9 +143,18 @@ Python 3.12, instalação via pip, Ruff check/format, mypy, pytest, compileall, 
 diff check. Somente contents:read; sem secrets de usuário, PubMed ou etapa live.
 A instalação do runner/ferramentas usa rede; nenhuma verificação de aplicação a usa.
 Actions v7 fixadas por SHA, conferidas nos repositórios oficiais.
-Workflow configurado, mas execução remota no GitHub **não verificada nesta sessão**.
+**CI_REMOTE_EXECUTION = VERIFIED** para o baseline P2-01, verificado em 2026-09-29:
+workflow **Quality**, SHA `c9a0334c3293740c45650c18b2fe8ca403d4a910`,
+[run 36572682082](https://github.com/FernandoGT3/ARIES/actions/runs/36572682082),
+status completed / conclusion success; criado 2026-09-29T13:06:10Z e finalizado
+2026-09-29T13:06:32Z. Job quality e todos os checks concluíram com sucesso.
+Consulta read-only via gh; nenhum push feito para esta verificação.
+Essa evidência não verifica alterações locais posteriores de P2-02, cujo CI remoto
+permanece PENDING até uma execução do respectivo commit.
 
-## Validação registrada
+<a id="validação-registrada"></a>
+
+## Validação registrada — S9
 
 Baseline P1 antes das mudanças: 44 testes unittest passaram. P2: **127 testes pytest
 passaram**, além de 82 subtestes herdados; Ruff check/format, mypy de 11 módulos e
@@ -183,8 +195,8 @@ preservação de snapshots anteriores foram verificadas com fixtures controladas
 por alteração artificial dos registros reais da fonte.
 
 P2-01 **COMPLETED** no escopo técnico de S9: checks locais, testes offline, CI
-configurado e integração real demonstrada. A execução remota do workflow GitHub não
-foi verificada. O resultado live não mede relevância, cobertura, recall ou validade
+configurado e integração real demonstrada. A execução remota ainda não tinha sido verificada em S9;
+a seção CI registra a confirmação posterior em S10. O resultado live não mede relevância, cobertura, recall ou validade
 científica da query; OQ-011 permanece OPEN. Repita o comando manual acima para um
 novo smoke: os resultados podem mudar com atualizações da fonte.
 
@@ -192,9 +204,76 @@ novo smoke: os resultados podem mudar com atualizações da fonte.
 
 Não há pré-processamento linguístico, classificação, LLM, embeddings, FAISS, RAG,
 revisão, alertas, PostgreSQL ou deployment. XML integral, execução durável, restart
-por cursor, busca exaustiva e demais fontes não estão implementados. Modelos e
+por cursor, busca exaustiva e fontes além de PubMed/RSS não estão implementados. Modelos e
 frameworks-alvo mantêm seus status. Query científica permanece OQ-011 OPEN.
 
-Próximo recomendado: **P3 — Multi-source ingestion validation**, segundo collector
-RSS ou fonte oficial. Alias do escopo histórico P2-02; P3-01 histórico continua sendo
-preparação, posterior à validação multi-fonte. Não implementar automaticamente.
+Próximo recomendado: **P3-01: preparação** — produzir versão textual utilizável;
+limpeza, deduplicação, tratamento de idioma e transformação rastreável. Ainda Planned.
+
+## RSS manual — P2-02
+
+[Verificação e condições ECDC](04-data-sources.md#verificação-oficial-rss-ecdc--s10--p2-02).
+Após conferir a fonte e os termos, exemplo de smoke técnico (não recorte científico):
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries ingest rss \
+  --source-id ecdc_news --source-name 'ECDC News/press releases' \
+  --feed-url https://www.ecdc.europa.eu/en/taxonomy/term/1307/feed \
+  --database data/rss-smoke.sqlite3 --max-records 3 --timeout 20
+# Repetir exatamente o comando com o mesmo banco para verificar replay.
+```
+
+Sem URL default, NCBI params, credenciais RSS ou carregamento de .env. --source-id,
+--feed-url e --database são obrigatórios; --source-name opcional. --max-records
+padrão 100, intervalo 1–1000; --timeout padrão 20 s, >0 até 60; --max-attempts padrão
+3, intervalo 1–3; --backoff-seconds padrão 1, >0 até 10. Limites locais; não são
+rate limits declarados pela fonte. Somente uma resposta/feed por invocação, além
+de retries limitados. O limite de registros é aplicado depois do download.
+
+URL de aquisição: HTTPS, porta 443, hostname DNS, sem credenciais/query/fragmento,
+whitespace ou IP literal; nomes localhost/local/internal são recusados. Escopo é
+uma CLI operada com **fonte pública previamente verificada**, não serviço/proxy
+exposto a URLs de usuários externos. Não há resolução/pinning DNS; não se promete
+proteção completa contra DNS rebinding ou egress de produção. Item URLs são apenas
+evidência, nunca acessadas. Redirects (inclusive mesmo host) falham; configure o
+endpoint final oficial após verificar mudança, não siga redirects automaticamente.
+
+XML: máximo 2 MiB, 64 níveis e 20000 nós; UTF-8 (BOM permitido), DTD e declarações
+de entidades recusadas antes do parser. Sem resolução de recursos, XInclude ou
+HTML rendering. Content-Encoding comprimido é rejeitado; Accept-Encoding identity.
+ElementTree não é validador universal de RSS; versões de Python/Expat devem ser
+mantidas atualizadas. Atom, RSS 1.0, outros encodings e estruturas não suportadas
+falham explicitamente. Sem dependência externa adicional.
+
+Exit 0/1/2 e ExecutionRecord/recibos mantêm a convenção PubMed. Eventos HTTP incluem
+fonte/execução/tentativa/duração/status, sem corpo/headers. IDs externos RSS podem
+ser URLs públicas e aparecem nos recibos. Metadata autoral pertence ao snapshot,
+não aos logs. Novos códigos: UNSUPPORTED_CONTENT_ENCODING, UNSUPPORTED_FEED_FORMAT,
+UNSUPPORTED_XML_ENCODING, XML_LIMIT_EXCEEDED, INVALID_FEED, INVALID_RSS_FIELD,
+INVALID_GUID, INVALID_ITEM_URL, MISSING_ITEM_URL, MISSING_ITEM_IDENTITY,
+DUPLICATE_ITEM_IDENTITY; demais erros HTTP/contrato/persistência seguem o padrão.
+Mesmo feed pode ter execução parcial se um item posterior falhar. Nenhum dado real
+vai ao Git. Raw/Object Storage = OPEN; banco local não preserva XML integral.
+
+
+## Live RSS Smoke Test — S10
+
+**PASSED**, separado do pytest/CI, em 2026-09-29. CLI do exemplo acima executada
+duas vezes em banco novo sob data/ ignorado, com intervalo local de 2 s.
+Sem autenticação, scraping ou fetch de páginas de itens.
+
+| Evidência | Resultado observado |
+|---|---|
+| Fonte | ecdc_news; ECDC News/press releases; endpoint oficial da seção RSS manual |
+| Período UTC | 2026-09-29T13:32:49.332183Z a 2026-09-29T13:32:52.901550Z |
+| Execução inicial | cb5305b9-ceb1-4ce1-9617-d3a2e4da699c; 3 processados, 3 criados, 0 duplicados/atualizados/erros; succeeded, exit 0 |
+| Replay | e31440c6-af8a-4522-ba1f-54893a74fb18; 3 processados, 0 criados, 3 duplicados, 0 atualizados/erros; succeeded, exit 0 |
+| Persistência | 3 documentos, 3 versões, 6 observações; schema 1; IDs/versões/hashes estáveis |
+| Integridade | integrity_check=ok; foreign_key_check sem violações; repository reaberto confirmou duas coletas por snapshot |
+| Conteúdo | 3 feed_summary; nenhum corpo ou XML real incluído na evidência/Git |
+
+Snapshot alterado foi testado somente com fixtures; não se modificou evidência real
+para simular atualização. Não se repetiu o live PubMed em S10: compatibilidade e
+replay foram verificados offline, e o smoke S9 permanece registrado acima. O teste
+multi-fonte principal usa collectors reais com transportes sintéticos no mesmo banco,
+não substitui seus parsers nem o repository. Não é experimento científico.

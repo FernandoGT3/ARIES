@@ -1,6 +1,6 @@
 # Pipeline de dados
 
-Base: S1, pp.7–11. Responsabilidades e fluxo geral são conceituais; os contratos, estados e regras operacionais abaixo são **Proposed**. S9 executa somente a fatia PubMed → coleta/parsing → RawDocument → validação → repository/SQLite. A CLI local de S8 permanece disponível; etapas analíticas abaixo continuam propostas. Ver [contratos v1](09-data-model.md#contratos-v1-da-fundação-local).
+Base: S1, pp.7–11. Responsabilidades e fluxo geral são conceituais; os contratos, estados e regras operacionais abaixo são **Proposed**. S9 implementa PubMed e S10 valida RSS 2.0 no mesmo fluxo: coleta/parsing → RawDocument → validação → repository/SQLite. A CLI local de S8 permanece disponível; etapas analíticas abaixo continuam propostas. Ver [contratos v1](09-data-model.md#contratos-v1-da-fundação-local).
 
 ## Etapas e artefatos
 
@@ -84,3 +84,17 @@ Erro/retentativa HTTP e finalização por fonte são explícitos. Busca vazia be
 replay aproveita identidade/versão conforme ADR-016. Nenhuma etapa linguística ou
 inferência é executada. [Mapeamento](09-data-model.md#evolução-p2-01--contratos-v2)
 e [reprodução](development.md) centralizam limites e comandos.
+
+
+## Validação P2-02
+
+RSSSource/FeedRequest → GET de feed → parser RSS 2.0 → RawDocument v2 → **mesmo
+ingest()** → **mesmo DocumentRepository** → **mesmo SQLite/schema 1**. Nenhuma lógica
+por source_id no consumidor. Requests específicos geram somente metadata pública
+para ExecutionRecord; detalhes HTTP/XML permanecem nos adapters de coleta.
+
+[Integração multi-fonte](../tests/test_multisource.py) verifica identidade composta,
+mesmo hash/ID externo sem fusão, replay com novas observações e atualização sem
+apagar versões. Falha posterior conserva saves anteriores e marca a execução.
+Summary permanece original_text com escopo feed_summary; não é preparação, full
+text ou análise. Raw/Object Storage = OPEN; SQLite salva apenas o mapeamento canônico.

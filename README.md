@@ -13,7 +13,7 @@ Consolidação documental: **2026-09-28**. Fonte acadêmica principal: PDF com d
 | Dimensão | Situação evidenciada |
 |---|---|
 | Arquitetura conceitual | Documentada no TCC: camadas, agentes especializados, persistência, RAG, avaliação e visualização. |
-| Componentes implementados | P1-01 COMPLETED; P2-01 implementado offline: cliente/collector PubMed, contratos v2 compatíveis, CLI e persistência SQLite. Smoke live PASSED; A02 parcial. |
+| Componentes implementados | P1-01, P2-01A, P2-01 e P2-02 COMPLETED: PubMed + RSS 2.0 → RawDocument → mesma aplicação/repository/SQLite. Smokes live PASSED; A01/A02/A03 parciais, sem análise. |
 | Artefatos existentes aqui | Documentação, pacote `src/aries/`, fixtures sintéticas e suíte `pytest` (inclui unittest); comandos em [development.md](docs/development.md). |
 | Componentes planejados | Coletores adicionais, pré-processamento, classificação, extração, normalização de entidades, sumarização, priorização, validação e apresentação. |
 | Decisões pendentes | Query científica e demais fontes, modelos LLM/NLP/embeddings, confirmação de frameworks candidatos, dataset/alertas, deploy e operação. Decisões tecnológicas atuais abaixo. |
@@ -53,7 +53,8 @@ ADR-004/005/006/008/015/016; [tabela canônica e definições](docs/technology-s
 Core e modelos próprios não dependem de framework. LangChain e LangGraph são
 complementares; FAISS não substitui PostgreSQL. SQLite não é banco definitivo.
 Runtime sem terceiros; ferramentas de engenharia fixadas em requirements-dev.txt.
-PubMed é a primeira fatia implementada, seguida futuramente de categoria diferente.
+PubMed e RSS são as duas categorias implementadas; feed oficial ECDC verificado em P2-02.
+Comandos, limites e evidências ficam em [development.md](docs/development.md#rss-manual--p2-02).
 ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 ## Organização
@@ -67,7 +68,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 | [src/README.md](src/README.md) | Fundação implementada e mapa dos módulos futuros. |
 | [tests/README.md](tests/README.md) | Suíte offline e estratégia de testes futuros. |
 | [scripts/README.md](scripts/README.md) | Lugar reservado para automações futuras. |
-| [config/README.md](config/README.md) | Configuração local e PubMed; segredos via ambiente. |
+| [config/README.md](config/README.md) | Configuração local, PubMed e RSS; segredos via ambiente. |
 | [data/README.md](data/README.md) | Proveniência, dados locais e fixtures. |
 | [notebooks/README.md](notebooks/README.md) | Experimentos futuros e reprodutibilidade. |
 
@@ -75,7 +76,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P2-01 está **COMPLETED**. Próximo recomendado: **P3 — Multi-source ingestion validation** (escopo histórico P2-02). Query científica continua aberta; não instalar tecnologias-alvo apenas por estarem planejadas.
+3. P2-02 está **COMPLETED**. Próximo recomendado: **P3-01: preparação** (escopo histórico preservado). Query científica continua aberta; não instalar tecnologias-alvo apenas por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:

@@ -12,7 +12,7 @@ RAG é pertinente quando o documento isolado não fornece contexto suficiente e 
 - Documentos coletados pertinentes, preservando origem, status editorial e duplicação.
 - Vocabulários/guias de domínio aprovados para normalização, caso sejam selecionados.
 
-Não indexar indiscriminadamente todo conteúdo como referência validada. Notícias e preprints mantêm seu status. Saídas geradas pelo próprio modelo não se tornam evidência primária. Correções e documentos removidos precisam refletir-se na recuperação. Curadoria e retenção: OQ-005/OQ-013.
+Não indexar indiscriminadamente todo conteúdo como referência validada. Notícias e preprints mantêm seu status. Saídas geradas pelo próprio modelo não se tornam evidência primária. Correções e documentos removidos precisam refletir-se na recuperação. Curadoria e retenção: OQ-005/OQ-021.
 
 ## Fluxo proposto
 

@@ -84,8 +84,22 @@ notificação; capacidade-alvo não foi marcada Implemented.
 | FR-001; NFR-001/010 | [collection](../src/aries/collection/__init__.py), [PubMed](../src/aries/collection/pubmed.py), [ingestion](../src/aries/ingestion.py); ADR-018 | Testes de query, lotes e contrato multi-fonte; AO-02/AO-03; apenas PubMed técnico. |
 | FR-010; NFR-002/003/004 | RawDocument v2 e repository existente | [test_pubmed.py](../tests/test_pubmed.py): identidade, metadata, texto, snapshots, leitura/replay; AO-03/AO-05. |
 | NFR-005/006/007/009 | [HTTP](../src/aries/collection/pubmed_http.py), [CLI](../src/aries/pubmed_cli.py), ExecutionRecord v2; V5 | [test_pubmed_http.py](../tests/test_pubmed_http.py): limites, retries, falhas sanitizadas; acesso oficial documentado; AO-02/AO-03. |
-| OR-007; NFR-001/004/010 | [pyproject](../pyproject.toml), [dependências](../requirements-dev.txt), [CI](../.github/workflows/ci.yml); ADR-017 | Ruff/mypy/pytest configurados e passando localmente; workflow remoto não executado/verificado; AO-02/AO-05. |
+| OR-007; NFR-001/004/010 | [pyproject](../pyproject.toml), [dependências](../requirements-dev.txt), [CI](../.github/workflows/ci.yml); ADR-017 | Ruff/mypy/pytest configurados e passando localmente; workflow remoto VERIFIED para c9a0334; evidência em development.md; AO-02/AO-05. |
 | RR-002 | [Evidência de desenvolvimento](development.md) | 127 testes offline; smoke live PASSED; nenhuma avaliação científica. |
 
 FR-001 passa a parcialmente Implemented; FR-012 e etapas analíticas continuam
 Planned. Nenhum segundo collector ou tecnologia de IA incluído.
+
+
+## Evidência S10 — P2-02
+
+| Requisitos | Implementação / decisão | Verificação e limite acadêmico |
+|---|---|---|
+| FR-001; NFR-001/010 | [RSSCollector](../src/aries/collection/rss.py), [boundary](../src/aries/collection/__init__.py), [aplicação](../src/aries/ingestion.py); ADR-019 | [test_multisource.py](../tests/test_multisource.py): PubMed/RSS reais, transporte sintético, mesmo repository/SQLite; AO-02/AO-03. |
+| FR-010; NFR-002/003/004 | RawDocument v2/schema 1 existentes; GUID/URL com source-id | [test_rss.py](../tests/test_rss.py) e integração: hash não une fontes, replay, metadata, snapshots e observações; AO-03/AO-05. |
+| NFR-005/006/009 | [RSS HTTP](../src/aries/collection/rss_http.py), [CLI](../src/aries/rss_cli.py), ExecutionRecord | [test_rss_http.py](../tests/test_rss_http.py): timeout/status/redirects/Retry-After/limites; falha parcial e recibos; AO-02/AO-05. |
+| NFR-007; OR-004 | [Condições ECDC](04-data-sources.md#verificação-oficial-rss-ecdc--s10--p2-02), OQ-013/OQ-021 | V6, smoke local sem publicar conteúdo; licença/retenção gerais OPEN; AO-03. |
+| RR-002; OR-007 | Roadmap canônico e [evidência de execução](development.md) | 234 testes + 82 subtestes offline, checks e RSS live PASSED; CI remoto confirmado somente para baseline c9a0334. Sem avaliação científica. |
+
+P2-02 COMPLETED; FR-001 continua parcial no catálogo completo. P3-01 e etapas
+analíticas não foram implementados; nenhuma tecnologia-alvo foi instalada.

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/">
+  <channel>
+    <title>Boletim inteiramente sintético</title>
+    <link>https://example.org/news</link>
+    <description>Fixture de engenharia; não descreve eventos reais.</description>
+    <language>pt-BR</language>
+    <lastBuildDate>Tue, 29 Sep 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <guid isPermaLink="false">900000001</guid>
+      <link>https://example.org/news/1</link>
+      <title>Teste RSS &amp; Saúde Única</title>
+      <description>OBJETIVO: Exemplo sintético — ação &amp; ambiente.
+RESULTADOS: Não houve confirmação de transmissão.</description>
+      <pubDate>Mon, 28 Sep 2026 10:00:00 -0300</pubDate>
+      <dcterms:modified>2026-09-28T14:00:00Z</dcterms:modified>
+      <dc:creator>Equipe fictícia</dc:creator>
+      <category domain="https://example.org/topics">Saúde Única</category>
+      <category>AMR</category>
+    </item>
+    <item>
+      <link>https://example.org/news/2</link>
+      <title>Somente título</title>
+    </item>
+    <item>
+      <guid>https://example.org/news/3</guid>
+      <description><![CDATA[<p>Descrição <b>sintética</b> & Unicode: ação.</p>]]></description>
+      <pubDate>data não documentada</pubDate>
+    </item>
+  </channel>
+</rss>

@@ -2,7 +2,7 @@
 
 ## Contrato comum proposto
 
-S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; os demais são **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação; não são APIs existentes.
+S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; A01/A03 têm aquisição RSS de notícias oficiais parcialmente **Implemented** em S10. Agentes analíticos permanecem **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação; não são APIs existentes.
 
 Proposta de envelope lógico para qualquer resultado: `document_id`, `document_version`, `source_id`, `execution_id`, etapa, versão do componente/prompt/modelo/configuração, tempos de início/fim, status, referência ao payload, evidências e erro/abstenção quando aplicável. Nomes são conceituais; o subconjunto local de tentativa finalizada está formalizado em ExecutionRecord v1 (S7/ADR-014), conforme [modelo de dados](09-data-model.md#contratos-v1-da-fundação-local). O envelope analítico completo permanece proposto. Segredos e raciocínio interno oculto não pertencem ao envelope.
 
@@ -40,7 +40,7 @@ Verificar configuração; consultar com limites da fonte; percorrer páginas; re
 
 ### Dependencies
 
-Catálogo, acesso autorizado e persistência. RSS/NewsAPI priorizados; biblioteca de coleta TBD.
+Catálogo, acesso autorizado e persistência. RSS 2.0 usa biblioteca padrão em S10; NewsAPI continua futuro.
 
 ### Failure Modes
 
@@ -56,7 +56,7 @@ Itens vistos/adquiridos, cursor, duração, resposta da fonte sem credenciais e 
 
 ### Current Status
 
-Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+Parcialmente Implemented: RSSCollector genérico em S10/P2-02, feed ECDC de notícias oficiais validado offline/live. Não cobre todos os produtos/formatos nem seleciona relevância científica. Mesmo RawDocument/aplicação/repository; detalhes no catálogo e development.md.
 
 ### Future Improvements
 
@@ -136,7 +136,7 @@ Consultar interface permitida; obter documento; identificar alteração; preserv
 
 ### Dependencies
 
-SRC-008 a SRC-011 e outras fontes aprovadas; parser por formato TBD. Scraping controlado é candidato quando necessário.
+SRC-009/ECDC RSS implementado em S10; SRC-008 a SRC-011 e demais formatos dependem de nova verificação/escopo. Scraping controlado é candidato quando necessário.
 
 ### Failure Modes
 
@@ -152,7 +152,7 @@ Produtos monitorados, versões novas, documentos não extraíveis e erros de ace
 
 ### Current Status
 
-Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+Parcialmente Implemented: RSSCollector genérico em S10/P2-02, feed ECDC de notícias oficiais validado offline/live. Não cobre todos os produtos/formatos nem seleciona relevância científica. Mesmo RawDocument/aplicação/repository; detalhes no catálogo e development.md.
 
 ### Future Improvements
 
@@ -550,8 +550,9 @@ Além dos contratos locais de documento e tentativa finalizada (ADR-014), contra
 
 O port DocumentRepository e seu adapter SQLite LOCAL/DEV estão implementados.
 RawDocument permanece o modelo canônico multi-fonte. S9 implementa a interface
-Collector, PubMed/A02 e consumidor de ingestão; demais agentes continuam Planned.
-ADR-004 é estendido por ADR-018 com comportamento real, sem coletores vazios.
+Collector, PubMed/A02 e consumidor de ingestão; S10 acrescenta RSS/A01/A03 parcial,
+validando o mesmo consumidor com duas fontes. ADR-004/018 são estendidos por ADR-019.
+Demais agentes continuam Planned, sem coletores ou interfaces vazios.
 
 LangGraph é TARGET-CANDIDATE para workflow/estado/reprocessamento/human-in-the-loop;
 LangChain é TARGET-CANDIDATE complementar para integrações LLM/RAG. CrewAI é

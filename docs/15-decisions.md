@@ -80,7 +80,7 @@ permanecem no catálogo, com acesso/termos a verificar. Matching cross-source é
 
 **Consequences:** A seleção da primeira fonte está encerrada; consulta, janela,
 idioma/geografia e condições de uso são pré-condições operacionais de P2-01
-(OQ-011/OQ-013), sem impedir Foundation. Fixture atual é sintética, sem payload PubMed.
+(OQ-011/OQ-013 no registro S8; uso/retenção separados em OQ-021 por S10), sem impedir Foundation. Fixture atual é sintética, sem payload PubMed.
 
 **References:** S1 pp.6–7; S8; FR-001; NFR-001/010; AO-02/AO-03; OQ-001.
 
@@ -394,7 +394,8 @@ são necessários. Packaging instalável continua OPEN. A formatação de P1 é 
 
 **Consequences:** Mudanças posteriores precisam passar os mesmos comandos locais
 [documentados](development.md). O bloqueio de sockets/DNS em tests/conftest.py
-impede rede acidental. Configurar workflow não prova execução no GitHub.
+impede rede acidental. Configurar workflow não prova execução no GitHub. S10
+verificou o run Quality do SHA c9a0334 com sucesso; evidência em development.md.
 
 **References:** S9; P2-01A; NFR-001/004/010; RR-002; OR-007; AO-02/AO-05.
 
@@ -439,9 +440,50 @@ Tentativas HTTP são eventos JSON correlacionados; não existe armazenamento dur
 de execuções, retomada por cursor ou XML bruto integral. Raw/object storage OPEN.
 Abstracts não são full text; datas parciais não são completadas. Sem inferência de AMR.
 
-**Roadmap:** S9 chama o próximo passo de P3 — Multi-source ingestion validation;
-corresponde ao escopo histórico P2-02. Preservam-se IDs, explicitando o alias, sem
-confundir com P3-01 (preparação) e sem implementar o segundo collector nesta tarefa.
+**Roadmap (retificação S10, 2026-09-29):** P2-02 — Multi-source ingestion validation
+é o ID canônico. O alias usado em S9 foi retirado para preservar P3-01: preparação
+como etapa posterior distinta. P2-01 não implementou o segundo collector.
 
 **References:** S9/V5; ADR-004/015/016/017; FR-001/010; NFR-001–007/009/010;
 RR-002; AO-02/AO-03/AO-05. Sem alteração dos status tecnológicos-alvo.
+
+
+## ADR-019 — Contrato de coleta validado por PubMed e RSS
+
+**Status:** CONFIRMED por S10; Implemented e validado offline/live em P2-02.
+
+**Date:** 2026-09-29.
+
+**Context:** ADR-018 funcionava para PubMed, mas CollectionRequest e metadata de
+source_record exigiam query/batch_size. RSS não possui essa semântica. O segundo
+collector permite testar uma fronteira comum real sem introduzir pipeline paralelo.
+
+**Decision:** Collector parametrizado pelo tipo de request retorna Iterator[RawDocument].
+CollectionParameters expõe somente execution_metadata(), contendo configuração pública.
+CollectionRequest preserva assinatura PubMed; FeedRequest contém limite de itens e
+RSSSource configura origem/endpoint/nome. Aplicação única não importa nenhum collector
+concreto nem decide por source_id. RawDocument/ExecutionRecord v1/v2, port e SQLite
+schema 1 permanecem. configuration_version=ingestion-v2 identifica a evolução do
+consumidor; a metadata PubMed preserva seus campos anteriores.
+
+RSSCollector implementa RSS 2.0 UTF-8 com stdlib, source-id por feed e GUID/permalink
+ou URL de item como identidade externa (regras/limitações no modelo). Summary é
+feed_summary, nunca presumido full text. URLs de itens não são visitadas. Primitivas
+HTTP realmente comuns ficam em http_common; transporte/limites/identificação NCBI
+continuam no cliente PubMed. Não se introduz config HTTP universal ou dependência nova.
+
+**Alternatives:** query fictícia para RSS, request gigante, repository por fonte e
+branch de fonte na aplicação foram rejeitados. Atom, polling condicional, redirects
+seguidos e armazenamento de XML integral ficam para escopo futuro, não requisitos
+para demonstrar a arquitetura. Nenhuma tecnologia-alvo muda de status.
+
+**Consequences / evidence:** test_multisource.py usa os dois collectors reais com
+transporte sintético, mesmo ingest(), mesma instância DocumentRepository e banco.
+Identidades com mesmo external_id/hash entre fontes permanecem distintas. Replay
+não cria snapshot; alteração cria versão na mesma identidade e preserva histórico.
+Smokes separados estão em development.md. Falha interrompe lote sem desfazer saves
+anteriores; execuções não são persistidas. Estabilidade de GUID/URL precisa ser
+verificada por feed; aliases e deduplicação cross-source não são implementados.
+
+**References:** S10/V6; ADR-004/016/018; P2-02; FR-001/010; NFR-001–007/009/010;
+RR-002; AO-02/AO-03/AO-05. OQ-011/OQ-021 e Raw/Object Storage permanecem OPEN.

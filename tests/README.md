@@ -2,13 +2,15 @@
 
 Execute `.venv/bin/pytest` na raiz após instalar requirements-dev.txt. Configuração
 em pyproject.toml; [comandos completos](../docs/development.md). Os 44 testes unittest
-de P1 continuam presentes. A suíte expandida tem 127 testes, mais 82 subtestes.
+de P1 continuam presentes. S10 preserva os 127 testes P2-01; a suíte expandida tem 234 testes, mais 82 subtestes.
 
 | Arquivos | Cobertura |
 |---|---|
 | test_contracts.py / test_cli.py / test_repository.py | Contratos P1, JSON, CLI antiga, identidade, snapshots, concorrência SQLite, conflitos, corrupção, lock e rollback. |
 | test_pubmed.py | ESearch/EFetch em lotes, PubmedArticle/BookArticle, abstracts/Unicode/labels/datas parciais, metadata opcional, falhas de parsing/registro, contratos v2 e v1, execução vazia/parcial, CLI, replay e versões. |
 | test_pubmed_http.py | Transporte falso/urllib isolado, timeout/TLS/HTTP, retries limitados, Retry-After, rate limit, configuração, tamanho e redirects bloqueados. |
+| test_rss.py / test_rss_http.py | RSS 2.0, Unicode, opcionais, GUID/URL, datas, XML limitado/inseguro, timeout/retry/HTTP/redirects, CLI, snapshots e falha parcial. |
+| test_multisource.py | Dois collectors reais → mesma aplicação → mesma instância repository/SQLite. Mesmo ID/hash entre fontes não funde documentos; replay e histórico/integridade. |
 | conftest.py | Fixture autouse bloqueia sockets/DNS para impedir rede acidental, incluindo chamadas feitas por testes unittest executados pelo pytest. |
 
 Fixtures são pequenas e inteiramente sintéticas; IDs numéricos PubMed não representam
