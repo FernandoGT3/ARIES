@@ -133,4 +133,5 @@ recorte científico de idiomas permanece OQ-011 OPEN.
 
 Decisão ADR-020; [validação e comandos](development.md#validação-local--s11--p3-01).
 Sem classificação, tradução, deduplicação semântica/cross-source/eventos ou IA.
-CI remoto P3-01 PENDING, mudanças locais; isso não altera o VERIFIED final de P2-02.
+CI remoto P3-01 **VERIFIED** para o commit `3fd4f31`, workflow Quality/run
+`36618576793`; isso não altera o VERIFIED final de P2-02.

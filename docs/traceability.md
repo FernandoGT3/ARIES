@@ -112,7 +112,7 @@ analíticas continuam futuras; nenhuma tecnologia-alvo foi instalada.
 | FR-002; NFR-001/010 | [Preprocessor](../src/aries/preprocessing/pipeline.py), [PreparedDocument](../src/aries/preprocessing/contracts.py); ADR-020 | [test_preprocessing.py](../tests/test_preprocessing.py): Unicode, markup, negação, símbolos, datas, idioma, ausências; AO-03/AO-04. |
 | FR-010; NFR-002/003/004 | [Port preparado](../src/aries/preprocessing/repository.py), [SQLite derivado](../src/aries/persistence/prepared_sqlite.py) | [test_prepared_repository.py](../tests/test_prepared_repository.py): roundtrip, replay, histórico, hash/linhagem e conflitos; AO-02/AO-05. |
 | NFR-001/002/005/006/009 | [Serviço](../src/aries/preprocessing/service.py), [CLI](../src/aries/prepare_cli.py), ExecutionRecord v1 | [test_preparation_service.py](../tests/test_preparation_service.py): ambos collectors reais, mesmo processamento, raw intacto, lote parcial, seleção limitada, logs seguros, erros; AO-02/AO-03/AO-05. |
-| RR-002; NFR-004 | [Validação local](development.md#validação-local--s11--p3-01) e CI final P2-02 | 293 testes + 82 subtestes offline; P3-01 local, sem smoke novo ou avaliação científica; AO-02/AO-05. |
+| RR-002; NFR-004 | [Validação local](development.md#validação-local--s11--p3-01) e CI remoto P3-01 | 293 testes + 82 subtestes offline; Quality/run 36618576793 VERIFIED para 3fd4f31, sem smoke novo ou avaliação científica; AO-02/AO-05. |
 
 FR-002 parcial no conjunto completo (detecção/tradução futuras). P3-01 COMPLETED
 somente no alcance autorizado de preparação determinística; P4-01 não iniciado.

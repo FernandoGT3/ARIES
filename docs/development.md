@@ -413,6 +413,16 @@ segredo, contato real, banco ou corpus real nos candidatos ao versionamento. Nen
 dependência adicionada; formatos e serviços-alvo permanecem futuros.
 
 P3-01 COMPLETED no alcance técnico de S11; não representa avaliação científica.
-CI remoto de P2-02 VERIFIED acima; CI remoto de P3-01 **PENDING**, pois as mudanças
-são locais e não houve push. Próximo: **P4-01: classificação**, condicionado a guia
+CI remoto de P2-02 VERIFIED acima e CI remoto de P3-01 **VERIFIED** abaixo. Próximo: **P4-01: classificação**, condicionado a guia
 de rótulos, corpus e decisões OQ-002/OQ-007/OQ-008; não implementado nesta sessão.
+
+## Verificação remota final — P3-01 / S11
+
+**P3-01 CI remote = VERIFIED** para o commit `3fd4f313cf38a480991c4198510d8be3739b1268`.
+O workflow **Quality** foi executado por push no GitHub Actions: [run
+36618576793](https://github.com/FernandoGT3/ARIES/actions/runs/36618576793),
+status **completed**, conclusion **success**, criado em 2026-09-29T19:20:46Z e
+finalizado em 2026-09-29T19:21:06Z. O job `quality` concluiu com sucesso a
+instalacao, Ruff check/format, mypy, pytest, compileall, check_links e diff check.
+Uma segunda execucao do mesmo SHA, [run 36618576851](https://github.com/FernandoGT3/ARIES/actions/runs/36618576851),
+tambem concluiu com sucesso.

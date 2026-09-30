@@ -11,7 +11,7 @@ Neste repositório, “ARIES” identifica o contexto institucional e o projeto 
 Consolidação documental: **2026-09-28**. Fonte acadêmica principal: PDF com data de capa **2026-06-17**, 13 páginas; data de revisão não informada.
 
 | Dimensão | Situação evidenciada |
-|---|---|
+| --- | --- |
 | Arquitetura conceitual | Documentada no TCC: camadas, agentes especializados, persistência, RAG, avaliação e visualização. |
 | Componentes implementados | P1-01, P2-01A, P2-01, P2-02 e P3-01 COMPLETED no alcance técnico: PubMed + RSS → RawDocument → Preprocessor comum → PreparedDocument persistido. Smokes P2 PASSED; preparação verificada offline; sem análise científica. |
 | Artefatos existentes aqui | Documentação, pacote `src/aries/`, fixtures sintéticas e suíte `pytest` (inclui unittest); comandos em [development.md](docs/development.md). |
@@ -40,7 +40,7 @@ Há dois horizontes: implementação local e arquitetura-alvo. Decisões de S8 e
 ADR-004/005/006/008/015/016; [tabela canônica e definições](docs/technology-stack.md).
 
 | Papel | Tecnologia | Status | Implementada agora? |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Core/domain | Python 3.12 | CONFIRMED | Sim |
 | Persistência local | SQLite / sqlite3 | LOCAL/DEV | Sim |
 | Persistência estruturada-alvo | PostgreSQL | TARGET | Não |
@@ -60,7 +60,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 ## Organização
 
 | Local | Uso |
-|---|---|
+| --- | --- |
 | [AGENTS.md](AGENTS.md) | Instruções operacionais para Codex e outros agentes de programação. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Visão arquitetural, diagramas, fronteiras e fluxo. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Como trabalhar, validar e documentar mudanças. |
@@ -76,7 +76,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a; P3-01 local PENDING remoto. Próximo: **P4-01: classificação**, com rótulos/corpus/decisões próprias. Query científica continua aberta; não instalar tecnologias-alvo por estarem planejadas.
+3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 3fd4f31. Próximo: **P4-01: classificação**, com rótulos/corpus/decisões próprias. Query científica continua aberta; não instalar tecnologias-alvo por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:
