@@ -157,3 +157,13 @@ corpus científico anotado; fixtures/smokes anteriores não são referência val
 CI remoto P3 VERIFIED para 61d6349; P4 CI remoto PENDING, sem push. Próxima tarefa:
 continuar **P4-01: classificação** com decisões científicas/anotação/avaliação.
 O milestone subsequente canônico é P5-01: extração/normalização; não iniciado.
+
+## Fechamento S13 — engineering foundation de P4-01
+
+Sem novo milestone ou mudança dos critérios históricos. Política de imutabilidade
+do guia formalizada, evaluator v2 saneado/testado e linhagem P3 auditada em
+[development.md](development.md#p3-01-commit-lineage--ci-evidence).
+Engineering foundation IMPLEMENTED; **P4-01 PARTIALLY IMPLEMENTED**. Guia/taxonomia
+PROVISIONAL / EXPERIMENTAL, NOT FROZEN; corpus NOT AVAILABLE; Scientific Evaluation
+NOT PERFORMED. P4-01B é o nome da futura continuação científica dentro de P4-01,
+não uma entrega realizada nem substituição do ID histórico. P5-01 não iniciado.

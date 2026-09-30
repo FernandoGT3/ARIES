@@ -305,3 +305,12 @@ validam referências, evidências, versões e leakage conhecido. Guia PROVISIONA
 O cenário C não requer outro banco: resultados em memória/JSON, com IDs/fingerprints
 versionados, sem alterar ARIE/1 ou ARIP/1. Não há histórico analítico durável ou
 confirmação científica; P4-01 permanece parcial. Nenhum modelo/framework escolhido.
+
+### Fechamento S13
+
+Sem nova camada, banco ou tecnologia. O evaluator v2 distingue completude técnica,
+abstenção e falha; mapa opcional de erros é diagnóstico de entradas explícitas,
+sem executar classifier. Falhas impedem emissão de métricas sobre subconjunto.
+Imutabilidade futura de label_guide_version e semântica versionada de avaliação
+estendem ADR-021; contratos de classificação/corpus e classifier permanecem iguais.
+P4-01 parcial; guia provisório, sem corpus humano ou avaliação científica.

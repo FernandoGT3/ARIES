@@ -129,3 +129,14 @@ Event/semantic/cross-source deduplication NOT IMPLEMENTED / OUT OF SCOPE.
 | RR-003/006; NFR-004 | [Harness](../src/aries/classification/evaluation.py) independente | test_classification_evaluation.py: matriz/denominadores/abstenções, indefinidos e comparações inválidas; sem ranking ou experimento; AO-05. |
 | FR-002; NFR-002/004; RR-002 | NFC confirmado em ADR-020 e pipeline P3 preservado | test_unicode_policy.py, suíte P3/replay; nenhuma migração/hash alterado; AO-03/AO-05. |
 | RR-002 | [Validação S12](development.md#validação-local--s12--p4-01), roadmap parcial | 365 testes + 82 subtestes offline; CI P3 verificado, CI P4 PENDING; avaliação científica NOT PERFORMED. |
+
+## Fechamento S13 — saneamento de P4-01
+
+| Requisito / objetivo | Alteração e evidência |
+|---|---|
+| NFR-004; RR-007; AO-05 | Guia imutável após primeiro uso humano real, editorial/semântico distintos; contratos existentes exigem label_guide_version. Guia atual NOT FROZEN. |
+| RR-003/006; NFR-005/008; AO-05 | evaluation.py v2 + classification_cli.py: FN inclui abstenções, F1/null e macro B explícitos; erros contados sem métricas parciais. test_classification_evaluation.py e test_classification_service.py. |
+| RR-002; NFR-004; AO-02/AO-05 | [Linhagem P3/CI](development.md#p3-01-commit-lineage--ci-evidence), fechamento Git/CI de engenharia P4; não equivale a conclusão científica. |
+
+387 testes + 82 subtestes passaram localmente; baseline P1/P2/P3 e fixtures sintéticas
+preservados. Nenhum corpus humano/modelo/benchmark/P4-01B/P5-01 nesta tarefa.

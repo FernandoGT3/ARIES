@@ -4,7 +4,7 @@
 
 S1, p.5, estabelece avaliação da qualidade/precisão da classificação, clareza/qualidade dos resumos e pertinência dos alertas, com feedback qualitativo de especialistas do ARIES **quando possível**. Não estabelece fórmula de métricas, tamanho de corpus, protocolo de anotação, limiares ou participantes confirmados. “Precisão” no texto acadêmico não permite inferir que a métrica estatística precision tenha sido formalmente escolhida.
 
-Nenhum experimento, resultado ou validação empírica foi apresentado. Todas as métricas e protocolos detalhados abaixo são **Proposed** para operacionalizar AO-05 e S2.
+Nenhum experimento, resultado ou validação empírica foi apresentado. Os protocolos científicos abaixo são **Proposed** para operacionalizar AO-05 e S2; as convenções de engenharia implementadas em S12/S13 estão na seção do harness, sem validação científica.
 
 ## Protocolo proposto
 
@@ -67,7 +67,7 @@ Propor comparação baseline sem LLM, LLM sem RAG e LLM com RAG, respeitando dis
 
 ## Critérios de conclusão e registro
 
-Valores-alvo, tolerâncias, tamanho amostral e análise estatística são **TBD (OQ-007/OQ-014)**. Antes do teste final, registrar protocolo e decisão sobre metas; depois, reportar resultados reais inclusive limitações. Artefatos esperados: versão de corpus, guia de anotação, partições, configurações, resultados agregados e análise de erros. Nada disso existe nesta versão além do plano.
+Valores-alvo, tolerâncias, tamanho amostral e análise estatística são **TBD (OQ-007/OQ-014)**. Antes do teste final, registrar protocolo e decisão sobre metas; depois, reportar resultados reais inclusive limitações. Artefatos esperados: versão de corpus, guia de anotação, partições, configurações, resultados agregados e análise de erros. S12/S13 possuem guia e fixtures/harness de engenharia; corpus humano, partições científicas e experimento final ainda não existem.
 
 ## Verificação de engenharia da fundação (S7)
 
@@ -102,51 +102,119 @@ avaliação própria. P3-01 não fecha OQ-007/008/010/011/014 nem define thresho
 ## Harness de relevância — S12 / P4-01
 
 **Implemented para engenharia**, em [evaluation.py](../src/aries/classification/evaluation.py).
-**Scientific evaluation = NOT PERFORMED.** O [guia experimental](classification-task-v1.md)
-define unidade, taxonomia, idiomas, protocolo de anotação e prevenção de leakage.
-Corpus real, responsáveis, metas e teste final continuam OQ-007/008/011/012/014/021.
-Não foi calculado agreement nem selecionado modelo.
+**Scientific Evaluation = NOT PERFORMED. Corpus Status = NOT AVAILABLE.**
+O [guia experimental](classification-task-v1.md) permanece PROVISIONAL / EXPERIMENTAL,
+sem anotação humana. Sem seleção de modelo ou cálculo de agreement.
 
-Entrada: Corpus + lista de ClassificationResult + snapshots preparados exatos.
-O avaliador não instancia baseline, não faz inferência e não depende de SDK/modelo.
-Valida referências/trechos/versões; recusa predições faltantes, extras, duplicadas,
-erros operacionais e mistura de classifiers/configurações. Corpus particionado
-exige --split explícito; corpus não particionado não recebe split artificial.
-Draft humano não é referência elegível. Needs_review é contabilizado, mas não
-entra em métricas binárias. Não substitui falha ou label ausente por irrelevant.
+### Auditoria e versão canônica — S13
 
-Protocolo implementado: **relevance-evaluation-v1**, classes fixas relevant/irrelevant,
-matriz com linhas de referência e colunas relevant/irrelevant/abstained.
-Para cada classe c: TP=predita c/correta, FP=predita c/referência outra,
-FN=predita outra/referência c, A=abstenção/referência c; suporte=TP+FN+A.
+O código publicado em f471fe1 usava relevance-evaluation-v1. Seu recall incluía
+abstenções; false_negative contava apenas classificações erradas, acompanhado por
+abstained_gold e missed_relevant_count. F1 usava diretamente contagens, podendo
+ser zero com precision indefinida. Macro já exigia ambos os F1 definidos.
 
-| Métrica / campo | Definição e denominador |
+O fechamento autorizado adota **relevance-evaluation-v2**: false_negative passa
+explicitamente a incluir abstenções; acrescenta decomposição e diagnóstico de erros;
+F1 exige precision e recall definidos. Esta mudança é versionada, não correção
+retroativa de relatórios v1. V1 continua reproduzível pelo commit f471fe1; não comparar
+resultados das versões como se usassem a mesma convenção. Task/guide/classifier,
+fixtures e preparação permanecem nas mesmas versões. ADR-021 registra a extensão.
+
+### População, completude e contadores
+
+Entrada: Corpus, snapshots PreparedDocument exatos, lista de ClassificationResult
+válidos e, opcionalmente, operational_errors: mapa prepared_id → código de falha.
+O avaliador não executa classifier nem converte erro em ClassificationResult.
+O mapa é diagnóstico do chamador, associado aos snapshots do corpus; os registros
+ExecutionRecord originais devem ser conservados separadamente. Não prova sozinho
+modelo/configuração da tentativa que falhou nem substitui registro de execução.
+
+Referências, evidências, versões, split e políticas são validados. Cada snapshot
+selecionado precisa aparecer **exatamente uma vez**, em predictions ou em erros,
+sem sobreposição, itens extras ou omissões. Políticas de predições não podem misturar
+classifiers/configurações. Corpus particionado exige split explícito. Draft humano
+é recusado; needs_review não é referência binária e permanece contabilizado à parte.
+
+| Quantidade | Definição / campo JSON |
 |---|---|
-| class_distribution | Contagens de referências resolvidas por classe; unresolved_gold_count separado. |
-| precision | TP/(TP+FP). |
-| recall_including_abstentions | TP/(TP+FN+A). Abstenção em positivo não é escondida para aumentar recall. |
-| f1_including_abstentions | 2TP/(2TP+FP+FN+A), equivalente à combinação precision/recall quando definidos. |
-| macro_f1_including_abstentions | Média dos F1 das duas classes, somente se ambos definidos; não omite silenciosamente classe indefinida. |
-| coverage / abstention_rate | Classificados/abstenções entre referências resolvidas; denominator=eligible_count. |
-| overall_coverage / overall_abstention_rate | Classificados/abstenções em **todas** as entradas selecionadas, incluindo referências needs_review. Denominator=example_count. |
-| false_negative / abstained_gold | Separados por classe; FN significa decisão errada, abstenção é outro desfecho. |
-| missed_relevant_count | FN+A para relevant, sem atribuir custo/peso ou declarar ambos como rótulo negativo. |
+| N_eligible | Referências com gold binário válido na seleção após validar corpus/split; eligible_count. Nas fixtures, são expectativas sintéticas, não gold científico. |
+| N_classified | Elegíveis com label válido; classified_count. |
+| N_abstained | Elegíveis com execução correta, decision=abstained e label=None; abstained_count. |
+| N_errors | Elegíveis com falha operacional explicitamente informada; error_count. |
+| População global | example_count inclui needs_review; overall_classified_count, overall_abstained_count e overall_error_count também os incluem. |
 
-Razões exibem valor, numerador e denominador; divisão por zero retorna null.
-F1 usa sua fórmula de contagens: pode ser zero quando denominador próprio é positivo,
-ainda que precision isolada seja indefinida. Macro é null se algum F1 for indefinido.
-Métricas do subconjunto resolvido são acompanhadas pela cobertura global para não
-ocultar a carga de revisão. Erros operacionais precisam ser corrigidos/registrados
-antes de comparar o conjunto completo; não são predições utilizáveis nem abstenções.
+Sempre N_eligible = N_classified + N_abstained + N_errors. Abstention significa
+não emitir decisão de classe após executar corretamente, nunca irrelevant ou erro.
+O serviço de classificação mantém result=None e ExecutionRecord de falha em erro.
 
-Relatório preserva versões de corpus/tarefa/guia/classifier/configuração, hash do
-manifesto, seleção de split e fingerprints dos resultados. purpose=engineering_fixture_check
-para synthetic; futuro human usa offline_reference_comparison, que não confere
-aprovação científica automática. Nenhuma métrica de fixture é estimativa de desempenho
-no mundo real. As fixtures incluem falso negativo lexical e falso positivo incidental
-intencionais; não ajustar o baseline para artificialmente obter perfeição nelas.
+**Política estrita:** qualquer erro informado, inclusive em referência não resolvida,
+produz evaluation_status=incomplete, purpose=engineering_diagnostic, contadores e
+metrics=null, **sem coverage, matriz, precision, recall ou F1 sobre o subconjunto**.
+A CLI retorna exit 1/stderr. Se todos falharem, identidade do classifier é null,
+pois não há predição validada da qual recuperá-la. Resultado ausente sem falha
+explicitada, null solto, erro de schema ou ID inválido gera ContractError e
+INVALID_EVALUATION_INPUT, sem inventar N_errors. Remover linhas para melhorar
+cobertura altera o corpus/manifesto e não corrige uma execução incompleta.
 
-Futuro experimento: congelar corpus humano adjudicado/permitido e splits por grupo;
-definir metas antes do test, analisar erros/intervalos e estratos por idioma/fonte,
-comparar todos os candidatos pelo mesmo protocolo. Recall merece atenção em vigilância,
-mas custo de FN, metas, amostra e limiares exigem decisão científica humana.
+Sem erros: evaluation_status=complete, N_errors=0; “complete” significa somente
+completude técnica das entradas. Não significa experimento científico aprovado.
+
+### Fórmulas primárias e efeito da abstenção
+
+Matriz 2×3: linhas gold relevant/irrelevant; colunas predicted
+relevant/irrelevant/abstained. Nunca mover abstenção para a coluna irrelevant.
+Para cada classe c, simetricamente:
+
+- TP_c: gold c, predicted c.
+- FP_c: gold outra classe, predicted c.
+- FN_classified_c: gold c, predicted outra classe.
+- FN_abstained_c: gold c, abstained.
+- **FN_c = FN_classified_c + FN_abstained_c**; suporte_c = TP_c + FN_c.
+
+| Métrica / campo | Fórmula e política |
+|---|---|
+| coverage | N_classified / N_eligible. Com N_errors=0, equivale a 1 − N_abstained/N_eligible. |
+| abstention_rate | N_abstained / N_eligible. |
+| overall_coverage / overall_abstention_rate | Mesmas razões na população global, incluindo needs_review; não são métricas binárias. |
+| precision | TP/(TP+FP); abstenções não são predições da classe. |
+| recall_including_abstentions | TP/(TP+FN); todas as abstenções da classe permanecem no denominador. |
+| f1_including_abstentions | 2PR/(P+R) quando P/R definidos e P+R>0; equivalente a 2TP/(2TP+FP+FN) nessa condição. |
+| macro_f1_including_abstentions | Política B: (F1_relevant + F1_irrelevant)/2 somente se ambos definidos; senão null. |
+| false_negative | FN total, com false_negative_classified e false_negative_abstained. abstained_gold mantém o alias da segunda parcela. |
+| missed_relevant_count | FN_relevant total. Sem pesos/custos diferentes para suas parcelas. |
+| class_distribution | Suporte das referências resolvidas por classe; unresolved_gold_count separado. |
+
+Razões preservam numerador/denominador e value. Denominador zero → **null**, não 0.
+F1 → **null se precision ou recall forem indefinidos**, mesmo que sua expressão de
+contagens tenha denominador positivo; os contadores permanecem auditáveis. Quando
+P e R são definidos e ambos zero, adota-se explicitamente F1=0 pela expressão de
+contagens (há erros observados, não ausência de denominadores). Classe ausente tem
+recall=null e F1=null, mesmo que haja falsos positivos para ela; macro também null.
+Sem gold elegível, coverage/abstention e métricas binárias são null; contadores e
+cobertura global permanecem disponíveis. Não há selective metrics nesta entrega.
+
+| Desfecho de um elegível gold c | N_classified | N_abstained | N_errors | TP/FP/FN e matriz |
+|---|---|---|---|---|
+| Classificação correta | +1 | 0 | 0 | TP_c +1; diagonal. |
+| Classificação errada para d | +1 | 0 | 0 | FN_classified_c +1 e FP_d +1; fora da diagonal. |
+| Abstention | 0 | +1 | 0 | FN_abstained_c +1; coluna abstained, sem FP. |
+| Operational error | 0 | 0 | +1 | Não vira FN, classe ou abstenção; diagnóstico incompleto sem métricas. |
+
+O denominador N_eligible é fixado antes dos desfechos. Falsos negativos temáticos
+incluem abstention, mas falhas operacionais impedem concluir a avaliação. OQ-014
+continua OPEN para custos/metas; nenhuma ponderação foi criada.
+
+### Evidência, limites e comparação futura
+
+Relatório preserva evaluation_version, corpus/task/guide/classifier/config versions,
+hash do manifesto, split e fingerprints. purpose=engineering_fixture_check identifica
+synthetic; offline_reference_comparison para referência humana futura não confere
+aprovação científica. Nenhum número das nove fixtures é benchmark ou estimativa real.
+Testes mínimos calculados manualmente cobrem acertos, FP/FN, classes ausentes,
+abstenções positivas/negativas, todos abstidos, denominadores nulos, erros e replay.
+
+Convenções v2 estão estáveis para esta versão; novas mudanças exigem outra versão,
+com justificativa e preservação de relatórios anteriores. Isso não congela o guia
+provisório nem resolve amostragem, anotadores, metas ou validação científica.
+Experimento futuro exige corpus humano permitido/adjudicado, grupos/splits, metas
+prévias, análise de erros e comparação pelo mesmo protocolo. P4-01B não foi iniciado.

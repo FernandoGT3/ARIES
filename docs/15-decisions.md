@@ -576,3 +576,36 @@ RR-002/003/006/007; AO-02/AO-04/AO-05. Não é resultado acadêmico.
 **Auditoria P3:** UNICODE_NORMALIZATION = NFC antes e depois de S12. Confirma a
 política de preprocessing-v1, explicitada também no ADR-020; sem mudança de
 transformação/configuração, fingerprint, snapshot ou migração.
+
+### Extensão de ADR-021 — fechamento metodológico S13
+
+**Date:** 2026-09-30. Instrução explícita de fechamento da engineering foundation,
+sem P4-01B. A decisão original permanece: tarefa experimental, baseline próprio e
+avaliação independente, sem corpus científico ou nova tecnologia.
+
+**Guide:** a primeira anotação humana real e válida congela semanticamente sua
+label_guide_version; mudanças semânticas exigem nova versão, com histórico preservado.
+Edições estritamente editoriais exigem justificativa/commit e não podem mudar labels.
+O guia atual continua PROVISIONAL / EXPERIMENTAL, NOT FROZEN; política completa em
+[classification-task-v1.md](classification-task-v1.md#imutabilidade-da-versão-do-guia--fechamento-s13).
+Os contratos já exigem versão, sem campo novo ou automatismo de congelamento.
+
+**Auditoria do evaluator:** v1 somava abstenções no recall, mas false_negative tinha
+significado restrito; F1 por contagens podia ser zero com precision indefinida.
+A tarefa atual estabelece a convenção v2 explicitamente: FN inclui abstenções,
+com decomposição; F1 exige precision/recall definidos; macro mantém política B
+(null se qualquer classe necessária tem F1 indefinido). P=R=0 definidos → F1=0.
+Relatórios v1 não são reescritos; reprodução pelo commit f471fe1. Versões da tarefa,
+guia, classifier e preparação não mudam.
+
+**Erros:** para preservar o denominador original, o avaliador aceita separadamente
+um mapa explícito de falhas por prepared_id. União exata com predições, sem overlap.
+Qualquer erro produz apenas contadores/diagnóstico incomplete, sem métricas parciais;
+a CLI retorna exit 1. O mapa não substitui ExecutionRecord nem fabrica modelo/label.
+Mantém-se a recusa de entradas ausentes/inválidas. Fórmulas e contratos de saída
+canônicos em [10-evaluation.md](10-evaluation.md#harness-de-relevância--s12--p4-01).
+
+**Consequences:** correção metodológica pequena e versionada, testes offline ampliados,
+sem mudança de persistência, dependências ou status tecnológico. P4-01 permanece
+PARTIALLY IMPLEMENTED; Corpus NOT AVAILABLE; Scientific Evaluation NOT PERFORMED.
+OQ-007/008/011/012/014/021 continuam OPEN. Esta extensão não aprova labels científicos.

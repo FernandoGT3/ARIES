@@ -540,3 +540,88 @@ Revisão dos 38 arquivos alterados/novos e busca de padrões de credenciais não
 identificaram segredo, contato real, banco ou corpus real nos candidatos ao
 versionamento. Nenhuma dependência adicionada. Alterações locais, sem commit/push
 nesta tarefa; **P4-01 CI_REMOTE = PENDING**.
+
+## P3-01 commit lineage / CI evidence
+
+Auditoria S13 em 2026-09-30: git log, git show, parents, arquivos alterados e gh run
+view confirmam **dois commits válidos com papéis diferentes**, na branch main:
+
+- **P3-01 implementation commit = 3fd4f313cf38a480991c4198510d8be3739b1268**.
+  Parent e75126a2035483dd78cb6b65a11eef837b9f527b; mensagem
+  feat: add deterministic document preparation. 30 arquivos: implementação de
+  preparação/persistência/CLI, três arquivos de testes e documentação.
+- **P3-01 final documented state = 61d6349643f5a66b9ab060a4d95d789a31e0d04e**.
+  Parent direto 3fd4f313cf38a480991c4198510d8be3739b1268; mensagem
+  docs: verify P3-01 remote CI. Altera somente sete documentos: AGENTS.md,
+  CHANGELOG.md, README.md, docs/14-roadmap.md, docs/development.md,
+  docs/technology-stack.md e docs/traceability.md. Nenhum código/teste alterado.
+- **P3-01 final CI verified commit = 61d6349643f5a66b9ab060a4d95d789a31e0d04e**.
+  É o último estado de P3 antes do filho f471fe1, que introduziu P4.
+
+| SHA / papel | Workflow / run | Estado | Instantes UTC, criado → finalizado |
+|---|---|---|---|
+| 3fd4f31 / implementação | Quality / [36618576793](https://github.com/FernandoGT3/ARIES/actions/runs/36618576793) | completed / success | 2026-09-29T19:20:46Z → 19:21:06Z |
+| 61d6349 / estado documental final | Quality / [36648107986](https://github.com/FernandoGT3/ARIES/actions/runs/36648107986) | completed / success | 2026-09-30T00:00:19Z → 00:00:42Z |
+
+Os dois jobs quality passaram instalação, Ruff check/format, mypy, pytest,
+compileall, links e diff. Não atribuir o run de um SHA ao outro. A evidência
+histórica de 3fd4f31 permanece correta; referências de estado atual usam 61d6349.
+Não houve rebase, amend, substituição de SHA ou force push.
+
+## Fechamento de engenharia P4-01 — S13
+
+Inspeção inicial: main e origin/main em **f471fe17e6268b83d78c611a86bd4952de97608e**,
+árvore limpa. A engineering foundation S12 já havia sido commitada/publicada com
+feat: add classification baseline and evaluation. Quality / [run 36653411718](https://github.com/FernandoGT3/ARIES/actions/runs/36653411718)
+completed/success, 2026-09-30T01:05:09Z → 01:05:32Z; todos os checks do job passaram.
+Essa evidência resolve o PENDING histórico de S12, sem alegar que o agente fez aquele push.
+O saneamento S13 será outro commit, preservando o histórico publicado.
+
+Baseline local conferido: **365 passed, 82 subtests passed**. Nova convenção
+relevance-evaluation-v2 e imutabilidade futura do guia constam na extensão de ADR-021.
+Guia/taxonomia continuam PROVISIONAL / EXPERIMENTAL; guia NOT FROZEN; corpus NOT
+AVAILABLE; avaliação científica NOT PERFORMED; P4-01 PARTIALLY IMPLEMENTED.
+
+### Diagnóstico de erros na avaliação
+
+O comando evaluate continua consumindo apenas predições explícitas. Quando houve
+falha real, conservar ExecutionRecord e informar separadamente, se necessário,
+--operational-errors CAMINHO_JSON. Formato: objeto com prepared_id exato como chave
+e código operacional sanitizado como valor, por exemplo CLASSIFICATION_FAILED.
+Não usar null solto como predição nem inferir falha de um ID simplesmente ausente.
+
+API: evaluate(..., operational_errors={prepared_id: error_code}). Sem esse argumento,
+o comportamento de exigir todas as predições permanece. IDs selecionados precisam
+estar exatamente em uma das duas entradas. O mapa recebe os mesmos limites locais
+JSON/UTF-8/1 MiB; códigos ASCII em maiúsculas, sem mensagens privadas.
+
+Com falhas, exit 1/stderr, evaluation_status=incomplete, contadores elegíveis/globais
+separados e metrics=null; nenhuma métrica de qualidade ou coverage parcial é emitida.
+Entrada inválida continua INVALID_EVALUATION_INPUT. Sem falhas, exit 0/stdout,
+evaluation_status=complete, error_count=overall_error_count=0, métricas v2 conforme
+[política canônica](10-evaluation.md#harness-de-relevância--s12--p4-01).
+
+### Verificações locais do fechamento S13
+
+Executadas em 2026-09-30, antes de commit/push:
+
+| Comando / verificação | Resultado |
+|---|---|
+| .venv/bin/ruff check | PASSED |
+| .venv/bin/ruff format --check | PASSED, 86 arquivos |
+| .venv/bin/mypy | PASSED, 29 módulos |
+| PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q | 387 passed, 82 subtests passed |
+| .venv/bin/python -m compileall -q src tests scripts | PASSED |
+| .venv/bin/python scripts/check_links.py | PASSED, 278 links/âncoras, 0 problemas |
+| git diff --check | PASSED |
+| Comparação com f471fe1 | 60 arquivos anteriores intactos: runtime exceto evaluator/CLI de avaliação, testes não afetados, fixtures, dependências, configuração e CI. |
+
+Os 22 novos casos são sintéticos e calculados manualmente. P1/P2/P3, NFC, lineage,
+raw/preparados imutáveis e replay permanecem testados; conftest bloqueia sockets/DNS.
+Nenhum acesso a modelo/coletor ou corpus externo. O guide version já era obrigatório
+em contratos/testes; nenhum campo duplicado ou congelamento fictício foi introduzido.
+Revisão dos arquivos candidatos não identificou segredo, banco, contato real ou
+artefato temporário; nenhuma dependência nova. Corpus continua somente sintético.
+
+Publicação deste saneamento: PENDING antes do commit; será verificada no SHA exato,
+separadamente da evidência de f471fe1 acima. O fechamento não inicia P4-01B.

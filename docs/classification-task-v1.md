@@ -152,3 +152,39 @@ abstenções em positivos são reportados separadamente. Nenhum limiar/meta é e
 Comparar futuros candidatos no mesmo corpus/split/protocolo, inclusive cobertura,
 falhas e estratos, antes de confirmar modelo/framework. LLM, BioBERT/SciBERT, NLP,
 RAG e QLoRA permanecem futuros. **P5-01 não foi iniciado.**
+
+## Imutabilidade da versão do guia — fechamento S13
+
+Uma versão de guia torna-se **semanticamente imutável na primeira anotação humana
+real e válida que a referencia**. Não esperar adjudicação nem tamanho mínimo de corpus:
+registro humano válido em draft ou needs_review também preserva o significado usado.
+Fixtures e identidades de teste não são anotações humanas e não acionam essa regra.
+Toda anotação registra label_guide_version; LabeledExample, Corpus e ClassificationResult
+já exigem esse campo e validam sua consistência, sem campo duplicado.
+
+Ciclo conceitual: **DRAFT / EXPERIMENTAL → VALIDATED FOR ANNOTATION → primeira anotação
+humana válida → FROZEN → mudança semântica → nova versão**. Validar para anotação
+requer decisão humana documentada; não é consequência de passar nos testes.
+Se surgir anotação real antes dessa validação, conservar a versão que ela utilizou,
+sem promover automaticamente o guia a cientificamente aprovado.
+
+**Estado atual: relevance-guide-v1 = PROVISIONAL / EXPERIMENTAL; NOT FROZEN.**
+Nenhuma anotação humana real existe nesta entrega. A política não inicia P4-01B,
+não designa revisores, não cria corpus e não congela este guia agora.
+
+Após o primeiro uso humano, mudanças nas definições de relevant/irrelevant,
+inclusão/exclusão, fronteira AMR/One Health, uncertainty, evidência mínima, idiomas
+que alterem decisões ou exceções capazes de mudar labels exigem **relevance-guide-v2**
+ou versão posterior. Preservar a anterior; registrar justificativa/diff e decidir
+revisão/reanotação explicitamente. Não trocar a versão nas anotações antigas nem
+transferir labels automaticamente. Alteração da própria tarefa também exige rever
+task_version; versão do avaliador não é versão do guia.
+
+Correções ortográficas, links, formatação, esclarecimentos sem mudança decisória e
+exemplos inteiramente redundantes podem manter a versão semântica, somente com
+justificativa explícita de ausência de impacto. Em dúvida, tratar como semântica.
+Mesmo edições editoriais ficam no Git: preservar o commit/snapshot usado na anotação
+e registrar o primeiro uso/congelamento com evidência quando realmente ocorrer.
+Não usar “editorial” para esconder mudança de interpretação. O projeto ainda não
+tem registro automático de congelamento; esta é uma política documental auditável,
+sem nova tabela ou promessa de enforcement inexistente (extensão de ADR-021).

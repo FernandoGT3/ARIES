@@ -38,3 +38,17 @@ preparação, classifier, CLI e falhas. Não dependem de modelos/rede/credenciai
 [Fixtures classificatórias](fixtures/classification/README.md) são **SYNTHETIC /
 ENGINEERING FIXTURES**, sem split, anotador humano ou gold científico. Contêm erros
 lexicais conhecidos para verificar o harness; passar testes não mede accuracy real.
+
+## Fechamento S13 — métricas v2
+
+22 casos adicionais, **387 testes + 82 subtestes**. Matrizes mínimas e expectativas
+manuais cobrem acertos, FP/FN, gold de uma única classe, classe ausente, precision
+indefinida, abstenção positiva/negativa/total, coverage parcial/total e macro null.
+FN é decomposto; F1 null quando precision/recall indefinidos, zero apenas quando
+ambos são definidos e zero. Replay e ordem das predições não alteram o relatório.
+
+Falhas explícitas geram diagnóstico incomplete sem métricas; omissão silenciosa,
+ID extra/duplo, erro sem código seguro e JSON inválido continuam recusados. CLI
+retorna stderr/exit 1 para falha. Cobertura existente de guide version obrigatório,
+roundtrip, divergência e versionamento foi preservada, sem testes de congelamento
+fictício. São testes de engenharia; não houve anotação/avaliação científica.

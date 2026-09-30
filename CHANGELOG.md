@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-09-30 — Fechamento metodológico de P4-01 (S13)
+
+- Linhagem P3 auditada: 3fd4f31 implementou preparação; 61d6349 é seu filho apenas documental e último CI P3 verificado. Evidências históricas preservadas.
+- S12 já publicado em f471fe1, Quality/run 36653411718 success; saneamento em commits novos, sem reescrita de histórico.
+- Imutabilidade semântica de guide após primeira anotação humana válida, com exemplos e histórico editorial; relevance-guide-v1 continua PROVISIONAL / EXPERIMENTAL, NOT FROZEN.
+- Evaluator relevance-evaluation-v2: FN inclui abstenções com decomposição; F1 exige precision/recall definidos; macro B; contadores de erros e diagnóstico incompleto sem métricas parciais.
+- 387 testes + 82 subtestes passaram, incluindo 22 novos casos; sem mudanças de classifier, fixtures, contratos documentais, NFC, bancos ou dependências.
+- P4-01 PARTIALLY IMPLEMENTED; corpus NOT AVAILABLE; Scientific Evaluation NOT PERFORMED. P4-01B/P5-01 não iniciados.
+
 ## 2026-09-29 — P4-01: classificação parcialmente implementado (S12)
 
 - NFC de P3 confirmado e explicitado no ADR-020; testes adicionais sem alterar política, snapshots ou fingerprints.

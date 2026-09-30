@@ -208,3 +208,42 @@ def test_evaluation_cli_separate_from_classifier_and_no_fake_scientific_result(t
     output = capsys.readouterr()
     assert json.loads(output.err)["error_code"] == "INVALID_EVALUATION_INPUT"
     assert str(tmp_path) not in output.err
+
+
+def test_evaluation_cli_reports_operational_failure_without_partial_metrics(tmp_path, capsys):
+    corpus, documents = fixtures()
+    classifier = RuleBaselineClassifier()
+    failed_id = corpus.examples[0].prepared.prepared_id
+    predictions = [
+        classifier.classify(documents[item.prepared.prepared_id]).to_mapping()
+        for item in corpus.examples[1:]
+    ]
+    predictions_path = tmp_path / "predictions.json"
+    predictions_path.write_text(json.dumps(predictions))
+    errors_path = tmp_path / "errors.json"
+    errors_path.write_text(json.dumps({failed_id: "CLASSIFICATION_FAILED"}))
+    args = [
+        "evaluate",
+        "--corpus",
+        str(FIXTURES / "corpus.json"),
+        "--prepared-documents",
+        str(FIXTURES / "prepared_documents.json"),
+        "--predictions",
+        str(predictions_path),
+        "--operational-errors",
+        str(errors_path),
+    ]
+    assert main(args) == 1
+    output = capsys.readouterr()
+    assert not output.out
+    diagnostic = json.loads(output.err)
+    assert diagnostic["evaluation_status"] == "incomplete"
+    assert diagnostic["error_count"] == diagnostic["overall_error_count"] == 1
+    assert diagnostic["metrics"] is None and "per_class" not in diagnostic
+    assert str(tmp_path) not in output.err
+    for invalid in ("null", "[]", '{"invalid": "private failure text"}'):
+        errors_path.write_text(invalid)
+        assert main(args) == 1
+        output = capsys.readouterr()
+        assert json.loads(output.err)["error_code"] == "INVALID_EVALUATION_INPUT"
+        assert not output.out and str(tmp_path) not in output.err

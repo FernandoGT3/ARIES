@@ -27,7 +27,7 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 |---|---|---|---|
 | Core/domain | Python 3.12 | CONFIRMED | Sim: contratos próprios, CLI, port e adapter local. |
 | Ambiente/testes | venv/pip, pytest preservando unittest | LOCAL/DEV | Sim; dependências de engenharia fixadas, runtime somente biblioteca padrão. |
-| Qualidade/CI | Ruff, mypy, GitHub Actions | CONFIRMED por S9 | Checks locais passam, workflow configurado; CI remoto P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 3fd4f31 (development.md). |
+| Qualidade/CI | Ruff, mypy, GitHub Actions | CONFIRMED por S9 | Checks locais passam, workflow configurado; CI remoto P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado final documental; implementação 3fd4f31; development.md). |
 | LLM integration | LangChain | TARGET-CANDIDATE | Não. |
 | Embeddings/RAG integration | LangChain quando útil | TARGET-CANDIDATE | Não. |
 | Multi-agent orchestration | LangGraph | TARGET-CANDIDATE | Não; execução atual in-process. |

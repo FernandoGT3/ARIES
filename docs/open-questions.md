@@ -335,3 +335,11 @@ científicas nem equivalem a aprovação por especialista. Reutilizam IDs existe
 OQ-020 ganha contratos técnicos ClassificationResult/Classifier/LabeledExample no
 alcance S12; schemas analíticos futuros não são presumidos concluídos. Nenhuma OQ
 nova duplicada. Corpus científico NOT AVAILABLE; avaliação científica NOT PERFORMED.
+
+## Fechamento S13, antes de P4-01B
+
+A imutabilidade de versão após primeiro uso humano e as convenções de métricas v2
+estão formalizadas na extensão de ADR-021. Não encerram OQ-007/008/011/012/014/021:
+corpus, taxonomia científica, recorte, revisores, metas e governança seguem OPEN.
+Guia atual NOT FROZEN; nenhuma anotação humana, coleta de corpus ou seleção de modelo.
+P4-01B permanece tarefa futura não iniciada; P4-01 PARTIALLY IMPLEMENTED.

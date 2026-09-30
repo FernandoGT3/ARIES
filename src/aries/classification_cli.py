@@ -82,6 +82,11 @@ def evaluate_main(argv: list[str]) -> int:
     parser.add_argument("--corpus", required=True, type=Path)
     parser.add_argument("--prepared-documents", required=True, type=Path)
     parser.add_argument("--predictions", required=True, type=Path)
+    parser.add_argument(
+        "--operational-errors",
+        type=Path,
+        help="JSON opcional prepared_id -> código de falha; emite diagnóstico sem métricas",
+    )
     parser.add_argument("--split", choices=[split.value for split in Split])
     args = parser.parse_args(argv)
     try:
@@ -91,8 +96,15 @@ def evaluate_main(argv: list[str]) -> int:
         if not isinstance(data, list):
             raise ContractError("predictions: lista obrigatória")
         results = [ClassificationResult.from_mapping(item) for item in data]
+        errors = read_json(args.operational_errors) if args.operational_errors else None
+        if args.operational_errors and not isinstance(errors, dict):
+            raise ContractError("operational_errors: objeto obrigatório")
         report = evaluate(
-            corpus, results, documents, split=Split(args.split) if args.split else None
+            corpus,
+            results,
+            documents,
+            split=Split(args.split) if args.split else None,
+            operational_errors=errors,
         )
     except ContractError:
         print(
@@ -100,5 +112,6 @@ def evaluate_main(argv: list[str]) -> int:
             file=sys.stderr,
         )
         return 1
-    print(json.dumps(report, ensure_ascii=True))
-    return 0
+    incomplete = report["evaluation_status"] != "complete"
+    print(json.dumps(report, ensure_ascii=True), file=sys.stderr if incomplete else sys.stdout)
+    return int(incomplete)

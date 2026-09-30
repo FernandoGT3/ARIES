@@ -76,7 +76,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 3fd4f31. P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com validação do guia, corpus humano e protocolo de avaliação; não avançar a P5-01. Query científica continua aberta; não instalar tecnologias-alvo por estarem planejadas.
+3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com validação do guia, corpus humano e protocolo de avaliação; não avançar a P5-01. Query científica continua aberta; não instalar tecnologias-alvo por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:
@@ -105,3 +105,13 @@ que estiver pronto. Não trate componentes conceituais como existentes.
 O índice completo está em [01-project-overview.md](docs/01-project-overview.md). Consulte especialmente [fontes](docs/04-data-sources.md), [agentes](docs/05-agent-system.md), [avaliação](docs/10-evaluation.md), [rastreabilidade](docs/traceability.md) e [referências](docs/references.md).
 
 Esta é a base inicial solicitada para o repositório; não representa homologação institucional ou aprovação acadêmica que não esteja registrada nas fontes.
+
+## Fechamento experimental de P4-01
+
+S13 explicita a [imutabilidade futura do guia](docs/classification-task-v1.md#imutabilidade-da-versão-do-guia--fechamento-s13)
+e as [métricas v2](docs/10-evaluation.md#harness-de-relevância--s12--p4-01), com abstenção
+no recall/FN, F1 indefinido explícito e erros operacionais separados, sem métricas
+sobre execução incompleta. Auditoria de commits e CI em [development.md](docs/development.md#p3-01-commit-lineage--ci-evidence).
+P4-01 **PARTIALLY IMPLEMENTED**, engineering foundation **IMPLEMENTED**; corpus
+**NOT AVAILABLE**, avaliação científica **NOT PERFORMED**, taxonomia **PROVISIONAL /
+EXPERIMENTAL**. P4-01B e P5-01 não foram iniciados.

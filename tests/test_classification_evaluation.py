@@ -54,7 +54,8 @@ def test_metrics_denominators_confusion_and_abstention_hand_calculated():
     assert relevant["precision"]["value"] == 0.5
     assert relevant["recall_including_abstentions"]["value"] == 0.5
     assert relevant["f1_including_abstentions"]["value"] == 0.5
-    assert relevant["false_negative"] == 0 and relevant["abstained_gold"] == 1
+    assert relevant["false_negative"] == 1 and relevant["abstained_gold"] == 1
+    assert relevant["false_negative_classified"] == 0
     assert report["per_class"]["irrelevant"]["f1_including_abstentions"]["value"] == pytest.approx(
         2 / 3
     )
@@ -160,3 +161,162 @@ def test_partition_requires_explicit_selection_and_draft_not_gold():
     human_fixture = replace(corpus, provenance="human", examples=(draft,))
     with pytest.raises(ContractError, match="adjudicada"):
         evaluate(human_fixture, predictions[:1], docs)
+
+
+@pytest.mark.parametrize(
+    "labels,expected_matrix,coverage,positive,negative,macro",
+    [
+        ((Label.RELEVANT, Label.IRRELEVANT), ((1, 0, 0), (0, 1, 0)), 1, (1, 1, 1), (1, 1, 1), 1),
+        (
+            (Label.RELEVANT, Label.RELEVANT),
+            ((1, 0, 0), (1, 0, 0)),
+            1,
+            (0.5, 1, 2 / 3),
+            (None, 0, None),
+            None,
+        ),
+        (
+            (Label.IRRELEVANT, Label.IRRELEVANT),
+            ((0, 1, 0), (0, 1, 0)),
+            1,
+            (None, 0, None),
+            (0.5, 1, 2 / 3),
+            None,
+        ),
+        ((Label.IRRELEVANT, Label.RELEVANT), ((0, 1, 0), (1, 0, 0)), 1, (0, 0, 0), (0, 0, 0), 0),
+        ((None, Label.IRRELEVANT), ((0, 0, 1), (0, 1, 0)), 0.5, (None, 0, None), (1, 1, 1), None),
+        ((Label.RELEVANT, None), ((1, 0, 0), (0, 0, 1)), 0.5, (1, 1, 1), (None, 0, None), None),
+        ((None, None), ((0, 0, 1), (0, 0, 1)), 0, (None, 0, None), (None, 0, None), None),
+    ],
+)
+def test_primary_metric_edge_cases(labels, expected_matrix, coverage, positive, negative, macro):
+    corpus, docs = fixtures()
+    corpus = replace(corpus, examples=(corpus.examples[0], corpus.examples[2]))
+    predictions = [
+        prediction(item, docs[item.prepared.prepared_id], label)
+        for item, label in zip(corpus.examples, labels, strict=True)
+    ]
+    report = evaluate(corpus, predictions, docs)
+    assert report["evaluation_version"] == "relevance-evaluation-v2"
+    assert report["evaluation_status"] == "complete"
+    assert report["error_count"] == report["overall_error_count"] == 0
+    assert report["eligible_count"] == report["classified_count"] + report["abstained_count"] == 2
+    assert report["coverage"]["value"] == coverage
+    assert report["coverage"]["denominator"] == 2
+    assert report["abstention_rate"]["value"] == 1 - coverage
+    for name, row, values in zip(
+        ("relevant", "irrelevant"), expected_matrix, (positive, negative), strict=True
+    ):
+        assert tuple(report["confusion_matrix"][name].values()) == row
+        stats = report["per_class"][name]
+        for metric, expected in zip(
+            ("precision", "recall_including_abstentions", "f1_including_abstentions"),
+            values,
+            strict=True,
+        ):
+            actual = stats[metric]["value"]
+            assert actual is None if expected is None else actual == pytest.approx(expected)
+        assert (
+            stats["false_negative"]
+            == stats["false_negative_classified"] + stats["false_negative_abstained"]
+        )
+        assert stats["false_negative_abstained"] == stats["abstained_gold"] == row[2]
+        assert stats["recall_including_abstentions"]["denominator"] == 1
+    assert report["macro_f1_including_abstentions"] == macro
+    assert report["missed_relevant_count"] == report["per_class"]["relevant"]["false_negative"]
+    assert report == evaluate(corpus, predictions, docs)
+    assert report == evaluate(corpus, list(reversed(predictions)), docs)
+
+
+@pytest.mark.parametrize("index", [0, 2])
+@pytest.mark.parametrize("label", [Label.RELEVANT, Label.IRRELEVANT, None])
+def test_single_gold_class_absent_class_and_null_f1(index, label):
+    corpus, docs = fixtures()
+    item = corpus.examples[index]
+    corpus = replace(corpus, examples=(item,))
+    report = evaluate(corpus, [prediction(item, docs[item.prepared.prepared_id], label)], docs)
+    present = item.label.value
+    absent = "irrelevant" if present == "relevant" else "relevant"
+    assert report["class_distribution"] == {present: 1, absent: 0}
+    assert report["per_class"][absent]["recall_including_abstentions"] == {
+        "value": None,
+        "numerator": 0,
+        "denominator": 0,
+    }
+    assert report["per_class"][absent]["f1_including_abstentions"]["value"] is None
+    assert report["macro_f1_including_abstentions"] is None
+    if label is None or label != item.label:
+        assert report["per_class"][present]["precision"]["value"] is None
+        assert report["per_class"][present]["f1_including_abstentions"]["value"] is None
+
+
+def test_operational_errors_keep_full_population_and_suppress_metrics():
+    corpus, predictions, docs = sample()
+    failed = corpus.examples[0].prepared.prepared_id
+    report = evaluate(
+        corpus, predictions[1:], docs, operational_errors={failed: "CLASSIFICATION_FAILED"}
+    )
+    assert report["evaluation_status"] == "incomplete"
+    assert report["purpose"] == "engineering_diagnostic" and report["metrics"] is None
+    assert report["eligible_count"] == 4
+    assert report["classified_count"] == 2 and report["abstained_count"] == 1
+    assert report["error_count"] == report["overall_error_count"] == 1
+    assert report["operational_errors"] == {failed: "CLASSIFICATION_FAILED"}
+    assert (
+        "coverage" not in report and "per_class" not in report and "confusion_matrix" not in report
+    )
+    assert report == evaluate(
+        corpus, predictions[1:], docs, operational_errors={failed: "CLASSIFICATION_FAILED"}
+    )
+    # Remover a falha do manifesto não é uma correção; a lista incompleta continua recusada.
+    with pytest.raises(ContractError):
+        evaluate(corpus, predictions[1:], docs)
+    all_errors = {item.prepared.prepared_id: "CLASSIFICATION_FAILED" for item in corpus.examples}
+    failed_run = evaluate(corpus, [], docs, operational_errors=all_errors)
+    assert failed_run["error_count"] == failed_run["eligible_count"] == 4
+    assert failed_run["classified_count"] == failed_run["abstained_count"] == 0
+    assert failed_run["classifier_id"] is None and failed_run["metrics"] is None
+
+
+def test_unresolved_reference_error_also_makes_comparison_incomplete():
+    corpus, docs = fixtures()
+    resolved, unknown = corpus.examples[0], corpus.examples[3]
+    corpus = replace(corpus, examples=(resolved, unknown))
+    predictions = [prediction(resolved, docs[resolved.prepared.prepared_id], Label.RELEVANT)]
+    report = evaluate(
+        corpus,
+        predictions,
+        docs,
+        operational_errors={unknown.prepared.prepared_id: "CLASSIFICATION_FAILED"},
+    )
+    assert report["eligible_count"] == report["classified_count"] == 1
+    assert report["error_count"] == 0 and report["overall_error_count"] == 1
+    assert report["evaluation_status"] == "incomplete" and report["metrics"] is None
+    assert "coverage" not in report
+
+
+@pytest.mark.parametrize(
+    "errors",
+    [
+        {},
+        {"unknown": "CLASSIFICATION_FAILED"},
+        {"unknown": "private error text"},
+        [],
+        {"unknown": None},
+    ],
+)
+def test_operational_errors_require_exact_partition_and_safe_codes(errors):
+    corpus, predictions, docs = sample()
+    with pytest.raises(ContractError):
+        evaluate(corpus, predictions[1:], docs, operational_errors=errors)
+
+
+def test_same_snapshot_cannot_be_both_result_and_error():
+    corpus, predictions, docs = sample()
+    with pytest.raises(ContractError):
+        evaluate(
+            corpus,
+            predictions,
+            docs,
+            operational_errors={predictions[0].prepared.prepared_id: "CLASSIFICATION_FAILED"},
+        )
