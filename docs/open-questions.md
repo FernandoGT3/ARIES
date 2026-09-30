@@ -1,6 +1,6 @@
 # Questões abertas
 
-Na consolidação todas as questões estavam abertas. S7 iniciou Foundation; S8 encerra as decisões de P1-01 conforme ADR-004/005/006/008/015/016. Esta página preserva IDs/histórico e separa decisões CLOSED das pendências OPEN de fases posteriores. Responsáveis/prazos não registrados continuam **TBD**. Fechar uma questão exige registrar evidência/decisão e atualizar ADRs e documentos dependentes.
+Na consolidação todas as questões estavam abertas. S7 iniciou Foundation; S8 encerra as decisões de P1-01 conforme ADR-004/005/006/008/015/016. Esta página preserva IDs/histórico e separa decisões CLOSED das pendências OPEN de fases posteriores. Estado atual das seis decisões científicas: S15/ADR-023 nas respectivas seções. As seções históricas S7–S14 descrevem aquele momento, não reabrem decisões posteriores. Responsáveis/prazos não registrados continuam **TBD**. Fechar uma questão exige registrar evidência/decisão e atualizar ADRs e documentos dependentes.
 
 ## OQ-001 — Quais fontes e consultas compõem o piloto?
 
@@ -73,6 +73,15 @@ localmente). Packaging continua OPEN; isso não reabre a linguagem.
 
 ## OQ-007 — Qual corpus e protocolo de avaliação?
 
+**Status atual:** CLOSED — desenho do estudo de classificação (S15).
+
+**Decisão:** Calibração de 60 documentos reais, dupla anotação independente; principal mínimo 600 adjudicados, seleção inicial ~360 PubMed/~240 ECDC, estratos de aquisição e futuro split 60/20/20 por grupos. Sem quota de labels. Corpus, freeze e splits reais ainda não existem.
+
+Origem: instrução humana S15, 2026-09-30, ADR-023. Regras canônicas no
+[protocolo](classification-annotation-protocol-v1.md) e [guia](classification-task-v1.md).
+
+**Histórico anterior à decisão S15:**
+
 **Contexto:** Critérios qualitativos constam em S1; corpus e metas ausentes.
 
 **Alternativas:** Documentos anotados do recorte escolhido; comparação temporal ou partições por evento/fonte conforme pergunta.
@@ -81,9 +90,18 @@ localmente). Packaging continua OPEN; isso não reabre a linguagem.
 
 **Informações necessárias:** Acesso, rotuladores, guia, tamanho/estratos, partições e metas prévias.
 
-**Status:** Open.
+**Status histórico:** Open.
 
 ## OQ-008 — Quais rótulos e eixos de evidência/estado serão usados?
+
+**Status atual:** CLOSED — relevância documental do TCC (S15).
+
+**Decisão:** Binária relevant/irrelevant com abstenção separada. Informação substantiva AMR/AMU, sem exigir expressão literal; One Health genérico sem relação material é irrelevant. Evidência insuficiente/ambígua é needs_review. Não decide ontologia, estados epidemiológicos ou prioridade de alertas; não afirma validação externa.
+
+Origem: instrução humana S15, 2026-09-30, ADR-023. Regras canônicas no
+[protocolo](classification-annotation-protocol-v1.md) e [guia](classification-task-v1.md).
+
+**Histórico anterior à decisão S15:**
 
 **Contexto:** Relevância e confiança ainda não têm taxonomia formal.
 
@@ -93,7 +111,7 @@ localmente). Packaging continua OPEN; isso não reabre a linguagem.
 
 **Informações necessárias:** Exemplos positivos/negativos/ambíguos e definição especializada de pertinência AMR.
 
-**Status:** Open.
+**Status histórico:** Open.
 
 ## OQ-009 — Como priorizar, revisar e liberar alertas?
 
@@ -121,6 +139,15 @@ localmente). Packaging continua OPEN; isso não reabre a linguagem.
 
 ## OQ-011 — Qual recorte de idiomas, geografia, períodos e temas?
 
+**Status atual:** CLOSED — recorte do estudo principal (S15).
+
+**Decisão:** English, PubMed e ECDC News/Press RSS, publicação 2025-01-01 a 2026-08-31 inclusive, seis dimensões AMR. Português/fontes latino-americanas ficam para validação externa com corpus/protocolo próprios. Queries de aquisição, pool histórico e execução ainda precisam ser registrados; não foram inventados.
+
+Origem: instrução humana S15, 2026-09-30, ADR-023. Regras canônicas no
+[protocolo](classification-annotation-protocol-v1.md) e [guia](classification-task-v1.md).
+
+**Histórico anterior à decisão S15:**
+
 **Contexto:** AMR/One Health é amplo e tradução é mencionada sem idiomas.
 
 **Alternativas:** Recorte inicial restrito e expansões planejadas, a definir pelo objetivo acadêmico.
@@ -129,9 +156,18 @@ localmente). Packaging continua OPEN; isso não reabre a linguagem.
 
 **Informações necessárias:** Pergunta de pesquisa operacional e cobertura das fontes acessíveis.
 
-**Status:** Open.
+**Status histórico:** Open.
 
 ## OQ-012 — Quem usa, revisa e administra o sistema?
+
+**Status atual:** CLOSED PARA O PROTOCOLO ATUAL (S15).
+
+**Decisão:** Reviewer A: Luiz Fernando de Cristo Moloni; reviewer B: Prof. Marcos Gonçalves Quiles, também supervisor metodológico. Revisão independente seguida de two_reviewer_consensus; sem terceiro especialista. Pendência sem consenso fica needs_expert_adjudication, fora de gold/test. Painel futuro exige nova versão. Não fecha papéis de operação/alertas nem comprova participação já realizada.
+
+Origem: instrução humana S15, 2026-09-30, ADR-023. Regras canônicas no
+[protocolo](classification-annotation-protocol-v1.md) e [guia](classification-task-v1.md).
+
+**Histórico anterior à decisão S15:**
 
 **Contexto:** S1 menciona pesquisadores/gestores e feedback quando possível.
 
@@ -141,7 +177,7 @@ localmente). Packaging continua OPEN; isso não reabre a linguagem.
 
 **Informações necessárias:** Pessoas/equipe disponíveis e autorização para uso/compartilhamento.
 
-**Status:** Open.
+**Status histórico:** Open.
 
 <a id="oq-013--quais-condições-de-uso-e-retenção-de-dados"></a>
 
@@ -162,6 +198,15 @@ e redistribuição foi transferida para OQ-021, sem inferir permissão uniforme.
 
 ## OQ-014 — Quais metas de volume, latência, custo e qualidade?
 
+**Status atual:** CLOSED — metas pré-experimento classificatório (S15).
+
+**Decisão:** Recall relevant prioritário, condicionado a precisão/cobertura; targets e IC prospectivos estão no protocolo canônico. FN cost > FP cost sem razão numérica. Nenhum resultado atual. Método estatístico de IC ainda precisa ser pré-especificado antes do teste; SLO/latência/orçamento gerais continuam não definidos.
+
+Origem: instrução humana S15, 2026-09-30, ADR-023. Regras canônicas no
+[protocolo](classification-annotation-protocol-v1.md) e [guia](classification-task-v1.md).
+
+**Histórico anterior à decisão S15:**
+
 **Contexto:** Nenhum SLO, orçamento ou threshold definido.
 
 **Alternativas:** Metas de piloto antes de escala, dimensionadas por experimento.
@@ -170,7 +215,7 @@ e redistribuição foi transferida para OQ-021, sem inferir permissão uniforme.
 
 **Informações necessárias:** Volume alvo, orçamento, prazo e tolerância a erros/atrasos.
 
-**Status:** Open.
+**Status histórico:** Open.
 
 ## OQ-015 — Onde e como executar o protótipo?
 
@@ -250,7 +295,16 @@ entidades, eventos e alertas dependem das respectivas fases/OQ-008/OQ-010.
 
 ## OQ-021 — PubMed content licensing, retention and redistribution
 
-**Status:** OPEN. Split from historical OQ-013 during P2-02 preparation.
+**Status atual:** CLOSED COMO POLÍTICA DE GOVERNANÇA DO ESTUDO (S15).
+
+**Decisão:** Direitos por item/artefato, distinguindo exibição interna, armazenamento interno e redistribuição. Unknown não autoriza texto em export/corpus público; armazenamento desconhecido admite apenas referência. Preservar evidência/histórico/atribuição; retenção/remoção obedecem condições individuais. Permissões de cada item ainda pendentes. Não decide licença do código, object storage, prazos universais ou autoriza publicação.
+
+Origem: instrução humana S15, 2026-09-30, ADR-023. Regras canônicas no
+[protocolo](classification-annotation-protocol-v1.md) e [guia](classification-task-v1.md).
+
+**Histórico anterior à decisão S15:**
+
+**Status histórico:** OPEN. Split from historical OQ-013 during P2-02 preparation.
 
 **Contexto:** acesso técnico encerrado em OQ-013 não resolve direitos do conteúdo.
 Metadata bibliográfica, abstracts e full text têm condições distintas; direitos
@@ -267,7 +321,7 @@ OQ-013 histórica. Cada novo feed tem condições próprias no catálogo; não h
 licença do PubMed. Responsável e prazos: TBD. Ver OR-004, NFR-007, OQ-015/OQ-017 e
 [catálogo de fontes](04-data-sources.md).
 
-## Bloqueadores do primeiro incremento
+## Bloqueadores históricos do primeiro incremento
 
 P1-01 não tem bloqueador aberto no escopo de Foundation definido em S8. Tecnologias
 TARGET-CANDIDATE continuam candidatas; sua confirmação não é critério de fechamento.
@@ -282,7 +336,7 @@ avançada permanecem OPEN. LangSmith é OPTIONAL / OPEN; CrewAI é ALTERNATIVE.
 Não há aprovação científica, corpus rotulado ou cronograma acadêmico atualizado
 implícitos no fechamento técnico da Foundation.
 
-## Resolução técnica S9 e decisões residuais
+## Resolução técnica S9 e decisões residuais naquele marco
 
 **CLOSED no escopo técnico:** Ruff/mypy/pytest/CI, contrato Collector, consulta
 configurável, identidade PMID, parsing e lotes PubMed, persistência e replay testados
@@ -345,7 +399,7 @@ Guia atual NOT FROZEN; nenhuma anotação humana, coleta de corpus ou seleção 
 Em S13, P4-01B permanecia futura; a infraestrutura posterior está registrada em S14 abaixo.
 P4-01 PARTIALLY IMPLEMENTED.
 
-## Checkpoint S14 — infraestrutura P4-01B, decisões humanas pendentes
+## Checkpoint histórico S14 — infraestrutura P4-01B, decisões então pendentes
 
 OQ-007/008/011/012/014/021 continuam **OPEN**, sem nova OQ duplicada. Infraestrutura
 de corpus/anotação em ADR-022 não responde à pergunta científica. Pendências concretas:
@@ -364,3 +418,13 @@ de corpus/anotação em ADR-022 não responde à pergunta científica. Pendênci
 Guia e protocolo PROVISIONAL / EXPERIMENTAL — NOT FROZEN; primeira anotação humana
 real válida congelará significado, com artefato/instante preservados. Não há annotation
 real ou agreement. Próximo passo exige decisões humanas, não modelo/P5.
+
+## Resolução S15 — checkpoint humano encerrado
+
+OQ-007/008/011/012/014/021 CLOSED nos escopos explícitos acima. Human Study Design
+DECIDED; engenharia de seleção/consenso/agreement implementada. P4-01 permanece
+PARTIALLY IMPLEMENTED. Sem corpus de calibração elegível, anotação, agreement real,
+freeze científico ou avaliação. Primeiro uso humano congelará semanticamente v1;
+aprovação para o principal depende do gate de calibração. Próximo: pool histórico
+permitido e direitos individuais, depois dupla anotação. Modelo/OQ-002, tecnologias
+candidatas, ontologia, alertas, operação e licença do código não foram decididos.

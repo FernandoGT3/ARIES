@@ -570,3 +570,13 @@ para futura anotação humana independente. Não são novo agente nem execução
 Adjudicação é registro fornecido por pessoa, sem escolha automática; baseline/LLM
 não produzem referência. [Protocolo](classification-annotation-protocol-v1.md).
 A05 permanece parcial; anotação/avaliação científica PENDING/NOT PERFORMED.
+
+## Protocolo humano S15 e limites de A05/A10
+
+A05 permanece PARTIALLY IMPLEMENTED: baseline lexical sem mudanças; o
+[guia S15](classification-task-v1.md) decide relevância temática antes de calibração,
+sem demonstrar qualidade do classificador. Infraestrutura annotation/ prepara
+referência independente: sampler/direitos, revisores A/B, closure/agreement, consenso
+humano e unresolved fora de freeze. [Protocolo](classification-annotation-protocol-v1.md).
+Não é um agente autônomo, inferência LLM, terceiro especialista ou UI de revisão
+A10/P9. Papéis de revisão de alertas continuam futuros; P5/A06 não foi iniciado.

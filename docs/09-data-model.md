@@ -342,7 +342,7 @@ Contratos em [classification/contracts.py](../src/aries/classification/contracts
 e [corpus.py](../src/aries/classification/corpus.py), conforme ADR-021.
 Modelo conceitual Classification/Analysis recebe apenas este subconjunto técnico;
 nenhuma tabela analítica ou entidade/evento é criada. Guia canônico:
-[classification-task-v1.md](classification-task-v1.md), PROVISIONAL / EXPERIMENTAL.
+[classification-task-v1.md](classification-task-v1.md), decidido em S15 para calibração, NOT FROZEN.
 
 | Contrato / campo | Regra |
 |---|---|
@@ -433,3 +433,26 @@ uso humano válido de guia/protocolo é evidência de freeze semântico, não cr
 fixture. Congelamento de corpus não atesta prontidão científica. Grupos/splits e
 ponte para Corpus avaliado permanecem futuros; não se perdem as anotações ao converter
 posteriormente para uma decisão de referência por snapshot.
+
+## Calibração, direitos e consenso — S15
+
+[ADR-023](15-decisions.md#adr-023--scientific-classification-study-design-and-human-review-governance)
+extende somente JSON local. Os contratos anteriores de raw, prepared, classificação,
+evaluation e schemas SQL permanecem intactos.
+
+| Artefato | Extensão implementada |
+|---|---|
+| RightsRecord | Hash do artefato preparado exato; três permissões bool/null para display/store/redistribute, license_id, terms_reference, rights_evidence, rights_checked_at, rights_notes. Qualquer true exige evidência/data; não verifica validade jurídica. |
+| CandidateExample | rights e selection_metadata opcionais para compatibilidade v1. Metadata é objeto JSON canônico serializado em string: external_id, canonical_url, publication_date literal, publication_start/end conservadores, sampling_stratum, selection_order, content_fingerprint. Nenhum label sugerido. |
+| CandidateManifest / corpus-manifest-v2 | Exige rights/selection_metadata por item e selection_protocol_version, selection_plan_sha256, created_at. Hash integral e pool hash no sampling_rationale. corpus-manifest-v1 continua legível com fingerprints antigos preservados. |
+| closed-independent-round-v1 | Manifest hash, rodada, revisores A/B, instante e hashes completos ordenados das submissões, closure_sha256. Agreement exige fechamento íntegro. |
+| independent-agreement-v1 | Agreement pré-consenso com pares totais/resolvidos/incertos, numerador, denominadores, kappa nullable, thresholds/gate e procedência. Não produz labels ou métricas de classifier. |
+| consensus-adjudication-v1 | Wrapper de Adjudication v1: participant_ids A/B, adjudication_mode=two_reviewer_consensus, status agreed/consensus_adjudicated/needs_expert_adjudication. Subregistro mantém refs/hashes/rationale; adjudicator_id é o registrador A ou B. |
+
+Para procedência human, revisão exige RightsRecord com display/store explícitos e
+consenso A/B no freeze. unresolved corresponde a needs_review/label=null e bloqueia
+congelamento. Bundle v1 incorpora wrapper e originais; leitura legado synthetic
+preservada. Papéis/decisões humanos não são autenticados pelo schema. APIs e validação
+em [development](development.md#calibração-científica--s15); significado dos campos
+no [protocolo](classification-annotation-protocol-v1.md). Publicação de manifestos
+privados requer revisão própria; a presença de hashes não remove confidencialidade.

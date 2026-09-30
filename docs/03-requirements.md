@@ -53,12 +53,12 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 
 | ID | Descrição | Justificativa | Prioridade | Status | Origem |
 |---|---|---|---|---|---|
-| OR-001 | Definir fontes, idiomas, geografia, período e recorte AMR do piloto. | O escopo amplo não é contrato de teste. | P0 | Fonte inicial CLOSED (OQ-001); recorte OPEN (OQ-011) | Lacuna S1; AO-02/AO-03 |
-| OR-002 | Definir volume, latência, disponibilidade e orçamento alvo. | Dimensionar solução e custo. | P1 | Open — OQ-014 | Lacuna S1; AO-02/AO-05 |
-| OR-003 | Definir rótulos de relevância, política de prioridade e aprovação de alertas. | Evitar decisões de domínio implícitas. | P0 | Open — OQ-008/OQ-009 | Lacuna S1; AO-04/AO-05 |
-| OR-004 | Definir responsáveis, acesso, retenção, uso e licença dos dados/código. | Estabelecer governança do protótipo. | P0 | Open — OQ-012/OQ-021/OQ-017 | Lacuna S1/S2; AO-02 |
+| OR-001 | Definir fontes, idiomas, geografia, período e recorte AMR do piloto. | O escopo amplo não é contrato de teste. | P0 | CLOSED para recorte do estudo S15 (OQ-001/011); aquisição/corpus pendentes | Lacuna S1; AO-02/AO-03 |
+| OR-002 | Definir volume, latência, disponibilidade e orçamento alvo. | Dimensionar solução e custo. | P1 | Metas classificatórias CLOSED S15/OQ-014; volume/latência/orçamento operacionais OPEN | Lacuna S1; AO-02/AO-05 |
+| OR-003 | Definir rótulos de relevância, política de prioridade e aprovação de alertas. | Evitar decisões de domínio implícitas. | P0 | Relevância CLOSED S15/OQ-008; alertas OPEN/OQ-009 | Lacuna S1; AO-04/AO-05 |
+| OR-004 | Definir responsáveis, acesso, retenção, uso e licença dos dados/código. | Estabelecer governança do protótipo. | P0 | Revisores/política do estudo CLOSED S15/OQ-012/021; direitos individuais/operacionais e licença código OPEN/OQ-017 | Lacuna S1/S2; AO-02 |
 | OR-005 | Escolher ambiente, deployment e canais de apresentação/notificação. | Tornar operação executável. | P1 | Open — OQ-015/OQ-016 | Lacuna S1; AO-02 |
-| OR-006 | Definir ontologia e regras de normalização, eventos e evidência. | Evitar equivalências incorretas. | P0 | Open — OQ-008/OQ-010 | Lacuna S1/S4; AO-04 |
+| OR-006 | Definir ontologia e regras de normalização, eventos e evidência. | Evitar equivalências incorretas. | P0 | Ontologia/eventos OPEN/OQ-010; OQ-008 fecha apenas relevância S15 | Lacuna S1/S4; AO-04 |
 | OR-007 | Escolher stack mínima e contratos de persistência/orquestração/modelos. | Permitir primeiro incremento verificável. | P0 | Foundation CLOSED; modelos e confirmação de candidatos OPEN | Alternativas S1; AO-02 |
 
 ## Alterações
@@ -131,7 +131,7 @@ Planned; decisões OQ-011/OQ-021 e ontologia/modelos não são encerradas. Evid�
 [matriz](traceability.md#evidência-s11--p3-01).
 
 
-## Alcance atual — S12 / P4-01 parcial
+## Alcance histórico — S12 / P4-01 parcial
 
 FR-003 parcial: tarefa/guia experimentais, contratos e baseline determinístico com
 abstenção explícita. NFR-001/010: classifier/corpus/evaluation separados; NFR-002/004:
@@ -152,3 +152,15 @@ registrada, sem comprovar direitos automaticamente. RR-002 mantém taxonomia/gui
 provisórios e ciência pendente. OR-001/003/004 e OQs científicas não foram encerrados.
 [Protocolo](classification-annotation-protocol-v1.md), ADR-022 e
 [rastreabilidade](traceability.md#evidência-s14--p4-01b) delimitam evidência e AO-02/AO-05.
+
+## Alcance atual — S15 / P4-01B
+
+FR-003 permanece parcial: desenho humano decidido, sem avaliação científica.
+RR-003/007 e OR-001/003/004 recebem recorte, fronteira, revisores/consenso, amostragem,
+gate e metas prospectivas em [protocolo](classification-annotation-protocol-v1.md).
+NFR-002/004/005: sampler determinístico, referências exatas, direitos por artefato,
+closure/agreement e preservação de originais; NFR-006/007: export por allowlist e
+reference_only sem redistribuição permitida. Testes em test_scientific_calibration.py;
+[validação](development.md#calibração-científica--s15). RR-002 exige distinguir
+engenharia de ciência: corpus real NOT CREATED, sem anotações/experimento. As seções
+S7–S14 preservam alcance e decisões daquele momento; ADR-023 registra a evolução.

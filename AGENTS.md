@@ -10,7 +10,15 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-P1-01 — Foundation está implementado em `src/aries/`: RawDocument/ExecutionRecord, CLI de validação/persistência local, DocumentRepository e adapter SQLite com testes offline. Python 3.12 é CONFIRMED, SQLite LOCAL/DEV e PostgreSQL TARGET (S8/ADR-015/016). Comandos e limites estão em `docs/development.md`. P2-01 tem cliente/collector PubMed, aplicação de ingestão e contratos v2 compatíveis; testes offline passam, smoke live PASSED. P2-02 COMPLETED: RSSCollector 2.0, fonte configurável e CLI; PubMed + RSS validados no mesmo pipeline/SQLite, smoke ECDC PASSED (S10/ADR-019). P3-01: preparação COMPLETED em S11/ADR-020: PreparedDocument, Preprocessor comum, persistência SQLite derivada separada e CLI prepare. 293 testes + 82 subtestes offline; CI remoto P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 PARTIALLY IMPLEMENTED em S12/ADR-021: guia experimental, ClassificationResult/Classifier/LabeledExample, corpus validator, RuleBaselineClassifier PT/EN e harness independente. Fechamento S13: evaluator v2, guia imutável após primeiro uso humano real; guia atual NOT FROZEN. 387 testes + 82 subtestes passaram; engineering foundation CI remoto VERIFIED para 46e1f66, Quality/run 36714051539 (evidência em docs/development.md); corpus científico NOT AVAILABLE, avaliação científica NOT PERFORMED. A01–A05 parciais; tradução, agentes posteriores e tecnologias-alvo continuam sem implementação. Inspecione o repositório a cada sessão. Nunca anuncie uma execução ou um resultado que não verificou.
+P1-01/P2-01/P2-02/P3-01 COMPLETED no alcance técnico. Python 3.12 CONFIRMED,
+SQLite LOCAL/DEV, PostgreSQL TARGET; runtime sem terceiros. RawDocument imutável,
+PreparedDocument exato, NFC; bancos ARIE/1 e ARIP/1. P4-01 PARTIALLY IMPLEMENTED:
+baseline lexical e evaluator v2; P4-01A CI VERIFIED. P4-01B infraestrutura de
+anotação/seleção/direitos/consenso/agreement IMPLEMENTED. Human Study Design DECIDED
+em S15/ADR-023, corpus real NOT CREATED, anotação/avaliação NOT PERFORMED,
+agreement real NOT CALCULATED, guia/protocolo NOT FROZEN. Evidência e CI em
+[development.md](docs/development.md#calibração-científica--s15). Nunca anuncie
+execução não verificada. Modelos, RAG e P5 continuam futuros.
 
 ## Context Precedence
 
@@ -131,18 +139,23 @@ Não inventar implementação; resultados científicos; endpoints/autenticaçõe
 
 ## Open Decisions
 
-Consulte `docs/open-questions.md`: OQ-001 a OQ-021. P2-01 e P2-02 estão concluídos no alcance técnico, com testes offline e smokes live registrados em docs/development.md. P3-01: preparação está COMPLETED no escopo determinístico de S11. Próximo recomendado: continuar P4-01: classificação, ainda parcial; validar guia/taxonomia experimental, corpus humano permitido, grupos/splits e metas antes do experimento. Consulte docs/classification-task-v1.md. Não transformar fixtures ou baseline lexical em gold/resultado científico. Abstenção é separada do label; erro não equivale a irrelevant. UNICODE_NORMALIZATION=NFC, sem mudança de preprocessing-v1. RawDocument permanece imutável; PreparedDocument referencia snapshot exato. Não fundir por hash, não usar markup preparado como HTML confiável e conservar os dois bancos locais juntos (ADR-020). Detecção/tradução são FUTURE. Query científica permanece OQ-011 OPEN; acesso técnico PubMed CLOSED em OQ-013; licença/retenção/redistribuição OPEN em OQ-021. Python, RawDocument, identidade documental, SQLite local e PostgreSQL alvo já estão decididos; não reabrir por inércia. O restante permanece aberto até ser necessário ou explicitamente decidido.
+Consulte docs/open-questions.md. OQ-007/008/011/012/014 CLOSED para o estudo S15;
+OQ-021 CLOSED como política, direitos individuais ainda pendentes. Não reabrir
+essas escolhas por inércia. Modelo/OQ-002, ontologia, tecnologias candidatas,
+operação, licença do código e demais decisões não afetadas permanecem abertas.
+Próximo: obter pool elegível permitido e reproduzível, selecionar calibração real
+N=60 e realizar dupla anotação conforme docs/classification-annotation-protocol-v1.md.
+Não iniciar P5, criar labels humanos ou completar corpus real com fixtures.
 
-## P4-01B — atualização S14
+## P4-01B — atualização S15
 
-Infraestrutura de anotação IMPLEMENTED em src/aries/annotation/ e annotation_cli.py:
-CandidateManifest, HumanAnnotation, Adjudication, export cego, import/validação e
-bundle congelado com originais. ADR-022 e docs/classification-annotation-protocol-v1.md
-são canônicos. Não confundir HumanAnnotation sintética de teste com participação humana.
-Primeiro uso humano real válido congela semanticamente guia/protocolo; atuais
-PROVISIONAL / EXPERIMENTAL — NOT FROZEN. Unknown/internal/restricted/excluded não
-exportam texto; permissões declaradas exigem revisão documental por responsável.
-P4 PARTIALLY IMPLEMENTED, anotação científica PENDING, avaliação NOT PERFORMED.
-Próximo: checkpoint humano OQ-007/008/011/012/021, depois anotação e OQ-014 antes do
-experimento; não selecionar modelo/P5. Report v2 preservado, split_version opcional
-acrescentado. P4-01A final CI VERIFIED f338689; alterações S14 locais, CI PENDING.
+Guia/protocolo v1 atualizados antes de qualquer uso humano real, por decisão S15.
+One Health genérico sem relação material AMR/AMU é irrelevant; informação substantiva
+AMR pode ser relevant sem keyword literal. Não alterar baseline para mascarar
+limitações. Raw/Prepared/evaluator v2 intactos; sem normalização diferente de NFC.
+Revisores reviewer-A/B, independentes; fechamento antes de agreement; consenso
+entre os dois, sem terceiro especialista fictício. needs_expert_adjudication
+impede freeze/gold/test. Primeiro uso humano válido torna a versão semanticamente
+imutável, mesmo draft/needs_review; aprovação para principal exige gate separado.
+Permissão por item/artefato: unknown não autoriza armazenamento/redistribuição de
+texto. Não publicar corpus, notas privadas ou respostas humanas com commits de código.

@@ -153,3 +153,17 @@ sem promover P4-01 a COMPLETED; evidência em development.md.
 | NFR-006/007; OR-004; AO-02/AO-03 | Export por allowlist e flags de governança | Unknown/internal/restricted/excluded não exportam texto; pseudônimos; termos continuam responsabilidade humana/OQ-021. |
 | RR-003/006; NFR-004; AO-05 | split_version no report/CLI evaluate | Teste compara relatórios removendo só o novo metadado; fórmulas v2 e demais testes preservados. |
 | RR-002; AO-02/AO-05 | [Validação S14](development.md#anotação-offline--p4-01b--s14) | Engenharia com fixtures sintéticas, sem agreement científico, coleta/modelo/P5. CI da nova alteração PENDING. |
+
+## Evidência S15 — checkpoint humano e calibração P4-01B
+
+| Requisito / objetivo | Artefato / mudança | Verificação e limite |
+|---|---|---|
+| FR-003; OR-001/003; RR-003/007; AO-05 | Guia/protocolo S15, ADR-023, OQ-007/008/011/014 CLOSED | Fronteira, recorte, amostragem e targets decididos; sem medir classifier ou concluir P4 |
+| NFR-002/004/005; RR-007; AO-02/AO-03 | [selection.py](../src/aries/annotation/selection.py), [config](../config/calibration-selection-v1.json), manifest v2 | Testes de determinismo, raw/prepared, precisão/data, grupos transitivos, déficit e replay; não resolve aquisição histórica |
+| NFR-006/007; OR-004; AO-02/AO-03 | [rights.py](../src/aries/annotation/rights.py), export cego | Direitos por artefato, reference_only, guards e ausência de notas/estratos/respostas no pacote; declaração não é verificação jurídica |
+| RR-003/006/007; NFR-004; AO-05 | [review.py](../src/aries/annotation/review.py), ConsensusAdjudication | Rodada fechada, denominadores/kappa, consenso e unresolved bloqueado; originais preservados; primeiro uso exige nova versão semântica |
+| RR-002; AO-05 | [test_scientific_calibration.py](../tests/test_scientific_calibration.py), [validação](development.md#calibração-científica--s15) | Apenas engenharia, sem labels humanos, corpus científico, agreement real ou experimento |
+
+ADR-020/021/022 e evidências históricas preservados. NFC, bancos, baseline e evaluator
+v2 não mudam. Direitos individuais e pool histórico são os bloqueios operacionais
+atuais; a decisão humana metodológica não está mais pendente.

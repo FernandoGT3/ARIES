@@ -646,3 +646,66 @@ NFC, dependências e status tecnológicos permanecem iguais.
 RR-002/003/006/007; AO-02/AO-05. [Protocolo canônico](classification-annotation-protocol-v1.md),
 [contratos](../src/aries/annotation/contracts.py), [workflow](../src/aries/annotation/workflow.py),
 [testes](../tests/test_annotation.py). OQ-007/008/011/012/014/021 continuam OPEN.
+
+## ADR-023 — Scientific classification study design and human review governance
+
+**Status:** CONFIRMED como decisão científica/metodológica do TCC por instrução
+humana S15. **Date:** 2026-09-30. Não é homologação de especialistas ARIES externos.
+
+**Context:** ADR-020 preserva raw/preparação/NFC; ADR-021 define classificação,
+evaluator v2 e imutabilidade por primeiro uso; ADR-022 implementa anotação sem
+resolver decisões humanas. Auditoria S15: baseline limpo 51f7eac, 429 testes + 82
+subtestes, S14 Quality 36730801403 success. Nenhuma anotação humana real existente.
+
+**Decision:** OQ-007/008/011/012/014 CLOSED nos escopos do estudo; OQ-021 CLOSED como
+política, sem presumir direitos individuais. [Guia](classification-task-v1.md)
+fixa pertinência substantiva AMR/AMU, sem keyword obrigatória; One Health genérico
+sem ligação material é irrelevant. Incerteza/abstenção e erro permanecem distintos.
+[Protocolo](classification-annotation-protocol-v1.md) é canônico para recorte en,
+PubMed/ECDC RSS, janela de publicação inclusiva, seis temas AMR, calibração 60 e
+principal ≥600, estratos de aquisição sem quota de labels, futuros grupos/splits,
+metas prospectivas e política por item de exibição/armazenamento/redistribuição.
+
+Dois revisores designados (autor e orientador), códigos A/B; cegamento independente,
+fechamento da rodada antes de agreement e consenso explícito. Sem terceiro
+adjudicador: needs_expert_adjudication impede freeze. Expansão para especialistas
+exige nova versão/papéis/readjudicação explícita. Não se afirma participação realizada.
+
+**Implementação mínima:** módulos rights/selection/review, config versionada e CLI
+select; CandidateManifest v2 adiciona plano/data/direitos/metadata por item mantendo
+leitura e fingerprints v1 legados; ConsensusAdjudication v1 referencia Adjudication
+v1. JSON local, sem schema físico, dependência externa, modelo ou classificação
+científica automática. Seleção valida raw/prepared exatos e relações transitivas
+conhecidas, sem merge semântico. Não promete amostragem representativa a partir de
+um pool enviesado, inferência jurídica ou enforcement de acesso humano.
+
+Agreement-v1 exige closure com hashes; raw acordo binário/todos os pares, incerteza
+não conta acordo; kappa somente em pares binários resolvidos, null se indefinido,
+com denominadores/cobertura. Gate prospectivo autoriza metodologicamente principal,
+não é congelamento retroativo da semântica. Fórmulas do evaluator v2 não mudam.
+Método futuro de IC agrupado não foi escolhido; metas estão pré-declaradas.
+
+**Conflito resolvido explicitamente:** “não congelar guia se gate falhar” significa
+não aprovar para principal. Primeiro uso humano válido já congela seu significado;
+falha não autoriza reescrever versão usada. Revisão semântica exige nova versão e
+nova calibração. Como nenhum uso real existia, S15 atualiza guide/protocol v1 antes
+do primeiro uso, com histórico S14 preservado em Git. Alteração da fronteira One
+Health é explícita; baseline e fixtures históricos não foram reescritos como gold.
+
+**Alternatives:** terceiro especialista fictício, rótulo automático, ajuste do
+baseline ao test, coleta irrestrita e preenchimento de corpus real com fixtures
+são incompatíveis com a tarefa. Novo banco/UI/framework não é necessário. Sampler
+conservador prefere déficit rastreável a relaxar quotas silenciosamente.
+
+**Consequences:** P4-01 PARTIALLY IMPLEMENTED; P4-01B infraestrutura IMPLEMENTED,
+Human Study Design DECIDED. Seis documentos locais fora da janela e sem direitos
+individuais do estudo: Calibration Corpus NOT CREATED. Anotação/avaliação científicas
+NOT PERFORMED, agreement NOT CALCULATED, guia/protocolo NOT FROZEN. P5 não iniciado.
+Preservar artefatos e autorizações fora do Git; governança individual e pool histórico
+continuam trabalho operacional. Extensão não reabre Python/bancos/identidade nem
+transforma tecnologias candidatas em confirmadas.
+
+**Traceability:** FR-003; NFR-001/002/004/005/006/007/010; RR-002/003/006/007;
+OR-001/003/004; AO-02/AO-03/AO-05; P4-01B. Testes de engenharia em
+[test_scientific_calibration.py](../tests/test_scientific_calibration.py), evidências
+em [development.md](development.md#calibração-científica--s15).

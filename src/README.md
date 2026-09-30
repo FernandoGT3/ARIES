@@ -29,3 +29,9 @@ S14/ADR-022 acrescenta annotation/ (manifesto, decisões individuais/adjudicaç�
 export cego e validação/bundle offline) e annotation_cli.py. Separado de classifier,
 sem inferência, UI de A10, banco novo ou avaliação científica. Protocolo canônico em
 [classification-annotation-protocol-v1.md](../docs/classification-annotation-protocol-v1.md).
+
+S15/ADR-023 estende annotation/ com rights.py (permissões por artefato), selection.py
+(pool curado → manifesto candidato determinístico) e review.py (closure/agreement e
+guarda de versão semântica). ConsensusAdjudication preserva decisões originais;
+annotation_cli.py select não coleta nem rotula. Corpus real/ciência ainda ausentes.
+[Protocolo](../docs/classification-annotation-protocol-v1.md) é canônico.

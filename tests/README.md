@@ -64,3 +64,15 @@ fingerprints/escrita exclusiva, Unicode e conteúdo malicioso inerte, import/exp
 pela CLI e split_version sem alterar métricas v2. [Fixtures](fixtures/annotation/README.md)
 exclusivamente SYNTHETIC / ENGINEERING ONLY. Não há anotação humana, agreement,
 gold científico ou split real; regressões P1/P2/P3/P4-01A permanecem na suíte.
+
+## S15 — preparação da calibração
+
+[test_scientific_calibration.py](test_scientific_calibration.py) acrescenta 29 casos
+SYNTHETIC / ENGINEERING ONLY: fronteiras AMR/One Health e needs_review no contrato;
+seleção reproduzível, precisão temporal, lineage/raw, grupos transitivos e déficit;
+rights por artefato/reference_only/ausência de informação privada no export/logs;
+rodada completa/fechada antes de agreement, kappa indefinido, consenso e unresolved
+sem freeze; imutabilidade após uso humano simulado somente em memória; CLI/replay/NFC.
+Nenhum arquivo de resposta humana real é produzido. As simulações com discriminator
+human testam guards, não são participantes ou evidências científicas. Suíte bloqueia
+rede; [checks completos](../docs/development.md#calibração-científica--s15).

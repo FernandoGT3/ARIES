@@ -329,3 +329,18 @@ novo ou alteração de ARIE/1 e ARIP/1. Não há promoção automática a corpus
 geração de split, UI humana A10/P9, estimador de agreement ou experimento. Políticas
 e gates científicos no [protocolo](docs/classification-annotation-protocol-v1.md).
 P4-01B infraestrutura IMPLEMENTED; P4-01 PARTIALLY IMPLEMENTED. Modelos e P5 futuros.
+
+## Incremento S15 — desenho humano e preparação da calibração
+
+ADR-023 estende annotation/ com RightsRecord, seleção determinística de pool curado,
+fechamento de rodada/agreement e ConsensusAdjudication. Fluxo lateral de referência:
+raw/prepared exatos + direitos + plano → candidato sem labels → pacotes cegos A/B →
+respostas independentes → closure/agreement → consenso humano → grouping/freeze →
+futuro split/revisão de leakage. Nenhum classifier produz referência humana.
+
+Manifest v2 preserva leitura v1; wrapper de consenso conserva Adjudication original.
+Não há novo serviço distribuído, banco, ACL/UI, dependência ou migração. Sem alteração
+de Raw/Prepared/NFC/classifier/evaluator v2. A política e os denominadores são canônicos
+no [protocolo](docs/classification-annotation-protocol-v1.md); schemas no
+[modelo](docs/09-data-model.md#calibração-direitos-e-consenso--s15). P4 parcial,
+ciência não executada; decisões metodológicas não equivalem a aprovação externa.

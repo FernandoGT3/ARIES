@@ -1,0 +1,12 @@
+{
+  "selection_protocol_version": "calibration-selection-v1",
+  "seed": "aries-calibration-v1",
+  "publication_start": "2025-01-01",
+  "publication_end": "2026-08-31",
+  "language": "en",
+  "target_sample_size": 60,
+  "quotas": {
+    "pubmed": {"amr_enriched": 13, "hard_negative": 11, "random_source": 9, "boundary": 3},
+    "ecdc_news": {"amr_enriched": 8, "hard_negative": 7, "random_source": 6, "boundary": 3}
+  }
+}

@@ -151,7 +151,7 @@ o subset local exige balanceamento e preserva o campo quando não pode convertê
 
 Fingerprint igual não elimina documento nem representa confirmação independente.
 Data de publicação/coleta fica no snapshot; nenhuma data de evento é inferida.
-Idioma do piloto permanece OQ-011 OPEN. **Language detection = PLANNED / FUTURE;
+Idioma científico primário decidido em S15/OQ-011: English; preparação continua geral. **Language detection = PLANNED / FUTURE;
 Translation = PLANNED / FUTURE**, sempre como transformação derivada rastreável.
 
 
@@ -159,14 +159,14 @@ Translation = PLANNED / FUTURE**, sempre como transformação derivada rastreáv
 
 PreparedDocument exato → Classifier → ClassificationResult. Serviço valida também
 a origem RawDocument; corpus/guia e avaliação ficam separados do classificador.
-Rótulos binários PROVISIONAL, abstenção sem label, erros sem resultado; [guia](classification-task-v1.md).
+Rótulos binários com fronteira metodológica definida em S15, abstenção sem label, erros sem resultado; [guia](classification-task-v1.md).
 Nenhum encaminhamento a extração, descarte automático ou notificação é implementado.
 
 Corpus schema/validator + predições explícitas → Evaluation (sem executar classifier).
 Fixtures sintéticas exercitam esse fluxo, não são gold científico. Resultados e
 ExecutionRecord saem em JSON, sem tabela analítica ou alteração em ARIE/1 e ARIP/1.
 P3 continua com **UNICODE_NORMALIZATION = NFC**, mesma política/fingerprints/replay.
-P4-01 parcial; anotação, split real, metas e experimento científico ainda pendentes.
+P4-01 parcial; anotação, split real e experimento científico pendentes. Metas prospectivas decididas em S15.
 
 ## Fluxo de referência humana — S14 / P4-01B
 
@@ -180,3 +180,19 @@ anotação faltante ou sem permissão é falha explícita, nunca negativo.
 
 Schemas e regras em [modelo](09-data-model.md#corpus-e-anotações-independentes--s14).
 Nenhuma coleta, mudança de NFC, transformação, evento, modelo ou execução científica.
+
+## Preparação da calibração — S15
+
+Pool curado + raw/prepared exatos + direitos por artefato + plano versionado →
+seleção determinística N=60 sem labels → pacote cego A/B → dupla submissão →
+closure/agreement pré-consenso → consenso humano → grouping → freeze → revisão
+de leakage → split futuro. O plano não faz coleta, detecção/tradução ou inferência.
+Direitos internos desconhecidos excluem da seleção; export textual requer também
+redistribuição confirmada. Déficit não gera manifesto completo nem dispara coleta.
+
+Sampler compara source/external ID/URL/publicação com raw e fingerprint/idioma com
+prepared; conserva precisão das datas e metadados originais. Grupos transitivos por
+identidade, externo por fonte, hash de corpo e relação curada evitam selecionar
+membros duplicados; não fundem documentos/eventos. As definições e limitações ficam
+no [protocolo](classification-annotation-protocol-v1.md). Raw/preparação/NFC e
+relevance-evaluation-v2 não mudam. Nenhum fluxo científico real foi executado.

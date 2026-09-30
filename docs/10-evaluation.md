@@ -4,14 +4,14 @@
 
 S1, p.5, estabelece avaliação da qualidade/precisão da classificação, clareza/qualidade dos resumos e pertinência dos alertas, com feedback qualitativo de especialistas do ARIES **quando possível**. Não estabelece fórmula de métricas, tamanho de corpus, protocolo de anotação, limiares ou participantes confirmados. “Precisão” no texto acadêmico não permite inferir que a métrica estatística precision tenha sido formalmente escolhida.
 
-Nenhum experimento, resultado ou validação empírica foi apresentado. Os protocolos científicos abaixo são **Proposed** para operacionalizar AO-05 e S2; as convenções de engenharia implementadas em S12/S13 estão na seção do harness, sem validação científica.
+Nenhum experimento, resultado ou validação empírica foi apresentado. O protocolo de classificação foi decidido em S15; os protocolos das demais etapas continuam **Proposed** para operacionalizar AO-05 e S2. Convenções de engenharia S12/S13 estão no harness, sem validação científica.
 
 ## Protocolo proposto
 
 1. Definir recorte, unidade de avaliação (documento, menção, afirmação, evento ou alerta) e classes.
 2. Selecionar corpus permitido com positivos, negativos e casos ambíguos, variedade de fontes/idiomas e períodos relevantes.
 3. Elaborar guia de anotação com exemplos de negação, data, AMR, dimensões One Health e grau de evidência.
-4. Fazer anotação humana; propor dupla anotação de uma amostra e adjudicação de discordâncias. Quantidade e especialistas: TBD.
+4. Fazer anotação humana; para classificação seguir dupla anotação/consenso de S15. Nas demais tarefas, amostra e especialistas continuam TBD.
 5. Separar dados para desenvolvimento e teste; agrupar duplicatas e relatos do mesmo evento para evitar vazamento entre partições. Em cenários temporais, respeitar disponibilidade da informação.
 6. Comparar baseline e alternativas com configuração versionada; não ajustar prompts/limiares com o teste final.
 7. Reportar denominadores, tamanho de amostra, incerteza, erros por estrato e limitações; preservar exemplos permitidos auditáveis.
@@ -67,7 +67,7 @@ Propor comparação baseline sem LLM, LLM sem RAG e LLM com RAG, respeitando dis
 
 ## Critérios de conclusão e registro
 
-Valores-alvo, tolerâncias, tamanho amostral e análise estatística são **TBD (OQ-007/OQ-014)**. Antes do teste final, registrar protocolo e decisão sobre metas; depois, reportar resultados reais inclusive limitações. Artefatos esperados: versão de corpus, guia de anotação, partições, configurações, resultados agregados e análise de erros. S12/S13 possuem guia e fixtures/harness de engenharia; corpus humano, partições científicas e experimento final ainda não existem.
+S15/OQ-007/OQ-014 decide tamanho amostral e metas classificatórias prospectivas no [protocolo](classification-annotation-protocol-v1.md#metas-pré-experimento--oq-014-closed-no-alcance-classificatório). Método de IC e execução estatística futura ainda exigem pré-especificação; metas de outras etapas permanecem TBD. Reportar apenas resultados efetivamente obtidos. Artefatos esperados: versão de corpus, guia de anotação, partições, configurações, resultados agregados e análise de erros. S12/S13 possuem guia e fixtures/harness de engenharia; corpus humano, partições científicas e experimento final ainda não existem.
 
 ## Verificação de engenharia da fundação (S7)
 
@@ -103,8 +103,8 @@ avaliação própria. P3-01 não fecha OQ-007/008/010/011/014 nem define thresho
 
 **Implemented para engenharia**, em [evaluation.py](../src/aries/classification/evaluation.py).
 **Scientific Evaluation = NOT PERFORMED. Corpus Status = NOT AVAILABLE.**
-O [guia experimental](classification-task-v1.md) permanece PROVISIONAL / EXPERIMENTAL,
-sem anotação humana. Sem seleção de modelo ou cálculo de agreement.
+O [guia](classification-task-v1.md) foi decidido metodologicamente em S15 para
+calibração, NOT FROZEN, sem anotação humana/modelo final ou agreement real.
 
 ### Auditoria e versão canônica — S13
 
@@ -202,7 +202,7 @@ cobertura global permanecem disponíveis. Não há selective metrics nesta entre
 
 O denominador N_eligible é fixado antes dos desfechos. Falsos negativos temáticos
 incluem abstention, mas falhas operacionais impedem concluir a avaliação. OQ-014
-continua OPEN para custos/metas; nenhuma ponderação foi criada.
+foi encerrada em S15 para metas classificatórias; nenhuma ponderação numérica foi criada.
 
 ### Evidência, limites e comparação futura
 
@@ -214,8 +214,8 @@ Testes mínimos calculados manualmente cobrem acertos, FP/FN, classes ausentes,
 abstenções positivas/negativas, todos abstidos, denominadores nulos, erros e replay.
 
 Convenções v2 estão estáveis para esta versão; novas mudanças exigem outra versão,
-com justificativa e preservação de relatórios anteriores. Isso não congela o guia
-provisório nem resolve amostragem, anotadores, metas ou validação científica.
+com justificativa e preservação de relatórios anteriores. A estabilidade do evaluator não congela o guia nem comprova validade científica.
+Amostragem, revisores e metas de classificação foram decididos separadamente em S15.
 Experimento futuro exige corpus humano permitido/adjudicado, grupos/splits, metas
 prévias, análise de erros e comparação pelo mesmo protocolo. P4-01B ainda não havia sido iniciado em S13; a infraestrutura S14 está descrita abaixo.
 
@@ -236,3 +236,21 @@ classifier_version, configuration_version e corpus_version já existiam; sem ali
 duplicados. corpus_sha256 identifica o Corpus com atribuições; plano do estudo deve
 ligá-lo ao bundle adjudicado congelado e metas. Não há ponte automática nem gate de
 aprovação científica no evaluator; completude técnica mantém o significado anterior.
+
+## Calibração prospectiva — S15
+
+Desenho humano DECIDED (ADR-023), parâmetros/targets canônicos no
+[protocolo](classification-annotation-protocol-v1.md), não resultados. N=60 independente
+serve a entendimento/agreement, não a estimar desempenho final de modelo. Dupla
+revisão A/B, fechamento antes do cálculo e consenso posterior; ausência de terceiro
+especialista é limitação explícita. Agreement-v1 implementado separadamente em
+[review.py](../src/aries/annotation/review.py), com denominadores/incerteza e kappa
+indefinido explícitos. O guard semântico exige nova versão após primeiro uso humano;
+falha do gate bloqueia início do corpus principal, não permite reescrita de v1 usada.
+
+Corpus principal e split planejados, nenhum criado. Relevance-evaluation-v2,
+FN_classified/FN_abstained, null/F1/macro B e erros→incomplete preservados byte a byte.
+Método do IC futuro precisa contemplar unidade/grupos e ser registrado antes de
+qualquer teste final; não implementado nesta sessão. Calibration Corpus NOT CREATED,
+Scientific Annotation/Evaluation NOT PERFORMED, Agreement real NOT CALCULATED.
+Histórico S14 acima descreve o alcance então implementado.

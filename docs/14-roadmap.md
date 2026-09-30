@@ -26,7 +26,7 @@ O histórico recuperado contém uma versão com revisão em março–abril. Pres
 |---|---|---|---|---|---|
 | Phase 0 — P0-01: definição acadêmica/arquitetural | Consolidar conhecimento disponível | Este pacote, requisitos, ADRs, fontes, auditoria | S1/S2 e contexto recuperável | Conceito rastreável, propostas/lacunas explícitas; parecer docente registrado quando houver | Base documental criada; validação acadêmica TBD |
 | Phase 1 — P1-01: Foundation (contrato do piloto e ambiente) | Estabelecer fundação local compatível com o alvo | Python, RawDocument/ExecutionRecord, identidade/fingerprint, repository SQLite, collector boundary, configuração/testes, decisões multi-fonte/local-alvo | P0-01; decisões S8 | Critérios de S8 atendidos por código, testes offline e documentação; sem ingestão real | COMPLETED — S8; evidência abaixo |
-| Phase 2 — P2-01: Minimum ingestion / PubMed vertical slice | Primeiro collector real | Baseline P2-01A, PubMed, RawDocument, aplicação/repository e registros de execução | P1-01; acesso técnico OQ-013 verificado; query configurável (estratégia científica OQ-011 OPEN) | Checks e testes offline passam; smoke real separado confirma acesso antes de COMPLETED | COMPLETED (S9/ADR-018) |
+| Phase 2 — P2-01: Minimum ingestion / PubMed vertical slice | Primeiro collector real | Baseline P2-01A, PubMed, RawDocument, aplicação/repository e registros de execução | P1-01; acesso técnico OQ-013 verificado; query configurável (recorte científico decidido posteriormente em S15/OQ-011) | Checks e testes offline passam; smoke real separado confirma acesso antes de COMPLETED | COMPLETED (S9/ADR-018) |
 | Phase 2 — P2-01A: Engineering baseline | Qualidade reproduzível | Ruff, mypy, pytest e workflow GitHub Actions | P1-01; S9 | Checks locais passam; testes preservados; CI configurado sem PubMed/secrets | COMPLETED; CI remoto VERIFIED para c9a0334 (development.md) |
 | Phase 2 — P2-02: Multi-source ingestion validation | Validar segundo collector de outra categoria | RSS ou fonte oficial, contratos canônicos compartilhados | P2-01; fonte/uso específicos | Consumidor comum, integração PubMed/RSS no mesmo SQLite, identidade/replay/histórico e smoke RSS verificados | COMPLETED (S10/ADR-019) |
 | Phase 3 — P3-01: preparação | Produzir versão textual utilizável | Limpeza, deduplicação, tratamento de idioma e transformação rastreável | P2-01/P2-02; idiomas do piloto | Casos de texto ausente, atualização, duplicação, datas e negação preservados | COMPLETED no escopo técnico S11/ADR-020; evidência abaixo |
@@ -54,7 +54,7 @@ com saneamento documental, integração offline comum e smoke RSS PASSED. S11 co
 **P3-01: preparação**, preservando título/objetivo/entregáveis/dependências/critérios
 históricos da tabela. S12 inicia **P4-01: classificação**: infraestrutura experimental implementada,
 validação científica pendente. Próximo passo permanece dentro de P4-01; exige corpus
-humano, guia validado, split/metas e experimento. Não avançar artificialmente a P5-01.
+humano e calibração; S15 decide guia/protocolo/metas, mantendo split e experimento futuros. Não avançar artificialmente a P5-01.
 
 A ordem atual é P1-01 → P2-01 → P2-02 → P3-01 → P4-01 → P5-01 → P6-01 →
 P7-01a/b/c → P8-01 → P9-01 → P10-01 → P11-01 → P12-01. IDs históricos não foram
@@ -187,3 +187,24 @@ responsáveis, anotações/adjudicação reais e depois freeze/grupos/splits/met
 Próximo: [checkpoint científico](classification-annotation-protocol-v1.md#checkpoint-humano),
 ainda P4. Não iniciar P5-01 nem selecionar modelo por inércia. Checks locais e CI
 em [development.md](development.md#anotação-offline--p4-01b--s14).
+
+## S15 — Human checkpoint closure and scientific calibration preparation
+
+Continuação de P4-01B, sem renumerar milestones nem alterar conclusões de P1/P2/P3.
+**P4-01 PARTIALLY IMPLEMENTED; P4-01A engineering foundation IMPLEMENTED/VERIFIED.**
+
+| Dimensão P4-01B | Estado S15 |
+|---|---|
+| Annotation Infrastructure | IMPLEMENTED: direitos/sampler/manifest v2, closure/agreement, consenso A/B e guards, testes offline |
+| Human Study Design | DECIDED, ADR-023; OQ-007/008/011/012/014 e política OQ-021 CLOSED no alcance documentado |
+| Calibration Corpus | NOT CREATED: seis documentos locais fora da janela, direitos por item e pool histórico ausentes |
+| Scientific Annotation | NOT PERFORMED |
+| Agreement real | NOT CALCULATED |
+| Scientific Evaluation | NOT PERFORMED |
+| Guia/protocolo v1 | READY FOR CALIBRATION, NOT FROZEN; nenhum uso humano real |
+
+Próxima ação: curadoria permitida/reproduzível de pool histórico elegível, seleção
+real 60 e dupla anotação conforme [protocolo](classification-annotation-protocol-v1.md).
+Principal depende de gate de calibração; nenhum split agora. Não iniciar P5 nem
+selecionar modelo. Checks, implementação publicada e CI por SHA em
+[development.md](development.md#calibração-científica--s15).

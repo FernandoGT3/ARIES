@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-09-30 — S15: decisões humanas e preparação da calibração
+
+- ADR-023 encerra OQ-007/008/011/012/014 para estudo e OQ-021 como política por item;
+  guia/protocolo atualizados antes de primeiro uso humano, mantendo v1 NOT FROZEN.
+- Sampler determinístico/config, manifesto v2 retrocompatível, direitos por artefato,
+  closure/agreement e consenso A/B; unresolved impede freeze, export continua cego.
+- Metas/gate prospectivos; nenhum desempenho científico, label humano ou corpus real
+  fabricado. Seis registros locais fora da janela; Calibration Corpus NOT CREATED.
+- Testes de engenharia e regressões; evaluator v2, baseline, NFC, bancos e dependências
+  preservados. P4 parcial, P5 não iniciado. Validação/CI em docs/development.md.
+- S14 publicado em 51f7eac, Quality 36730801403 success verificado nesta sessão.
+
 ## 2026-09-30 — P4-01B: infraestrutura de corpus/anotação (S14)
 
 - P4-01A final f338689 / Quality 36714377867 conferido como completed/success, sem novo push.

@@ -781,3 +781,138 @@ permanecem ignorados. Nenhuma credencial/contato pessoal ou biblioteca adicionad
 
 COMMIT = NOT PERFORMED; PUSH = NOT PERFORMED; REMOTE CI da alteração S14 = PENDING.
 Essa pendência decorre do escopo da sessão, não de falha do CI baseline verificado.
+
+## Calibração científica — S15
+
+**Human Study Design DECIDED**, [ADR-023](15-decisions.md#adr-023--scientific-classification-study-design-and-human-review-governance),
+[guia](classification-task-v1.md) e [protocolo](classification-annotation-protocol-v1.md).
+P4-01 PARTIALLY IMPLEMENTED, P4-01B engenharia IMPLEMENTED. Nenhum runtime externo,
+novo banco, mudança de baseline/evaluator v2/NFC ou modelo instalado.
+
+### Auditoria de entrada
+
+Repositório estava limpo em main, HEAD/origin/main
+`51f7eac3c3a8b9406159a7241141d3f6da30640f`; baseline local executado:
+429 passed, 82 subtests passed. Publicação S14 ocorreu após a sessão anterior:
+Quality [36730801403](https://github.com/FernandoGT3/ARIES/actions/runs/36730801403),
+headSha exatamente 51f7eac3c3a8b9406159a7241141d3f6da30640f, completed/success,
+2026-09-30T14:39:45Z–14:40:16Z, consultado nesta sessão. O PENDING da seção S14
+acima é registro histórico, sucedido por esta evidência; não implica falha de CI.
+P4-01A final f338689/36714377867 permanece VERIFIED.
+
+Leitura SQLite sem escrita confirmou 3 PubMed com publicação literal em 2027
+(Jul 23, Mar, Feb) e 3 ECDC em setembro/2026 (28, 21, 16); **0 elegíveis pela janela**.
+Não alterar datas para fazê-las caber. Nenhum direito individual ou preparado
+científico disponível. Feed recente não supre arquivo histórico; catálogo documenta
+limites e reconsulta oficial. Não houve nova coleta ou export textual real.
+
+**Calibration Corpus NOT CREATED; Scientific Annotation NOT PERFORMED;
+Agreement real NOT CALCULATED; Scientific Evaluation NOT PERFORMED.**
+Guide/protocol v1 atualizados antes de qualquer anotação real, NOT FROZEN.
+
+### Seleção offline de pool curado
+
+Entradas, locais e permitidas, ainda **não disponíveis para o estudo real**:
+
+- pool.json: lista de CandidateExample.to_mapping(), sem labels;
+- raw.json: lista dos RawDocument exatos, formato aceito pelo contrato;
+- prepared.json: lista de PreparedDocument.to_mapping();
+- plano versionado [calibration-selection-v1.json](../config/calibration-selection-v1.json).
+
+O curador usa `candidate_from_snapshot(raw, prepared, rights, sampling_stratum=...,
+selection_reason=..., group_id=..., attribution=...)`, em annotation.selection.
+RightsRecord exige hash PreparedReference.of(prepared).snapshot_sha256 e evidência
+real das permissões declaradas. Não copiar as permissões fictícias dos testes.
+Attribution deve cumprir as condições do conteúdo redistribuível. Campo
+selection_metadata é JSON canônico serializado em string; contrato no modelo.
+Universe/queries/rights/grupos ficam em registro privado versionado da curadoria.
+
+Exemplo de comando para quando essas entradas existirem, **não executado sobre
+corpus real em S15**; parent deve existir e output deve ser novo:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries annotations select \
+  --pool data/calibration-pool-v1.json \
+  --raw-documents data/calibration-raw-v1.json \
+  --prepared-documents data/calibration-prepared-v1.json \
+  --plan config/calibration-selection-v1.json \
+  --provenance human --output data/calibration-corpus-v1-candidate.json
+```
+
+human indica curadoria real, **não anotação já realizada**, e não é verificado por
+assinatura/identidade. Nunca reidentificar fixture synthetic como human. Sem dataset
+real elegível, a sessão limita execução aos testes sintéticos.
+
+Exit 0: manifesto v2 com 60 candidatos e recibo CANDIDATE_PREPARED. Exit 1 por déficit:
+NOT_CREATED, contagens/exclusões/deficits por célula e hashes do pool/plano; nenhum
+manifesto parcial. Erro de contrato/IO: INVALID_ANNOTATION_ARTIFACT sanitizado.
+Diagnóstico de estratos é do coordenador, não compõe pacote cego. Nenhum texto,
+nota de direitos, ID de pessoa ou caminho é impresso. Limite JSON 1 MiB permanece;
+para pool maior, preparar universo/artefatos compatíveis em incremento explícito,
+sem remover limite silenciosamente. Timestamp da seleção muda hash, não membership.
+
+Repetição com mesmas entradas gera mesma seleção/ordem, mas arquivo existente é
+recusado (0600/O_EXCL); preservar artefato anterior. Nenhuma rede é acessada.
+Export/validate/import seguem comandos S14, com reviewer-A e reviewer-B, um arquivo
+por pessoa. Para dados humanos, direitos internos são obrigatórios; redistribuição
+não confirmada gera pacote reference_only. Não entregar raw/prepared completos
+para contornar o export. ARIES não implementa ACL, transporte ou interface de revisão.
+
+### Fechamento, agreement e consenso via API
+
+Após importações independentes completas, reunir listas apenas no ambiente do
+coordenador. APIs em annotation.review:
+
+```python
+closure = close_round(
+    manifest, documents, annotations, annotation_round=1, closed_at=actual_closed_at
+)
+write_artifact(closure_path, closure)
+report = agreement(manifest, documents, annotations, closure=closure)
+write_artifact(report_path, report)
+```
+
+São chamadas ilustrativas sobre objetos já validados; `actual_closed_at` é instante
+real com timezone, paths são novos/privados. Imports: close_round/agreement de
+aries.annotation.review; write_artifact de aries.annotation.workflow. Manifest via
+CandidateManifest.from_mapping(read_json(path)), documents via load_prepared_documents,
+annotations via HumanAnnotation.from_mapping de cada lista. A API exige ambas as
+submissões A/B, manifesto exato e closure íntegro; modificar respostas exige outra
+rodada/fechamento. Relatório synthetic nunca passa o gate científico.
+
+O consenso é fornecido pelos humanos, não gerado pelo report. Construir
+ConsensusAdjudication(adjudication=decisao, participant_ids=("reviewer-A", "reviewer-B"),
+status=...), onde Adjudication referencia hashes dos originais, instante, label,
+evidência e rationale. Status agreed é validado contra ambos os labels originais;
+consensus_adjudicated registra discussão; needs_expert_adjudication exige
+needs_review/label=None e bloqueia freeze. `validate_adjudications`, `freeze_corpus`
+e `validate_frozen_corpus` aceitam wrapper mantendo compatibilidade sintética antiga.
+Nenhuma anotação/adjudicação real foi construída/executada nesta sessão.
+
+`protect_used_version` recebe histórico de HumanAnnotation, campo guide/protocol,
+versão anterior/proposta e hashes semânticos anterior/proposto. Mesma versão com
+semântica alterada após uso humano gera ContractError. Operador deve fornecer
+histórico completo e preservar snapshots; não há detecção automática de semântica
+nem registry global. Semantic freeze por primeiro uso difere de aprovação para
+principal pelo gate. Nova versão futura exige suporte explícito dos loaders.
+
+### Validação local S15
+
+Checks executados em 2026-09-30:
+
+| Comando / verificação | Resultado |
+|---|---|
+| .venv/bin/ruff check | PASSED |
+| .venv/bin/ruff format --check | PASSED, 97 arquivos |
+| .venv/bin/mypy | PASSED, 36 módulos |
+| PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q | **458 passed, 82 subtests passed**; 29 novos casos S15 |
+| .venv/bin/python -m compileall -q src tests scripts | PASSED |
+| .venv/bin/python scripts/check_links.py | PASSED, 370 links/âncoras, 0 problemas |
+| git diff --check | PASSED |
+| Comparação com 51f7eac | Nenhum diff em classification/, preprocessing/, contratos raw, persistence/, fixtures anteriores, dependências/configuração de checks ou workflow CI |
+
+Teste da CLI select com 60 candidatos sintéticos verificou criação, replay recusado,
+permissão 0600, déficit sem arquivo parcial e logs sem conteúdo privado. Suíte
+completa conserva regressões P1/P2/P3/P4, bloqueio de rede, evaluator v2 e NFC.
+Não houve métrica científica; valores calculados nos testes são engenharia.
+CI do incremento S15 = PENDING até consulta do SHA efetivamente publicado.

@@ -67,7 +67,7 @@ Confirmar pertinência AMR/One Health, publicador original, estabilidade do iden
 **Tipo:** Base bibliográfica científica; primeira fatia técnica, não fonte central.
 
 **Status:** Collector Implemented em S9/ADR-018; evidência offline e status live em
-[development.md](development.md). Estratégia científica AMR/One Health OPEN (OQ-011).
+[development.md](development.md). Recorte do estudo CLOSED em S15/OQ-011; aquisição histórica/queries ainda pendentes.
 
 **Acesso:** ESearch/EFetch XML oficiais. Query fornecida pelo chamador, email/tool
 identificam o cliente e chave opcional vem do ambiente. Sem scraping, PMC ou full text.
@@ -552,3 +552,34 @@ explicitado no [modelo RSS](09-data-model.md#mapeamento-rss--p2-02). Atom/RDF RS
 continuam futuros. [Proteções e limites XML da biblioteca padrão](https://docs.python.org/3.12/library/xml.html)
 orientam limites locais de bytes, profundidade e nós, recusa de DTD/entidades e
 UTF-8 obrigatório. Nenhum XML é executado ou resolve recursos externos.
+
+## Governança e disponibilidade para calibração — S15
+
+OQ-021 CLOSED como política por item/artefato, **direitos individuais ainda não
+confirmados**. [Protocolo canônico](classification-annotation-protocol-v1.md#direitos-e-redistribuição--oq-021-closed-como-política).
+S15 reconsultou em 2026-09-30 as [políticas NCBI](https://www.ncbi.nlm.nih.gov/home/about/policies/):
+abstracts podem ter direitos de autores/publishers; acesso via PubMed não concede
+licença uniforme de redistribuição. As [condições ECDC](https://www.ecdc.europa.eu/en/ecdc-intellectual-property-notices)
+estabelecem CC BY 4.0 para conteúdo de titularidade ECDC salvo indicação contrária,
+com atribuição e demais condições; conteúdo de terceiros requer exame específico.
+Nenhuma dessas regras gerais foi convertida em permissão de cada item.
+
+A [página oficial RSS](https://www.ecdc.europa.eu/en/rss-feeds) aponta News/Press e
+conteúdo recente, sem demonstrar API de arquivo histórico. O collector existente
+lê um feed finito; não implementa recuperação de 2025–agosto/2026. Não foi feito
+scraping, inventado endpoint/paginação ou iniciado novo lote nesta sessão.
+
+Auditoria local read-only S15, preservando datas literais dos smokes:
+
+| Pool local | Quantidade | Publicação registrada | Elegíveis pela janela |
+|---|---|---|---|
+| PubMed | 3 snapshots | 2027 Jul 23; 2027 Mar; 2027 Feb | 0 |
+| ECDC News | 3 snapshots | 28, 21 e 16 de setembro de 2026 | 0 |
+
+Datas futuras do PubMed não foram corrigidas/inferidas; aqui apenas determinam
+exclusão temporal. Nenhum PreparedDocument científico ou direito individual do
+estudo foi registrado. **Calibration Corpus = NOT CREATED.** Necessário obter pool
+histórico permitido/reproduzível, inclusive negativos e random source, e registrar
+queries/universo/condições por artefato. Direitos gerais não resolvem essa lacuna.
+Português/SciELO/OPAS/ANVISA ficam para validação externa versionada. Seções S9/S10
+acima descrevem o histórico técnico e de governança, sucedido por esta política.

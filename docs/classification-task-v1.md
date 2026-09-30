@@ -1,10 +1,11 @@
 # P4-01 — tarefa e guia experimental de relevância
 
 **Task:** aries-document-relevance; **task_version:** relevance-task-v1.
-**Label guide:** relevance-guide-v1. **Status:** PROVISIONAL / EXPERIMENTAL (S12).
+**Label guide:** relevance-guide-v1. **Status:** S15 — decisão metodológica do TCC; READY FOR CALIBRATION — NOT FROZEN.
 **ANNOTATED SCIENTIFIC CORPUS = NOT YET AVAILABLE. Scientific evaluation = NOT PERFORMED.**
-Este guia operacionaliza FR-003/A05 para engenharia. Não é taxonomia científica
-aprovada, gold standard, estratégia de busca ou política de alertas do Instituto.
+Este guia operacionaliza FR-003/A05 por decisão humana explícita S15/ADR-023.
+Não representa validação externa por especialistas, gold standard ou política de alertas
+do Instituto. S12–S14 eram provisórios; nenhum uso humano ocorreu antes desta revisão.
 
 ## Escopo histórico e unidade
 
@@ -20,59 +21,52 @@ Título e corpo são campos distintos; idioma declarado delimita a capacidade do
 classificador. Proveniência serve à auditoria, nunca como atalho para o rótulo.
 Fonte, query, PMID/GUID, data e prestígio editorial não definem pertinência.
 
-O alvo provisório é pertinência **temática documental à resistência antimicrobiana**,
-incluindo contexto humano, animal e ambiental quando o texto sustenta essa relação.
-Não exige evento epidemiológico, local recente ou surto confirmado. Essa opção é
-compatível com o escopo de notícias/pesquisa/boletins do projeto, mas seu alcance
-final precisa de aprovação científica (OQ-008/011), sobretudo One Health sem AMR.
+O alvo é pertinência temática documental: informação substantiva capaz de contribuir
+para detectar, compreender, monitorar, prevenir ou responder à resistência antimicrobiana.
+Não exige evento epidemiológico, local recente ou surto confirmado.
 
 ## Taxonomia e abstenção
 
-Problema binário de relevância com classificação seletiva; não multilabel.
+Problema binário com classificação seletiva: relevant/irrelevant; decision
+classified/abstained. Na anotação, decision labeled/needs_review. Incerteza não é
+terceira classe nem negativo; label=null, motivo obrigatório. Erro operacional
+produz falha sem resultado, nunca abstenção temática ou ausência de eventos.
 
-| Rótulo | Definição provisória / evidência mínima |
+| Rótulo | Critério S15 — OQ-008 CLOSED |
 |---|---|
-| relevant | Texto disponível trata explicitamente de resistência de microrganismos a antimicrobianos, sua ocorrência/ausência, mecanismos, vigilância, prevenção ou pesquisa. Registrar trecho que sustenta o tema e justificativa verificável. |
-| irrelevant | Conteúdo suficiente para reconhecer tema fora desse escopo, sem relação sustentada com AMR. Justificar o assunto observado; ausência de uma keyword, isoladamente, não constitui regra científica de exclusão. |
+| relevant | Informação substantiva sobre organismos/fenótipos resistentes, genes/mecanismos/MDR/XDR, vigilância/epidemiologia/disseminação/transmissão de AMR; uso de antimicrobianos materialmente ligado à emergência/controle de AMR; stewardship; reservatórios humanos/animais/ambientais, alimentos/água/solo/esgoto ligados à resistência; políticas/intervenções AMR/AMU e pesquisa diretamente relacionada. |
+| irrelevant | Conteúdo suficiente sem relação material identificável com AMR/AMU, incluindo One Health genérico, infecção/zoonose/outbreak sem resistência/AMU, resistência não antimicrobiana, saúde geral ou microbiologia sem implicação AMR. |
 
-Incerteza **não é uma terceira classe temática**: decision=abstained, label=None
-no resultado; annotation_status=needs_review, label=None na anotação. Motivos
-incluem conteúdo insuficiente, idioma sem capacidade de revisão, abreviação ambígua,
-conflito ou fronteira de escopo. Não entram como negativos no benchmark.
-Falha operacional/contrato inválido produz execução failed e **nenhum resultado**;
-não é abstenção científica, label negativo ou observação de ausência de eventos.
+Registrar evidência por campo/offset no snapshot e justificativa verificável. Não
+exigir ocorrência literal de AMR/antimicrobial resistance; ausência de keyword não
+prova irrelevância. Menção incidental também não garante informação substantiva.
 
 ## Critérios e casos limítrofes
 
-| Caso | Orientação experimental |
+| Caso | Orientação |
 |---|---|
-| AMR explícita, sem evento epidemiológico | relevant; inclui mecanismo, revisão ou método claramente voltado a AMR. Não extrair entidades nem inferir evento. |
-| Resistência investigada mas não encontrada | relevant quanto ao tema; preservar negação. Relevância não confirma resistência. |
-| Uso de antimicrobiano sem discussão de resistência | Não inferir AMR pelo medicamento. Avaliar contexto; needs_review se relação for indeterminada. |
-| One Health sem relação explícita com AMR | needs_review por fronteira de escopo, não excluir automaticamente nem inventar resistência. OQ-008/011. |
-| Notícia geral de saúde/infecção | irrelevant somente se houver conteúdo suficiente sobre outro tema; infecção não implica AMR. |
-| Revisão/metodologia | O tipo editorial não exclui. Avaliar seu objeto temático, não a fonte. |
-| Sigla AMR isolada ou significado ambíguo | needs_review; não expandir automaticamente. |
-| Título sugestivo sem corpo | needs_review. Não inferir resistência, evento, local, números ou confirmação do título isolado. |
-| Mudança de texto/política | Nova referência/versão de anotação; nunca transferir rótulo automaticamente. |
-| Republicação/mesmo evento entre fontes | Documentos permanecem separados; relacionar grupos apenas para evitar leakage quando houver evidência humana. |
+| Genes/mecanismos sem expressão literal AMR | Pode ser relevant: “blaKPC detected in urban wastewater”; não inferir fenótipo, infecção ou transmissão. |
+| Resistência investigada mas ausente | relevant pelo tema; preservar negação. |
+| AMR sem evento, revisão, método ou laboratório | Tipo editorial não exclui: importa o objeto temático. |
+| Stewardship, AMU e políticas | relevant quando materialmente relacionados ao escopo AMR/AMU; nome de medicamento isolado não basta. |
+| One Health genérico, sem ligação material AMR/AMU | irrelevant. Substitui o needs_review provisório de S12–S14, por decisão explícita S15 antes de uso humano. |
+| Saúde/infecção/zoonose/outbreak sem AMR/AMU | Normalmente irrelevant se o conteúdo permitir concluir o escopo; não inferir resistência. |
+| Sigla isolada, título sem corpo, evidência insuficiente ou ambígua | needs_review/abstained; não completar informação. |
+| Contradição título/corpo ou truncamento relevante | needs_review e evidências disponíveis; sem fetch ou tradução automáticos. |
+| Mudança de texto/política | Nova referência/versão, sem transferência automática de label. |
+| Republicação/mesmo evento | Documentos separados; grupos conhecidos protegem contra leakage, não confirmam evento. |
 
-Exemplos **SYNTHETIC / ENGINEERING FIXTURES**, não anotações humanas:
-
-- “O estudo de resistência antimicrobiana não encontrou isolados resistentes.” → relevant pelo tema, sem afirmar presença de resistência.
-- “The study measures antimicrobial resistance in wastewater.” → relevant; não prova transmissão ambiente→humano.
-- “O hospital ampliou a sala de vacinação.” → irrelevant neste escopo provisório.
-- “O boletim descreve Saúde Única, sem discutir resistência.” → needs_review.
-- “AMR was measured.” → needs_review pela sigla/contexto insuficiente.
+Exemplos SYNTHETIC / ENGINEERING ONLY: resistência investigada e não encontrada →
+relevant; blaKPC no esgoto → relevant; educação One Health sem AMR/AMU → irrelevant;
+resistência mecânica de ponte → irrelevant; “AMR was measured” sem contexto → needs_review.
+Não são anotações humanas nem desempenho científico do baseline.
 
 ## Idiomas
 
-O guia admite anotação em idiomas que revisores competentes possam avaliar;
-seleção final do piloto é OQ-011 OPEN. **Somente o baseline de engenharia** tem
-vocabulário explícito PT/EN: language pt/por/en/eng e variantes regionais simples.
-Idioma ausente, und, outros códigos ou idiomas não suportados → abstained.
-Não detectar, traduzir ou assumir inglês silenciosamente. Texto misto/metadado
-incorreto requer revisão e estratificação futura; o baseline não o resolve.
+O benchmark primário é English en, PubMed/ECDC, publicação 2025-01-01 a 2026-08-31
+inclusive. OQ-011 CLOSED para esse estudo. Detalhes, futuros idiomas/fontes e casos
+de metadata no [protocolo canônico](classification-annotation-protocol-v1.md).
+PT/EN continuam capacidade do baseline de engenharia, sem mudar o recorte científico.
 
 ## Baseline de engenharia, depois da definição da tarefa
 
@@ -98,61 +92,17 @@ nunca altera regras, executa comandos ou autoriza ferramentas. Uma menção lexi
 injetada pode enganar este baseline e exige avaliação futura, não garantia inventada.
 Não usar esta regra para descarte automático de evidência ou alertas.
 
-## Corpus e protocolo de anotação futura
+## Corpus, protocolo, splits e avaliação
 
-Nenhum corpus científico rotulado foi localizado. Smokes/fixtures P1–P3 não viram
-gold. Os novos exemplos sintéticos exercitam contratos e erros conhecidos, sem
-representatividade, split fictício, métricas científicas ou anotadores inventados.
-Schema/loader e vínculos estão em [09-data-model.md](09-data-model.md).
+[Protocolo canônico](classification-annotation-protocol-v1.md): calibração N=60,
+principal mínimo 600, estratos de aquisição, revisores A/B, consenso, direitos,
+gate de agreement, splits futuros e metas pré-experimento S15. Nenhum corpus real,
+anotação humana ou split científico está disponível; smokes e fixtures não viram gold.
 
-1. Responsável científico ainda TBD (OQ-012); confirmar taxonomia/idiomas/recorte,
-   acesso e licenças antes da amostragem (OQ-007/008/011/021).
-2. Versionar plano/manifesto candidato de fontes/períodos/versões, incluindo negativos, ambiguidades,
-   diferentes idiomas/tipos e casos sem conteúdo; não selecionar só hits da query AMR.
-3. Revisores registram ID pseudônimo autorizado, instante, versão do guia/anotação,
-   rótulo ou needs_review, trechos por campo/offset e justificativa verificável.
-   Nunca usar saída do baseline/LLM como verdade de referência.
-4. Quando viável, dois revisores independentes em subconjunto pré-definido; ocultar
-   predições. Preservar ambas as anotações e discordâncias, sem majority vote implícito.
-5. Adjudicador competente, ainda não designado, resolve ou mantém needs_review.
-   Nova versão preserva anterior; correção de guia invalida comparação incompatível.
-6. Apenas decisões humanas adjudicadas e autorizadas são elegíveis ao futuro
-   corpus científico; draft/needs_review ficam fora das métricas binárias, contabilizados.
-
-Agreement = NOT COMPUTED. Percent agreement e Cohen's kappa são opções futuras
-conforme taxonomia/amostragem; não há múltiplos anotadores reais nesta entrega.
-
-## Split e prevenção de leakage
-
-Nenhuma atribuição train/validation/test é gerada agora. Após anotação, adjudicação,
-congelamento do membership e definição de grupos conhecidos, designar
-responsável, regra e versões no manifesto: train para ajuste, validation para
-seleção/limiares, test congelado para comparação final. Não ajustar regras pelo test.
-Metas e custo de falsos negativos são OQ-007/014 OPEN; sem pesos arbitrários.
-
-Mesma identidade documental (todas as versões/preparações), duplicatas exatas e
-relações documentais/eventos conhecidos devem ficar no mesmo grupo/split. Grupos
-relacionados são atribuídos manualmente com evidência; isso **não** implementa
-resolução de eventos nem merge cross-source. Loader valida identidade, hash de corpo
-não vazio e leakage_group_id entre splits; desconhecidos sem evidência não são
-resolvidos automaticamente. Coincidência textual bloqueia uma partição potencialmente
-vazada, nunca apaga/funde documento. Corpus parcialmente particionado é inválido.
-
-Split temporal é alternativa para vigilância, após definir tempos de disponibilidade
-sem usar dados posteriores ao corte. Não usar collected_at como evento/publicação
-nem preencher datas desconhecidas. Validar agrupamentos próximos ao corte, overlaps
-e estimativas por idioma/fonte. Leakage semântico não detectado pelo validator
-continua limitação explícita. O manifesto tem uma decisão por PreparedDocument;
-anotações individuais/disputas e revisões permanecem em versões/artefatos separados.
-
-## Avaliação e promoção futura
-
-Harness independente recebe corpus/referências e predições; não instancia classifier.
-Métricas e denominadores em [10-evaluation.md](10-evaluation.md). Falsos negativos e
-abstenções em positivos são reportados separadamente. Nenhum limiar/meta é escolhido.
-Comparar futuros candidatos no mesmo corpus/split/protocolo, inclusive cobertura,
-falhas e estratos, antes de confirmar modelo/framework. LLM, BioBERT/SciBERT, NLP,
-RAG e QLoRA permanecem futuros. **P5-01 não foi iniciado.**
+Ajustes de modelo/threshold somente em validation, após congelamento e revisão de
+grupos/leakage; jamais no test. Harness independente conserva relevance-evaluation-v2,
+FN incluindo abstenções com decomposição, null/macro B e erros→incomplete. Nenhum
+modelo final foi escolhido, nenhuma métrica científica calculada. P5 não iniciado.
 
 ## Imutabilidade da versão do guia — fechamento S13
 
@@ -169,9 +119,10 @@ requer decisão humana documentada; não é consequência de passar nos testes.
 Se surgir anotação real antes dessa validação, conservar a versão que ela utilizou,
 sem promover automaticamente o guia a cientificamente aprovado.
 
-**Estado atual: relevance-guide-v1 = PROVISIONAL / EXPERIMENTAL; NOT FROZEN.**
-Nenhuma anotação humana real existe nesta entrega. A política S13 não iniciou P4-01B nem congelou o guia. S14 implementa infraestrutura
-de anotação, sem designar revisores ou criar corpus científico; guia continua NOT FROZEN.
+**Estado atual: relevance-guide-v1 = READY FOR CALIBRATION; NOT FROZEN.**
+S15 registra decisão metodológica humana antes do primeiro uso, sem anotação real.
+A aprovação para o principal exige calibração; não se confunde com imutabilidade
+por primeiro uso. Se o gate falhar após anotação, preservar v1 e revisar em nova versão.
 
 Após o primeiro uso humano, mudanças nas definições de relevant/irrelevant,
 inclusão/exclusão, fronteira AMR/One Health, uncertainty, evidência mínima, idiomas
@@ -186,15 +137,20 @@ exemplos inteiramente redundantes podem manter a versão semântica, somente com
 justificativa explícita de ausência de impacto. Em dúvida, tratar como semântica.
 Mesmo edições editoriais ficam no Git: preservar o commit/snapshot usado na anotação
 e registrar o primeiro uso/congelamento com evidência quando realmente ocorrer.
-Não usar “editorial” para esconder mudança de interpretação. O projeto ainda não
-tem registro automático de congelamento; esta é uma política documental auditável,
-sem nova tabela ou promessa de enforcement inexistente (extensão de ADR-021).
+Não usar “editorial” para esconder mudança de interpretação. A guarda explícita protect_used_version de S15 valida histórico/hashes fornecidos
+pelo operador; não detecta semântica automaticamente nem implementa registro global.
+Preservar os arquivos e commits usados continua obrigação operacional.
 
-## Continuação S14 — protocolo independente
+## Histórico e alcance da decisão S15
 
-[classification-annotation-protocol-v1.md](classification-annotation-protocol-v1.md)
-é o documento canônico de operação de anotação, cegamento, governança, adjudicação,
-versionamento e checkpoint humano. A clarificação acima distingue plano candidato
-de freeze do corpus adjudicado e fixa timing dos splits; não modifica rótulos ou
-fronteiras temáticas deste guia. Nenhum uso humano real ocorreu. Taxonomia/task/guia
-continuam PROVISIONAL / EXPERIMENTAL, guide NOT FROZEN; protocolo v1 também NOT FROZEN.
+ADR-021/S13 fixaram imutabilidade; ADR-022/S14 introduziu anotação independente.
+S15/ADR-023 fecha OQ-008 como decisão científica/metodológica do TCC, alterando
+explicitamente a fronteira One Health e ampliando a definição operacional antes
+de qualquer uso humano real. Mantém relevance-guide-v1/relevance-annotation-v1;
+histórico anterior preservado em Git 51f7eac. Não é homologação externa do ARIES.
+Mudança semântica futura após uso exige nova versão e possível reanotação explícita.
+
+O baseline lexical permanece exatamente como implementado; pode discordar do guia
+(e.g. falso negativo para blaKPC, abstenção em One Health genérico). Essas limitações
+são objeto da avaliação futura, não motivo para inventar resultados ou alterar
+silenciosamente regras/fixtures históricas. OQ-002 continua OPEN.

@@ -10,6 +10,7 @@ from typing import Any, Mapping, Sequence
 from aries.annotation.contracts import (
     Adjudication,
     CandidateManifest,
+    ConsensusAdjudication,
     HumanAnnotation,
     identifier,
     positive,
@@ -30,11 +31,17 @@ def export_package(
     """Allowlist: sem query, motivo amostral, grupos, splits, predição ou outro revisor."""
     manifest.validate(documents)
     identifier(annotator_id)
+    if manifest.provenance == "human" and annotator_id not in {"reviewer-A", "reviewer-B"}:
+        raise ContractError("annotation: revisor não atribuído ao estudo S15")
     positive(annotation_round)
     items = []
     for item in manifest.examples:
         document = documents[item.prepared.prepared_id]
-        allowed = item.governance_status == "redistributable"
+        allowed = item.governance_status == "redistributable" and (
+            item.rights.export_allowed
+            if item.rights is not None
+            else manifest.provenance == "synthetic"
+        )
         items.append(
             {
                 "example_id": item.example_id,
@@ -78,6 +85,8 @@ def validate_annotations(
         raise ContractError("annotation: revisores esperados obrigatórios")
     for reviewer in reviewers:
         identifier(reviewer)
+        if manifest.provenance == "human" and reviewer not in {"reviewer-A", "reviewer-B"}:
+            raise ContractError("annotation: revisor não atribuído ao estudo S15")
     if len(set(reviewers)) != len(reviewers):
         raise ContractError("annotation: revisor esperado duplicado")
     expected = {item.example_id: item for item in manifest.examples}
@@ -96,7 +105,11 @@ def validate_annotations(
             or annotation.annotation_round != annotation_round
         ):
             raise ContractError("annotation: referência, procedência ou atribuição divergente")
-        if item.governance_status not in {"allowed_internal", "redistributable"}:
+        if (
+            item.governance_status not in {"allowed_internal", "redistributable"}
+            or (item.rights is not None and not item.rights.internal_allowed)
+            or (manifest.provenance == "human" and item.rights is None)
+        ):
             raise ContractError("annotation: permissão de leitura não registrada")
         key = (annotation.example_id, annotation.annotator_id)
         if key in indexed or annotation.annotation_id in ids:
@@ -130,7 +143,7 @@ def validate_adjudications(
     manifest: CandidateManifest,
     documents: Mapping[str, PreparedDocument],
     annotations: Sequence[HumanAnnotation],
-    adjudications: Sequence[Adjudication],
+    adjudications: Sequence[Adjudication | ConsensusAdjudication],
     *,
     reviewers: Sequence[str],
     annotation_round: int,
@@ -140,7 +153,10 @@ def validate_adjudications(
     )
     expected = {item.example_id: item for item in manifest.examples}
     seen, ids = set(), set()
-    for decision in adjudications:
+    for record in adjudications:
+        decision = record.adjudication if isinstance(record, ConsensusAdjudication) else record
+        if manifest.provenance == "human" and not isinstance(record, ConsensusAdjudication):
+            raise ContractError("adjudication: estudo S15 exige consenso de dois revisores")
         if not isinstance(decision, Adjudication):
             raise ContractError("adjudication: registro inválido")
         item = expected.get(decision.example_id)
@@ -154,6 +170,13 @@ def validate_adjudications(
         ):
             raise ContractError("adjudication: referência/procedência duplicada ou divergente")
         originals = [row for row in annotations if row.example_id == item.example_id]
+        if isinstance(record, ConsensusAdjudication):
+            if set(reviewers) != set(record.participant_ids):
+                raise ContractError("consensus: atribuição de revisores divergente")
+            if record.status == "agreed" and any(
+                row.label is None or row.label != decision.label for row in originals
+            ):
+                raise ContractError("consensus: acordo não corresponde às respostas originais")
         if set(decision.annotation_sha256) != {fingerprint(row.to_mapping()) for row in originals}:
             raise ContractError("adjudication: anotações originais divergentes")
         if any(decision.created_at < row.created_at for row in originals):
@@ -170,7 +193,7 @@ def freeze_corpus(
     manifest: CandidateManifest,
     documents: Mapping[str, PreparedDocument],
     annotations: Sequence[HumanAnnotation],
-    adjudications: Sequence[Adjudication],
+    adjudications: Sequence[Adjudication | ConsensusAdjudication],
     *,
     reviewers: Sequence[str],
     annotation_round: int,
@@ -190,7 +213,10 @@ def freeze_corpus(
         reviewers=reviewers,
         annotation_round=annotation_round,
     )
-    if any(row.decision != "labeled" or row.created_at > frozen_at for row in adjudications):
+    decisions = [
+        row.adjudication if isinstance(row, ConsensusAdjudication) else row for row in adjudications
+    ]
+    if any(row.decision != "labeled" or row.created_at > frozen_at for row in decisions):
         raise ContractError("freeze: decisão não resolvida ou instante inconsistente")
     payload = {
         "schema_version": "frozen-annotation-corpus-v1",
@@ -230,7 +256,12 @@ def validate_frozen_corpus(data: object, documents: Mapping[str, PreparedDocumen
         CandidateManifest.from_mapping(values["manifest"]),
         documents,
         [HumanAnnotation.from_mapping(row) for row in values["annotations"]],
-        [Adjudication.from_mapping(row) for row in values["adjudications"]],
+        [
+            ConsensusAdjudication.from_mapping(row)
+            if isinstance(row, dict) and row.get("schema_version") == "consensus-adjudication-v1"
+            else Adjudication.from_mapping(row)
+            for row in values["adjudications"]
+        ],
         reviewers=values["reviewers"],
         annotation_round=values["annotation_round"],
         corpus_version=values["corpus_version"],
