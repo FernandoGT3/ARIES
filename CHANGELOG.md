@@ -3,7 +3,7 @@
 ## 2026-09-30 — Fechamento metodológico de P4-01 (S13)
 
 - Linhagem P3 auditada: 3fd4f31 implementou preparação; 61d6349 é seu filho apenas documental e último CI P3 verificado. Evidências históricas preservadas.
-- S12 já publicado em f471fe1, Quality/run 36653411718 success; saneamento em commits novos, sem reescrita de histórico.
+- S12 já publicado em f471fe1, Quality/run 36653411718 success; saneamento 46e1f66 publicado em origin/main, Quality/run 36714051539 success. Evidência registrada em commit documental posterior, sem reescrita de histórico.
 - Imutabilidade semântica de guide após primeira anotação humana válida, com exemplos e histórico editorial; relevance-guide-v1 continua PROVISIONAL / EXPERIMENTAL, NOT FROZEN.
 - Evaluator relevance-evaluation-v2: FN inclui abstenções com decomposição; F1 exige precision/recall definidos; macro B; contadores de erros e diagnóstico incompleto sem métricas parciais.
 - 387 testes + 82 subtestes passaram, incluindo 22 novos casos; sem mudanças de classifier, fixtures, contratos documentais, NFC, bancos ou dependências.

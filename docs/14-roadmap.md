@@ -154,7 +154,7 @@ corpus científico anotado; fixtures/smokes anteriores não são referência val
 | Validação científica / comparação de candidato | **NOT PERFORMED**. Testes sintéticos não satisfazem este fechamento. |
 
 365 testes + 82 subtestes; comandos e CI em development.md. P3 Unicode NFC mantido,
-CI remoto P3 VERIFIED para 61d6349; P4 CI remoto PENDING, sem push. Próxima tarefa:
+CI remoto P3 VERIFIED para 61d6349; ao encerrar S12, P4 CI remoto estava PENDING, sem push pelo agente. S13 registra a verificação posterior. Próxima tarefa:
 continuar **P4-01: classificação** com decisões científicas/anotação/avaliação.
 O milestone subsequente canônico é P5-01: extração/normalização; não iniciado.
 
@@ -167,3 +167,7 @@ Engineering foundation IMPLEMENTED; **P4-01 PARTIALLY IMPLEMENTED**. Guia/taxono
 PROVISIONAL / EXPERIMENTAL, NOT FROZEN; corpus NOT AVAILABLE; Scientific Evaluation
 NOT PERFORMED. P4-01B é o nome da futura continuação científica dentro de P4-01,
 não uma entrega realizada nem substituição do ID histórico. P5-01 não iniciado.
+
+Fechamento publicado: engineering foundation CI remoto **VERIFIED** para 46e1f66,
+Quality/run 36714051539; checks locais PASSED, 387 testes + 82 subtestes.
+[Evidência completa](development.md#p4-01-engineering-foundation-remote-ci--verified).

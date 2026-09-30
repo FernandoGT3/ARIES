@@ -112,6 +112,8 @@ S13 explicita a [imutabilidade futura do guia](docs/classification-task-v1.md#im
 e as [métricas v2](docs/10-evaluation.md#harness-de-relevância--s12--p4-01), com abstenção
 no recall/FN, F1 indefinido explícito e erros operacionais separados, sem métricas
 sobre execução incompleta. Auditoria de commits e CI em [development.md](docs/development.md#p3-01-commit-lineage--ci-evidence).
+Engineering foundation: checks locais PASSED; CI remoto **VERIFIED** para 46e1f66,
+Quality/run 36714051539, conforme evidência canônica em development.md.
 P4-01 **PARTIALLY IMPLEMENTED**, engineering foundation **IMPLEMENTED**; corpus
 **NOT AVAILABLE**, avaliação científica **NOT PERFORMED**, taxonomia **PROVISIONAL /
 EXPERIMENTAL**. P4-01B e P5-01 não foram iniciados.

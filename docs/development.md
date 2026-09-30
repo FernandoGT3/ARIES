@@ -442,7 +442,7 @@ SHA `61d6349643f5a66b9ab060a4d95d789a31e0d04e`, workflow **Quality**,
 completed/success; criado 2026-09-30T00:00:19Z, finalizado 00:00:42Z (29/09 local).
 Job quality e instalação, Ruff check/format, mypy, pytest, compileall, links e diff
 check passaram. A evidência histórica de 3fd4f31 acima permanece válida.
-Consulta read-only; nenhum push nesta tarefa. P4 local: **CI_REMOTE = PENDING**.
+Registro histórico S12: consulta read-only, sem push pelo agente naquela sessão; P4 local estava **CI_REMOTE = PENDING**. Publicação/verificação posterior em S13, abaixo.
 
 ## Classificação experimental offline — P4-01
 
@@ -539,7 +539,7 @@ Checks finais executados em 2026-09-29 (America/Sao_Paulo):
 Revisão dos 38 arquivos alterados/novos e busca de padrões de credenciais não
 identificaram segredo, contato real, banco ou corpus real nos candidatos ao
 versionamento. Nenhuma dependência adicionada. Alterações locais, sem commit/push
-nesta tarefa; **P4-01 CI_REMOTE = PENDING**.
+na sessão S12; naquele fechamento, **P4-01 CI_REMOTE = PENDING**. S13 registra a publicação e a verificação posteriores abaixo.
 
 ## P3-01 commit lineage / CI evidence
 
@@ -575,7 +575,7 @@ Inspeção inicial: main e origin/main em **f471fe17e6268b83d78c611a86bd4952de97
 feat: add classification baseline and evaluation. Quality / [run 36653411718](https://github.com/FernandoGT3/ARIES/actions/runs/36653411718)
 completed/success, 2026-09-30T01:05:09Z → 01:05:32Z; todos os checks do job passaram.
 Essa evidência resolve o PENDING histórico de S12, sem alegar que o agente fez aquele push.
-O saneamento S13 será outro commit, preservando o histórico publicado.
+O saneamento S13 foi publicado em outro commit, preservando o histórico; evidência ao final desta seção.
 
 Baseline local conferido: **365 passed, 82 subtests passed**. Nova convenção
 relevance-evaluation-v2 e imutabilidade futura do guia constam na extensão de ADR-021.
@@ -623,5 +623,30 @@ em contratos/testes; nenhum campo duplicado ou congelamento fictício foi introd
 Revisão dos arquivos candidatos não identificou segredo, banco, contato real ou
 artefato temporário; nenhuma dependência nova. Corpus continua somente sintético.
 
-Publicação deste saneamento: PENDING antes do commit; será verificada no SHA exato,
-separadamente da evidência de f471fe1 acima. O fechamento não inicia P4-01B.
+### P4-01 engineering foundation remote CI — VERIFIED
+
+Commit do saneamento: **46e1f66b8b5925e8cb68e878aa31e47471c322b2** (46e1f66),
+fix: finalize P4 evaluation semantics, parent f471fe17e6268b83d78c611a86bd4952de97608e.
+Push normal realizado para origin/main; remote https://github.com/FernandoGT3/ARIES.git.
+Sem force push, amend ou rebase.
+
+Workflow **Quality**, branch **main**, [run 36714051539](https://github.com/FernandoGT3/ARIES/actions/runs/36714051539),
+status **completed**, conclusion **success**, headSha exatamente
+46e1f66b8b5925e8cb68e878aa31e47471c322b2. Criado em **2026-09-30T12:20:13Z**,
+finalizado em **2026-09-30T12:20:41Z**. Job quality 109882316893 aprovado.
+Instalação, Ruff check/format, mypy, pytest, compileall, links e diff passaram.
+Log remoto: **387 passed**; Ruff: 86 arquivos; mypy: 29 módulos; links: 278, 0 problemas.
+O relatório local de 82 subtestes está separado na tabela acima.
+
+**P4-01 engineering foundation CI remote = VERIFIED** para o SHA acima.
+Este registro documental é um commit descendente, sem mudança de código ou testes;
+seu próprio SHA/workflow também será conferido e identificado no relatório de entrega,
+sem atribuir o run de implementação a outro commit.
+
+Estado canônico: P4-01 **PARTIALLY IMPLEMENTED**; engineering foundation **IMPLEMENTED**;
+local checks **PASSED**; remote CI **VERIFIED**. Corpus **NOT AVAILABLE**; Scientific
+Evaluation **NOT PERFORMED**; Taxonomy **PROVISIONAL / EXPERIMENTAL**; guide **NOT FROZEN**.
+P4-01B/P5-01 não iniciados; esta tarefa encerra no fechamento de engenharia.
+
+Validação do registro documental: check_links passou com 279 links/âncoras locais;
+git diff --check passou. Nenhum código/teste mudou após o CI de 46e1f66.

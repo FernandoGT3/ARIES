@@ -140,3 +140,6 @@ Event/semantic/cross-source deduplication NOT IMPLEMENTED / OUT OF SCOPE.
 
 387 testes + 82 subtestes passaram localmente; baseline P1/P2/P3 e fixtures sintéticas
 preservados. Nenhum corpus humano/modelo/benchmark/P4-01B/P5-01 nesta tarefa.
+
+Engineering foundation CI remote VERIFIED: 46e1f66, Quality/run 36714051539,
+sem promover P4-01 a COMPLETED; evidência em development.md.
