@@ -14,7 +14,9 @@ P1-01/P2-01/P2-02/P3-01 COMPLETED no alcance técnico. Python 3.12 CONFIRMED,
 SQLite LOCAL/DEV, PostgreSQL TARGET; runtime sem terceiros. RawDocument imutável,
 PreparedDocument exato, NFC; bancos ARIE/1 e ARIP/1. P4-01 PARTIALLY IMPLEMENTED:
 baseline lexical e evaluator v2; P4-01A CI VERIFIED. P4-01B infraestrutura de
-anotação/seleção/direitos/consenso/agreement IMPLEMENTED. Human Study Design DECIDED
+anotação/seleção/direitos/consenso/agreement IMPLEMENTED; human-checkpoint /
+annotation-infrastructure CI remote VERIFIED para implementation commit 8863df4,
+Quality 36761156401 (registro documental posterior separado). Human Study Design DECIDED
 em S15/ADR-023, corpus real NOT CREATED, anotação/avaliação NOT PERFORMED,
 agreement real NOT CALCULATED, guia/protocolo NOT FROZEN. Evidência e CI em
 [development.md](docs/development.md#calibração-científica--s15). Nunca anuncie

@@ -130,4 +130,6 @@ S14 CI remoto VERIFIED para 51f7eac; [evidências e comandos S15](docs/developme
 permissões individuais do estudo. Scientific Annotation/Evaluation = NOT PERFORMED;
 Agreement = NOT CALCULATED; guia/protocolo v1 NOT FROZEN. Próximo: curar pool histórico
 permitido, selecionar 60 e executar dupla anotação. P4-01 PARTIALLY IMPLEMENTED,
-P5 NOT STARTED. CI do incremento S15 permanece PENDING até verificação do SHA publicado.
+P5 NOT STARTED. P4-01B human-checkpoint / annotation-infrastructure CI remote = **VERIFIED**
+para implementation commit 8863df4, Quality 36761156401; evidência registrada
+separadamente em commit documental posterior.

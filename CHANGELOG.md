@@ -11,6 +11,9 @@
 - Testes de engenharia e regressões; evaluator v2, baseline, NFC, bancos e dependências
   preservados. P4 parcial, P5 não iniciado. Validação/CI em docs/development.md.
 - S14 publicado em 51f7eac, Quality 36730801403 success verificado nesta sessão.
+- S15 implementation commit 8863df4 publicado em origin/main, Quality 36761156401
+  completed/success: human-checkpoint / annotation-infrastructure CI remote VERIFIED.
+  Evidência registrada em commit posterior exclusivamente documental.
 
 ## 2026-09-30 — P4-01B: infraestrutura de corpus/anotação (S14)
 

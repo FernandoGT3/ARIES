@@ -915,4 +915,22 @@ Teste da CLI select com 60 candidatos sintéticos verificou criação, replay re
 permissão 0600, déficit sem arquivo parcial e logs sem conteúdo privado. Suíte
 completa conserva regressões P1/P2/P3/P4, bloqueio de rede, evaluator v2 e NFC.
 Não houve métrica científica; valores calculados nos testes são engenharia.
-CI do incremento S15 = PENDING até consulta do SHA efetivamente publicado.
+### Evidência remota S15 — VERIFIED
+
+**P4-01B human-checkpoint / annotation-infrastructure CI remote = VERIFIED**
+para o implementation commit `8863df4537d9ec7f54ae6de0f659035148ef9696`
+(`feat: formalize classification study and consensus review`), publicado em origin/main.
+Quality [run 36761156401](https://github.com/FernandoGT3/ARIES/actions/runs/36761156401):
+headSha exato, status completed, conclusion success, criado em
+2026-09-30T18:48:01Z e concluído/atualizado em 2026-09-30T18:48:26Z.
+Job quality 110043737362, 18:48:05Z–18:48:25Z: Ruff check/format, mypy, pytest,
+compileall, links e diff check, todos success. Consulta efetiva após conclusão;
+nenhuma inferência de sucesso a partir de checks locais.
+
+Este registro e a atualização de README/AGENTS/CHANGELOG integram um **commit
+posterior exclusivamente documental** (`docs: record verified S15 checkpoint CI`),
+filho direto de 8863df4. Seu SHA não é o implementation commit; não tenta registrar
+seu próprio hash no conteúdo. A verificação do SHA documental publicado é reportada
+separadamente ao final da sessão. Nenhuma alteração de código ou artefato científico
+acompanha esse registro. As contagens de validação local acima referem-se ao incremento
+S15; CI VERIFIED não altera NOT CREATED/NOT PERFORMED dos estados científicos.
