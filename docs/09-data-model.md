@@ -1,6 +1,6 @@
 # Modelo de dados conceitual inicial
 
-**Status: modelo amplo Proposed; RawDocument/ExecutionRecord v1/v2 e PreparedDocument Implemented nas seções técnicas abaixo (S7–S11).** S1 descreve documentos, metadados, entidades, eventos, vetores e histórico, mas não fornece schema. Entidades e atributos desta seção são proposta desta consolidação a partir de S1/S2. O schema SQLite bruto ARIE/1 de S8 e o derivado ARIP/1 de S11 estão implementados em arquivos separados; não são schemas aprovados de produção ou dos demais modelos conceituais.
+**Status: modelo amplo Proposed; RawDocument/ExecutionRecord v1/v2 e PreparedDocument Implemented (S7–S11); ClassificationResult e contratos de corpus Implemented experimentalmente em S12, sem persistência analítica.** S1 descreve documentos, metadados, entidades, eventos, vetores e histórico, mas não fornece schema. Entidades e atributos desta seção são proposta desta consolidação a partir de S1/S2. O schema SQLite bruto ARIE/1 de S8 e o derivado ARIP/1 de S11 estão implementados em arquivos separados; não são schemas aprovados de produção ou dos demais modelos conceituais.
 
 ## Entidades
 
@@ -335,3 +335,71 @@ Falhas de contrato, snapshot ausente ou persistência são explícitas. Lote de 
 seleções continua após erro esperado por item; sucesso anterior permanece e a CLI
 retorna exit 1 se houver falha. Cada tentativa tem UUID/tempos próprios; o derivado
 canônico conserva created_at original. Execuções são emitidas, não armazenadas.
+
+## Classificação experimental — P4-01 / S12
+
+Contratos em [classification/contracts.py](../src/aries/classification/contracts.py)
+e [corpus.py](../src/aries/classification/corpus.py), conforme ADR-021.
+Modelo conceitual Classification/Analysis recebe apenas este subconjunto técnico;
+nenhuma tabela analítica ou entidade/evento é criada. Guia canônico:
+[classification-task-v1.md](classification-task-v1.md), PROVISIONAL / EXPERIMENTAL.
+
+| Contrato / campo | Regra |
+|---|---|
+| PreparedReference | prepared_id, snapshot_sha256, source_document_id/version e transformation_version/configuration_version da preparação. Hash cobre PreparedDocument.to_mapping completo, inclusive runtime/avisos/created_at, usando JSON canônico de ADR-020. validate exige igualdade com o snapshot fornecido. |
+| EvidenceSpan | field=prepared_text ou normalized_title; start/end inteiros, intervalo [start,end) não vazio em índices de caracteres Python do **preparado**, não bytes/UTF-16 nem offsets do bruto. Validado contra o campo da referência exata. O trecho pode ser recuperado sem duplicar conteúdo nos logs. |
+| ClassificationResult | Referência, classifier_id/version, configuration_version, task_version, label_guide_version, decision, label, reason_code, evidence, created_at com timezone e schema_version="1". |
+| decision / label | classified exige Label relevant/irrelevant e evidência; abstained exige label=None. Erro operacional não é ClassificationResult. Sem score/confidence/probability, entidades, resumo, prioridade ou modelo fictício. |
+| reason_code | Código ASCII em maiúsculas, não texto recebido da fonte. No baseline, EXPLICIT_AMR_PHRASE, NO_RULE_MATCH ou motivo explícito de abstenção. NO_RULE_MATCH registra intervalo examinado; não prova ausência científica. |
+| result_id | SHA-256 de [PreparedReference, classifier_id, classifier_version, configuration_version, task_version, label_guide_version]. |
+| result_sha256 | SHA-256 de todos os campos do resultado exceto created_at, sem propriedades calculadas; mesmo input/política produz mesma identidade/fingerprint, instante separado. |
+| Classifier | Port classify(PreparedDocument) → ClassificationResult; propriedades de identidade/política. Não importa provider/framework. Saída validada pelo serviço; adapters traduzem falha esperada para ClassificationError. |
+
+Roundtrip JSON rejeita campos extras (inclusive score sem semântica), enumerações
+inválidas, referência/hash divergente e instantes sem timezone. Campos de versão
+são IDs explícitos; não resolvem aliases latest. Comparação exige mesma tarefa/guia
+e política uniforme; nova referência/política não sobrescreve a anterior.
+
+ClassificationService lê preparado e bruto pelos ports existentes, valida o vínculo
+antes de classificar e reutiliza ExecutionRecord v1. stage=classify_document,
+component=aries.classification, versão/config do classifier. processed_count conta
+preparados recuperados; error_count é 0/1. ClassificationAttempt acrescenta
+classified_count e abstained_count, mutuamente exclusivos em sucesso. Abstenção é
+execução succeeded; erro gera result=None. created_count/duplicate_count permanecem
+None porque não houve save analítico. UUID de execução distingue novas invocações.
+Erros: PREPARED_DOCUMENT_NOT_FOUND, RAW_DOCUMENT_NOT_FOUND, LINEAGE_MISMATCH,
+INVALID_CLASSIFICATION, CLASSIFICATION_FAILED e códigos de persistência existentes.
+
+**Persistência:** resultados/execuções são retornados em memória e JSON explícito,
+sem ClassificationRepository ou tabela prematura no cenário C. ARIE/1 e ARIP/1 são
+lidos e continuam intactos. Exportar cada execução em arquivo separado permite
+conservar recibos, mas não constitui histórico durável gerenciado pelo ARIES.
+Persistência analítica e retenção continuam em P6-01/OQ-021.
+
+### Corpus e LabeledExample
+
+Corpus schema 1 contém corpus_id/version, task_version, label_guide_version,
+provenance e lista de exemplos. LabeledExample contém example_id, PreparedReference,
+label, evidence, rationale, annotation_status/version, annotator_id opcional,
+annotated_at, task/guide/corpus versions, provenance, leakage_group_id e split.
+Não incorpora texto ou cópia de RawDocument/PreparedDocument. Versões/procedência
+precisam coincidir com o manifesto; IDs de exemplo e referência são únicos nele.
+Revisões/anotações individuais devem permanecer em manifests/artefatos separados;
+o manifesto comparado tem uma decisão por PreparedDocument.
+
+- provenance=synthetic: status synthetic (rótulo/evidência obrigatórios) ou
+  needs_review (label=None); annotator_id=None. Nunca representa decisão humana.
+- provenance=human: ID pseudônimo de 1–64 caracteres ASCII alfanuméricos/._-,
+  sem email; status draft/adjudicated/needs_review. Software valida estrutura,
+  não comprova participação/competência/autorização do anotador.
+- split=None até atribuição posterior. Se atribuído, train/validation/test para
+  todos os exemplos; validator recusa identidade documental, mesmo corpo não vazio
+  ou leakage_group_id em partições distintas. Não cria grupos/splits nem detecta
+  equivalência semântica/eventos desconhecidos.
+- Loader local até 1 MiB, UTF-8, sem chaves duplicadas/NaN; referências e spans são
+  conferidos contra export separado de PreparedDocument. Falhas são explícitas.
+
+Fixtures novas em tests/fixtures/classification são **SYNTHETIC / ENGINEERING FIXTURES**,
+com bruto, preparado e manifesto separados para auditar lineage. Timestamps fixos,
+labels e pseudofontes são dados de teste, não anotações humanas/tempos de coleta real.
+**ANNOTATED SCIENTIFIC CORPUS = NOT YET AVAILABLE.**

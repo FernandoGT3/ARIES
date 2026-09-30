@@ -98,3 +98,55 @@ registram 293 testes e 82 subtestes. Os casos não medem recall de eventos, qual
 de classificação, tradução ou confirmação epidemiológica. Markup não suportado
 permanece literal com warning; cobertura de novos formatos e corpus real exige
 avaliação própria. P3-01 não fecha OQ-007/008/010/011/014 nem define thresholds.
+
+## Harness de relevância — S12 / P4-01
+
+**Implemented para engenharia**, em [evaluation.py](../src/aries/classification/evaluation.py).
+**Scientific evaluation = NOT PERFORMED.** O [guia experimental](classification-task-v1.md)
+define unidade, taxonomia, idiomas, protocolo de anotação e prevenção de leakage.
+Corpus real, responsáveis, metas e teste final continuam OQ-007/008/011/012/014/021.
+Não foi calculado agreement nem selecionado modelo.
+
+Entrada: Corpus + lista de ClassificationResult + snapshots preparados exatos.
+O avaliador não instancia baseline, não faz inferência e não depende de SDK/modelo.
+Valida referências/trechos/versões; recusa predições faltantes, extras, duplicadas,
+erros operacionais e mistura de classifiers/configurações. Corpus particionado
+exige --split explícito; corpus não particionado não recebe split artificial.
+Draft humano não é referência elegível. Needs_review é contabilizado, mas não
+entra em métricas binárias. Não substitui falha ou label ausente por irrelevant.
+
+Protocolo implementado: **relevance-evaluation-v1**, classes fixas relevant/irrelevant,
+matriz com linhas de referência e colunas relevant/irrelevant/abstained.
+Para cada classe c: TP=predita c/correta, FP=predita c/referência outra,
+FN=predita outra/referência c, A=abstenção/referência c; suporte=TP+FN+A.
+
+| Métrica / campo | Definição e denominador |
+|---|---|
+| class_distribution | Contagens de referências resolvidas por classe; unresolved_gold_count separado. |
+| precision | TP/(TP+FP). |
+| recall_including_abstentions | TP/(TP+FN+A). Abstenção em positivo não é escondida para aumentar recall. |
+| f1_including_abstentions | 2TP/(2TP+FP+FN+A), equivalente à combinação precision/recall quando definidos. |
+| macro_f1_including_abstentions | Média dos F1 das duas classes, somente se ambos definidos; não omite silenciosamente classe indefinida. |
+| coverage / abstention_rate | Classificados/abstenções entre referências resolvidas; denominator=eligible_count. |
+| overall_coverage / overall_abstention_rate | Classificados/abstenções em **todas** as entradas selecionadas, incluindo referências needs_review. Denominator=example_count. |
+| false_negative / abstained_gold | Separados por classe; FN significa decisão errada, abstenção é outro desfecho. |
+| missed_relevant_count | FN+A para relevant, sem atribuir custo/peso ou declarar ambos como rótulo negativo. |
+
+Razões exibem valor, numerador e denominador; divisão por zero retorna null.
+F1 usa sua fórmula de contagens: pode ser zero quando denominador próprio é positivo,
+ainda que precision isolada seja indefinida. Macro é null se algum F1 for indefinido.
+Métricas do subconjunto resolvido são acompanhadas pela cobertura global para não
+ocultar a carga de revisão. Erros operacionais precisam ser corrigidos/registrados
+antes de comparar o conjunto completo; não são predições utilizáveis nem abstenções.
+
+Relatório preserva versões de corpus/tarefa/guia/classifier/configuração, hash do
+manifesto, seleção de split e fingerprints dos resultados. purpose=engineering_fixture_check
+para synthetic; futuro human usa offline_reference_comparison, que não confere
+aprovação científica automática. Nenhuma métrica de fixture é estimativa de desempenho
+no mundo real. As fixtures incluem falso negativo lexical e falso positivo incidental
+intencionais; não ajustar o baseline para artificialmente obter perfeição nelas.
+
+Futuro experimento: congelar corpus humano adjudicado/permitido e splits por grupo;
+definir metas antes do test, analisar erros/intervalos e estratos por idioma/fonte,
+comparar todos os candidatos pelo mesmo protocolo. Recall merece atenção em vigilância,
+mas custo de FN, metas, amostra e limiares exigem decisão científica humana.

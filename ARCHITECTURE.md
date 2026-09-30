@@ -2,7 +2,7 @@
 
 ## Architecture Overview
 
-**Estado: Foundation, ingestão PubMed/RSS e P3-01: preparação implementadas; análise científica Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. Agentes analíticos, LLM, RAG, PostgreSQL e frameworks-alvo não estão implementados. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. S11/ADR-020 acrescenta PreparedDocument/Preprocessor, serviço e persistência derivada, verificados offline. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
+**Estado: Foundation, ingestão PubMed/RSS e P3-01: preparação implementadas; análise científica Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. A05 possui baseline experimental em S12, sem validação científica; A06–A11, LLM, RAG, PostgreSQL e frameworks-alvo não estão implementados. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. S11/ADR-020 acrescenta PreparedDocument/Preprocessor, serviço e persistência derivada, verificados offline. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
 
 O sistema é composto por agentes lógicos especializados, organizados em coleta, pré-processamento, inteligência/análise, persistência/comunicação, avaliação/feedback e alertas/visualização. Um componente de orquestração agenda coleta, dispara etapas e permite reprocessamentos. A arquitetura considera RAG como apoio à análise textual e à ligação entre respostas e evidências.
 
@@ -36,6 +36,10 @@ flowchart LR
     PD --> PR["PreparedDocumentRepository"]
     PR --> PS["SQLite derivado separado — LOCAL/DEV"]
     SEL --> E
+    PR --> CS["ClassificationService — vínculo com raw verificado"]
+    CS --> CL["Classifier — baseline experimental"]
+    CL --> CR["ClassificationResult — JSON, sem tabela analítica"]
+    CS --> E
 ```
 
 O comando sem `--database` preserva seu comportamento de validação. Só o adapter
@@ -71,7 +75,7 @@ Este segundo diagrama descreve o alvo, sem declarar componentes instalados.
 S8 contém uma visão abreviada com validação antes da priorização e uma cadeia
 mais detalhada com revisão depois. Preserva-se ADR-009/Figura 1: checagens locais
 podem anteceder prioridade; revisão final antecede notificação. A diferença não
-muda comportamento implementado, pois as etapas analíticas ainda não existem.
+muda comportamento implementado: classificação experimental é local e não aciona priorização, revisão final ou notificação, ainda futuras.
 
 | Boundary | Contrato ARIES | Implementação local / alvo |
 |---|---|---|
@@ -79,7 +83,8 @@ muda comportamento implementado, pois as etapas analíticas ainda não existem.
 | Collection | `Collector[RequestT].collect(request) -> Iterator[RawDocument]`, implementado | PubMed e RSS usam requisições próprias; aplicação única conhece apenas metadata pública da execução (ADR-019). |
 | Preparation | Preprocessor: RawDocument → PreparedDocument; PreparationService coordena leitura/save | Implemented, source-agnostic, in-process; sem NLP/LLM. |
 | Persistence | DocumentRepository e PreparedDocumentRepository implementados | Dois arquivos SQLite LOCAL/DEV, raw e derivado separados; PostgreSQL TARGET, adapter futuro. |
-| AI / LLM | Contratos da aplicação, ainda por tarefa | Adapter LangChain TARGET-CANDIDATE quando útil. |
+| Classification | Classifier → ClassificationResult; PreparedReference/EvidenceSpan | RuleBaselineClassifier de engenharia; avaliação/corpus independentes, sem SDK ou persistência analítica. |
+| AI / LLM | Integrações futuras por tarefa | Adapter LangChain TARGET-CANDIDATE quando útil; nenhum LLM confirmado. |
 | Embeddings / Retrieval | EmbeddingProvider e VectorStore conceituais | FAISS TARGET-PROTOTYPE; nenhuma interface Python sem consumidor. |
 | Orchestration | Workflow da aplicação | In-process local; LangGraph TARGET-CANDIDATE; CrewAI ALTERNATIVE. |
 | Observability | ExecutionRecord e saída JSON local | LangSmith OPTIONAL / OPEN, sem integração. |
@@ -144,7 +149,7 @@ flowchart TD
 
 ## Components
 
-Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **A01/A02/A03/A04 estão parcialmente implementados**: RSS/PubMed e preparação determinística; detecção/tradução e os agentes analíticos estão Planned. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
+Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **A01/A02/A03/A04 estão parcialmente implementados**: RSS/PubMed e preparação determinística; A05 tem baseline experimental parcial em S12; detecção/tradução e A06–A11 estão Planned. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
 
 | ID / componente | Responsabilidade | Entrada → saída | Relação principal |
 |---|---|---|---|
@@ -285,3 +290,18 @@ SQLite separado, conforme ADR-020. Limpeza conservadora e metadata de idioma
 estão implementadas; tradução/detecção e análise científica permanecem futuras.
 Regras canônicas no [pipeline](docs/06-data-pipeline.md#preparação-implementada--p3-01--s11).
 Não há mudança dos status tecnológicos-alvo, migração de raw ou framework adicional.
+
+
+## Incremento experimental S12 — P4-01: classificação
+
+ClassificationService recupera preparado/bruto pelos ports existentes e verifica
+lineage antes de chamar Classifier. O port opera somente sobre PreparedDocument;
+RuleBaselineClassifier é determinístico e independente de fonte, query e banco.
+ClassificationResult distingue rótulo de abstenção; ExecutionRecord distingue erro.
+Corpus/LabeledExample e Evaluation são módulos separados do classificador; schemas
+validam referências, evidências, versões e leakage conhecido. Guia PROVISIONAL em
+[classification-task-v1.md](docs/classification-task-v1.md); ADR-021.
+
+O cenário C não requer outro banco: resultados em memória/JSON, com IDs/fingerprints
+versionados, sem alterar ARIE/1 ou ARIP/1. Não há histórico analítico durável ou
+confirmação científica; P4-01 permanece parcial. Nenhum modelo/framework escolhido.

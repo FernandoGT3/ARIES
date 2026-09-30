@@ -4,7 +4,7 @@
 
 S1, pp.3–8, considera LLMs para classificação, extração, sumarização e apoio à priorização; S1 p.10 exige atenção a erros e validação humana. Llama 3 ou equivalente é candidato. BioBERT/SciBERT são candidatos especializados para representação/extração, não geradores conversacionais intercambiáveis. Modelo, variante, provedor, idioma e hardware são **TBD**.
 
-A tabela abaixo é uma especificação **Proposed**. Não existem prompts, schemas ou chamadas de inferência implementados. “Estruturada” descreve necessidade do contrato futuro, não suporte garantido de qualquer modelo.
+A tabela abaixo é uma especificação **Proposed**. Não existem prompts, schemas de inferência LLM ou chamadas a modelos implementados; o contrato independente de classificação experimental está em S12/ADR-021. “Estruturada” descreve necessidade do contrato futuro, não suporte garantido de qualquer modelo.
 
 ## Tarefas candidatas
 
@@ -53,3 +53,14 @@ Python próprio; adapters futuros convertem ARIES RawDocument/resultados em tipo
 externos, preservando evidência. LangGraph é complementar para workflow/state,
 CrewAI ALTERNATIVE e LangSmith OPTIONAL / OPEN. Modelo LLM/NLP/NER continua OPEN.
 Ver [ADR-015](15-decisions.md#adr-015--dois-horizontes-e-fronteiras-tecnológicas).
+
+
+## Baseline de classificação — S12
+
+RuleBaselineClassifier é **ENGINEERING BASELINE**, sem LLM/SDK/score ou treinamento.
+[Tarefa/guia](classification-task-v1.md) e protocolo de avaliação precedem seleção
+de modelo. Corpus científico NOT AVAILABLE; avaliação científica NOT PERFORMED.
+Não usar seus rótulos como ground truth ou sua lista lexical como query científica.
+Comparação futura exige mesmo corpus humano/split/métricas/cobertura antes de confirmar
+LLM, checkpoint, provider, prompting, framework ou fine-tuning. BioBERT/SciBERT,
+spaCy/scispaCy/Transformers e LangChain/LangGraph mantêm seus status. QLoRA FUTURE/OPTIONAL.

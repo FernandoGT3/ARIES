@@ -426,3 +426,117 @@ finalizado em 2026-09-29T19:21:06Z. O job `quality` concluiu com sucesso a
 instalacao, Ruff check/format, mypy, pytest, compileall, check_links e diff check.
 Uma segunda execucao do mesmo SHA, [run 36618576851](https://github.com/FernandoGT3/ARIES/actions/runs/36618576851),
 tambem concluiu com sucesso.
+
+## Auditoria Unicode e CI — S12
+
+**UNICODE_NORMALIZATION = NFC**, encontrado em Preprocessor antes de S12 e mantido.
+Confirmado em código, operações, testes e ADR-020. Testes adicionais em
+test_unicode_policy.py cobrem formas compostas/decompostas, múltiplos idiomas,
+µ/μ, ≥/≤, letras gregas, expoentes/subscritos e nomes científicos.
+Sem mudança de preprocessing-v1/preparation-default-v1, fingerprints, snapshots ou
+migração. Raw e replay de P3 permanecem compatíveis.
+
+**P3-01 CI remote = VERIFIED**, novamente conferido no estado final incluindo docs:
+SHA `61d6349643f5a66b9ab060a4d95d789a31e0d04e`, workflow **Quality**,
+[run 36648107986](https://github.com/FernandoGT3/ARIES/actions/runs/36648107986),
+completed/success; criado 2026-09-30T00:00:19Z, finalizado 00:00:42Z (29/09 local).
+Job quality e instalação, Ruff check/format, mypy, pytest, compileall, links e diff
+check passaram. A evidência histórica de 3fd4f31 acima permanece válida.
+Consulta read-only; nenhum push nesta tarefa. P4 local: **CI_REMOTE = PENDING**.
+
+## Classificação experimental offline — P4-01
+
+**PARTIALLY IMPLEMENTED**, cenário C. Não há corpus científico anotado nem avaliação
+científica. [Tarefa/guia](classification-task-v1.md) e [métricas](10-evaluation.md#harness-de-relevância--s12--p4-01)
+são canônicos. Runtime stdlib; nenhum modelo, segredo ou dependência nova.
+
+Após persistir/preparar documento, usar o prepared_id retornado pela CLI prepare:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries classify \
+  --database data/preparation-demo-raw.sqlite3 \
+  --prepared-database data/preparation-demo-derived.sqlite3 \
+  --prepared-id ID_RETORNADO_POR_PREPARE
+```
+
+Ambos os arquivos devem existir. Um snapshot por invocação; sem coleta, corpus scan
+ou agendamento. O serviço valida PreparedDocument → raw exato → fonte antes do
+baseline. Sucesso, inclusive abstenção: exit 0/stdout. Erro operacional: exit 1/stderr,
+result=None. Configuração inválida: exit 2. JSON contém ExecutionRecord e resultado
+com referências/offsets, não texto, URL, título, anotadores ou caminho do banco.
+Nenhum resultado é salvo automaticamente em SQLite; guardar cada JSON emitido em
+arquivo local próprio se necessário. As CLIs anteriores permanecem disponíveis.
+
+Exercitar o harness com fixtures **SYNTHETIC / ENGINEERING**, sem rede ou benchmark:
+
+```sh
+PYTHONPATH=src .venv/bin/python - <<'PY'
+import json
+from pathlib import Path
+from aries.classification import RuleBaselineClassifier
+from aries.classification.corpus import load_prepared_documents
+
+root = Path("tests/fixtures/classification")
+documents = load_prepared_documents(root / "prepared_documents.json")
+classifier = RuleBaselineClassifier()
+results = [classifier.classify(document).to_mapping() for document in documents.values()]
+Path("data").mkdir(exist_ok=True)
+Path("data/p4-engineering-predictions.json").write_text(json.dumps(results), encoding="utf-8")
+PY
+PYTHONPATH=src .venv/bin/python -m aries evaluate \
+  --corpus tests/fixtures/classification/corpus.json \
+  --prepared-documents tests/fixtures/classification/prepared_documents.json \
+  --predictions data/p4-engineering-predictions.json
+```
+
+A CLI evaluate **não executa classifier**; recebe predições separadas, permitindo
+comparações futuras. Não use a fixture como gold real. Nenhum split foi atribuído;
+--split train/validation/test é obrigatório apenas para corpus previamente
+particionado. Não compara políticas misturadas nem predições incompletas. Entrada
+inválida retorna exit 1/INVALID_EVALUATION_INPUT, sem caminho ou conteúdo nos erros.
+O JSON de saída marca purpose=engineering_fixture_check; não interpretar suas razões
+como qualidade científica, metas atingidas ou ranking entre modelos.
+
+API: load_corpus(path, documents) valida manifesto/referências/leakage; evaluate(corpus,
+predictions, documents, split=...) calcula métricas. Para corpus futuro, preparar
+export dos snapshots por PreparedDocument.to_mapping e manter referências/raw juntos.
+Nenhuma amostragem, anotação humana, split, treinamento ou adjudicação é automatizada.
+
+## Validação local — S12 / P4-01
+
+Baseline inicial executado: **293 passed, 82 subtests passed**. Suíte ampliada:
+**365 passed, 82 subtests passed**; 72 novos testes de contratos, baseline, corpus,
+métricas, Unicode e integração, com bloqueio de rede preservado. Nenhum smoke live
+PubMed/RSS ou chamada a modelo foi realizado. Testes P1/P2/P3 permanecem presentes.
+
+Integração com os dois collectors reais e transportes sintéticos confirma mesmo
+Preprocessor/Classifier, lineage, raw/preparado intactos e replay de P3. Resultados
+repetidos têm identidade/fingerprint estáveis e execução distinta; mudanças de
+política ou snapshot são distinguíveis. Erro operacional não se torna irrelevant.
+Casos de métricas têm resultados calculados manualmente; nenhuma avaliação científica.
+
+P4-01 continua parcial: faltam validação humana do guia/taxonomia/idiomas, corpus
+adjudicado e permitido, grupos/splits, metas prévias e experimento comparável.
+Próxima tarefa permanece **P4-01: classificação**; não avançar para P5-01 por inércia.
+
+
+Checks finais executados em 2026-09-29 (America/Sao_Paulo):
+
+| Comando/verificação | Resultado |
+|---|---|
+| .venv/bin/ruff check | PASSED |
+| .venv/bin/ruff format --check | PASSED, 86 arquivos |
+| .venv/bin/mypy | PASSED, 29 módulos em src |
+| PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q | 365 passed, 82 subtests passed |
+| .venv/bin/python -m compileall -q src tests scripts | PASSED |
+| .venv/bin/python scripts/check_links.py | 270 links/âncoras locais, 0 problemas |
+| git diff --check | PASSED |
+| CLI real python -m aries em diretório temporário | Fixture → raw → prepare → classify → replay: identidade/fingerprint estáveis; nova execução; bruto e preparado byte a byte intactos após classificação. Replay P3 unchanged. integrity_check=ok e foreign_key_check sem violações em ambos os bancos. |
+| CLI evaluate independente | Recebeu 9 fixtures/predições sintéticas; purpose=engineering_fixture_check, incluindo FP/FN deliberados. Não constitui avaliação científica. |
+| Comparação com HEAD 61d6349 | 45 arquivos anteriores de testes/fixtures/runtime/config/scripts/CI byte a byte intactos. No runtime anterior, apenas dispatch/help da CLI e docstring do pacote foram modificados. |
+| Escopo histórico do roadmap | Título, objetivo, entregáveis, dependências e critérios de P4-01 preservados; somente status da linha atualizado. |
+
+Revisão dos 38 arquivos alterados/novos e busca de padrões de credenciais não
+identificaram segredo, contato real, banco ou corpus real nos candidatos ao
+versionamento. Nenhuma dependência adicionada. Alterações locais, sem commit/push
+nesta tarefa; **P4-01 CI_REMOTE = PENDING**.

@@ -153,3 +153,17 @@ Fingerprint igual não elimina documento nem representa confirmação independen
 Data de publicação/coleta fica no snapshot; nenhuma data de evento é inferida.
 Idioma do piloto permanece OQ-011 OPEN. **Language detection = PLANNED / FUTURE;
 Translation = PLANNED / FUTURE**, sempre como transformação derivada rastreável.
+
+
+## Classificação experimental — P4-01 / S12
+
+PreparedDocument exato → Classifier → ClassificationResult. Serviço valida também
+a origem RawDocument; corpus/guia e avaliação ficam separados do classificador.
+Rótulos binários PROVISIONAL, abstenção sem label, erros sem resultado; [guia](classification-task-v1.md).
+Nenhum encaminhamento a extração, descarte automático ou notificação é implementado.
+
+Corpus schema/validator + predições explícitas → Evaluation (sem executar classifier).
+Fixtures sintéticas exercitam esse fluxo, não são gold científico. Resultados e
+ExecutionRecord saem em JSON, sem tabela analítica ou alteração em ARIE/1 e ARIP/1.
+P3 continua com **UNICODE_NORMALIZATION = NFC**, mesma política/fingerprints/replay.
+P4-01 parcial; anotação, split real, metas e experimento científico ainda pendentes.

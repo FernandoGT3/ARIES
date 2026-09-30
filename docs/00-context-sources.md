@@ -19,6 +19,7 @@ Data de corte: **2026-09-28**. Esta base consolida o que pôde ser efetivamente 
 | S9 | Instrução anexada para P2-01 — Minimum Ingestion / PubMed Vertical Slice | 28/09/2026 | Autoriza baseline Ruff/mypy/pytest/CI, consulta configurável, ingestão PubMed e smoke pequeno separado. Não valida query científica nem autoriza etapas posteriores. ADR-017/018. |
 | S10 | Instrução anexada para saneamento documental e P2-02 — Multi-source ingestion validation | 29/09/2026 | Autoriza collector RSS genérico e validação PubMed + RSS no mesmo pipeline/SQLite; proíbe P3-01, IA e push automático. Divide OQ-013/OQ-021; CI real verificado por run. |
 | S11 | Instrução anexada para verificar CI final P2-02 e executar P3-01: preparação | 29/09/2026 | Autoriza preparação determinística, contrato derivado, lineage, persistência mínima e CLI/testes offline. Proíbe P4-01, modelos/tradução e push automático. ADR-020. |
+| S12 | Instrução anexada para P4-01: classificação e auditoria Unicode/CI P3 | 29/09/2026 | Autoriza tarefa/guia experimental, schemas, protocolo/harness e baseline de engenharia no cenário sem corpus. Proíbe modelos/treino/P5/push automático. Não é aprovação científica. ADR-021. |
 | V6 | ECDC RSS feeds / intellectual property notices; RSS Advisory Board; Python XML docs | Consulta 29/09/2026 | Fonte oficial e condições no catálogo; formato RSS 2.0 conferido diretamente; smoke separado documentado em development.md. Não seleciona recorte AMR. |
 | V5 | NCBI/NLM, documentação E-utilities e políticas de uso | Consulta 28/09/2026 | Verificação oficial atual registrada em [fontes](04-data-sources.md#verificação-oficial-de-acesso-pubmed--s9). Não equivale a execução live. |
 | V1 | OMS, página sobre resistência antimicrobiana | Consulta 28/09/2026 | Apoio externo à definição de domínio; não comprova decisões do TCC. Link em `references.md`. |
@@ -50,7 +51,7 @@ O PDF e as transcrições não são redistribuídos neste pacote. As referência
 | Candidate | Tecnologia/fonte em consideração. |
 | Open / TBD | Escolha ou informação necessária ainda não determinada. |
 | Planned | Entrega futura, sem evidência de conclusão. |
-| Implemented | Código existente identificado, com validação registrada. Fundação local de S7/S8 tem código e testes; agentes, pipeline analítico e tecnologias-alvo continuam planejados. |
+| Implemented | Código existente identificado, com validação registrada e alcance explícito. Fundação, ingestão e preparação possuem entregas verificadas; classificação experimental parcial em S12 não implica validação científica ou conclusão do pipeline-alvo. |
 | Selected | Tecnologia cuja escolha tenha evidência explícita e alcance definido. Python 3.12, venv e unittest estão selecionados para a fundação local (S7/ADR-014). |
 | TODO | Trabalho documental ou técnico necessário para preencher lacuna identificada. |
 

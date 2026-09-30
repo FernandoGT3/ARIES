@@ -501,7 +501,8 @@ continuam compatíveis. Não existe contrato preparado anterior no código.
 
 **Decision:** PreparedDocument é o único contrato derivado. Preprocessor recebe um
 RawDocument, sem conhecer collectors/fontes, e aplica a política fixa versionada
-preprocessing-v1 / preparation-default-v1. Título e corpo ficam separados; nulo e
+preprocessing-v1 / preparation-default-v1; **UNICODE_NORMALIZATION = NFC**.
+Sem equivalência de compatibilidade NFKC. Título e corpo ficam separados; nulo e
 vazio são distintos. Idioma é metadata declarada, sem detecção/tradução. Operações,
 warnings, runtime, instante, referência ao snapshot e fingerprints são preservados.
 
@@ -538,3 +539,40 @@ seleciona object storage, retenção, schema PostgreSQL ou topologia de produç�
 
 **References:** S11; P3-01; FR-002/010; NFR-001–006/009/010; RR-002;
 AO-02/AO-03/AO-04/AO-05. PostgreSQL TARGET e demais status tecnológicos preservados.
+
+## ADR-021 — Classificação experimental e avaliação independente
+
+**Status:** CONFIRMED para engenharia em S12; taxonomia/guia PROVISIONAL / EXPERIMENTAL,
+validação científica OPEN. **Date:** 2026-09-29 (America/Sao_Paulo).
+
+**Context:** P4-01: classificação requer guia, baseline, evidência, abstenção e
+métricas com denominadores. Inspeção não encontrou corpus anotado adequado (cenário C).
+FR-003/A05 e OQ-008 admitem tarefa binária e abstenção, sem taxonomia final aprovada.
+
+**Decision:** Relevância temática binária experimental sobre PreparedDocument exato,
+com abstenção separada da classe. Reference inclui prepared_id, hash completo e
+origem/política. ClassificationResult, Classifier e LabeledExample próprios;
+relevance-task-v1 / relevance-guide-v1. Guia canônico em classification-task-v1.md.
+Baseline determinístico mínimo PT/EN é somente ENGINEERING BASELINE. Avaliação é
+independente do classifier; nenhum score/probabilidade ou decisão científica implícita.
+Schemas validam referências/trechos, versões, anotações e partições. Erro não gera
+rótulo, e abstenção não equivale a irrelevant. Resultados em memória/JSON versionado,
+sem tabela/repository analítico especulativo nesta fatia C; ARIE/1 e ARIP/1 intactos.
+Persistência analítica durável segue P6-01/contrato futuro, sem gravar em PreparedDocument.
+
+**Alternatives:** terceira classe temática uncertain confundiria limite de decisão
+com assunto; taxonomia multidimensional e classificador final exigem dados/especialistas.
+Baseline lexical não define verdade da tarefa nem substitui protocolo de anotação.
+As versões da tarefa/guia/config são explícitas; novas políticas não reinterpretam
+resultados antigos. Cada execução possui seu registro; identidade/fingerprint
+reproduzíveis não implementam repositório ou histórico durável automaticamente.
+
+**Consequences:** P4-01 PARTIALLY IMPLEMENTED; faltam taxonomia validada, corpus
+humano, metas prévias e experimento. OQ-002/007/008/011/012/014/021 permanecem OPEN;
+nenhuma OQ duplicada criada. Sem seleção de modelo/framework, treino, coleta humana,
+query científica, extração ou priorização. FR-003; NFR-001/002/004/005/008/009/010;
+RR-002/003/006/007; AO-02/AO-04/AO-05. Não é resultado acadêmico.
+
+**Auditoria P3:** UNICODE_NORMALIZATION = NFC antes e depois de S12. Confirma a
+política de preprocessing-v1, explicitada também no ADR-020; sem mudança de
+transformação/configuração, fingerprint, snapshot ou migração.

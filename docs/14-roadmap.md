@@ -30,7 +30,7 @@ O histórico recuperado contém uma versão com revisão em março–abril. Pres
 | Phase 2 — P2-01A: Engineering baseline | Qualidade reproduzível | Ruff, mypy, pytest e workflow GitHub Actions | P1-01; S9 | Checks locais passam; testes preservados; CI configurado sem PubMed/secrets | COMPLETED; CI remoto VERIFIED para c9a0334 (development.md) |
 | Phase 2 — P2-02: Multi-source ingestion validation | Validar segundo collector de outra categoria | RSS ou fonte oficial, contratos canônicos compartilhados | P2-01; fonte/uso específicos | Consumidor comum, integração PubMed/RSS no mesmo SQLite, identidade/replay/histórico e smoke RSS verificados | COMPLETED (S10/ADR-019) |
 | Phase 3 — P3-01: preparação | Produzir versão textual utilizável | Limpeza, deduplicação, tratamento de idioma e transformação rastreável | P2-01/P2-02; idiomas do piloto | Casos de texto ausente, atualização, duplicação, datas e negação preservados | COMPLETED no escopo técnico S11/ADR-020; evidência abaixo |
-| Phase 4 — P4-01: classificação | Avaliar relevância AMR/One Health | Guia de rótulos, baseline, classificador candidato, evidência e abstenção | P3-01; OQ-002/OQ-007/OQ-008; pequeno corpus rotulado | Contrato validado e métricas com denominadores; metas definidas antes de teste final | Planned |
+| Phase 4 — P4-01: classificação | Avaliar relevância AMR/One Health | Guia de rótulos, baseline, classificador candidato, evidência e abstenção | P3-01; OQ-002/OQ-007/OQ-008; pequeno corpus rotulado | Contrato validado e métricas com denominadores; metas definidas antes de teste final | PARTIALLY IMPLEMENTED — S12/ADR-021; validação científica pendente |
 | Phase 5 — P5-01: extração/normalização | Representar entidades e eventos | Menções ancoradas, eventos candidatos, ligação canônica quando possível | P4-01; OQ-010/OQ-020 | Testes de negação, local/data, ambiguidade e suporte; avaliação em amostra anotada | Planned |
 | Phase 6 — P6-01: persistência completa | Expandir persistência estruturada; adapter PostgreSQL TARGET quando justificado | Contratos de análises, validações, evidências, versões e retenção | P2-01/P5-01; decisões ADR-005/016; OQ-021 e contratos analíticos | Reprocessamento auditável; origem→resultado recuperável; estratégia de migração definida se aplicável | Planned |
 | Phase 7 — P7-01: sumarização e experimento RAG | Testar síntese contextualizada | Subitens P7-01a → P7-01b → P7-01c abaixo; mantém ID histórico de síntese/RAG | P5-01/P6-01; OQ-005/OQ-007 | Avaliação de suporte, cobertura, recuperação e custo; decisão de manter/ajustar RAG baseada em evidência | Planned |
@@ -52,8 +52,9 @@ Para uma solicitação sobre classificação, abrir P4-01, FR-003 e a especifica
 S9 conclui P2-01 e S10 conclui **P2-02 — Multi-source ingestion validation**,
 com saneamento documental, integração offline comum e smoke RSS PASSED. S11 conclui
 **P3-01: preparação**, preservando título/objetivo/entregáveis/dependências/critérios
-históricos da tabela. Próximo: **P4-01: classificação**; exige guia de rótulos,
-corpus e decisões próprias, não implementados em S11.
+históricos da tabela. S12 inicia **P4-01: classificação**: infraestrutura experimental implementada,
+validação científica pendente. Próximo passo permanece dentro de P4-01; exige corpus
+humano, guia validado, split/metas e experimento. Não avançar artificialmente a P5-01.
 
 A ordem atual é P1-01 → P2-01 → P2-02 → P3-01 → P4-01 → P5-01 → P6-01 →
 P7-01a/b/c → P8-01 → P9-01 → P10-01 → P11-01 → P12-01. IDs históricos não foram
@@ -135,3 +136,24 @@ Decisão ADR-020; [validação e comandos](development.md#validação-local--s11
 Sem classificação, tradução, deduplicação semântica/cross-source/eventos ou IA.
 CI remoto P3-01 **VERIFIED** para o commit `3fd4f31`, workflow Quality/run
 `36618576793`; isso não altera o VERIFIED final de P2-02.
+
+
+## Evidência S12 — P4-01: classificação (parcial)
+
+Título, objetivo, dependências, entregáveis e critérios históricos da tabela
+preservados. **PARTIALLY IMPLEMENTED**, cenário C confirmado por inspeção: nenhum
+corpus científico anotado; fixtures/smokes anteriores não são referência validada.
+
+| Entregável / critério | Estado real |
+|---|---|
+| Guia de rótulos | relevance-task-v1 / relevance-guide-v1 PROVISIONAL; protocolo de anotação e splits documentados. Aprovação científica pendente. |
+| Baseline/classificador candidato | RuleBaselineClassifier de engenharia, PT/EN, determinístico, com evidência/abstenção. Nenhum modelo confirmado. |
+| Contrato validado | ClassificationResult/Classifier/LabeledExample, referência exata, corpus validator, CLI e ExecutionRecord testados offline. |
+| Métricas com denominadores | Harness independente implementado e verificado com resultados controlados; sem experimento científico. |
+| Pequeno corpus rotulado / metas antes do teste final | **PENDING**: corpus humano, curadoria/grupos/splits, responsáveis, metas e custos de FN ainda abertos. |
+| Validação científica / comparação de candidato | **NOT PERFORMED**. Testes sintéticos não satisfazem este fechamento. |
+
+365 testes + 82 subtestes; comandos e CI em development.md. P3 Unicode NFC mantido,
+CI remoto P3 VERIFIED para 61d6349; P4 CI remoto PENDING, sem push. Próxima tarefa:
+continuar **P4-01: classificação** com decisões científicas/anotação/avaliação.
+O milestone subsequente canônico é P5-01: extração/normalização; não iniciado.

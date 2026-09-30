@@ -315,4 +315,23 @@ TARGET continuam decididos; arquivo derivado local não é schema/migração de 
 raw/object storage, tradução/detecção futura, corpus/rótulos OQ-007/008, ontologia
 OQ-010, NLP/LLM/embeddings, confirmação de LangChain/LangGraph, backend vetorial de
 produção, scheduler/filas e deploy. Packaging e operação permanecem abertos.
-P4-01: classificação é o próximo milestone; não está implementado.
+Ao final de S11, P4-01: classificação era o próximo milestone, ainda sem implementação; seu avanço parcial em S12 está registrado abaixo.
+
+
+## Situação científica após S12 — P4-01 parcial
+
+[Guia relevance-guide-v1](classification-task-v1.md) e ADR-021 definem somente
+infraestrutura/taxonomia **PROVISIONAL / EXPERIMENTAL**. Não encerram questões
+científicas nem equivalem a aprovação por especialista. Reutilizam IDs existentes:
+
+- OQ-007 OPEN: corpus humano permitido, amostra, adjudicação, grupos/splits e protocolo final.
+- OQ-008 OPEN: validar taxonomia binária/abstenção e fronteira One Health sem AMR.
+- OQ-011 OPEN: recorte científico, idiomas do piloto e queries; PT/EN são limite do baseline de engenharia.
+- OQ-012 OPEN: responsáveis/revisores/adjudicador competentes, não identificados nesta tarefa.
+- OQ-014 OPEN: metas e custo de falsos negativos; nenhum peso/threshold arbitrário.
+- OQ-021 OPEN: licenças/retenção/redistribuição do futuro corpus e resultados.
+- OQ-002/004/005/010/015 OPEN nos respectivos alcances: modelos, frameworks, embeddings, ontologia e operação.
+
+OQ-020 ganha contratos técnicos ClassificationResult/Classifier/LabeledExample no
+alcance S12; schemas analíticos futuros não são presumidos concluídos. Nenhuma OQ
+nova duplicada. Corpus científico NOT AVAILABLE; avaliação científica NOT PERFORMED.

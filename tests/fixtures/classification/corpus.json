@@ -1,0 +1,274 @@
+{
+  "corpus_id": "p4-engineering-fixtures",
+  "corpus_version": "synthetic-corpus-v1",
+  "task_version": "relevance-task-v1",
+  "label_guide_version": "relevance-guide-v1",
+  "provenance": "synthetic",
+  "examples": [
+    {
+      "example_id": "engineering-1",
+      "prepared": {
+        "prepared_id": "96c7ba53678f31548de08d39ccef40a6225d4eb86affd31b1c21026beb6349c9",
+        "snapshot_sha256": "4d76982cf77ac1c3a74a345a9d4c9f23493858fb2d2858ac7479470aa889646d",
+        "source_document_id": "p4-synthetic-1",
+        "source_document_version": "fixture-v1",
+        "transformation_version": "preprocessing-v1",
+        "configuration_version": "preparation-default-v1"
+      },
+      "label": "relevant",
+      "evidence": [
+        {
+          "field": "prepared_text",
+          "start": 0,
+          "end": 74
+        }
+      ],
+      "rationale": "Expectativa sintética do guia experimental; não representa anotação humana ou gold científico.",
+      "annotation_status": "synthetic",
+      "annotation_version": "synthetic-annotation-v1",
+      "annotator_id": null,
+      "annotated_at": "2026-09-29T21:00:00+00:00",
+      "task_version": "relevance-task-v1",
+      "label_guide_version": "relevance-guide-v1",
+      "corpus_version": "synthetic-corpus-v1",
+      "provenance": "synthetic",
+      "leakage_group_id": "synthetic-group-1",
+      "split": null
+    },
+    {
+      "example_id": "engineering-2",
+      "prepared": {
+        "prepared_id": "be2daa3baba20abcdcebe72236d65fcc35f7b6a4cf2d7299da169e9eb0f3147c",
+        "snapshot_sha256": "b5104fe85736bc308f9a6e906d21a6a916b241717db76879dcb3486ad4f198a9",
+        "source_document_id": "p4-synthetic-2",
+        "source_document_version": "fixture-v1",
+        "transformation_version": "preprocessing-v1",
+        "configuration_version": "preparation-default-v1"
+      },
+      "label": "relevant",
+      "evidence": [
+        {
+          "field": "prepared_text",
+          "start": 0,
+          "end": 58
+        }
+      ],
+      "rationale": "Expectativa sintética do guia experimental; não representa anotação humana ou gold científico.",
+      "annotation_status": "synthetic",
+      "annotation_version": "synthetic-annotation-v1",
+      "annotator_id": null,
+      "annotated_at": "2026-09-29T21:00:00+00:00",
+      "task_version": "relevance-task-v1",
+      "label_guide_version": "relevance-guide-v1",
+      "corpus_version": "synthetic-corpus-v1",
+      "provenance": "synthetic",
+      "leakage_group_id": "synthetic-group-2",
+      "split": null
+    },
+    {
+      "example_id": "engineering-3",
+      "prepared": {
+        "prepared_id": "24900075255e4c03342c4b8b8156c7dd3954446f886ac6a9ce7675ad168224a0",
+        "snapshot_sha256": "a2375bcc961424beefbbe92ff9d4ba5133d4f05168aef8741cf171cd18f2aec6",
+        "source_document_id": "p4-synthetic-3",
+        "source_document_version": "fixture-v1",
+        "transformation_version": "preprocessing-v1",
+        "configuration_version": "preparation-default-v1"
+      },
+      "label": "irrelevant",
+      "evidence": [
+        {
+          "field": "prepared_text",
+          "start": 0,
+          "end": 39
+        }
+      ],
+      "rationale": "Expectativa sintética do guia experimental; não representa anotação humana ou gold científico.",
+      "annotation_status": "synthetic",
+      "annotation_version": "synthetic-annotation-v1",
+      "annotator_id": null,
+      "annotated_at": "2026-09-29T21:00:00+00:00",
+      "task_version": "relevance-task-v1",
+      "label_guide_version": "relevance-guide-v1",
+      "corpus_version": "synthetic-corpus-v1",
+      "provenance": "synthetic",
+      "leakage_group_id": "synthetic-group-3",
+      "split": null
+    },
+    {
+      "example_id": "engineering-4",
+      "prepared": {
+        "prepared_id": "d0a2850f8b3b6463badbf1e631277f39b2c8f50dfac1798c92fa99bf2b691f83",
+        "snapshot_sha256": "08332667bfc389c4036918c3f187670bd279d2544baa7095d164942d68a586f9",
+        "source_document_id": "p4-synthetic-4",
+        "source_document_version": "fixture-v1",
+        "transformation_version": "preprocessing-v1",
+        "configuration_version": "preparation-default-v1"
+      },
+      "label": null,
+      "evidence": [
+        {
+          "field": "prepared_text",
+          "start": 0,
+          "end": 58
+        }
+      ],
+      "rationale": "Expectativa sintética do guia experimental; não representa anotação humana ou gold científico.",
+      "annotation_status": "needs_review",
+      "annotation_version": "synthetic-annotation-v1",
+      "annotator_id": null,
+      "annotated_at": "2026-09-29T21:00:00+00:00",
+      "task_version": "relevance-task-v1",
+      "label_guide_version": "relevance-guide-v1",
+      "corpus_version": "synthetic-corpus-v1",
+      "provenance": "synthetic",
+      "leakage_group_id": "synthetic-group-4",
+      "split": null
+    },
+    {
+      "example_id": "engineering-5",
+      "prepared": {
+        "prepared_id": "d85adb621189c621103ef773d8508182f82166ebea0b1dca6c302dadaf998d95",
+        "snapshot_sha256": "bb14831fcaabfa731d76a7250c762d62d803a9479fbf12d810b5a9a8d1d3215d",
+        "source_document_id": "p4-synthetic-5",
+        "source_document_version": "fixture-v1",
+        "transformation_version": "preprocessing-v1",
+        "configuration_version": "preparation-default-v1"
+      },
+      "label": null,
+      "evidence": [],
+      "rationale": "Expectativa sintética do guia experimental; não representa anotação humana ou gold científico.",
+      "annotation_status": "needs_review",
+      "annotation_version": "synthetic-annotation-v1",
+      "annotator_id": null,
+      "annotated_at": "2026-09-29T21:00:00+00:00",
+      "task_version": "relevance-task-v1",
+      "label_guide_version": "relevance-guide-v1",
+      "corpus_version": "synthetic-corpus-v1",
+      "provenance": "synthetic",
+      "leakage_group_id": "synthetic-group-5",
+      "split": null
+    },
+    {
+      "example_id": "engineering-6",
+      "prepared": {
+        "prepared_id": "172f046e120aad3189f54db1577eeaae6ee81b89da92b649dedd1b017d84a101",
+        "snapshot_sha256": "30fe49182ea3bb745e6b81b7742f1a76c18715c5ae2e11e2bcdf5b7eca3a9d51",
+        "source_document_id": "p4-synthetic-6",
+        "source_document_version": "fixture-v1",
+        "transformation_version": "preprocessing-v1",
+        "configuration_version": "preparation-default-v1"
+      },
+      "label": "relevant",
+      "evidence": [
+        {
+          "field": "prepared_text",
+          "start": 0,
+          "end": 65
+        }
+      ],
+      "rationale": "Expectativa sintética do guia experimental; não representa anotação humana ou gold científico.",
+      "annotation_status": "synthetic",
+      "annotation_version": "synthetic-annotation-v1",
+      "annotator_id": null,
+      "annotated_at": "2026-09-29T21:00:00+00:00",
+      "task_version": "relevance-task-v1",
+      "label_guide_version": "relevance-guide-v1",
+      "corpus_version": "synthetic-corpus-v1",
+      "provenance": "synthetic",
+      "leakage_group_id": "synthetic-group-6",
+      "split": null
+    },
+    {
+      "example_id": "engineering-7",
+      "prepared": {
+        "prepared_id": "f93aecb2c499a8c8fe9d14ed04e81bcc96cd0fbd90fe748f09fa9e878e0a0126",
+        "snapshot_sha256": "a284dcb6922504412e6da35536bb5b8f8e6428aec3268ab2307ba26a36d3ee5e",
+        "source_document_id": "p4-synthetic-7",
+        "source_document_version": "fixture-v1",
+        "transformation_version": "preprocessing-v1",
+        "configuration_version": "preparation-default-v1"
+      },
+      "label": "relevant",
+      "evidence": [
+        {
+          "field": "prepared_text",
+          "start": 0,
+          "end": 58
+        }
+      ],
+      "rationale": "Expectativa sintética do guia experimental; não representa anotação humana ou gold científico.",
+      "annotation_status": "synthetic",
+      "annotation_version": "synthetic-annotation-v1",
+      "annotator_id": null,
+      "annotated_at": "2026-09-29T21:00:00+00:00",
+      "task_version": "relevance-task-v1",
+      "label_guide_version": "relevance-guide-v1",
+      "corpus_version": "synthetic-corpus-v1",
+      "provenance": "synthetic",
+      "leakage_group_id": "synthetic-group-7",
+      "split": null
+    },
+    {
+      "example_id": "engineering-8",
+      "prepared": {
+        "prepared_id": "7b6cfbe4464b88b4fbde718ffe13d4167d6b1bfd9a910e771fde8908b1a79efd",
+        "snapshot_sha256": "ada7326dced0264f9eb18fb78e842f4984405799eddc47f508b70e3e9a0380bd",
+        "source_document_id": "p4-synthetic-8",
+        "source_document_version": "fixture-v1",
+        "transformation_version": "preprocessing-v1",
+        "configuration_version": "preparation-default-v1"
+      },
+      "label": "irrelevant",
+      "evidence": [
+        {
+          "field": "prepared_text",
+          "start": 0,
+          "end": 101
+        }
+      ],
+      "rationale": "Expectativa sintética do guia experimental; não representa anotação humana ou gold científico.",
+      "annotation_status": "synthetic",
+      "annotation_version": "synthetic-annotation-v1",
+      "annotator_id": null,
+      "annotated_at": "2026-09-29T21:00:00+00:00",
+      "task_version": "relevance-task-v1",
+      "label_guide_version": "relevance-guide-v1",
+      "corpus_version": "synthetic-corpus-v1",
+      "provenance": "synthetic",
+      "leakage_group_id": "synthetic-group-8",
+      "split": null
+    },
+    {
+      "example_id": "engineering-9",
+      "prepared": {
+        "prepared_id": "aa20c914a15aae074089ed0cacab68b76bd807eca3fa67307ddf3d84f6ca4b5e",
+        "snapshot_sha256": "ffa66358f11d3f3924a3b13876c2efaac04b035e72ae6e1ba7b9ea894c385162",
+        "source_document_id": "p4-synthetic-9",
+        "source_document_version": "fixture-v1",
+        "transformation_version": "preprocessing-v1",
+        "configuration_version": "preparation-default-v1"
+      },
+      "label": "irrelevant",
+      "evidence": [
+        {
+          "field": "prepared_text",
+          "start": 0,
+          "end": 88
+        }
+      ],
+      "rationale": "Expectativa sintética do guia experimental; não representa anotação humana ou gold científico.",
+      "annotation_status": "synthetic",
+      "annotation_version": "synthetic-annotation-v1",
+      "annotator_id": null,
+      "annotated_at": "2026-09-29T21:00:00+00:00",
+      "task_version": "relevance-task-v1",
+      "label_guide_version": "relevance-guide-v1",
+      "corpus_version": "synthetic-corpus-v1",
+      "provenance": "synthetic",
+      "leakage_group_id": "synthetic-group-9",
+      "split": null
+    }
+  ],
+  "schema_version": "1"
+}

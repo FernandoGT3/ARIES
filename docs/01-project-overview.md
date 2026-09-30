@@ -32,7 +32,7 @@ Pesquisadores avaliam relevância e evidência; desenvolvedores implementam mód
 
 ## Método e estado
 
-O método acadêmico de S1 organiza revisão da literatura, desenvolvimento experimental e avaliação. Os resultados preliminares são escopo, levantamento de fontes, arquitetura, agentes e estudo de ferramentas. S1 não apresenta dataset rotulado, protótipo, benchmarks ou experimentos. Posteriormente, S7 iniciou e S8 concluiu Foundation com contratos, persistência SQLite LOCAL/DEV e testes offline, descrita em [development.md](development.md); S9 acrescenta ingestão PubMed testada offline e baseline de engenharia. Não há pipeline analítico ou avaliação científica executada; status live em development.md. O roadmap técnico detalha a continuidade, sem substituir o cronograma acadêmico histórico.
+O método acadêmico de S1 organiza revisão da literatura, desenvolvimento experimental e avaliação. Os resultados preliminares são escopo, levantamento de fontes, arquitetura, agentes e estudo de ferramentas. S1 não apresenta dataset rotulado, protótipo, benchmarks ou experimentos. Posteriormente, S7 iniciou e S8 concluiu Foundation com contratos, persistência SQLite LOCAL/DEV e testes offline, descrita em [development.md](development.md); S9 acrescentou ingestão PubMed; S10, RSS; S11, preparação determinística. S12 implementa parcialmente P4-01 com guia provisório, contratos, baseline de regras e avaliação offline de engenharia. Não há corpus científico anotado ou avaliação científica executada; evidências de testes e smokes estão em development.md. O roadmap técnico detalha a continuidade, sem substituir o cronograma acadêmico histórico.
 
 ## Índice canônico
 
@@ -49,6 +49,7 @@ O método acadêmico de S1 organiza revisão da literatura, desenvolvimento expe
 | LLM e RAG | [07-llm-strategy.md](07-llm-strategy.md), [08-rag-strategy.md](08-rag-strategy.md) |
 | Dados | [09-data-model.md](09-data-model.md) |
 | Avaliação | [10-evaluation.md](10-evaluation.md) |
+| Tarefa/guia de classificação experimental | [classification-task-v1.md](classification-task-v1.md) |
 | Segurança | [11-security-privacy.md](11-security-privacy.md) |
 | Operação | [12-observability.md](12-observability.md), [13-deployment.md](13-deployment.md) |
 | Planejamento e decisões | [14-roadmap.md](14-roadmap.md), [15-decisions.md](15-decisions.md), [open-questions.md](open-questions.md) |

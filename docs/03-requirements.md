@@ -10,7 +10,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 |---|---|---|---|---|---|
 | FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Parcialmente Implemented: PubMed em P2-01 e RSS 2.0 em P2-02; demais integrações Planned | S1 pp.4–7; S9/S10; AO-03 |
 | FR-002 | Limpar, deduplicar, padronizar e tratar tradução dos textos quando necessário. | Reduzir ruído e heterogeneidade preservando o original. | P0 | Parcialmente Implemented em P3-01; limpeza conservadora, replay e metadata de idioma; tradução/detecção futuras | S1 pp.7,10; S11; AO-03/AO-04 |
-| FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Established concept / Planned | S1 pp.5,7; AO-04 |
+| FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Parcialmente Implemented: baseline/contratos experimentais S12; validação científica pendente | S1 pp.5,7; S12; AO-04 |
 | FR-004 | Extrair entidades e eventos candidatos com evidência textual. | Representar patógeno, doença, lugar, data e evento sem inventar fatos. | P0 | Established concept / Planned | S1 pp.5,7; AO-04 |
 | FR-005 | Normalizar entidades preservando a menção original e ambiguidades. | Associar variantes sem apagar evidência. | P1 | Established concept / Planned | S1 p.7; AO-04 |
 | FR-006 | Gerar resumos rastreáveis e qualificados. | Apoiar leitura e avaliação dos documentos. | P1 | Established concept / Planned | S1 pp.5,7; AO-04/AO-05 |
@@ -118,7 +118,7 @@ FR-002–009/011/012 continuam Planned; P3-01 não implementado. Evidência comp
 [matriz](traceability.md#evidência-s10--p2-02).
 
 
-## Alcance atual — S11 / P3-01
+## Alcance histórico — S11 / P3-01
 
 FR-002 parcial: limpeza conservadora, versão preparada, idioma declarado e replay
 idempotente; tradução/detecção ficam FUTURE. FR-010 inclui persistência de derivados.
@@ -129,3 +129,15 @@ NFR-005/006/009: estados/erros/contadores, lote parcial e recibos sem corpo ou s
 RR-002: testes de engenharia não são validação científica. FR-003–009/011/012 continuam
 Planned; decisões OQ-011/OQ-021 e ontologia/modelos não são encerradas. Evidência na
 [matriz](traceability.md#evidência-s11--p3-01).
+
+
+## Alcance atual — S12 / P4-01 parcial
+
+FR-003 parcial: tarefa/guia experimentais, contratos e baseline determinístico com
+abstenção explícita. NFR-001/010: classifier/corpus/evaluation separados; NFR-002/004:
+referência exata, evidências por offset e versões; NFR-005/008/009: saída validada,
+erro separado de irrelevância, ExecutionRecord/contadores. RR-003/007 têm infraestrutura
+métrica/protocolo/validator de corpus, mas **não** corpus científico ou experimento.
+RR-002 distingue 365 testes de software de avaliação científica NOT PERFORMED.
+OR-001/003/004 continuam abertos no alcance científico/governança. FR-004–009/011/012
+não foram implementados. [Evidência](traceability.md#evidência-s12--p4-01-parcial).

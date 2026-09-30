@@ -40,9 +40,20 @@ def main(argv: list[str] | None = None) -> int:
         from aries.prepare_cli import main as prepare_main
 
         return prepare_main(arguments[1:])
+    if arguments[:1] == ["classify"]:
+        from aries.classification_cli import main as classify_main
+
+        return classify_main(arguments[1:])
+    if arguments[:1] == ["evaluate"]:
+        from aries.classification_cli import evaluate_main
+
+        return evaluate_main(arguments[1:])
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="Ingestão: python -m aries ingest {pubmed,rss} --help; preparação: python -m aries prepare --help",
+        epilog=(
+            "Comandos: python -m aries ingest {pubmed,rss} --help; "
+            "python -m aries {prepare,classify,evaluate} --help"
+        ),
     )
     parser.add_argument(
         "document", type=Path, help="Arquivo JSON local no contrato RawDocument v1/v2"

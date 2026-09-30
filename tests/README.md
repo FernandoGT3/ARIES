@@ -24,3 +24,17 @@ ou no CI; o smoke é exclusivamente comando manual separado em development.md.
 Ruff verifica src/tests/scripts. Mypy verifica src; testes fora do escopo inicial de
 tipagem. Testes não atribuem relevância AMR, confirmação epidemiológica ou qualidade
 científica a qualquer conteúdo. Resultado de engenharia não é experimento acadêmico.
+
+
+## P4-01 — engenharia experimental
+
+S12 acrescenta **72 testes**, total **365 + 82 subtestes**, preservando os testes
+P1/P2/P3. test_unicode_policy.py confirma NFC e distinções de compatibilidade;
+test_classification.py cobre contratos/regras/abstenção/versões; test_classification_corpus.py
+valida exemplos, referências e leakage; test_classification_evaluation.py confere
+métricas com contagens manuais; test_classification_service.py integra collectors,
+preparação, classifier, CLI e falhas. Não dependem de modelos/rede/credenciais.
+
+[Fixtures classificatórias](fixtures/classification/README.md) são **SYNTHETIC /
+ENGINEERING FIXTURES**, sem split, anotador humano ou gold científico. Contêm erros
+lexicais conhecidos para verificar o harness; passar testes não mede accuracy real.

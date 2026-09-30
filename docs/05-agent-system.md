@@ -2,7 +2,7 @@
 
 ## Contrato comum proposto
 
-S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; A01/A03 têm aquisição RSS de notícias oficiais parcialmente **Implemented** em S10. A04 tem preparação determinística parcialmente **Implemented** em S11; detecção/tradução e agentes analíticos permanecem **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação; não são APIs existentes.
+S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; A01/A03 têm aquisição RSS de notícias oficiais parcialmente **Implemented** em S10. A04 tem preparação determinística parcialmente **Implemented** em S11; A05 possui baseline experimental parcial em S12; detecção/tradução e A06–A11 permanecem **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação; não são APIs existentes.
 
 Proposta de envelope lógico para qualquer resultado: `document_id`, `document_version`, `source_id`, `execution_id`, etapa, versão do componente/prompt/modelo/configuração, tempos de início/fim, status, referência ao payload, evidências e erro/abstenção quando aplicável. Nomes são conceituais; o subconjunto local de tentativa finalizada está formalizado em ExecutionRecord v1 (S7/ADR-014), conforme [modelo de dados](09-data-model.md#contratos-v1-da-fundação-local). O envelope analítico completo permanece proposto. Segredos e raciocínio interno oculto não pertencem ao envelope.
 
@@ -248,7 +248,7 @@ Distribuição de rótulos, abstenções, saída inválida, latência e custo qu
 
 ### Current Status
 
-Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+PARTIALLY IMPLEMENTED em S12/ADR-021: Classifier/ClassificationResult, serviço, baseline de engenharia PT/EN e harness independente. [Tarefa/guia experimental](classification-task-v1.md). Sem corpus humano/validação científica; A06 não é acionado. Incerteza=abstained/label=None; erro operacional=result=None.
 
 ### Future Improvements
 
@@ -552,7 +552,7 @@ O port DocumentRepository e seu adapter SQLite LOCAL/DEV estão implementados.
 RawDocument permanece o modelo canônico multi-fonte. S9 implementa a interface
 Collector, PubMed/A02 e consumidor de ingestão; S10 acrescenta RSS/A01/A03 parcial,
 validando o mesmo consumidor com duas fontes. ADR-004/018 são estendidos por ADR-019.
-S11 implementa a fatia determinística de A04 (ADR-020). Demais agentes continuam Planned, sem interfaces vazias.
+S11 implementa a fatia determinística de A04 (ADR-020). S12 implementa a infraestrutura experimental de A05 (ADR-021); A06–A11 continuam Planned, sem interfaces vazias.
 
 LangGraph é TARGET-CANDIDATE para workflow/estado/reprocessamento/human-in-the-loop;
 LangChain é TARGET-CANDIDATE complementar para integrações LLM/RAG. CrewAI é

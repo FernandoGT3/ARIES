@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-09-29 — P4-01: classificação parcialmente implementado (S12)
+
+- NFC de P3 confirmado e explicitado no ADR-020; testes adicionais sem alterar política, snapshots ou fingerprints.
+- CI remoto P3 VERIFIED também no estado final 61d6349, Quality/run 36648107986; sem push.
+- Cenário C confirmado: corpus científico NOT AVAILABLE, avaliação científica NOT PERFORMED.
+- Tarefa/guia PROVISIONAL relevance-task-v1/relevance-guide-v1, anotação humana futura, idiomas e prevenção de leakage explícitos (ADR-021).
+- ClassificationResult/Classifier/LabeledExample, corpus loader/validator, baseline lexical PT/EN e harness independente, com abstenção/erros distintos.
+- CLI classify/evaluate offline; referências/evidências/versionamento e ExecutionRecord; ARIE/1 e ARIP/1 intactos, sem persistência analítica nova.
+- 365 testes + 82 subtestes, baseline P1/P2/P3 preservado; fixtures exclusivamente sintéticas, sem novo modelo/dependência/coleta.
+- P4 parcial até corpus humano/guia validado/metas/experimento; P5 não iniciado. CI P4 PENDING, mudanças locais.
+
 ## 2026-09-29 — P3-01: preparação concluído no escopo técnico (S11)
 
 - CI remoto final P2-02 VERIFIED: e75126a, Quality/run 36610733386, todos os checks passaram; evidência em development.md, sem novo push.

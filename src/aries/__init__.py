@@ -1,3 +1,3 @@
-"""Fundação, ingestão PubMed/RSS e preparação determinística do ARIES; análise ainda não implementada."""
+"""ARIES: ingestão, preparação e baseline experimental de classificação; sem validação científica."""
 
 __version__ = "0.3.0"

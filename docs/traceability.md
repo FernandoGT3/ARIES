@@ -117,3 +117,15 @@ analíticas continuam futuras; nenhuma tecnologia-alvo foi instalada.
 FR-002 parcial no conjunto completo (detecção/tradução futuras). P3-01 COMPLETED
 somente no alcance autorizado de preparação determinística; P4-01 não iniciado.
 Event/semantic/cross-source deduplication NOT IMPLEMENTED / OUT OF SCOPE.
+
+
+## Evidência S12 — P4-01 parcial
+
+| Requisitos | Implementação / decisão | Verificação / objetivo |
+|---|---|---|
+| FR-003; NFR-001/010 | [Guia experimental](classification-task-v1.md), [contratos](../src/aries/classification/contracts.py), [baseline](../src/aries/classification/baseline.py); ADR-021 | test_classification.py; AO-02/AO-04, engenharia sem aprovação científica. |
+| NFR-002/004/005/008/009 | [Serviço](../src/aries/classification/service.py), [CLI](../src/aries/classification_cli.py), ExecutionRecord | test_classification_service.py: collectors PubMed/RSS, mesma preparação/classificação, lineage, erros, replay e originais intactos; AO-02/AO-05. |
+| RR-003/007; NFR-002/004 | [Corpus](../src/aries/classification/corpus.py), LabeledExample, protocolo de anotação/split | test_classification_corpus.py: schema, referências/versões, agrupamentos/splits, fixtures sintéticas; corpus científico ausente; AO-05. |
+| RR-003/006; NFR-004 | [Harness](../src/aries/classification/evaluation.py) independente | test_classification_evaluation.py: matriz/denominadores/abstenções, indefinidos e comparações inválidas; sem ranking ou experimento; AO-05. |
+| FR-002; NFR-002/004; RR-002 | NFC confirmado em ADR-020 e pipeline P3 preservado | test_unicode_policy.py, suíte P3/replay; nenhuma migração/hash alterado; AO-03/AO-05. |
+| RR-002 | [Validação S12](development.md#validação-local--s12--p4-01), roadmap parcial | 365 testes + 82 subtestes offline; CI P3 verificado, CI P4 PENDING; avaliação científica NOT PERFORMED. |
