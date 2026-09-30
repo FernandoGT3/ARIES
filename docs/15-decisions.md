@@ -609,3 +609,40 @@ canônicos em [10-evaluation.md](10-evaluation.md#harness-de-relevância--s12--p
 sem mudança de persistência, dependências ou status tecnológico. P4-01 permanece
 PARTIALLY IMPLEMENTED; Corpus NOT AVAILABLE; Scientific Evaluation NOT PERFORMED.
 OQ-007/008/011/012/014/021 continuam OPEN. Esta extensão não aprova labels científicos.
+
+## ADR-022 — Artefatos de anotação independente e histórico de corpus
+
+**Status:** CONFIRMED para infraestrutura de engenharia P4-01B por S14;
+protocolo/taxonomia científicos PROVISIONAL / EXPERIMENTAL. **Date:** 2026-09-30.
+
+**Context:** LabeledExample de ADR-021 representa uma decisão de referência por
+snapshot, não as decisões independentes e discordâncias que a precedem. S14 exige
+pacote cego, governança e preservação do histórico antes de experimento científico.
+
+**Decision:** annotation/ separado do classifier/evaluator; CandidateManifest,
+HumanAnnotation e Adjudication versionados em JSON local, reutilizando
+PreparedReference/EvidenceSpan. Export por allowlist não recebe predições, queries,
+grupos/splits ou respostas de outros revisores. Texto só sai com redistribuição
+explicitamente registrada; demais estados produzem referências. Import valida
+rodada/revisores/seleção exatos, sem completar rótulos. Adjudicação é fornecida por
+humano, vinculada aos hashes integrais de todos os originais; acordo não vira gold
+automático. Bundle congelado inclui originais e decisões, nova versão/fingerprint.
+Escrita exclusiva recusa sobrescrita; não há registry global nem aprovação automática.
+
+**Alternatives:** reutilizar LabeledExample para revisões individuais perderia
+histórico ou confundiria a unidade avaliada; novo banco/UI/framework é desnecessário.
+Majority vote, modelo como anotador e classe sugerida na primeira passagem foram
+excluídos explicitamente pela tarefa. Métricas de agreement, atribuição de splits e
+ponte para Corpus científico ficam futuros, com políticas documentadas.
+
+**Consequences:** artefatos precisam ser preservados junto dos snapshots e registro
+do estudo. Permissões declaradas não substituem conferência humana. Guia e protocolo
+congelam semanticamente no primeiro uso humano real válido, não por fixture; não há
+uso real nesta entrega. P4 parcial, anotação científica pendente. Report v2 recebe
+split_version opcional como metadata; nenhuma fórmula/denominador muda. ARIE/ARIP,
+NFC, dependências e status tecnológicos permanecem iguais.
+
+**References:** S14; P4-01B dentro de P4-01; FR-003; NFR-001/002/004/005/006/007/010;
+RR-002/003/006/007; AO-02/AO-05. [Protocolo canônico](classification-annotation-protocol-v1.md),
+[contratos](../src/aries/annotation/contracts.py), [workflow](../src/aries/annotation/workflow.py),
+[testes](../tests/test_annotation.py). OQ-007/008/011/012/014/021 continuam OPEN.

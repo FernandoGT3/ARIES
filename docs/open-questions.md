@@ -342,4 +342,25 @@ A imutabilidade de versão após primeiro uso humano e as convenções de métri
 estão formalizadas na extensão de ADR-021. Não encerram OQ-007/008/011/012/014/021:
 corpus, taxonomia científica, recorte, revisores, metas e governança seguem OPEN.
 Guia atual NOT FROZEN; nenhuma anotação humana, coleta de corpus ou seleção de modelo.
-P4-01B permanece tarefa futura não iniciada; P4-01 PARTIALLY IMPLEMENTED.
+Em S13, P4-01B permanecia futura; a infraestrutura posterior está registrada em S14 abaixo.
+P4-01 PARTIALLY IMPLEMENTED.
+
+## Checkpoint S14 — infraestrutura P4-01B, decisões humanas pendentes
+
+OQ-007/008/011/012/014/021 continuam **OPEN**, sem nova OQ duplicada. Infraestrutura
+de corpus/anotação em ADR-022 não responde à pergunta científica. Pendências concretas:
+
+- OQ-007: universo e plano amostral, N/racional, negativos/casos difíceis, alcance
+  da dupla anotação, protocolo aceito e futura política de grupos/splits; temporal é alternativa.
+- OQ-008: validar taxonomia, evidência e fronteira One Health sem AMR explícita.
+- OQ-011: idiomas/competência de revisão, fontes, período, tema e queries do estudo.
+- OQ-012: responsáveis, revisores/adjudicador, atribuições e pseudônimos; processo
+  institucional/consentimento somente se aplicável, ainda TBD.
+- OQ-014: metas, tolerância/custo de FN, justificativa/responsável/data antes do teste final.
+- OQ-021: direitos por fonte/item, acesso interno, exibição autorizada, redistribuição,
+  retenção e publicação; nenhum corpus real foi exportado/publicado.
+
+[Checkpoint completo](classification-annotation-protocol-v1.md#checkpoint-humano).
+Guia e protocolo PROVISIONAL / EXPERIMENTAL — NOT FROZEN; primeira anotação humana
+real válida congelará significado, com artefato/instante preservados. Não há annotation
+real ou agreement. Próximo passo exige decisões humanas, não modelo/P5.

@@ -107,7 +107,7 @@ Schema/loader e vínculos estão em [09-data-model.md](09-data-model.md).
 
 1. Responsável científico ainda TBD (OQ-012); confirmar taxonomia/idiomas/recorte,
    acesso e licenças antes da amostragem (OQ-007/008/011/021).
-2. Congelar manifesto de fontes/períodos/versões, incluindo negativos, ambiguidades,
+2. Versionar plano/manifesto candidato de fontes/períodos/versões, incluindo negativos, ambiguidades,
    diferentes idiomas/tipos e casos sem conteúdo; não selecionar só hits da query AMR.
 3. Revisores registram ID pseudônimo autorizado, instante, versão do guia/anotação,
    rótulo ou needs_review, trechos por campo/offset e justificativa verificável.
@@ -124,7 +124,8 @@ conforme taxonomia/amostragem; não há múltiplos anotadores reais nesta entreg
 
 ## Split e prevenção de leakage
 
-Nenhuma atribuição train/validation/test é gerada agora. Após curadoria, designar
+Nenhuma atribuição train/validation/test é gerada agora. Após anotação, adjudicação,
+congelamento do membership e definição de grupos conhecidos, designar
 responsável, regra e versões no manifesto: train para ajuste, validation para
 seleção/limiares, test congelado para comparação final. Não ajustar regras pelo test.
 Metas e custo de falsos negativos são OQ-007/014 OPEN; sem pesos arbitrários.
@@ -169,8 +170,8 @@ Se surgir anotação real antes dessa validação, conservar a versão que ela u
 sem promover automaticamente o guia a cientificamente aprovado.
 
 **Estado atual: relevance-guide-v1 = PROVISIONAL / EXPERIMENTAL; NOT FROZEN.**
-Nenhuma anotação humana real existe nesta entrega. A política não inicia P4-01B,
-não designa revisores, não cria corpus e não congela este guia agora.
+Nenhuma anotação humana real existe nesta entrega. A política S13 não iniciou P4-01B nem congelou o guia. S14 implementa infraestrutura
+de anotação, sem designar revisores ou criar corpus científico; guia continua NOT FROZEN.
 
 Após o primeiro uso humano, mudanças nas definições de relevant/irrelevant,
 inclusão/exclusão, fronteira AMR/One Health, uncertainty, evidência mínima, idiomas
@@ -188,3 +189,12 @@ e registrar o primeiro uso/congelamento com evidência quando realmente ocorrer.
 Não usar “editorial” para esconder mudança de interpretação. O projeto ainda não
 tem registro automático de congelamento; esta é uma política documental auditável,
 sem nova tabela ou promessa de enforcement inexistente (extensão de ADR-021).
+
+## Continuação S14 — protocolo independente
+
+[classification-annotation-protocol-v1.md](classification-annotation-protocol-v1.md)
+é o documento canônico de operação de anotação, cegamento, governança, adjudicação,
+versionamento e checkpoint humano. A clarificação acima distingue plano candidato
+de freeze do corpus adjudicado e fixa timing dos splits; não modifica rótulos ou
+fronteiras temáticas deste guia. Nenhum uso humano real ocorreu. Taxonomia/task/guia
+continuam PROVISIONAL / EXPERIMENTAL, guide NOT FROZEN; protocolo v1 também NOT FROZEN.

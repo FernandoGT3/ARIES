@@ -202,8 +202,8 @@ novo smoke: os resultados podem mudar com atualizações da fonte.
 
 ## Limites e próximo milestone
 
-Preparação determinística local está implementada em S11. Não há detecção/tradução,
-classificação, LLM, embeddings, FAISS, RAG,
+Preparação determinística local está implementada em S11. Classificação experimental está implementada em S12/S13; anotação offline em S14.
+Não há detecção/tradução, LLM, embeddings, FAISS, RAG,
 revisão, alertas, PostgreSQL ou deployment. XML integral, execução durável, restart
 por cursor, busca exaustiva e fontes além de PubMed/RSS não estão implementados. Modelos e
 frameworks-alvo mantêm seus status. Query científica permanece OQ-011 OPEN.
@@ -650,3 +650,134 @@ P4-01B/P5-01 não iniciados; esta tarefa encerra no fechamento de engenharia.
 
 Validação do registro documental: check_links passou com 279 links/âncoras locais;
 git diff --check passou. Nenhum código/teste mudou após o CI de 46e1f66.
+
+## Anotação offline — P4-01B / S14
+
+**Infraestrutura IMPLEMENTED; anotação científica PENDING.**
+[Protocolo](classification-annotation-protocol-v1.md) e ADR-022 são canônicos.
+Pacotes JSON, stdlib, sem dependência/env/secreto novo. Preparação e evaluator v2
+continuam iguais; split_version é apenas metadata opcional nova.
+
+### Baseline publicado confirmado
+
+Inspeção inicial: main/origin/main limpos em
+**f338689608144c812d347631ea901230b730c2d8**, filho documental de 46e1f66.
+P4-01A final CI remoto **VERIFIED**, consulta read-only em 2026-09-30:
+Quality/main, [run 36714377867](https://github.com/FernandoGT3/ARIES/actions/runs/36714377867),
+headSha exato acima, completed/success, criado 2026-09-30T12:23:13Z e finalizado
+12:23:37Z. Não houve push para conferir isso. Evidência anterior de 46e1f66 permanece
+válida para seu SHA; não é CI das alterações S14. Baseline local antes de modificar:
+**387 passed, 82 subtests passed**, PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q.
+
+### CLI mínima e reprodução sintética
+
+`python -m aries annotations {export,validate,import} --help`.
+Manifesto seleciona snapshots explicitamente, sem scan de banco/coleta/amostragem
+automática. Cada entrada usa referência exata, fonte conferida no bruto, idioma,
+plano de seleção e governança. Curador cria CandidateManifest/to_mapping no Python
+ou JSON conforme contrato; fingerprint obrigatório valida o conteúdo recebido.
+A CLI não cria candidatos científicos por conta própria.
+
+Exemplo **SYNTHETIC / ENGINEERING ONLY**, sem autorizar anotação real:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries annotations export \
+  --manifest tests/fixtures/annotation/candidate-manifest.json \
+  --prepared-documents tests/fixtures/classification/prepared_documents.json \
+  --annotator-id reviewer-A --round 1 --output data/annotation-demo-package.json
+
+PYTHONPATH=src .venv/bin/python -m aries annotations validate \
+  --manifest tests/fixtures/annotation/candidate-manifest.json \
+  --prepared-documents tests/fixtures/classification/prepared_documents.json \
+  --annotations tests/fixtures/annotation/synthetic-annotations.json \
+  --reviewer reviewer-A --round 1
+
+PYTHONPATH=src .venv/bin/python -m aries annotations import \
+  --manifest tests/fixtures/annotation/candidate-manifest.json \
+  --prepared-documents tests/fixtures/classification/prepared_documents.json \
+  --annotations tests/fixtures/annotation/synthetic-annotations.json \
+  --reviewer reviewer-A --round 1 --output data/annotation-demo-import.json
+```
+
+Saídas não devem existir; para repetir, escolha novos caminhos. Arquivos anteriores
+não são apagados nem sobrescritos. Parent deve existir; os exemplos usam data/ ignorado.
+Snapshots JSON de preparação também ficam locais; não enviar todos os snapshots ao
+anotador para contornar o guard do export. Distribuir apenas o pacote revisado.
+
+Para uso humano futuro, o revisor entrega **lista JSON de HumanAnnotation**, conforme
+[contrato](09-data-model.md#corpus-e-anotações-independentes--s14), com provenance=human,
+seus IDs/rodada, timestamp real e própria decisão/evidência; nenhum preenchimento por
+baseline/LLM. A fixture demonstra formato com provenance=synthetic e não deve ser
+renomeada para human. Pacote contém referenciais de versões/manifest_hash e campos
+textuais, mas nenhuma resposta sugerida. Construção do registro via
+HumanAnnotation(...).to_mapping() ou edição JSON é manual; não há formulário/UI.
+Validar/importar cada revisor separadamente antes de reunir as listas para adjudicação.
+Para dupla anotação sobre mesma seleção, repetir --reviewer no validate/import da
+lista reunida; faltas/drafts são erros. Subconjunto com design distinto usa manifesto
+próprio. Import preserva todos os campos/instantes, normalizando apenas serialização.
+
+Export: sem texto para unknown/internal/restricted/excluded; redistributable exige
+registro de permissão e atribuição. Import: só leitura allowed_internal/redistributable,
+ref/manifesto/versões/rodada/revisor/evidência válidos e todas as submissões esperadas.
+Pseudônimos/códigos começam por letra, até 64 caracteres ASCII alfanuméricos/._-;
+governance_reference é código, não caminho pessoal. Rationale até 1000 caracteres,
+sem identidade pessoal. Não há comprovação automática da autorização ou competência.
+
+Exit 0/stdout: recibo com componente, operação, estado, manifest_sha256, contagem de
+exemplos e timestamp; sem texto/anotadores/labels/caminhos. Exit 1/stderr:
+INVALID_ANNOTATION_ARTIFACT sanitizado, sem payload/traceback; uso inválido exit 2.
+JSON UTF-8 até 1 MiB, chaves únicas e sem NaN; leitura usa loader de P4-01A.
+Destino existente/escrita indisponível também retorna falha explícita; registro não
+é retry automático. Nenhuma execução chama rede, banco ou modelo.
+
+### API de adjudicação e congelamento
+
+`validate_annotations(manifest, documents, annotations, reviewers=[...],
+annotation_round=...)` retorna diagnóstico por exemplo sem percentual/kappa/label
+final. require_complete=False permite examinar pendências sem importá-las.
+Adjudication é fornecida pelo responsável, com hashes das anotações originais
+(`fingerprint(annotation.to_mapping())`), rótulo/evidência ou needs_review e instante.
+`validate_adjudications(...)` confere exatidão/completude, sem tomar decisão.
+
+`freeze_corpus(manifest, documents, annotations, adjudications, reviewers=[...],
+annotation_round=..., corpus_version=..., frozen_at=...)` gera bundle com originais,
+decisões e fingerprint; exige nova versão, decisões resolvidas e datas coerentes.
+`validate_frozen_corpus(payload, documents)` revalida o bundle; `write_artifact(path,
+payload)` cria arquivo novo sem overwrite. São APIs de engenharia, testadas apenas
+com dados sintéticos. Não atestam guia validado, participante real, licenciamento,
+metas ou aptidão científica. Guia/protocolo não recebem timestamp de freeze fictício.
+
+Não há atribuição de splits, estimador de agreement ou conversão automática para
+Corpus científico. Essas políticas e o checkpoint humano estão no protocolo.
+`evaluate(..., split_version=...)` e CLI evaluate --split-version identificam futura
+atribuição; versão sem --split é rejeitada. Ausência permanece null para compatibilidade
+de engenharia. Nenhuma fórmula de relevance-evaluation-v2 mudou.
+
+### Validação local S14
+
+Checks executados em 2026-09-30:
+
+| Comando / verificação | Resultado |
+|---|---|
+| .venv/bin/ruff check | PASSED |
+| .venv/bin/ruff format --check | PASSED, 93 arquivos |
+| .venv/bin/mypy | PASSED, 33 módulos |
+| PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q | **429 passed, 82 subtests passed**, incluindo 42 casos novos |
+| .venv/bin/python -m compileall -q src tests scripts | PASSED |
+| .venv/bin/python scripts/check_links.py | PASSED, 317 links/âncoras, 0 problemas |
+| git diff --check | PASSED |
+| CLI python -m aries em processos reais, diretório temporário | Export/validate/import exit 0; overwrite exit 1; anotações intactas e permissões 0600. Fixtures sintéticas apenas. |
+| Comparação com f338689 | 58 arquivos anteriores de runtime/testes/fixtures/config/dependências/CI byte a byte intactos; alterações anteriores de runtime limitadas a dispatch e metadata de split. |
+
+A suíte completa mantém regressões P1/P2/P3/P4-01A, bloqueio de rede e testes de
+leakage/split overlap. UNICODE_NORMALIZATION=NFC e relevance-evaluation-v2
+preservados; guia/protocolo NOT FROZEN; ciência NOT PERFORMED; P5 NOT STARTED.
+
+O inventário
+read-only confirmou três documentos/três versões/seis coletas em cada banco de smoke
+PubMed/RSS; nenhum conteúdo foi exportado, preparado novamente ou coletado. O candidato
+local novo referencia apenas duas fixtures sintéticas existentes. Artefatos reais
+permanecem ignorados. Nenhuma credencial/contato pessoal ou biblioteca adicionada.
+
+COMMIT = NOT PERFORMED; PUSH = NOT PERFORMED; REMOTE CI da alteração S14 = PENDING.
+Essa pendência decorre do escopo da sessão, não de falha do CI baseline verificado.

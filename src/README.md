@@ -24,3 +24,8 @@ Consultar [AGENTS.md](../AGENTS.md) e [05-agent-system.md](../docs/05-agent-syst
 
 S12/ADR-021 implementa classification/ e classification_cli.py (classify/evaluate),
 sem dependência nova ou persistência analítica. Guia PROVISIONAL e comandos em docs.
+
+S14/ADR-022 acrescenta annotation/ (manifesto, decisões individuais/adjudicação,
+export cego e validação/bundle offline) e annotation_cli.py. Separado de classifier,
+sem inferência, UI de A10, banco novo ou avaliação científica. Protocolo canônico em
+[classification-annotation-protocol-v1.md](../docs/classification-annotation-protocol-v1.md).

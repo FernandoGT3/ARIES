@@ -116,4 +116,15 @@ Engineering foundation: checks locais PASSED; CI remoto **VERIFIED** para 46e1f6
 Quality/run 36714051539, conforme evidência canônica em development.md.
 P4-01 **PARTIALLY IMPLEMENTED**, engineering foundation **IMPLEMENTED**; corpus
 **NOT AVAILABLE**, avaliação científica **NOT PERFORMED**, taxonomia **PROVISIONAL /
-EXPERIMENTAL**. P4-01B e P5-01 não foram iniciados.
+EXPERIMENTAL**. P4-01B recebeu infraestrutura em S14, abaixo; P5-01 não iniciado.
+
+## Corpus e anotação — P4-01B
+
+Infraestrutura offline IMPLEMENTED em S14/ADR-022: manifesto candidato, anotações
+independentes, pacote cego, validação/import e adjudicação com originais preservados.
+[Protocolo provisório](docs/classification-annotation-protocol-v1.md) e
+[CLI/reprodução](docs/development.md#anotação-offline--p4-01b--s14).
+Candidato criado **ENGINEERING ONLY**; corpus científico não disponível, anotação
+humana PENDING e avaliação NOT PERFORMED. Guia/protocolo NOT FROZEN. P4 permanece
+parcial; próximo passo é validar decisões científicas e curar documentos permitidos.
+Sem modelo/framework/banco novo; mudanças S14 locais, CI remoto PENDING.

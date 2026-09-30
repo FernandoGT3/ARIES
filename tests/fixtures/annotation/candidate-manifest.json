@@ -1,0 +1,53 @@
+{
+  "corpus_id": "annotation-engineering",
+  "corpus_version": "candidate-v1",
+  "provenance": "synthetic",
+  "examples": [
+    {
+      "example_id": "engineering-1",
+      "prepared": {
+        "prepared_id": "96c7ba53678f31548de08d39ccef40a6225d4eb86affd31b1c21026beb6349c9",
+        "snapshot_sha256": "4d76982cf77ac1c3a74a345a9d4c9f23493858fb2d2858ac7479470aa889646d",
+        "source_document_id": "p4-synthetic-1",
+        "source_document_version": "fixture-v1",
+        "transformation_version": "preprocessing-v1",
+        "configuration_version": "preparation-default-v1"
+      },
+      "source_id": "synthetic-classification",
+      "language": "pt",
+      "group_id": null,
+      "selection_reason": "SYNTHETIC / ENGINEERING ONLY; hidden sampling note",
+      "governance_status": "redistributable",
+      "governance_reference": "synthetic-fixture-policy",
+      "attribution": "SYNTHETIC / ENGINEERING ONLY; texto criado para testes ARIES",
+      "annotation_status": "candidate"
+    },
+    {
+      "example_id": "engineering-2",
+      "prepared": {
+        "prepared_id": "be2daa3baba20abcdcebe72236d65fcc35f7b6a4cf2d7299da169e9eb0f3147c",
+        "snapshot_sha256": "b5104fe85736bc308f9a6e906d21a6a916b241717db76879dcb3486ad4f198a9",
+        "source_document_id": "p4-synthetic-2",
+        "source_document_version": "fixture-v1",
+        "transformation_version": "preprocessing-v1",
+        "configuration_version": "preparation-default-v1"
+      },
+      "source_id": "synthetic-classification",
+      "language": "en",
+      "group_id": null,
+      "selection_reason": "SYNTHETIC / ENGINEERING ONLY; hidden sampling note",
+      "governance_status": "redistributable",
+      "governance_reference": "synthetic-fixture-policy",
+      "attribution": "SYNTHETIC / ENGINEERING ONLY; texto criado para testes ARIES",
+      "annotation_status": "candidate"
+    }
+  ],
+  "target_sample_size": null,
+  "sampling_rationale": null,
+  "class_balance_strategy": null,
+  "task_version": "relevance-task-v1",
+  "label_guide_version": "relevance-guide-v1",
+  "annotation_protocol_version": "relevance-annotation-v1",
+  "schema_version": "corpus-manifest-v1",
+  "manifest_sha256": "640461baa92bd0fde182c4224371c9d425aecf8dd671c3b917a569bf12bb07d7"
+}

@@ -165,9 +165,25 @@ do guia formalizada, evaluator v2 saneado/testado e linhagem P3 auditada em
 [development.md](development.md#p3-01-commit-lineage--ci-evidence).
 Engineering foundation IMPLEMENTED; **P4-01 PARTIALLY IMPLEMENTED**. Guia/taxonomia
 PROVISIONAL / EXPERIMENTAL, NOT FROZEN; corpus NOT AVAILABLE; Scientific Evaluation
-NOT PERFORMED. P4-01B é o nome da futura continuação científica dentro de P4-01,
-não uma entrega realizada nem substituição do ID histórico. P5-01 não iniciado.
+NOT PERFORMED. No fechamento S13, P4-01B era a futura continuação científica dentro de P4-01,
+ainda não realizada; S14 abaixo acrescenta sua infraestrutura sem substituir o ID histórico. P5-01 não iniciado.
 
 Fechamento publicado: engineering foundation CI remoto **VERIFIED** para 46e1f66,
 Quality/run 36714051539; checks locais PASSED, 387 testes + 82 subtestes.
 [Evidência completa](development.md#p4-01-engineering-foundation-remote-ci--verified).
+
+## Continuação S14 — P4-01B: Scientific classification protocol / Corpus & Annotation
+
+Subincremento de P4-01, sem renomear/renumerar a linha histórica.
+**P4-01B ENGINEERING INFRASTRUCTURE = IMPLEMENTED**, ADR-022: protocolo versionado
+PROVISIONAL, CandidateManifest/HumanAnnotation/Adjudication, export cego, import/
+validação e bundle congelado com originais. Política de grupos/splits após freeze
+e metas prévias documentada; split_version suportado pelo relatório v2.
+
+**P4-01 PARTIALLY IMPLEMENTED.** Scientific annotation PENDING; Scientific Evaluation
+NOT PERFORMED; guia/protocolo NOT FROZEN; candidato criado ENGINEERING ONLY. Faltam
+aprovação humana do protocolo/taxonomia/idiomas, curadoria/amostragem permitida,
+responsáveis, anotações/adjudicação reais e depois freeze/grupos/splits/metas/experimento.
+Próximo: [checkpoint científico](classification-annotation-protocol-v1.md#checkpoint-humano),
+ainda P4. Não iniciar P5-01 nem selecionar modelo por inércia. Checks locais e CI
+em [development.md](development.md#anotação-offline--p4-01b--s14).

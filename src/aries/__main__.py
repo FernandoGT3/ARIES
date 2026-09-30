@@ -44,6 +44,10 @@ def main(argv: list[str] | None = None) -> int:
         from aries.classification_cli import main as classify_main
 
         return classify_main(arguments[1:])
+    if arguments[:1] == ["annotations"]:
+        from aries.annotation_cli import main as annotation_main
+
+        return annotation_main(arguments[1:])
     if arguments[:1] == ["evaluate"]:
         from aries.classification_cli import evaluate_main
 
@@ -52,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__,
         epilog=(
             "Comandos: python -m aries ingest {pubmed,rss} --help; "
-            "python -m aries {prepare,classify,evaluate} --help"
+            "python -m aries {prepare,classify,evaluate,annotations} --help"
         ),
     )
     parser.add_argument(

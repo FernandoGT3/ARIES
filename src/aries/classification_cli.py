@@ -88,6 +88,7 @@ def evaluate_main(argv: list[str]) -> int:
         help="JSON opcional prepared_id -> código de falha; emite diagnóstico sem métricas",
     )
     parser.add_argument("--split", choices=[split.value for split in Split])
+    parser.add_argument("--split-version", help="Identificador da atribuição versionada de splits")
     args = parser.parse_args(argv)
     try:
         documents = load_prepared_documents(args.prepared_documents)
@@ -105,6 +106,7 @@ def evaluate_main(argv: list[str]) -> int:
             documents,
             split=Split(args.split) if args.split else None,
             operational_errors=errors,
+            split_version=args.split_version,
         )
     except ContractError:
         print(

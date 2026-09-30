@@ -217,4 +217,22 @@ Convenções v2 estão estáveis para esta versão; novas mudanças exigem outra
 com justificativa e preservação de relatórios anteriores. Isso não congela o guia
 provisório nem resolve amostragem, anotadores, metas ou validação científica.
 Experimento futuro exige corpus humano permitido/adjudicado, grupos/splits, metas
-prévias, análise de erros e comparação pelo mesmo protocolo. P4-01B não foi iniciado.
+prévias, análise de erros e comparação pelo mesmo protocolo. P4-01B ainda não havia sido iniciado em S13; a infraestrutura S14 está descrita abaixo.
+
+## Preparação científica S14 — P4-01B
+
+[Protocolo de anotação](classification-annotation-protocol-v1.md) centraliza corpus
+candidate→annotated→adjudicated→frozen, cegamento, conflitos, governança, freeze do
+guia/protocolo, grupos antes de splits e estrutura documental de metas prévias TBD.
+Contratos e import/export implementados offline; métricas de agreement e atribuição
+de splits são futuras. Corpus científico NOT AVAILABLE; Agreement NOT CALCULATED;
+Scientific Evaluation NOT PERFORMED. Fixtures continuam ENGINEERING ONLY.
+
+relevance-evaluation-v2 preservado integralmente nas fórmulas, populações e erros.
+Report acrescenta apenas split_version, parâmetro opcional explícito/API/CLI;
+null é falta de versão/inexistência de split em verificações de engenharia, não
+reprodutibilidade científica. task_version, label_guide_version, evaluation_version,
+classifier_version, configuration_version e corpus_version já existiam; sem aliases
+duplicados. corpus_sha256 identifica o Corpus com atribuições; plano do estudo deve
+ligá-lo ao bundle adjudicado congelado e metas. Não há ponte automática nem gate de
+aprovação científica no evaluator; completude técnica mantém o significado anterior.

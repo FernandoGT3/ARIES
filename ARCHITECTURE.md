@@ -170,7 +170,7 @@ Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e con
 | Orquestrador | Agendamento, dependências e controle de tarefas | Configuração, estado; atraso, tarefa duplicada ou interrompida | Planned; LangGraph TARGET-CANDIDATE; scheduler OPEN |
 | Persistência | Identidade, versões, análises e auditoria | Acesso e contrato; escrita parcial, conflito e indisponibilidade | Documentos brutos/preparados locais Implemented em SQLite; PostgreSQL TARGET; resultados analíticos Planned |
 | Recuperação/RAG | Encontrar contexto rastreável para análise | Corpus permitido, embeddings e metadados; ausência, evidência obsoleta ou irrelevante | Planned; FAISS TARGET-PROTOTYPE |
-| Avaliação | Comparar resultados com referência humana e baselines | Corpus/rotulagem/método; vazamento, cobertura insuficiente | Planejada; protocolo detalhado proposto |
+| Avaliação | Comparar resultados com referência humana e baselines | Corpus/rotulagem/método; vazamento, cobertura insuficiente | Harness de engenharia Implemented em S12/S13; infraestrutura de anotação S14; avaliação científica pendente |
 
 As regras de negócio compartilhadas são: preservar origem; não confundir falha com negativo; não promover hipótese a fato; separar prioridade, confiança e validação; manter histórico de reprocessamento.
 
@@ -314,3 +314,18 @@ sem executar classifier. Falhas impedem emissão de métricas sobre subconjunto.
 Imutabilidade futura de label_guide_version e semântica versionada de avaliação
 estendem ADR-021; contratos de classificação/corpus e classifier permanecem iguais.
 P4-01 parcial; guia provisório, sem corpus humano ou avaliação científica.
+
+## Incremento S14 — P4-01B: corpus e anotação offline
+
+[ADR-022](docs/15-decisions.md#adr-022--artefatos-de-anotação-independente-e-histórico-de-corpus)
+acrescenta annotation/ separado do classifier e evaluator. PreparedDocument exato
+→ CandidateManifest → pacote cego individual → HumanAnnotation → Adjudication
+→ bundle versionado de corpus congelado. Import valida dados; decisão continua
+humana e preserva originais. Só metadata/refs entram no manifesto, e texto só sai no
+export com permissão de redistribuição registrada. Nenhum classificador é anotador.
+
+Persistência por JSON local e criação exclusiva de arquivo, sem banco/repository
+novo ou alteração de ARIE/1 e ARIP/1. Não há promoção automática a corpus científico,
+geração de split, UI humana A10/P9, estimador de agreement ou experimento. Políticas
+e gates científicos no [protocolo](docs/classification-annotation-protocol-v1.md).
+P4-01B infraestrutura IMPLEMENTED; P4-01 PARTIALLY IMPLEMENTED. Modelos e P5 futuros.

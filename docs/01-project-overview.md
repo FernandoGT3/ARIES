@@ -50,6 +50,7 @@ O método acadêmico de S1 organiza revisão da literatura, desenvolvimento expe
 | Dados | [09-data-model.md](09-data-model.md) |
 | Avaliação | [10-evaluation.md](10-evaluation.md) |
 | Tarefa/guia de classificação experimental | [classification-task-v1.md](classification-task-v1.md) |
+| Corpus e protocolo de anotação independente | [classification-annotation-protocol-v1.md](classification-annotation-protocol-v1.md) |
 | Segurança | [11-security-privacy.md](11-security-privacy.md) |
 | Operação | [12-observability.md](12-observability.md), [13-deployment.md](13-deployment.md) |
 | Planejamento e decisões | [14-roadmap.md](14-roadmap.md), [15-decisions.md](15-decisions.md), [open-questions.md](open-questions.md) |

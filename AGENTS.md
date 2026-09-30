@@ -132,3 +132,17 @@ Não inventar implementação; resultados científicos; endpoints/autenticaçõe
 ## Open Decisions
 
 Consulte `docs/open-questions.md`: OQ-001 a OQ-021. P2-01 e P2-02 estão concluídos no alcance técnico, com testes offline e smokes live registrados em docs/development.md. P3-01: preparação está COMPLETED no escopo determinístico de S11. Próximo recomendado: continuar P4-01: classificação, ainda parcial; validar guia/taxonomia experimental, corpus humano permitido, grupos/splits e metas antes do experimento. Consulte docs/classification-task-v1.md. Não transformar fixtures ou baseline lexical em gold/resultado científico. Abstenção é separada do label; erro não equivale a irrelevant. UNICODE_NORMALIZATION=NFC, sem mudança de preprocessing-v1. RawDocument permanece imutável; PreparedDocument referencia snapshot exato. Não fundir por hash, não usar markup preparado como HTML confiável e conservar os dois bancos locais juntos (ADR-020). Detecção/tradução são FUTURE. Query científica permanece OQ-011 OPEN; acesso técnico PubMed CLOSED em OQ-013; licença/retenção/redistribuição OPEN em OQ-021. Python, RawDocument, identidade documental, SQLite local e PostgreSQL alvo já estão decididos; não reabrir por inércia. O restante permanece aberto até ser necessário ou explicitamente decidido.
+
+## P4-01B — atualização S14
+
+Infraestrutura de anotação IMPLEMENTED em src/aries/annotation/ e annotation_cli.py:
+CandidateManifest, HumanAnnotation, Adjudication, export cego, import/validação e
+bundle congelado com originais. ADR-022 e docs/classification-annotation-protocol-v1.md
+são canônicos. Não confundir HumanAnnotation sintética de teste com participação humana.
+Primeiro uso humano real válido congela semanticamente guia/protocolo; atuais
+PROVISIONAL / EXPERIMENTAL — NOT FROZEN. Unknown/internal/restricted/excluded não
+exportam texto; permissões declaradas exigem revisão documental por responsável.
+P4 PARTIALLY IMPLEMENTED, anotação científica PENDING, avaliação NOT PERFORMED.
+Próximo: checkpoint humano OQ-007/008/011/012/021, depois anotação e OQ-014 antes do
+experimento; não selecionar modelo/P5. Report v2 preservado, split_version opcional
+acrescentado. P4-01A final CI VERIFIED f338689; alterações S14 locais, CI PENDING.

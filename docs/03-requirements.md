@@ -141,3 +141,14 @@ métrica/protocolo/validator de corpus, mas **não** corpus científico ou exper
 RR-002 distingue 365 testes de software de avaliação científica NOT PERFORMED.
 OR-001/003/004 continuam abertos no alcance científico/governança. FR-004–009/011/012
 não foram implementados. [Evidência](traceability.md#evidência-s12--p4-01-parcial).
+
+## Alcance S14 — P4-01B
+
+FR-003 continua parcial. RR-007 ganha infraestrutura de manifesto candidato,
+anotações independentes, import/export cego e adjudicação com preservação de originais;
+RR-003/006 continuam sem experimento científico. NFR-001/002/004/005/006/007/010
+possuem contratos, fingerprints, validação de rodada e guard de export por permissão
+registrada, sem comprovar direitos automaticamente. RR-002 mantém taxonomia/guia
+provisórios e ciência pendente. OR-001/003/004 e OQs científicas não foram encerrados.
+[Protocolo](classification-annotation-protocol-v1.md), ADR-022 e
+[rastreabilidade](traceability.md#evidência-s14--p4-01b) delimitam evidência e AO-02/AO-05.

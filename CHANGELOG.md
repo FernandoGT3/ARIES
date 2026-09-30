@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-09-30 — P4-01B: infraestrutura de corpus/anotação (S14)
+
+- P4-01A final f338689 / Quality 36714377867 conferido como completed/success, sem novo push.
+- Protocolo de anotação provisório, ADR-022: manifesto candidato versionado, decisões independentes, export cego condicionado a governança e import/validação offline.
+- Adjudicação vinculada aos originais; bundle congelado com histórico/fingerprint e escrita sem sobrescrita. Sem aprovação científica automática.
+- split_version aditivo no report/CLI, preservando relevance-evaluation-v2 e Unicode NFC.
+- Fixtures/testes exclusivamente sintéticos; corpus criado ENGINEERING ONLY, anotação humana PENDING, agreement NOT CALCULATED, avaliação NOT PERFORMED.
+- P4-01 PARTIALLY IMPLEMENTED; guia/protocolo NOT FROZEN; OQs científicas permanecem OPEN. Sem modelo/dependência/banco/P5/coleta nova.
+- Alterações locais: commit/push NOT PERFORMED; CI de S14 PENDING. Checks e contagens em docs/development.md.
+
 ## 2026-09-30 — Fechamento metodológico de P4-01 (S13)
 
 - Linhagem P3 auditada: 3fd4f31 implementou preparação; 61d6349 é seu filho apenas documental e último CI P3 verificado. Evidências históricas preservadas.

@@ -167,3 +167,16 @@ Fixtures sintéticas exercitam esse fluxo, não são gold científico. Resultado
 ExecutionRecord saem em JSON, sem tabela analítica ou alteração em ARIE/1 e ARIP/1.
 P3 continua com **UNICODE_NORMALIZATION = NFC**, mesma política/fingerprints/replay.
 P4-01 parcial; anotação, split real, metas e experimento científico ainda pendentes.
+
+## Fluxo de referência humana — S14 / P4-01B
+
+Seleção explícita de PreparedDocuments → manifesto candidato de referências →
+export cego por revisor → anotação independente importada/validada → adjudicação
+fornecida por humano → bundle imutável/versionado. Originais não são sobrescritos;
+modelo/baseline ficam fora desse caminho. Corpus candidato não é gold. Grupos,
+splits após freeze, metas e experimento são etapas futuras descritas no
+[protocolo canônico](classification-annotation-protocol-v1.md). Referência desconhecida,
+anotação faltante ou sem permissão é falha explícita, nunca negativo.
+
+Schemas e regras em [modelo](09-data-model.md#corpus-e-anotações-independentes--s14).
+Nenhuma coleta, mudança de NFC, transformação, evento, modelo ou execução científica.

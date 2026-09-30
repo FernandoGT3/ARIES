@@ -403,3 +403,33 @@ Fixtures novas em tests/fixtures/classification são **SYNTHETIC / ENGINEERING F
 com bruto, preparado e manifesto separados para auditar lineage. Timestamps fixos,
 labels e pseudofontes são dados de teste, não anotações humanas/tempos de coleta real.
 **ANNOTATED SCIENTIFIC CORPUS = NOT YET AVAILABLE.**
+
+## Corpus e anotações independentes — S14
+
+Implemented para engenharia em [annotation/contracts.py](../src/aries/annotation/contracts.py)
+e [workflow.py](../src/aries/annotation/workflow.py), ADR-022. Sem schema SQL novo.
+O [protocolo canônico](classification-annotation-protocol-v1.md) define significado,
+governança e lifecycle. Não altera Corpus/LabeledExample existentes.
+
+| Artefato | Contrato implementado |
+|---|---|
+| CandidateManifest / corpus-manifest-v1 | corpus_id/version, provenance, task/guide/protocol, exemplos sem texto, plano amostral nullable e manifest_sha256 integral. Rejeita versões desconhecidas, ID/referência duplicados e snapshot/idioma divergentes. |
+| CandidateExample | example_id, PreparedReference exata, source_id, language, group_id nullable, selection_reason, governance_status/reference, attribution, annotation_status=candidate. source_id é conferido pelo curador contra raw; language/ref pelo validator. |
+| HumanAnnotation / human-annotation-v1 | ID, exemplo/ref/manifest hash, pseudônimo, rodada, draft/submitted, labeled/needs_review, label/offsets/motivo, instante, procedência e versões. needs_review sem label; decisão binária com evidência. |
+| Adjudication / adjudication-v1 | ID, exemplo/ref/manifest hash, hashes integrais das anotações originais, adjudicador, decisão/evidência/motivo/instante e versões. Nenhum voto automático; originais preservados. |
+| Blind package / blind-annotation-package-v1 | Manifest/corpus versions, revisor/rodada, refs, idioma e texto/atribuição quando permitidos. Sem seleção/query/grupo/split/predictions/outras respostas. |
+| Frozen bundle / frozen-annotation-corpus-v1 | Novo corpus_version, frozen_at, manifesto candidato, revisores/rodada, todas as anotações/adjudicações e corpus_sha256. Revalida originais e só aceita decisões resolvidas/submissões completas. |
+
+JSON UTF-8 até 1 MiB/chaves únicas, reaproveitando read_json. Códigos opacos começam
+por letra ASCII, até 64 caracteres alfanuméricos/._-. governance_reference é código
+de registro revisado, não caminho local. Instantes com timezone, offsets do preparado
+em caracteres Python, sem transposição para raw. O import confere o produto exato
+exemplos×revisores de uma rodada; draft/incompleto não é importado silenciosamente.
+Correção usa novo ID/rodada/arquivo; write_artifact recusa destino existente.
+
+Hashes detectam inconsistência, não autenticam humanos nem impedem adulteração de
+todos os artefatos. Sem registry global; operador preserva versões/histórico. Primeiro
+uso humano válido de guia/protocolo é evidência de freeze semântico, não criado por
+fixture. Congelamento de corpus não atesta prontidão científica. Grupos/splits e
+ponte para Corpus avaliado permanecem futuros; não se perdem as anotações ao converter
+posteriormente para uma decisão de referência por snapshot.

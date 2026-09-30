@@ -52,3 +52,15 @@ ID extra/duplo, erro sem código seguro e JSON inválido continuam recusados. CL
 retorna stderr/exit 1 para falha. Cobertura existente de guide version obrigatório,
 roundtrip, divergência e versionamento foi preservada, sem testes de congelamento
 fictício. São testes de engenharia; não houve anotação/avaliação científica.
+
+## P4-01B — S14
+
+42 novos casos; total verificado: **429 passed, 82 subtests passed**.
+
+[test_annotation.py](test_annotation.py) cobre manifesto, referência exata, versões,
+duplicatas/ausentes, pseudônimos/rodada, decisões/spans, cegamento e governança,
+discordância sem voto automático, adjudicação preservando originais, congelamento/
+fingerprints/escrita exclusiva, Unicode e conteúdo malicioso inerte, import/export
+pela CLI e split_version sem alterar métricas v2. [Fixtures](fixtures/annotation/README.md)
+exclusivamente SYNTHETIC / ENGINEERING ONLY. Não há anotação humana, agreement,
+gold científico ou split real; regressões P1/P2/P3/P4-01A permanecem na suíte.

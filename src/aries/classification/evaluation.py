@@ -6,7 +6,7 @@ from typing import Any
 
 from aries.classification.contracts import ClassificationResult, Decision, Label
 from aries.classification.corpus import AnnotationStatus, Corpus, Split
-from aries.contracts import ContractError
+from aries.contracts import ContractError, _text
 from aries.preprocessing import PreparedDocument
 from aries.preprocessing.contracts import fingerprint
 
@@ -26,9 +26,13 @@ def evaluate(
     *,
     split: Split | None = None,
     operational_errors: Mapping[str, str] | None = None,
+    split_version: str | None = None,
 ) -> dict[str, Any]:
     """Recusa predições faltantes/duplicadas/incompatíveis; nunca assume negativo."""
     corpus.validate(documents)
+    _text("split_version", split_version, optional=True)
+    if split_version is not None and split is None:
+        raise ContractError("evaluation: versão de split sem partição")
     if split is not None and not isinstance(split, Split):
         raise ContractError("evaluation: split inválido")
     partitioned = any(item.split is not None for item in corpus.examples)
@@ -100,6 +104,7 @@ def evaluate(
         "classifier_version": version,
         "configuration_version": configuration,
         "split": split,
+        "split_version": split_version,
         "example_count": len(examples),
         "eligible_count": len(eligible_ids),
         "unresolved_gold_count": len(examples) - len(eligible_ids),

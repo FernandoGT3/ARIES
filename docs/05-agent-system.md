@@ -562,3 +562,11 @@ não dependem de tipos de framework; ver [technology-stack.md](technology-stack.
 ExecutionRecord v1 mantém vínculo por documento e ganhou contadores opcionais e
 failed_retryable. S9 acrescenta ExecutionRecord v2 por fonte, inclusive coleta vazia e metadata de
 consulta. Não há cursor durável nem orquestrador; detalhes no modelo de dados.
+
+## Apoio à avaliação de A05 — S14 / P4-01B
+
+annotation/ e CLI annotations oferecem contratos/pacotes cegos e importação offline
+para futura anotação humana independente. Não são novo agente nem execução A10/P9.
+Adjudicação é registro fornecido por pessoa, sem escolha automática; baseline/LLM
+não produzem referência. [Protocolo](classification-annotation-protocol-v1.md).
+A05 permanece parcial; anotação/avaliação científica PENDING/NOT PERFORMED.

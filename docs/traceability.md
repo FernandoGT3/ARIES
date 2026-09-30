@@ -143,3 +143,13 @@ preservados. Nenhum corpus humano/modelo/benchmark/P4-01B/P5-01 nesta tarefa.
 
 Engineering foundation CI remote VERIFIED: 46e1f66, Quality/run 36714051539,
 sem promover P4-01 a COMPLETED; evidência em development.md.
+
+## Evidência S14 — P4-01B
+
+| Requisitos / objetivos | Implementação / decisão | Validação e limites |
+|---|---|---|
+| FR-003; RR-007; NFR-001/010; AO-02/AO-05 | [Protocolo](classification-annotation-protocol-v1.md), ADR-022, [contratos](../src/aries/annotation/contracts.py) | Manifesto e decisões versionadas; taxonomia continua provisória, nenhuma anotação real. |
+| NFR-002/004/005; RR-007; AO-05 | [Workflow](../src/aries/annotation/workflow.py) | Referências exatas, import completo, adjudicação ligada a originais, bundle/fingerprints e escrita sem overwrite; test_annotation.py. |
+| NFR-006/007; OR-004; AO-02/AO-03 | Export por allowlist e flags de governança | Unknown/internal/restricted/excluded não exportam texto; pseudônimos; termos continuam responsabilidade humana/OQ-021. |
+| RR-003/006; NFR-004; AO-05 | split_version no report/CLI evaluate | Teste compara relatórios removendo só o novo metadado; fórmulas v2 e demais testes preservados. |
+| RR-002; AO-02/AO-05 | [Validação S14](development.md#anotação-offline--p4-01b--s14) | Engenharia com fixtures sintéticas, sem agreement científico, coleta/modelo/P5. CI da nova alteração PENDING. |
