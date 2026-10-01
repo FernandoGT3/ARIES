@@ -45,6 +45,7 @@ O método acadêmico de S1 organiza revisão da literatura, desenvolvimento expe
 | Requisitos / rastreabilidade | [03-requirements.md](03-requirements.md), [traceability.md](traceability.md) |
 | Fontes externas | [04-data-sources.md](04-data-sources.md) |
 | Aquisição histórica do estudo | [historical-acquisition-v1.md](historical-acquisition-v1.md) |
+| Elegibilidade, temporalidade e direitos atuais | [eligibility-reaudit-v1.md](eligibility-reaudit-v1.md) |
 | Agentes e contratos propostos | [05-agent-system.md](05-agent-system.md) |
 | Pipeline | [06-data-pipeline.md](06-data-pipeline.md) |
 | LLM e RAG | [07-llm-strategy.md](07-llm-strategy.md), [08-rag-strategy.md](08-rag-strategy.md) |

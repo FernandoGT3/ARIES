@@ -298,3 +298,34 @@ compatível de avaliação, adicionar testes matemáticos independentes de valor
 conhecidos, simetria/extremos/nulo e executar antes de resultados reais. S16 registra
 proposta e checkpoint; não adiciona função estatística sem contrato final nem testes
 artificiais para comportamento não implementado. Não reabre targets S15.
+
+## Política de IC95% — decisão S17
+
+**ACCEPTED por instrução humana explícita S17, 2026-10-01; ADR-025.**
+`confidence_interval_version = relevance-ci-v1`. Substitui o estado PROPOSED e o
+checkpoint de escolha do estimador da seção S16 acima, preservada como histórico.
+Escolha encerrada: não requer nova aprovação do método para continuar a engenharia.
+
+- Estimando confirmatório primário: recall_relevant no test adjudicado do estudo.
+- IC **Wilson score bilateral 95%**, alpha=0.05, z=Φ⁻¹(0.975), **sem correção de continuidade**.
+- x=TP; n=TP+FN_classified+FN_abstained. Abstenção positiva integra FN total;
+  não vira label irrelevant. n=0 produz null/motivo e gate não avaliável.
+- Gate prospectivo: recall_relevant≥0.90 **e** limite inferior do IC≥0.80;
+  demais targets S15 continuam aplicáveis. Operational errors>0 → incomplete,
+  sem métricas/IC confirmatórios sobre subconjunto bem-sucedido.
+- Para p=x/n, centro=(p+z²/(2n))/(1+z²/n) e semi-amplitude=
+  z·sqrt(p(1−p)/n+z²/(4n²))/(1+z²/n). Reportar x, n, versão e limites.
+- Não aplicar Wilson diretamente a F1/macro-F1. ICs de outras métricas não são
+  implicitamente decisões confirmatórias desta versão.
+
+A dependência residual entre documentos/famílias, frames limitados, quotas por
+fonte e viés de direitos limitam a interpretação: o IC marginal não demonstra
+representatividade do universo nem corrige desenho por conglomerados. Relatar
+essas limitações e o split por grupos nos resultados futuros; não inventar pesos,
+bootstrap, parâmetros ou garantia IID. Isso não reabre a decisão humana registrada.
+
+**Implementação desta política: documental.** Nenhuma função estatística nova,
+nenhum IC real calculado; `relevance-evaluation-v2` permanece byte a byte.
+Scientific Evaluation NOT PERFORMED; calibração N=60 e principal não existem.
+O [funil S17](eligibility-reaudit-v1.md) contém apenas contagens operacionais,
+sem predições, métricas de classifier ou agreement científico.

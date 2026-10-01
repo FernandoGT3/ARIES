@@ -266,10 +266,10 @@ e cobertura abaixo; FN cost > FP cost, **sem razão numérica inventada**.
 
 Reportar FN_classified e FN_abstained separados; não converter abstenção em
 irrelevant. Fórmulas, null e macro política B [continuam v2](10-evaluation.md).
-Metas não são resultados. A [proposta S16 de IC95%](10-evaluation.md#política-de-ic95--proposta-s16)
-registra Wilson para marginais binomiais e o checkpoint de dependência/grupos.
-Método definitivo deve ser pré-especificado antes do teste final; não implementado.
-Esse detalhe estatístico não reabre metas ou bloqueia calibração. Volume operacional,
+Metas não são resultados. S17/ADR-025 fecha `relevance-ci-v1`: Wilson bilateral
+95%, alpha=0.05, sem continuidade, para recall_relevant confirmatório primário.
+[Política aceita](10-evaluation.md#política-de-ic95--decisão-s17), apenas documental;
+substitui a proposta S16, sem mudar evaluator v2 ou targets. Volume operacional,
 latência, orçamento e SLOs gerais não são definidos por estas metas classificatórias.
 
 Avaliação futura registra task/guide/evaluation/classifier/configuration/corpus/split
@@ -327,3 +327,14 @@ respostas fora dos artefatos locais. Problema descoberto após anotação requer
 tratamento metodológico versionado, não reposição por conveniência. No principal,
 N≥600 significa documentos finais **adjudicados/elegíveis**, não quantidade sorteada;
 nenhum corpus principal ou split foi construído em S16.
+
+## Atualização de elegibilidade S17
+
+A fronteira de relevant/irrelevant não mudou. S17 operacionaliza publicação PubMed
+por **dp/pdat**, substituindo o gate local conservador S16 apenas para essa fonte;
+precisão/datas originais e conflito ficam preservados. ECDC compara publicação da
+página ao RSS, sem usar atualização/coleta. [Método e resultado](eligibility-reaudit-v1.md):
+251 materializados, 27 elegíveis, 34 posições em déficit nas células S15.
+Calibração/pacotes NOT CREATED; nenhuma execução do sampler sobre dados reais nesta
+sessão. Primeiro resolver déficits e revisar S17; seleção futura deve consumir os
+contratos auditados. Não reabrir decisões S15 nem iniciar anotação/modelo/P5.

@@ -157,3 +157,10 @@ O baseline lexical permanece exatamente como implementado; pode discordar do gui
 (e.g. falso negativo para blaKPC, abstenção em One Health genérico). Essas limitações
 são objeto da avaliação futura, não motivo para inventar resultados ou alterar
 silenciosamente regras/fixtures históricas. OQ-002 continua OPEN.
+
+## Evidência operacional S17
+
+[Reauditoria temporal e de direitos](eligibility-reaudit-v1.md): 251 documentos
+materializados, 27 elegíveis; insuficientes para as quotas. A semântica temporal
+PubMed é dp/pdat, por decisão humana S17, sem mudar fronteira temática ou baseline.
+Calibração NOT CREATED, guia READY FOR CALIBRATION / NOT FROZEN e ciência não executada.

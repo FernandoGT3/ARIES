@@ -610,3 +610,14 @@ vazios. PubMed adquiriu 240 registros em frames limitados, sem cobertura exausti
 Direitos individuais não registrados: todos os 250 snapshots são reference_only,
 0 elegíveis. Metadados/datas, hashes e totais em
 [development.md](development.md#aquisição-histórica--s16). Sem filtro geográfico.
+
+## Reauditoria vigente S17
+
+A decisão S17 usa dp/pdat como publicação do estudo PubMed. Licenças por artigo PMC
+via JATS/EFetch e direitos limitados de resumos editoriais ECDC são registrados por
+artefato; filiação PMC não prova Open Access Subset/reutilização. O antigo PMC OA Web
+Service está desativado. Search e Newsroom ECDC foram auditados com regras de acesso;
+filtros ignorados impedem confirmar cobertura histórica. RSS continua incremental.
+O [documento canônico S17](eligibility-reaudit-v1.md) registra interfaces, fontes
+oficiais, limites, direitos, datas e resultados, substituindo as interpretações S16
+explicitamente indicadas sem apagar sua evidência histórica.

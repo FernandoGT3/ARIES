@@ -2,7 +2,7 @@
 
 IDs e prioridades foram atribuídos nesta consolidação. As tabelas registram o escopo completo dos requisitos; a entrega documental e o subconjunto de fundação abaixo já têm evidência, sem implicar conclusão integral dos requisitos. P0/P1/P2 estão definidos em [00-context-sources.md](00-context-sources.md). “Established concept” registra suporte no TCC. “Required by current task” registra regra explicitamente solicitada agora. Os objetivos AO-01–AO-05 estão em [01-project-overview.md](01-project-overview.md).
 
-Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à [avaliação](10-evaluation.md). Não há limiares numéricos de aceitação aprovados.
+Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à [avaliação](10-evaluation.md). Os targets classificatórios foram decididos em S15; S17 fecha a política de IC prospectiva. Não há SLOs gerais aprovados.
 
 ## Functional Requirements
 
@@ -175,3 +175,13 @@ seleção S15 e reposição pré-anotação, sem modificar classifier ou produzi
 humana. RR-002: execução real de 250 referências, 0 elegíveis; bloqueio factual,
 sem avaliação científica. Testes em test_historical_acquisition.py e evidência em
 [development.md](development.md#aquisição-histórica--s16); AO-02/AO-03/AO-05.
+
+## Evidência S17 — reauditoria do pool
+
+FR-001/002 e NFR-002/004/005: todos os 250 registros S16 têm auditoria temporal
+reproduzível; datas preservadas e gate PubMed dp/pdat corrigido por ADR-025.
+OR-004/NFR-006/007: licenças oficiais por artefato, permissões separadas e unknown
+reference_only. RR-003/007/AO-05: funil operacional 251 materializados/27 elegíveis,
+sem labels ou avaliação científica. FR-003 continua parcial; RR-002 não confunde
+contagens de engenharia com desempenho. Quotas, baseline e evaluator v2 preservados.
+[Método, testes e limitações](eligibility-reaudit-v1.md).

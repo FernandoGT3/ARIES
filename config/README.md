@@ -28,3 +28,12 @@ Sem paginação histórica RSS presumida. `--permissions` aponta lista JSON priv
 ContentPermission por hash observado, não política uniforme por fonte. Omissão
 significa todos desconhecidos/reference_only; nunca usar arquivo de grants fictícios
 para adquirir elegibilidade. [Comandos](../docs/development.md#aquisição-histórica--s16).
+
+
+S17: `python -m aries.reaudit` aceita `--base`, `--output` e, no report offline,
+`--audits`/`--plan`; aquisição exige `--allow-network`. PubMed consome NCBI_EMAIL
+do ambiente. O plano S15 continua inalterado: a reauditoria verifica publicação
+`[dp]/pdat` com recibos por item, sem substituir datas do raw nem criar N=60.
+A vista S17 ainda não é entrada do sampler histórico v1; a integração pertence ao
+checkpoint futuro de seleção. Limites operacionais e comandos efetivos em
+[development.md](../docs/development.md#reauditoria-de-elegibilidade--s17).

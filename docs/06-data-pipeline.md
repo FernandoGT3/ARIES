@@ -215,3 +215,13 @@ corpo exato não vazio ou relação explícita; referência vazia não une todos
 Texto indisponível impede examinar duplicidade textual desconhecida; não há grouping
 semântico automático. [Contratos](09-data-model.md#pool-histórico--s16) e
 [estratégia/limites](historical-acquisition-v1.md).
+
+## S17 — ramo de reauditoria antes da amostragem
+
+Pool S16 → reconsulta oficial/recibos → evidência temporal dp/pdat e direitos por
+artefato → projeção governada ou nova versão textual autorizada → preparação NFC
+existente → vista de elegibilidade validada → relatório de déficits. Sem classifier,
+labels ou seleção N=60. Referências/cópias S16 permanecem auditáveis em bancos locais
+versionados; nenhuma migração física. [Contratos e limites](eligibility-reaudit-v1.md).
+O comando histórico v1 não consome esta nova vista; sua futura integração ao sampler
+deverá preservar algoritmo, grupos/quotas e evidência temporal aceita em S17.

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-10-01 — S17: reauditoria temporal e direitos
+
+- Evidência dp/pdat por PMID, datas originais preservadas e explicação dos 138
+  descartes S16; ADR-025 corrige o gate sem migrar Raw/Prepared/SQLite.
+- Licenças PMC/JATS e resumos editoriais ECDC por artefato; unknown permanece
+  reference_only, uso interno separado de redistribuição.
+- Search/Newsroom oficiais auditados; filtros não aplicados limitam o histórico.
+  251 materializados, 27 elegíveis; quatro populações e déficits reproduzíveis.
+- CLI opt-in, recibos privados, replay, testes sintéticos; quotas/sampler/baseline/
+  evaluator v2 preservados. Calibração, pacotes e ciência não executados.
+- relevance-ci-v1/Wilson bilateral 95% decidido documentalmente, sem IC real.
+- 509 testes + 82 subtestes, Ruff/mypy/compileall e 453 links locais verificados;
+  dados reais privados e CI remoto ainda pendente no commit de implementação.
+
 ## 2026-09-30 — S16: aquisição histórica governada
 
 - Estratégia PubMed por mês/estrato e feed ECDC oficial versionados antes da coleta;

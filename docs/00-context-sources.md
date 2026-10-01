@@ -75,3 +75,12 @@ CONFIRMED, LOCAL/DEV, TARGET, TARGET-PROTOTYPE, TARGET-CANDIDATE, OPEN, OPTIONAL
 ALTERNATIVE são definidos em [technology-stack.md](technology-stack.md). São eixos
 distintos dos estados de implementação e da procedência histórica desta seção.
 Selected/Candidate/Open em documentos históricos não substituem as decisões atuais.
+
+## S17 — origem das decisões atuais
+
+Instrução humana explícita de 2026-10-01 autoriza reauditoria temporal/direitos e
+investigação histórica oficial ECDC, proíbe seleção N=60 e fecha relevance-ci-v1.
+Não atribuir essas decisões ao TCC I. [ADR-025](15-decisions.md#adr-025--evidência-temporal-direitos-e-quatro-populações),
+[método e contagens](eligibility-reaudit-v1.md) e
+[execução verificável](development.md#reauditoria-de-elegibilidade--s17) distinguem
+software, materialização, elegibilidade e ciência não executada. S7–S16 preservados.

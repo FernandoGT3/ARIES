@@ -1140,3 +1140,150 @@ Este registro e a atualização de README/AGENTS/CHANGELOG integram um commit po
 cc3ba02. O próprio SHA documental e seu CI serão verificados/reportados separadamente
 ao fechar a sessão, sem tentar embutir seu hash no próprio conteúdo. CI VERIFIED
 não altera pool PARTIAL, calibração/pacotes NOT CREATED ou ciência NOT PERFORMED.
+
+## Reauditoria de elegibilidade — S17
+
+Estado e método canônicos em [eligibility-reaudit-v1.md](eligibility-reaudit-v1.md),
+[ADR-025](15-decisions.md#adr-025--evidência-temporal-direitos-e-quatro-populações).
+Este incremento audita P4-01B; P4-01 continua PARTIALLY IMPLEMENTED e P5 NOT STARTED.
+Guia READY FOR CALIBRATION / NOT FROZEN. Calibração/pacotes NOT CREATED;
+anotação/avaliação NOT PERFORMED; agreement NOT CALCULATED.
+
+### Baseline e linhagem S16 verificados nesta sessão
+
+Árvore inicial limpa, main em `df5118b3d55e1dfb7ed3af68d0b4c3609f433d64`.
+Implementação S15 `8863df4537d9ec7f54ae6de0f659035148ef9696`, registro final S15
+`3fb83e6421134e1a870bb38f936a32a2bfa99b50`. Implementação S16
+`cc3ba02f6ed6dc1b3141d7b206102a934cea77e0`, registro final S16 `df5118b…`.
+Quality [36798223373](https://github.com/FernandoGT3/ARIES/actions/runs/36798223373)
+e [36856817807](https://github.com/FernandoGT3/ARIES/actions/runs/36856817807)
+reconsultados: completed/success nos respectivos SHAs exatos.
+
+S16 executou sobre base `3fb83e6` dirty; **todos os hashes src/config do recibo
+coincidem com cc3ba02**, árvore
+`514d39b9bbe467511d7981b824dd82505ae1fd64ef7e4b7e64cfe2a856b0642b`.
+Não atribuir a execução ao commit documental posterior. Pool S16 validado:
+`0755e8ddaedc6ef00fd1c8a3f3eb33f92565bcc19ebd1f03edbf3fdc5ed16183`;
+250 raw/prepared, bancos integrity_check=ok, ARIE/1 e ARIP/1.
+Baseline local: **481 testes + 82 subtestes** passaram antes das alterações.
+
+### Comandos reais e reprodução
+
+Runtime/dependências anteriores preservados. `NCBI_EMAIL` é obrigatório somente na
+fase PubMed e deve estar no ambiente com contato autorizado; não escrever endereço
+pessoal em código, arquivo versionado, recibo ou log. Identificação é enviada à NCBI.
+Execução real requer `--allow-network`; report é estritamente offline. Saídas novas,
+sem sobrescrita; trocar o nome da pasta/arquivo numa nova execução.
+
+```bash
+PYTHONPATH=src .venv/bin/python -m aries.reaudit pubmed \
+  --base data/s16-pool-v1 --output data/s17-pubmed-v4 --allow-network
+PYTHONPATH=src .venv/bin/python -m aries.reaudit ecdc \
+  --base data/s16-pool-v1 --output data/s17-ecdc-v4 --allow-network
+PYTHONPATH=src .venv/bin/python -m aries.reaudit report \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 \
+  --output data/s17-funnel-v3.json
+```
+
+`pubmed`: cinco ESearch de confirmação dp + cinco EFetch PubMed + cinco EFetch PMC
+para os 103 PMCID vinculados; respostas integrais transitórias, direitos conferidos
+antes de persistir texto. Sem grant, salva projeção de referência. A presença de
+PMCID e o retorno EFetch não são tratados como licença. `ecdc`: robots/termos,
+Search, Newsroom e páginas individuais; filtros ignorados encerram Search. O resumo
+editorial, quando permitido, é o artefato textual exato, sem imagens/corpo/anexos.
+Execução ECDC gera diagnóstico parcial mesmo quando os itens disponíveis são
+processados: limitação histórica não se transforma em zero eventos.
+
+Artefatos finais privados: index.json, software.json, execution.json,
+receipts/receipt-NNNN.json, items/SHA.json, raw.sqlite3 e prepared.sqlite3; funil
+separado. JSON 0600, diretórios 0700, todos sob data/ ignorado. `ExecutionRecord`
+conta itens de auditoria criados, não novas identidades científicas. Reuso de raw
+inalterado mantém sua identidade/versão/instante original; execução da reauditoria
+tem timestamp próprio. Texto novo autorizado gera nova versão raw e derivado exato.
+
+Para replay, os artefatos privados S16/S17 precisam estar disponíveis no ambiente
+autorizado; não fazem parte do clone público. O comando report revalida o pool de
+origem, hashes/lineage/permissões/datas/recibos e escreve saída nova determinística.
+Reconsulta remota futura pode divergir por atualização da fonte. Os testes offline
+reproduzem contratos/falhas com amostras sintéticas sem esses dados reais.
+
+Tentativas intermediárias `s17-pubmed-v1` (OAI: 100 falhas de parsing, três vínculos
+não consultados pelo orçamento), v2/v3, `s17-ecdc-v1` (guarda de URI da licença),
+v2/v3 e funis anteriores ficam preservados localmente como histórico de depuração.
+**Não usar suas permissões como pool vigente.** Testes identificaram e corrigiram
+a separação CC BY/CC BY-NC antes da execução final. Não houve export, seleção ou
+anotação de qualquer uma dessas tentativas. OAI não foi retomado em alto volume;
+EFetch PMC em lote, interface oficialmente suportada, reduziu a fase a cinco pedidos.
+
+### Verificações S17
+
+```bash
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+.venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+Nenhuma execução de `historical select`, `annotation export`, classifier, evaluator,
+agreement ou freeze com dados reais. `config/calibration-selection-v1.json`, sampler,
+baseline e evaluator v2 permanecem byte a byte. Wilson relevance-ci-v1 foi documentado
+como decisão aceita; não existe métrica/IC científico novo. Resultados de checks,
+fingerprints finais e publicação são registrados abaixo após verificação.
+
+
+### Evidências finais locais S17
+
+Execução vigente PubMed: 2026-10-01T17:05:45.998158Z–17:06:19.711117Z,
+240 itens, 15 chamadas HTTP, SUCCEEDED. ECDC:
+2026-10-01T17:05:47.101899Z–17:06:14.083452Z, 11 itens, 15 GET;
+FAILED_TERMINAL / PARTIAL_SOURCE_AUDIT registra as duas limitações de cobertura
+(Search não aplicou filtros; Newsroom aponta ao mesmo Search), preservando os itens
+processados. Não confundir esse estado parcial com falha de todos os documentos.
+
+As duas execuções capturaram HEAD-base `df5118b3d55e1dfb7ed3af68d0b4c3609f433d64`,
+dirty=true. Todos os hashes src/config de software.json coincidem com os arquivos
+finais verificados; o vínculo ao commit de implementação será conferido após criá-lo,
+sem reescrever os recibos. Árvore de software:
+`301870490957ac35fb5d58b7c2c3c9060fc5279bbbf92da7ff4d3aa0726fa07c`.
+
+| Artefato final local ignorado | SHA-256 do arquivo |
+|---|---|
+| data/s17-pubmed-v4/index.json | 0f189956bf2906cf76e434d3d273500a8872793dd4d4f452577121240a5279e0 |
+| data/s17-ecdc-v4/index.json | 26a33778c50a77c924ec3155814660d304ab4b6a87bb7a31587bd4151e44c4e8 |
+| software.json, idêntico nas duas execuções | 2791da0765437c92ab20339931efcfeb185786c7ab383fdbdb7f7d29de61e49a |
+| data/s17-pubmed-v4/execution.json | 5acdcb691bcc7a5b1b822c0ef9668e1b43810b56fa8a1a0a8af0af4fbcc12412 |
+| data/s17-ecdc-v4/execution.json | e0ff60bbdbe3aeb9f4f2cf38ab0b69a3e170e3985322d1e521a805767a3f5d86 |
+| data/s17-funnel-v3.json | 2401bf6a6d8fb27e6634e6ea8ec898a35e1c5f0f6956418e56f44eea20781b79 |
+
+Hashes canônicos independentes do formato de arquivo:
+
+- Conjunto de itens: `cb80b56363aab1e1ad7462f565ec365c7b937d310306b36117b3301ad9728376`.
+- Recibos PubMed: `bb0b79b54acfbf578940eba7a51b02333eeb4a67a4c6984b4082d5e30fd94769`.
+- Recibos ECDC: `7f545b6d1e9339ad72605a2b7b2ab61a0993909ea12ed133b8ca163af12c2ea4`.
+- Plano preservado: `7016ec57a72f97a0bfa46a757563bf0ea4234a17845853eca71e40eef3eedb61`.
+
+Os quatro bancos finais passaram em PRAGMA integrity_check; user_version=1,
+application_id ARIE/ARIP conforme o tipo. O report revalidou todos os 251 snapshots
+com lineage e evidências; resultado 27 elegíveis, 224 excluídos únicos e 452 razões
+sobrepostas. Sem seleção/pacote N=60. Dados reais permanecem ignorados.
+
+| Verificação executada | Resultado |
+|---|---|
+| Ruff check / format --check | PASSED / 114 arquivos formatados |
+| mypy | PASSED, 49 arquivos fonte |
+| pytest -q, suíte completa | **509 passed, 82 subtests passed** |
+| compileall src tests scripts | PASSED |
+| check_links.py | PASSED, 453 links/âncoras; zero problemas |
+| git diff --check | PASSED |
+| Comparação dos componentes preservados com HEAD-base | Nenhum diff em classification, preprocessing, persistence, contracts, configs JSON, dependências e CI |
+
+São 28 novos casos S17, incluindo semântica dp, direitos por artefato/licença,
+permissão interna CC BY-NC sem redistribuição genérica, escopo ECDC, recibos/replay,
+paginação/deduplicação ECDC, rejeição de labels/predições, timeout, limites de HTTP
+e interrupção de chamadas NCBI após bloqueio PMC. Testes inteiramente
+offline, sem gold científico. Publicação/CI S17 permanecem PENDING neste commit;
+somente o registro remoto posterior poderá declarar VERIFIED.

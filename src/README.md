@@ -42,3 +42,8 @@ select) e annotation/replacement.py (reposição técnica pré-anotação). Reut
 clientes/parsers/preparação/repositories e sampler S15. Nenhum classifier participa
 da construção do pool. Comandos/limites em
 [development.md](../docs/development.md#aquisição-histórica--s16).
+
+S17: [aries/reaudit](aries/reaudit/__init__.py) separa reconsulta temporal, licença
+por artefato, ECDC HTML oficial limitado e funil/replay offline. CLI `python -m
+aries.reaudit`, sem seleção/anotação. [Método](../docs/eligibility-reaudit-v1.md) e
+[comandos](../docs/development.md#reauditoria-de-elegibilidade--s17).

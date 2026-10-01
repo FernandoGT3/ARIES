@@ -177,3 +177,12 @@ atuais; a decisão humana metodológica não está mais pendente.
 | FR-003; RR-003/007; NFR-004; AO-05 | HistoricalCandidatePool, sampler S15, replacement.py | 0 elegíveis/0 de 60; déficit explícito. Reposição técnica mesma fonte/estrato, bloqueada após uso humano; nenhum label |
 | RR-002/006; AO-05 | Cobertura e proposta IC documentadas | Totais descritivos, sem recall/precision/F1/agreement; evaluator v2 intacto |
 | NFR-004/005; RR-002; AO-02/AO-05 | test_historical_acquisition.py, CLI, checks | [Evidência local/remota](development.md#aquisição-histórica--s16); fixtures ENGINEERING ONLY, corpus real fora do Git |
+
+## S17 — reauditoria do eligible pool
+
+| Incremento | Requisitos / objetivo | Implementação / evidência | Estado |
+|---|---|---|---|
+| Gate dp/pdat com datas preservadas | FR-001/002, NFR-002/004/005; AO-03 | [temporal](../src/aries/reaudit/temporal.py), recibos e 250 auditorias em [development](development.md#reauditoria-de-elegibilidade--s17) | Implemented; 138 exclusões S16 explicadas |
+| Direitos por artefato e aquisição ECDC limitada | OR-004, NFR-006/007; AO-03/AO-05 | [rights](../src/aries/reaudit/rights.py), [ECDC](../src/aries/reaudit/ecdc.py), ADR-025 | Implemented; cobertura histórica PARTIAL |
+| Funil/replay/quotas | FR-003 parcial, RR-003/007; AO-05 | [report](../src/aries/reaudit/report.py), [testes](../tests/test_reaudit.py), [método](eligibility-reaudit-v1.md) | 251 materializados/27 elegíveis; calibração NOT CREATED |
+| relevance-ci-v1 | RR-003/007, OQ-014; AO-05 | [Política aceita](10-evaluation.md#política-de-ic95--decisão-s17) | Apenas documental/prospectiva; ciência NOT PERFORMED |

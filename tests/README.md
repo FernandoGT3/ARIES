@@ -89,3 +89,9 @@ selecionados, fonte/estrato/ordem; testa déficit, grupo conhecido, motivo por l
 recusado e uso humano simulado em memória bloqueando reposição. Testes S15/S14 mantêm
 os casos de 60 sintéticos, quotas/seed e compatibilidade. Rede continua bloqueada na
 suíte; aquisição real S16 foi CLI opt-in separada e não produz labels.
+
+S17: `test_reaudit.py` usa apenas XML/HTML sintéticos e transportes injetados.
+Cobre dp versus datas editoriais, precisão/ausência, licença/identidade/conteúdo
+exatos, escopo editorial ECDC, filtros ignorados, limites/retries/bloqueios,
+permissão interna sem redistribuição, replay, adulteração e nenhuma criação N=60.
+A suíte padrão continua offline; testes reais são opt-in por CLI documentada.

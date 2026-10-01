@@ -117,3 +117,13 @@ bloqueios reais. Corpus principal, splits, anotação, agreement, avaliação e 
 foram executados. Quotas S15 permanecem byte a byte; sampler v1.1 apenas acrescenta
 parsing de meses numéricos emitidos pelo parser PubMed, com a mesma política de
 intervalos inclusivos/conservadores e grouping/ordenação do sampler S15.
+
+## Continuidade S17 — sem reescrever a execução S16
+
+O [método S17](eligibility-reaudit-v1.md) substitui o gate temporal local por
+evidência dp/pdat para este estudo e acrescenta direitos por artefato/reauditoria.
+A tarefa autoriza investigação e adapter HTML ECDC limitado às interfaces oficiais;
+não estende RSS a arquivo histórico. Recibos e snapshots S16 acima permanecem
+inalterados, inclusive sua interpretação da época. Estado corrente: 251
+materializados/27 elegíveis, calibração NOT CREATED. Não usar o comando select
+histórico v1 sobre a vista S17; integração futura deve conservar algoritmo/quotas.

@@ -486,3 +486,15 @@ e critérios objetivos; campos extras no pool/entrada são recusados. Raw/Prepar
 recibo são necessários para inspeção/seleção offline. Recibos são evidência local,
 não assinaturas digitais nem prova de integridade contra quem reescreva todos os
 artefatos/hashes. Dados reais permanecem privados e ignorados pelo Git.
+
+## Contratos de auditoria S17 implementados
+
+`eligibility-audit-item-v1`: source/external_id, previous_reference, RawDocument,
+PreparedDocument exato, evidência temporal, rights_evidence, ContentPermission,
+origens/grupo e item_sha256. `reaudit-index-v1`: vínculo ao pool S16, referências aos
+itens, início/fim, falhas/limitações e hash dos recibos; software.json identifica
+a árvore executada. ExecutionRecord registra cada fase. `eligibility-funnel-v1`
+separa ocorrências/identidades descobertas, materializados, elegíveis e calibração.
+Replay recusa alteração de snapshot, permissão, recibo, temporalidade ou lineage.
+[Definições/alcance](eligibility-reaudit-v1.md). Nenhuma mudança em Raw/Prepared,
+ARIE/1, ARIP/1 ou schemas científicos; metadata dp não inventa dia de publicação.

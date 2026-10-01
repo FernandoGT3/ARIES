@@ -359,3 +359,15 @@ banco ou migração de ARIE/1/ARIP/1. A projeção é identificada como tal e pr
 primeira persistência; não altera snapshots históricos nem inventa texto original.
 Pool real parcial não é corpus científico anotado. Contratos/limites no
 [modelo](docs/09-data-model.md#pool-histórico--s16); execução em development.md.
+
+## S17 — evidência de elegibilidade antes da seleção
+
+[reaudit/](src/aries/reaudit/__init__.py) acrescenta adapters oficiais PubMed/PMC e
+ECDC, contratos privados de auditoria e funil verificável, separados de classificação
+e anotação. [ADR-025](docs/15-decisions.md#adr-025--evidência-temporal-direitos-e-quatro-populações)
+corrige o gate PubMed para dp/pdat; Raw/Prepared anteriores permanecem imutáveis.
+Direitos por artefato precedem armazenamento textual; anotação interna não exige
+redistribuição pública. Quatro populações separadas; nenhuma amostra N=60 em S17.
+O contrato de auditoria é uma vista nova, não migração ARIE/1/ARIP/1 nem substituição
+do sampler histórico. [Método/limites](docs/eligibility-reaudit-v1.md). P4 continua
+parcial; modelos/RAG/P5 futuros, sem nova dependência ou infraestrutura.

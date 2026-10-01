@@ -76,7 +76,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S16 materializou pool parcial de referências, ainda sem elegíveis; não instalar tecnologias-alvo por estarem planejadas.
+3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S17 reauditou o pool: 27 elegíveis, ainda insuficientes para as quotas; não instalar tecnologias-alvo por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:
@@ -142,3 +142,16 @@ S16 acquisition infrastructure CI remote = **VERIFIED** para implementação `cc
 [Quality 36798223373](https://github.com/FernandoGT3/ARIES/actions/runs/36798223373).
 Checks locais: 481 testes + 82 subtestes; registro posterior exclusivamente documental.
 Pool PARTIAL e calibração NOT CREATED permanecem os resultados científicos/operacionais.
+
+## Reauditoria atual — S17
+
+**Pool PARTIAL: 251 materializados, 27 elegíveis (22 PubMed/5 ECDC).** Os 250 registros
+S16 foram auditados; 137 gates temporais PubMed corrigidos pela semântica dp/pdat,
+sem reescrever datas. Direitos individuais recuperados em 30 artefatos, 221 somente
+referência. Cobertura histórica ECDC permanece limitada por filtros não aplicados.
+[Funil, déficits e método](docs/eligibility-reaudit-v1.md);
+[comandos e verificação](docs/development.md#reauditoria-de-elegibilidade--s17).
+Calibração/pacotes NOT CREATED; guia NOT FROZEN; anotação/avaliação NOT PERFORMED,
+agreement NOT CALCULATED. P4 parcial, P5 NOT STARTED. IC relevance-ci-v1 decidido
+prospectivamente, sem métricas reais. Próximo: resolver déficits por célula e revisar
+S17 antes de autorizar seleção; não executar a seleção histórica v1 sobre esta vista.

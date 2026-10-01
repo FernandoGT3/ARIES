@@ -442,3 +442,20 @@ OQ-014 mantém metas; a [proposta de IC95%](10-evaluation.md#política-de-ic95--
 exige definição de unidade/população, dependência/grupos e aprovação metodológica
 antes do teste final. Não reabre targets nem bloqueia engenharia/calibração. Sem
 seleção de modelo/framework, nova ontologia, split ou início de P5.
+
+## Resolução S17 — temporalidade e política de IC
+
+OQ-011: critério de publicação PubMed do estudo explicitamente dp/pdat; não reabrir
+janela/idioma/fontes ou trocar por EDAT/coleta. OQ-014: `relevance-ci-v1` Wilson
+bilateral 95%, sem continuidade, é ACCEPTED por decisão humana S17, substituindo
+o checkpoint de escolha S16. [Política](10-evaluation.md#política-de-ic95--decisão-s17).
+Limites amostrais/dependência devem acompanhar interpretação futura, sem fingir
+que a decisão continua aberta. OQ-021 permanece fechada como política; S17 confirma
+direitos internos em 30 artefatos específicos, não em fontes inteiras.
+
+Bloqueios operacionais atuais: 221 referências sem autorização textual suficiente;
+Search histórico ECDC devolveu filtros não aplicados; 34 posições faltantes por
+célula. [Diagnóstico](eligibility-reaudit-v1.md). Seleção N=60 expressamente não
+executada; tarefa futura precisa integrar a vista de elegibilidade S17 ao sampler.
+Modelo, ontologia, infraestrutura-alvo, licença do código e decisões não afetadas
+continuam abertas. Sem avaliação/annotation/agreement científicos ou início P5.

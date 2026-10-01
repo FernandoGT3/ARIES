@@ -24,6 +24,14 @@ para cc3ba02, Quality 36798223373. Evidência e CI em
 [development.md](docs/development.md#aquisição-histórica--s16). Nunca anuncie
 execução não verificada. Modelos, RAG e P5 continuam futuros.
 
+**Estado corrente S17/ADR-025:** reauditoria de todos os 250 registros S16;
+251 materializados atuais (240 PubMed/11 ECDC), 27 elegíveis, calibração NOT CREATED.
+Publicação PubMed do estudo usa evidência oficial dp/pdat, preservando datas locais.
+Direitos por artefato, unknown→reference_only; interface ECDC histórica segue PARTIAL.
+`relevance-ci-v1` Wilson bilateral 95% sem continuidade é DECIDED, apenas documental.
+Não criar N=60/pacotes automaticamente; próxima tarefa exige resolver déficits e
+revisar o checkpoint S17. Método: [eligibility-reaudit-v1.md](docs/eligibility-reaudit-v1.md).
+
 ## Context Precedence
 
 Dentro do contexto do repositório, use esta ordem:
@@ -176,4 +184,5 @@ reescritos. ContentPermission separa armazenamento, exibição interna/anotaçã
 redistribuição; export textual continua exigindo permissão S15. Não inferir direitos
 pelo nome da fonte. Reposição pré-anotação exige motivo técnico, mesmo estrato/fonte,
 nova versão e histórico humano completo; não é permitida após uso humano nem por label.
-A política de IC é proposta/checkpoint estatístico, sem alterar evaluator v2.
+Em S16 a política de IC era proposta; S17/ADR-025 a substitui por relevance-ci-v1
+ACCEPTED. O evaluator v2 continua inalterado.

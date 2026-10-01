@@ -233,3 +233,21 @@ do recorte, obter 60 elegíveis e conferir pacotes. Só então futura CALIBRATIO
 ANNOTATION ROUND de A/B, mediante tarefa humana própria. Não executar automaticamente
 nem alegar corpus principal/calibração completos. IC permanece checkpoint antes do
 experimento final, não motivo para inventar resultados.
+
+## S17 — temporalidade, direitos e recuperação de elegibilidade
+
+Incremento técnico de P4-01B implementado e verificado em alcance limitado: 250
+registros S16 reauditados, explicação dos 138 descartes, direitos por artefato e
+funil reproduzível. 251 materializados atuais/27 elegíveis, **34 posições em déficit
+nas células**. ECDC histórico PARTIAL por filtros Search não aplicados.
+[Resultados e limites](eligibility-reaudit-v1.md), [checks/linhagem](development.md#reauditoria-de-elegibilidade--s17).
+
+P1/P2/P3 técnicos preservados; P4-01 PARTIALLY IMPLEMENTED; P4-01B infraestrutura
+IMPLEMENTED / Human Study Design DECIDED. Calibração/pacotes NOT CREATED, guia
+READY FOR CALIBRATION / NOT FROZEN, anotação/avaliação NOT PERFORMED, agreement
+NOT CALCULATED, P5-01 NOT STARTED. IC relevance-ci-v1 DECIDED prospectivamente.
+
+Próxima ação: resolver direitos/matches restantes e cobertura/estratos ECDC;
+ampliar/versionar pool permitido e rever checkpoint S17. Somente em nova tarefa,
+com quotas/grupos suficientes e vista S17 incorporada ao contrato do sampler,
+selecionar N=60. Não iniciar anotação ou P5 nesta etapa.

@@ -751,3 +751,44 @@ AO-02/AO-03/AO-05; [estratégia](historical-acquisition-v1.md),
 [contratos](09-data-model.md#pool-histórico--s16),
 [testes](../tests/test_historical_acquisition.py),
 [evidência](development.md#aquisição-histórica--s16).
+
+## ADR-025 — Evidência temporal, direitos e quatro populações
+
+**Status: ACCEPTED — 2026-10-01; origem: instrução humana explícita S17.**
+Escopo P4-01B/FR-001–003/NFR-002/004/005/006/007/RR-003/007, AO-03/AO-05.
+
+**Contexto:** S16 era reproduzível, mas seu gate `JournalIssue/PubDate` divergia do
+índice dp da recuperação. Os 138 descartes temporais exigiam explicação por item;
+direitos desconhecidos impediam todo o texto. A proposta de IC S16 ainda era aberta.
+
+**Decisão:** publicação PubMed do estudo é `[dp]/pdat` na janela S15. Validar
+pertencimento por recibo oficial explícito e preservar todas as datas originais.
+Conflito editorial é registrado; não inventar data nem usar EDAT/coleta. Auditoria
+versionada separada do Raw/Prepared S16, sem migração de schemas físicos. Direitos
+por item/artefato distinguem armazenamento, exibição, anotação e publicação; não
+exigir redistribuição pública para anotação interna permitida. Licença JATS PMC
+estruturada e confronto textual, ou titularidade/aviso ECDC para resumo editorial
+exato, fundamentam concessões limitadas. Unknown continua reference_only.
+
+Investigar Search/Newsroom oficiais ECDC; HTML limitado autorizado pela tarefa
+quando necessário. Aceitar apenas mecanismos verificados, com robots/termos,
+recibos e detecção de filtros/paginação ignorados; sem contornar controles.
+Separar discovered (ocorrências e únicos), materialized, eligible e calibration.
+Não criar N=60/pacotes nesta etapa. Regras/quotas do sampler e guia científico intactos.
+
+**Decisão estatística humana fechada:** `confidence_interval_version=relevance-ci-v1`;
+recall_relevant confirmatório primário, Wilson bilateral 95%, alpha=0.05, sem
+continuidade; gate futuro recall≥0.90 e limite inferior≥0.80. FN inclui classificados
+e abstidos; erro operacional implica incomplete, sem métrica confirmatória.
+[Política canônica](10-evaluation.md#política-de-ic95--decisão-s17) documental nesta
+etapa; evaluator v2 inalterado. Não reabrir a escolha por inércia; registrar limites
+amostrais/dependência ao interpretar futuros resultados.
+
+**Consequências:** 250 registros S16 auditados, 251 materializados atuais e 27
+elegíveis; cobertura ECDC insuficiente. Infraestrutura e evidências em
+[reaudit/](../src/aries/reaudit/__init__.py), [método](eligibility-reaudit-v1.md) e
+[execução](development.md#reauditoria-de-elegibilidade--s17). P4 parcial; nenhuma
+anotação, avaliação, modelo ou P5. A futura seleção deverá consumir a vista S17
+validada; o comando histórico v1 continua reproduzindo S16. Sem nova dependência,
+framework, banco ou licença do código. Propostas S16 preservadas como história;
+a presente decisão as substitui apenas nos pontos explicitados.

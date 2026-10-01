@@ -24,3 +24,9 @@ ARIP/1. Arquivos ignorados pelo Git; diretórios de artefatos 0700 e JSON 0600.
 Permissões Unix não substituem governança/controle de acesso institucional.
 Não há texto real copiado: direitos individuais desconhecidos resultaram em projeções
 reference_only. Evidência agregada em [development.md](../docs/development.md#aquisição-histórica--s16).
+
+S17: diretórios `s17-pubmed-v4/`, `s17-ecdc-v4/` e `s17-funnel-v3.json` são artefatos
+reais privados/ignorados. Incluem receipts, software, index, items, execution e
+SQLite locais; não incluir texto, evidências individuais ou bancos em Git.
+Tentativas v1/v2/v3 ficam preservadas para diagnóstico, não são o pool corrente.
+[Reprodução e hashes](../docs/development.md#reauditoria-de-elegibilidade--s17).
