@@ -31,6 +31,8 @@ Direitos por artefato, unknown→reference_only; interface ECDC histórica segue
 `relevance-ci-v1` Wilson bilateral 95% sem continuidade é DECIDED, apenas documental.
 Não criar N=60/pacotes automaticamente; próxima tarefa exige resolver déficits e
 revisar o checkpoint S17. Método: [eligibility-reaudit-v1.md](docs/eligibility-reaudit-v1.md).
+Implementação S17 `5a3d00a`, CI VERIFIED: [Quality 36931168715](https://github.com/FernandoGT3/ARIES/actions/runs/36931168715).
+509 testes + 82 subtestes; execução real identificada também pelos hashes src/config.
 
 ## Context Precedence
 

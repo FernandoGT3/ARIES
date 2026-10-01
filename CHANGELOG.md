@@ -12,7 +12,9 @@
   evaluator v2 preservados. Calibração, pacotes e ciência não executados.
 - relevance-ci-v1/Wilson bilateral 95% decidido documentalmente, sem IC real.
 - 509 testes + 82 subtestes, Ruff/mypy/compileall e 453 links locais verificados;
-  dados reais privados e CI remoto ainda pendente no commit de implementação.
+  dados reais privados. Implementação `5a3d00a` publicada; CI posteriormente VERIFIED
+  em [Quality 36931168715](https://github.com/FernandoGT3/ARIES/actions/runs/36931168715),
+  registrado em commit documental separado.
 
 ## 2026-09-30 — S16: aquisição histórica governada
 

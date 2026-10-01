@@ -155,3 +155,9 @@ Calibração/pacotes NOT CREATED; guia NOT FROZEN; anotação/avaliação NOT PE
 agreement NOT CALCULATED. P4 parcial, P5 NOT STARTED. IC relevance-ci-v1 decidido
 prospectivamente, sem métricas reais. Próximo: resolver déficits por célula e revisar
 S17 antes de autorizar seleção; não executar a seleção histórica v1 sobre esta vista.
+
+
+S17 implementation CI = **VERIFIED**, commit `5a3d00a`,
+[Quality 36931168715](https://github.com/FernandoGT3/ARIES/actions/runs/36931168715).
+Validação local: 509 testes + 82 subtestes, Ruff/mypy/compileall e links sem erros.
+Registro posterior exclusivamente documental; dados reais permanecem fora do Git.

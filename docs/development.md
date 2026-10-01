@@ -1287,3 +1287,28 @@ paginação/deduplicação ECDC, rejeição de labels/predições, timeout, limi
 e interrupção de chamadas NCBI após bloqueio PMC. Testes inteiramente
 offline, sem gold científico. Publicação/CI S17 permanecem PENDING neste commit;
 somente o registro remoto posterior poderá declarar VERIFIED.
+
+
+### Evidência remota S17 — VERIFIED
+
+Implementação: `5a3d00aabb99b5ba63210b0c9402b5b0801ecde6`,
+`feat: recover eligible historical classification pool`, publicada em origin/main.
+Quality [run 36931168715](https://github.com/FernandoGT3/ARIES/actions/runs/36931168715):
+headSha exato, status completed, conclusion success. Criado em
+2026-10-01T21:49:11Z, atualizado em 21:49:37Z; job quality 110600467601,
+21:49:14Z–21:49:36Z. Ruff check/format, mypy, pytest, compileall, links e diff check
+todos success. Resultado consultado com gh run list, gh run watch --exit-status e
+gh run view após a conclusão; o estado PENDING acima descreve o instante do commit.
+
+Conferidos via git show os **51 arquivos Python/JSON de src/config** registrados
+em cada software.json final: todos os SHA-256 correspondem à implementação
+5a3d00a, sem divergência. Execuções continuam registrando HEAD-base df5118b e
+dirty=true, preservando a evidência original; não foram reescritas ou atribuídas
+ao commit documental posterior. A árvore de software e os artefatos finais acima
+permanecem os mesmos. O CI não acessa esses dados privados: usa fixtures sintéticas.
+
+Este registro, README, AGENTS e CHANGELOG compõem o commit posterior exclusivamente
+documental `docs: record verified S17 reaudit CI`, filho de 5a3d00a. Seu próprio SHA
+final e Quality serão verificados e informados separadamente ao fechar a sessão,
+sem tentar embutir o hash de um commit em seu próprio conteúdo. CI VERIFIED confirma
+engenharia; pool PARTIAL, N=60 NOT CREATED e ciência NOT PERFORMED permanecem.
