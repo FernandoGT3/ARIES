@@ -10,7 +10,9 @@
   limitada e lacuna ECDC explícitas. Nenhum corpus real incluído no Git.
 - Datas numéricas PubMed compatíveis no sampler; quotas S15, NFC, bancos, baseline e
   evaluator v2 preservados. IC95% documentado como proposta/checkpoint estatístico.
-- Verificações e publicação deste incremento registradas em docs/development.md.
+- 481 testes + 82 subtestes passaram; implementação cc3ba02 publicada em origin/main,
+  Quality 36798223373 success VERIFIED no SHA exato. Evidência adicionada em commit
+  posterior exclusivamente documental; detalhes em docs/development.md.
 
 ## 2026-09-30 — S15: decisões humanas e preparação da calibração
 

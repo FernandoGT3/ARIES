@@ -19,8 +19,9 @@ annotation-infrastructure CI remote VERIFIED para implementation commit 8863df4,
 Quality 36761156401 (registro documental posterior separado). Human Study Design DECIDED
 em S15/ADR-023. S16/ADR-024: pool histórico PARTIAL, 250 referências reais, 0 elegíveis;
 calibração/pacotes NOT CREATED, anotação/avaliação NOT PERFORMED,
-agreement real NOT CALCULATED, guia/protocolo NOT FROZEN. Evidência e CI em
-[development.md](docs/development.md#calibração-científica--s15). Nunca anuncie
+agreement real NOT CALCULATED, guia/protocolo NOT FROZEN. S16 acquisition CI VERIFIED
+para cc3ba02, Quality 36798223373. Evidência e CI em
+[development.md](docs/development.md#aquisição-histórica--s16). Nunca anuncie
 execução não verificada. Modelos, RAG e P5 continuam futuros.
 
 ## Context Precedence

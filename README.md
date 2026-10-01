@@ -137,3 +137,8 @@ Próximo: resolver direitos/cobertura histórica ECDC, obter pool elegível e se
 P5 NOT STARTED. P4-01B human-checkpoint / annotation-infrastructure CI remote = **VERIFIED**
 para implementation commit 8863df4, Quality 36761156401; evidência registrada
 separadamente em commit documental posterior.
+
+S16 acquisition infrastructure CI remote = **VERIFIED** para implementação `cc3ba02`,
+[Quality 36798223373](https://github.com/FernandoGT3/ARIES/actions/runs/36798223373).
+Checks locais: 481 testes + 82 subtestes; registro posterior exclusivamente documental.
+Pool PARTIAL e calibração NOT CREATED permanecem os resultados científicos/operacionais.

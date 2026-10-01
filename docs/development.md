@@ -1118,6 +1118,25 @@ integrado desse ramo positivo, executando novamente a suíte antes do commit.
 Comparação com 3fb83e6: sem diff em classification/, preprocessing/, persistence/,
 contracts.py, fixtures anteriores, requirements, pyproject.toml, workflow Quality
 ou config/calibration-selection-v1.json. Nenhum modelo/dependência nova, dado real
-versionado ou execução de anotação/agreement/avaliação. CI deste incremento ainda
-PENDING neste commit de implementação; evidência remota será registrada somente
-após consultar o workflow no SHA publicado.
+versionado ou execução de anotação/agreement/avaliação. No commit de implementação, o CI ainda estava PENDING;
+a consulta remota posterior abaixo confirmou o resultado no SHA publicado.
+
+### Evidência remota S16 — VERIFIED
+
+Implementação: `cc3ba02f6ed6dc1b3141d7b206102a934cea77e0`,
+`feat: acquire governed historical candidate pools`, publicada em origin/main.
+Quality [run 36798223373](https://github.com/FernandoGT3/ARIES/actions/runs/36798223373):
+headSha exato, status completed, conclusion success; criado em
+2026-10-01T00:51:06Z, atualizado em 00:51:28Z. Job quality 110166454938,
+00:51:09Z–00:51:27Z; Ruff check/format, mypy, pytest, compileall, links e diff check
+todos success. `gh run list` e `gh run view` consultados após conclusão.
+
+Hash de src/config no commit corresponde integralmente ao software.json capturado
+na aquisição real anterior ao commit; nenhuma nova aquisição foi feita para registrar
+o SHA. Pool/acquisition mantêm HEAD-base e dirty originais, sem reescrever evidência.
+
+Este registro e a atualização de README/AGENTS/CHANGELOG integram um commit posterior
+**exclusivamente documental**, `docs: record verified S16 acquisition CI`, filho de
+cc3ba02. O próprio SHA documental e seu CI serão verificados/reportados separadamente
+ao fechar a sessão, sem tentar embutir seu hash no próprio conteúdo. CI VERIFIED
+não altera pool PARTIAL, calibração/pacotes NOT CREATED ou ciência NOT PERFORMED.
