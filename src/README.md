@@ -35,3 +35,10 @@ S15/ADR-023 estende annotation/ com rights.py (permissões por artefato), select
 guarda de versão semântica). ConsensusAdjudication preserva decisões originais;
 annotation_cli.py select não coleta nem rotula. Corpus real/ciência ainda ausentes.
 [Protocolo](../docs/classification-annotation-protocol-v1.md) é canônico.
+
+S16/ADR-024 acrescenta historical_acquisition.py (coordenação de aquisição),
+historical_pool.py (contratos/governança/relatório), historical_cli.py (acquire/inspect/
+select) e annotation/replacement.py (reposição técnica pré-anotação). Reutiliza
+clientes/parsers/preparação/repositories e sampler S15. Nenhum classifier participa
+da construção do pool. Comandos/limites em
+[development.md](../docs/development.md#aquisição-histórica--s16).

@@ -1,0 +1,28 @@
+{
+  "strategy_version": "historical-acquisition-v1",
+  "publication_start": "2025-01-01",
+  "publication_end": "2026-08-31",
+  "language": "en",
+  "seed": "aries-historical-pool-v1",
+  "pubmed": {
+    "queries": {
+      "amr_enriched": "(\"Drug Resistance, Microbial\"[MeSH Terms] OR \"antimicrobial resistance\"[Title/Abstract] OR \"antibiotic resistance\"[Title/Abstract] OR \"drug resistant\"[Title/Abstract] OR multidrug-resistant[Title/Abstract] OR carbapenemase*[Title/Abstract] OR beta-lactamase*[Title/Abstract] OR blaKPC[Title/Abstract] OR mcr-1[Title/Abstract] OR \"antimicrobial stewardship\"[Title/Abstract] OR \"antibiotic stewardship\"[Title/Abstract] OR ((antibiotic*[Title/Abstract] OR antimicrobial*[Title/Abstract]) AND (resistan*[Title/Abstract] OR stewardship[Title/Abstract])))",
+      "hard_negative": "(infection*[Title/Abstract] OR zoono*[Title/Abstract] OR outbreak*[Title/Abstract] OR \"one health\"[Title/Abstract] OR vaccination[Title/Abstract] OR \"antibiotic use\"[Title/Abstract] OR microbiolog*[Title/Abstract])",
+      "random_source": null,
+      "boundary": "(\"one health\"[Title/Abstract] OR wastewater[Title/Abstract] OR resistome*[Title/Abstract] OR \"antibiotic use\"[Title/Abstract] OR \"antimicrobial use\"[Title/Abstract] OR \"resistance gene\"[Title/Abstract])"
+    },
+    "partition": "calendar_month",
+    "frame_limit": 100,
+    "records_per_cell": 3,
+    "fetch_batch_size": 50,
+    "sort": "pub_date",
+    "request_budget": 90
+  },
+  "ecdc": {
+    "source_id": "ecdc_news",
+    "feed_url": "https://www.ecdc.europa.eu/en/taxonomy/term/1307/feed",
+    "max_records": 1000,
+    "sampling_stratum": "random_source",
+    "history": "not_verified"
+  }
+}

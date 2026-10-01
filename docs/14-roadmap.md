@@ -208,3 +208,28 @@ real 60 e dupla anotação conforme [protocolo](classification-annotation-protoc
 Principal depende de gate de calibração; nenhum split agora. Não iniciar P5 nem
 selecionar modelo. Checks, implementação publicada e CI por SHA em
 [development.md](development.md#calibração-científica--s15).
+
+## S16 — Historical eligible pool acquisition and calibration candidate construction
+
+Continuidade de P4-01B, não novo milestone nem conclusão de P4-01.
+
+| Dimensão | Estado verificado S16 |
+|---|---|
+| P1-01 / P2-01 / P2-02 / P3-01 | COMPLETED no alcance técnico preservado |
+| P4-01 | PARTIALLY IMPLEMENTED |
+| Annotation Infrastructure / Human Study Design | IMPLEMENTED / DECIDED (S15 preservado) |
+| Historical acquisition infrastructure | IMPLEMENTED, estratégia versionada/CLI/contratos/testes; ADR-024 |
+| Historical Pool | PARTIAL: 250 referências reais, 0 elegíveis; direitos/cobertura insuficientes |
+| Calibration Candidate Set / Packages | NOT CREATED; seleção 0 de 60, déficit sem relaxar quotas |
+| Guide | READY FOR CALIBRATION / NOT FROZEN |
+| Scientific Annotation / Evaluation | NOT PERFORMED |
+| Agreement | NOT CALCULATED |
+| P5-01 | NOT STARTED |
+
+[Evidência S16](development.md#aquisição-histórica--s16) inclui aquisição/inspeção/seleção
+real e bloqueio factual previsto no critério J. Próxima ação: confirmar permissões
+por item e mecanismo oficial/estratos históricos ECDC; ampliar/versionar pool dentro
+do recorte, obter 60 elegíveis e conferir pacotes. Só então futura CALIBRATION
+ANNOTATION ROUND de A/B, mediante tarefa humana própria. Não executar automaticamente
+nem alegar corpus principal/calibração completos. IC permanece checkpoint antes do
+experimento final, não motivo para inventar resultados.

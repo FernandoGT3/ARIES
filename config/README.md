@@ -7,7 +7,7 @@ Sem banco padrão, pai deve existir. Credenciais não entram em fixtures, logs o
 
 Parâmetros, limites e códigos estão centralizados em [development.md](../docs/development.md).
 Condições oficiais em [fontes](../docs/04-data-sources.md#verificação-oficial-de-acesso-pubmed--s9).
-Recorte e metas do estudo foram decididos em S15; configuração de modelos e aquisição histórica continuam pendentes. Nenhuma tecnologia-alvo é ativada.
+Recorte e metas do estudo foram decididos em S15; configuração de modelos continua pendente; aquisição histórica limitada foi implementada em S16. Nenhuma tecnologia-alvo é ativada.
 
 
 RSS: `ingest rss` exige --source-id próprio, --feed-url HTTPS público verificado e
@@ -19,3 +19,12 @@ seed, idioma/janela e quotas fonte×estrato para 60. CLI `annotations select --p
 consome explicitamente o arquivo junto a pool/raw/prepared locais. Não coleta nem
 infere labels/direitos. Mudanças exigem registro/versionamento compatível; não é
 configuração de classifier. [Algoritmo e limites](../docs/classification-annotation-protocol-v1.md#universo-e-amostragem--oq-007-closed).
+
+[historical-acquisition-v1.json](historical-acquisition-v1.json): queries por estrato,
+20 partições mensais, frames/limites/seed e feed oficial para `historical acquire`.
+Não altera quotas de calibration-selection-v1.json. Limite v1: 90 tentativas PubMed;
+2 requests/s, 20s timeout, até 3 tentativas por chamada nos clientes existentes.
+Sem paginação histórica RSS presumida. `--permissions` aponta lista JSON privada
+ContentPermission por hash observado, não política uniforme por fonte. Omissão
+significa todos desconhecidos/reference_only; nunca usar arquivo de grants fictícios
+para adquirir elegibilidade. [Comandos](../docs/development.md#aquisição-histórica--s16).

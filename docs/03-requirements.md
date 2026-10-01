@@ -53,7 +53,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 
 | ID | Descrição | Justificativa | Prioridade | Status | Origem |
 |---|---|---|---|---|---|
-| OR-001 | Definir fontes, idiomas, geografia, período e recorte AMR do piloto. | O escopo amplo não é contrato de teste. | P0 | CLOSED para recorte do estudo S15 (OQ-001/011); aquisição/corpus pendentes | Lacuna S1; AO-02/AO-03 |
+| OR-001 | Definir fontes, idiomas, geografia, período e recorte AMR do piloto. | O escopo amplo não é contrato de teste. | P0 | CLOSED para recorte S15 (OQ-001/011); pool S16 PARTIAL, calibração NOT CREATED | Lacuna S1; AO-02/AO-03 |
 | OR-002 | Definir volume, latência, disponibilidade e orçamento alvo. | Dimensionar solução e custo. | P1 | Metas classificatórias CLOSED S15/OQ-014; volume/latência/orçamento operacionais OPEN | Lacuna S1; AO-02/AO-05 |
 | OR-003 | Definir rótulos de relevância, política de prioridade e aprovação de alertas. | Evitar decisões de domínio implícitas. | P0 | Relevância CLOSED S15/OQ-008; alertas OPEN/OQ-009 | Lacuna S1; AO-04/AO-05 |
 | OR-004 | Definir responsáveis, acesso, retenção, uso e licença dos dados/código. | Estabelecer governança do protótipo. | P0 | Revisores/política do estudo CLOSED S15/OQ-012/021; direitos individuais/operacionais e licença código OPEN/OQ-017 | Lacuna S1/S2; AO-02 |
@@ -164,3 +164,14 @@ reference_only sem redistribuição permitida. Testes em test_scientific_calibra
 [validação](development.md#calibração-científica--s15). RR-002 exige distinguir
 engenharia de ciência: corpus real NOT CREATED, sem anotações/experimento. As seções
 S7–S14 preservam alcance e decisões daquele momento; ADR-023 registra a evolução.
+
+## Alcance atual — S16 / P4-01B
+
+FR-001/002 e NFR-002/004/005: aquisição histórica limitada com clientes existentes,
+projeção governada, preparação e pool exato; filtros de fonte/idioma/publicação sem
+inferência de relevância. OR-004/NFR-006/007: direitos por item e anotação separada
+de redistribuição, bloqueio antes de copiar texto não autorizado. FR-003/RR-003/007:
+seleção S15 e reposição pré-anotação, sem modificar classifier ou produzir referência
+humana. RR-002: execução real de 250 referências, 0 elegíveis; bloqueio factual,
+sem avaliação científica. Testes em test_historical_acquisition.py e evidência em
+[development.md](development.md#aquisição-histórica--s16); AO-02/AO-03/AO-05.

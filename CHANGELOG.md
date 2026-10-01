@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-09-30 — S16: aquisição histórica governada
+
+- Estratégia PubMed por mês/estrato e feed ECDC oficial versionados antes da coleta;
+  CLI opt-in, pool/recibos/fingerprints e auditoria objetiva, sem labels ou predições.
+- ADR-024: projeção de referência antes de persistir quando direitos são desconhecidos;
+  permissões por item e reposição determinística pré-anotação no mesmo estrato/fonte.
+- Execução real: 250 referências, 0 elegíveis; calibração/pacotes NOT CREATED. Cobertura
+  limitada e lacuna ECDC explícitas. Nenhum corpus real incluído no Git.
+- Datas numéricas PubMed compatíveis no sampler; quotas S15, NFC, bancos, baseline e
+  evaluator v2 preservados. IC95% documentado como proposta/checkpoint estatístico.
+- Verificações e publicação deste incremento registradas em docs/development.md.
+
 ## 2026-09-30 — S15: decisões humanas e preparação da calibração
 
 - ADR-023 encerra OQ-007/008/011/012/014 para estudo e OQ-021 como política por item;

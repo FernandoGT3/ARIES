@@ -22,7 +22,7 @@ Objetivo geral: desenvolver e avaliar um protótipo que monitore notícias, publ
 
 ## Escopo e fronteiras
 
-Inclui notícias, pesquisa científica, boletins e informação institucional pertinente a AMR/One Health; triagem, entidades/eventos, resumos, prioridade e apresentação rastreável. PubMed foi escolhido em S8 como primeira fatia de uma arquitetura multi-fonte; S9 implementa a capacidade técnica com query configurável. Países, idiomas, patógenos e janelas do piloto científico permanecem OQ-011 OPEN, sem bloquear a integração técnica.
+Inclui notícias, pesquisa científica, boletins e informação institucional pertinente a AMR/One Health; triagem, entidades/eventos, resumos, prioridade e apresentação rastreável. PubMed foi escolhido em S8 como primeira fatia de uma arquitetura multi-fonte; S9 implementa a capacidade técnica com query configurável. S15/OQ-011 decidiu English, PubMed/ECDC e publicação 2025-01-01–2026-08-31 para classificação; S16 explicita ausência de filtro geográfico. Não há restrição de patógeno acrescentada. Outros estudos mantêm recorte próprio.
 
 Não há requisito consolidado de diagnóstico individual, prescrição, vigilância laboratorial própria, confirmação automática de surto, inferência causal, estimativa de prevalência ou emissão autônoma de alertas públicos. Nenhum desses usos deve ser inferido da palavra “inteligente”.
 
@@ -44,6 +44,7 @@ O método acadêmico de S1 organiza revisão da literatura, desenvolvimento expe
 | Domínio e vocabulário | [02-domain-context.md](02-domain-context.md), [16-glossary.md](16-glossary.md) |
 | Requisitos / rastreabilidade | [03-requirements.md](03-requirements.md), [traceability.md](traceability.md) |
 | Fontes externas | [04-data-sources.md](04-data-sources.md) |
+| Aquisição histórica do estudo | [historical-acquisition-v1.md](historical-acquisition-v1.md) |
 | Agentes e contratos propostos | [05-agent-system.md](05-agent-system.md) |
 | Pipeline | [06-data-pipeline.md](06-data-pipeline.md) |
 | LLM e RAG | [07-llm-strategy.md](07-llm-strategy.md), [08-rag-strategy.md](08-rag-strategy.md) |

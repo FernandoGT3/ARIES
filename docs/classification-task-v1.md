@@ -96,8 +96,11 @@ Não usar esta regra para descarte automático de evidência ou alertas.
 
 [Protocolo canônico](classification-annotation-protocol-v1.md): calibração N=60,
 principal mínimo 600, estratos de aquisição, revisores A/B, consenso, direitos,
-gate de agreement, splits futuros e metas pré-experimento S15. Nenhum corpus real,
-anotação humana ou split científico está disponível; smokes e fixtures não viram gold.
+gate de agreement, splits futuros e metas pré-experimento S15. S16 materializou pool
+real parcial de referências, sem candidatos elegíveis; corpus anotado, anotação
+humana e split científico continuam indisponíveis. Queries não geram labels; smokes
+e fixtures não viram gold. Guia READY FOR CALIBRATION / NOT FROZEN, sem alteração
+da fronteira científica nesta aquisição.
 
 Ajustes de modelo/threshold somente em validation, após congelamento e revisão de
 grupos/leakage; jamais no test. Harness independente conserva relevance-evaluation-v2,

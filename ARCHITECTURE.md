@@ -344,3 +344,18 @@ de Raw/Prepared/NFC/classifier/evaluator v2. A política e os denominadores são
 no [protocolo](docs/classification-annotation-protocol-v1.md); schemas no
 [modelo](docs/09-data-model.md#calibração-direitos-e-consenso--s15). P4 parcial,
 ciência não executada; decisões metodológicas não equivalem a aprovação externa.
+
+## Incremento S16 — aquisição governada de candidatos
+
+[ADR-024](docs/15-decisions.md#adr-024--pool-histórico-governado-e-reposição-pré-anotação)
+introduz uma aplicação local separada de classificação: configuração versionada →
+clientes/parsers existentes → ContentPermission por conteúdo observado → RawDocument
+permitido/projeção de referência → preparação NFC comum → HistoricalCandidatePool →
+elegibilidade objetiva → sampler S15 → pacotes cegos, somente se houver 60 elegíveis.
+`historical_acquisition.py` coordena I/O; `historical_pool.py` define governança,
+contratos e cobertura; `historical_cli.py` compõe adapters. Reposição prospectiva
+fica em annotation/replacement.py. Não há nova camada distribuída, dependência,
+banco ou migração de ARIE/1/ARIP/1. A projeção é identificada como tal e precede a
+primeira persistência; não altera snapshots históricos nem inventa texto original.
+Pool real parcial não é corpus científico anotado. Contratos/limites no
+[modelo](docs/09-data-model.md#pool-histórico--s16); execução em development.md.

@@ -67,7 +67,7 @@ Confirmar pertinência AMR/One Health, publicador original, estabilidade do iden
 **Tipo:** Base bibliográfica científica; primeira fatia técnica, não fonte central.
 
 **Status:** Collector Implemented em S9/ADR-018; evidência offline e status live em
-[development.md](development.md). Recorte do estudo CLOSED em S15/OQ-011; aquisição histórica/queries ainda pendentes.
+[development.md](development.md). Recorte do estudo CLOSED em S15/OQ-011; queries S16 versionadas e aquisição histórica limitada em [historical-acquisition-v1.md](historical-acquisition-v1.md).
 
 **Acesso:** ESearch/EFetch XML oficiais. Query fornecida pelo chamador, email/tool
 identificam o cliente e chave opcional vem do ambiente. Sem scraping, PMC ou full text.
@@ -583,3 +583,30 @@ histórico permitido/reproduzível, inclusive negativos e random source, e regis
 queries/universo/condições por artefato. Direitos gerais não resolvem essa lacuna.
 Português/SciELO/OPAS/ANVISA ficam para validação externa versionada. Seções S9/S10
 acima descrevem o histórico técnico e de governança, sucedido por esta política.
+
+## Auditoria histórica de aquisição — S16
+
+[Estratégia canônica](historical-acquisition-v1.md): queries de smoke não são queries
+do estudo. PubMed usa ESearch mensal e EFetch por IDs, com API oficial, sem scraping;
+traduções, warnings, contagens, frames e limites ficam no recibo. [E-utilities](https://www.ncbi.nlm.nih.gov/sites/books/NBK25499/)
+documenta paginação/limite de busca PubMed; [PubMed Help](https://pubmed.ncbi.nlm.nih.gov/help/)
+explica idioma e publicação, incluindo datas impressas/eletrônicas. O filtro remoto
+não substitui validação conservadora da data/idioma canônicos preservados pelo parser.
+Não houve mudança retroativa desses parsers para aumentar elegibilidade.
+
+Reconsultados diretório [RSS](https://www.ecdc.europa.eu/en/rss-feeds),
+[Newsroom](https://www.ecdc.europa.eu/en/news-events),
+[data dashboards/databases](https://www.ecdc.europa.eu/en/data-dashboards-and-databases)
+e [condições de propriedade intelectual](https://www.ecdc.europa.eu/en/ecdc-intellectual-property-notices).
+Essas interfaces não demonstraram, nesta auditoria, arquivo RSS/API News que recupere
+toda a janela. Newsroom HTML e produtos de dados não foram convertidos em conectores
+ou autorização de scraping. Isso não prova inexistência de uma interface oficial;
+ela permanece por confirmar com documentação aplicável.
+
+Execução S16: feed atual retornou 10 itens, publicação 2026-07-28 a 2026-09-28;
+6 dentro da janela, 4 fora. Nenhum item do feed observado cobre 2025/janeiro–junho
+2026. Todos pertencem ao mecanismo random_source; os demais estratos ECDC estão
+vazios. PubMed adquiriu 240 registros em frames limitados, sem cobertura exaustiva.
+Direitos individuais não registrados: todos os 250 snapshots são reference_only,
+0 elegíveis. Metadados/datas, hashes e totais em
+[development.md](development.md#aquisição-histórica--s16). Sem filtro geográfico.

@@ -167,3 +167,13 @@ sem promover P4-01 a COMPLETED; evidência em development.md.
 ADR-020/021/022 e evidências históricas preservados. NFC, bancos, baseline e evaluator
 v2 não mudam. Direitos individuais e pool histórico são os bloqueios operacionais
 atuais; a decisão humana metodológica não está mais pendente.
+
+## Evidência S16 — aquisição histórica P4-01B
+
+| Requisitos / objetivos | Implementação / decisão | Evidência e limite |
+|---|---|---|
+| FR-001/002; NFR-002/004/005; AO-03 | historical_acquisition.py, configuração versionada e clientes existentes | 80 frames PubMed, 5 lotes EFetch, 1 RSS; 250 referências reais; cobertura histórica parcial |
+| OR-004; NFR-006/007; AO-02/AO-03 | ContentPermission, govern, ADR-024 | Projeção antes de persistir, annotation_display separado, hash observado; nenhum direito individual inventado |
+| FR-003; RR-003/007; NFR-004; AO-05 | HistoricalCandidatePool, sampler S15, replacement.py | 0 elegíveis/0 de 60; déficit explícito. Reposição técnica mesma fonte/estrato, bloqueada após uso humano; nenhum label |
+| RR-002/006; AO-05 | Cobertura e proposta IC documentadas | Totais descritivos, sem recall/precision/F1/agreement; evaluator v2 intacto |
+| NFR-004/005; RR-002; AO-02/AO-05 | test_historical_acquisition.py, CLI, checks | [Evidência local/remota](development.md#aquisição-histórica--s16); fixtures ENGINEERING ONLY, corpus real fora do Git |

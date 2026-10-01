@@ -709,3 +709,45 @@ transforma tecnologias candidatas em confirmadas.
 OR-001/003/004; AO-02/AO-03/AO-05; P4-01B. Testes de engenharia em
 [test_scientific_calibration.py](../tests/test_scientific_calibration.py), evidências
 em [development.md](development.md#calibração-científica--s15).
+
+## ADR-024 — Pool histórico governado e reposição pré-anotação
+
+**Status:** CONFIRMED no alcance de engenharia autorizado por S16.
+**Date:** 2026-09-30 (execução encerrou 2026-10-01 UTC). **Context:** ADR-023 exige
+permissão por item e 60 candidatos antes da calibração. Acesso público/API não
+confere storage textual ou display; o pool deve existir mesmo com direitos incertos.
+
+**Decision:** Aplicar ContentPermission ao conteúdo observado antes da primeira
+persistência. Quando storage não é explicitamente permitido, materializar projeção
+RawDocument reference_only identificada, sem título/corpo/metadata textual, ligada
+a hash do observado. Preparação comum gera snapshot exato, sem inventar texto.
+HistoricalCandidatePool e recibos locais preservam candidatos, proveniência, versões,
+direitos separados e motivos objetivos. Não criar novo banco nem modificar ARIE/1,
+ARIP/1, contratos antigos ou evidência já persistida. Permissão futura gera novo
+snapshot de conteúdo autorizado, com histórico intacto.
+
+Reposição prospectiva só antes de qualquer uso humano registrado, por motivo técnico
+fechado, preservando os outros selecionados e a mesma fonte/estrato de aquisição.
+Escolher próximo elegível pela ordenação S15; ausência de candidato gera déficit,
+não relaxamento de quota. Preservar originais/recibo, nova versão de manifesto e
+pacotes. Label jamais motiva reposição. Principal continua meta de ≥600 **finais
+adjudicados/elegíveis**, não 600 sorteios. Política canônica no
+[protocolo](classification-annotation-protocol-v1.md#reposição-prospectiva--s16).
+
+**Alternatives:** Copiar todo conteúdo público antes de revisar direitos viola a
+política S15. Apagar snapshots para retirar texto quebra imutabilidade. Inferir
+grant por fonte ou preencher 60 com dados fora do recorte falseia elegibilidade.
+**Consequences:** pool pode ser PARTIAL com 0 elegíveis; um hash não substitui acesso
+a evidência textual. Reconsulta pode retornar conteúdo alterado, exigindo nova
+checagem. Declarações de direitos, completude do histórico humano e grouping não
+conhecido dependem de curadoria; não há ACL, UI, verificação jurídica ou registry global.
+
+**Preserved:** quotas/config S15, guia/protocolo v1 NOT FROZEN, evaluator v2, NFC,
+ID documental, stack e dependências. Compatibilidade de datas numéricas do PubMed
+no sampler v1.1 amplia parsing, preservando a regra de intervalo integral na janela.
+A proposta de IC não é decisão estatística definitiva deste ADR.
+**References:** FR-001/002/003; NFR-002/004/005/006/007; OR-004; RR-002/003/007;
+AO-02/AO-03/AO-05; [estratégia](historical-acquisition-v1.md),
+[contratos](09-data-model.md#pool-histórico--s16),
+[testes](../tests/test_historical_acquisition.py),
+[evidência](development.md#aquisição-histórica--s16).

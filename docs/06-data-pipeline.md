@@ -196,3 +196,22 @@ identidade, externo por fonte, hash de corpo e relação curada evitam seleciona
 membros duplicados; não fundem documentos/eventos. As definições e limitações ficam
 no [protocolo](classification-annotation-protocol-v1.md). Raw/preparação/NFC e
 relevance-evaluation-v2 não mudam. Nenhum fluxo científico real foi executado.
+
+## Aquisição histórica governada — S16
+
+Fluxo separado do classifier: queries/feed versionados → respostas transitórias dos
+clientes oficiais → governança do conteúdo observado → RawDocument permitido ou
+projeção reference_only → Preprocessor NFC → PreparedDocument exato → pool/relatório
+objetivo → sampler S15. Queries e estratos não viram labels. `historical acquire`
+é explícito/opt-in; o recibo conserva execuções, tentativas, lotes e hashes. Falha
+parcial preserva os registros já persistidos e nunca significa ausência de eventos.
+
+A governança ocorre antes da primeira gravação: desconhecido/negado para storage
+omite título, corpo e metadata textual, marcando a projeção. Referências e ausência
+de texto continuam rastreáveis. Direitos posteriores exigem nova aquisição/snapshot,
+sem reescrever bruto/preparado anterior. Identidade por fonte/ID, deduplicação,
+ARIE/1 e ARIP/1 permanecem iguais. Agrupamento conhecido usa identidade/ID externo,
+corpo exato não vazio ou relação explícita; referência vazia não une todos os itens.
+Texto indisponível impede examinar duplicidade textual desconhecida; não há grouping
+semântico automático. [Contratos](09-data-model.md#pool-histórico--s16) e
+[estratégia/limites](historical-acquisition-v1.md).

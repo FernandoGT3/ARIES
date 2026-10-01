@@ -456,3 +456,33 @@ preservada. Papéis/decisões humanos não são autenticados pelo schema. APIs e
 em [development](development.md#calibração-científica--s15); significado dos campos
 no [protocolo](classification-annotation-protocol-v1.md). Publicação de manifestos
 privados requer revisão própria; a presença de hashes não remove confidencialidade.
+
+## Pool histórico — S16
+
+Contratos JSON locais em [historical_pool.py](../src/aries/historical_pool.py),
+sem novo schema físico ou mudança de RawDocument/PreparedDocument:
+
+| Contrato | Vínculos e conteúdo |
+|---|---|
+| ContentPermission | source_id/external_id/observed_sha256 do conteúdo observado antes da persistência; internal_storage, internal_display, annotation_display, redistribution bool/null; licença/termos/evidência/data/notas/atribuição. True exige evidência e instante; redistribuição exige atribuição. |
+| governed-reference-v1 | Projeção RawDocument identificada na metadata, título/corpo ausentes; mantém fonte/ID/URL/publicação/idioma/coleta, hash observado e flags de disponibilidade. Não se apresenta como abstract integral armazenado. |
+| historical-candidate-pool-v1 | pool_version/provenance/created_at, hashes de estratégia/software/recibo/pool; entradas com candidato S15, refs exatas, raw/observed hashes, origens de aquisição, permissão e todos os motivos objetivos de exclusão. Vazio é válido, não cria calibração. |
+| historical-acquisition-receipt-v1 | Query/feed/intervalo, execution IDs, categoria/fonte, versões, frames/IDs/lotes/offset, limites, contagens, tradução/warnings, tentativas/erros, timestamps e hashes de resposta. |
+| historical-coverage-v1 | Contagens descritivas por fonte/período/idioma, motivos sobrepostos, texto disponível/armazenado, direitos, duplicação de aquisição e erros. Sem labels ou métricas científicas. |
+| calibration-replacement-v1 | Manifesto original/novo, candidato original/motivo/substituto, instante, pool/plano/protocolo/sampler, déficit; nunca produz resposta humana. |
+
+O hash observado exclui somente ID/versão internos e collected_at; conserva metadata
+da fonte. Sem storage autorizado, conteúdo transitório é descartado após projeção,
+logo o hash não permite reconstruir o texto. Permissão explícita posterior vincula
+esse hash e exige conferir nova resposta; conteúdo alterado não herda autorização.
+RightsRecord S15 é derivado para o snapshot preparado exato e preserva seus campos.
+annotation_display separado condiciona governance_status; não altera o schema legado.
+Publication/export textual requer redistribuição e atribuição, além dos direitos
+internos; referência não é atestado jurídico. `provenance=human` identifica universo
+real destinado a revisão humana, **não** a existência de anotação.
+
+Pool.validate verifica fingerprints, origem registrada, lineage, candidatos/direitos
+e critérios objetivos; campos extras no pool/entrada são recusados. Raw/Prepared e
+recibo são necessários para inspeção/seleção offline. Recibos são evidência local,
+não assinaturas digitais nem prova de integridade contra quem reescreva todos os
+artefatos/hashes. Dados reais permanecem privados e ignorados pelo Git.

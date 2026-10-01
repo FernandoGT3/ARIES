@@ -36,6 +36,10 @@ def main(argv: list[str] | None = None) -> int:
         from aries.rss_cli import main as rss_main
 
         return rss_main(arguments[2:])
+    if arguments[:1] == ["historical"]:
+        from aries.historical_cli import main as historical_main
+
+        return historical_main(arguments[1:])
     if arguments[:1] == ["prepare"]:
         from aries.prepare_cli import main as prepare_main
 

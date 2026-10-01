@@ -16,7 +16,7 @@ Consolidação documental: **2026-09-28**. Fonte acadêmica principal: PDF com d
 | Componentes implementados | P1-01, P2-01A, P2-01, P2-02 e P3-01 COMPLETED no alcance técnico: PubMed + RSS → RawDocument → Preprocessor comum → PreparedDocument persistido. Smokes P2 PASSED; preparação verificada offline. P4-01 PARTIALLY IMPLEMENTED: tarefa/guia experimental, baseline de engenharia e avaliação offline; validação científica pendente. |
 | Artefatos existentes aqui | Documentação, pacote `src/aries/`, fixtures sintéticas e suíte `pytest` (inclui unittest); comandos em [development.md](docs/development.md). |
 | Componentes planejados | Coletores adicionais, detecção de idioma/tradução, validação científica da classificação, extração, normalização de entidades, sumarização, priorização, validação e apresentação. |
-| Decisões pendentes | Aquisição do pool histórico e direitos individuais, modelos LLM/NLP/embeddings, confirmação de frameworks candidatos, dataset/alertas, deploy e operação. Decisões tecnológicas atuais abaixo. |
+| Decisões pendentes | Cobertura histórica suficiente e direitos individuais, modelos LLM/NLP/embeddings, confirmação de frameworks candidatos, dataset/alertas, deploy e operação. Decisões tecnológicas atuais abaixo. |
 
 Um prazo no cronograma não comprova conclusão. “Consolidado” neste pacote pode significar **decisão conceitual**, nunca implementação implícita. Consulte [fontes e convenções](docs/00-context-sources.md) e [auditoria](docs/context-audit.md).
 
@@ -76,7 +76,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos, aquisição histórica pendente; não instalar tecnologias-alvo por estarem planejadas.
+3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S16 materializou pool parcial de referências, ainda sem elegíveis; não instalar tecnologias-alvo por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:
@@ -126,10 +126,14 @@ e ADR-023 registram as decisões humanas, amostragem e direitos. Seleção deter
 pacotes cegos, rodada fechada, agreement e consenso testados offline, sem modelo novo.
 S14 CI remoto VERIFIED para 51f7eac; [evidências e comandos S15](docs/development.md#calibração-científica--s15).
 
-**Calibration Corpus = NOT CREATED:** seis registros locais fora da janela e sem
-permissões individuais do estudo. Scientific Annotation/Evaluation = NOT PERFORMED;
-Agreement = NOT CALCULATED; guia/protocolo v1 NOT FROZEN. Próximo: curar pool histórico
-permitido, selecionar 60 e executar dupla anotação. P4-01 PARTIALLY IMPLEMENTED,
+**S16: Historical Pool = PARTIAL:** aquisição real de 250 referências (240 PubMed,
+10 ECDC), 0 elegíveis por direitos individuais não confirmados. **Calibration Corpus
+= NOT CREATED**; pacotes não criados. [Estratégia](docs/historical-acquisition-v1.md) e
+[evidência de execução](docs/development.md#aquisição-histórica--s16) separam cobertura,
+datas, direitos e déficits. Scientific Annotation/Evaluation = NOT PERFORMED;
+Agreement = NOT CALCULATED; guia/protocolo READY FOR CALIBRATION / NOT FROZEN.
+Próximo: resolver direitos/cobertura histórica ECDC, obter pool elegível e selecionar
+60 antes de uma futura rodada humana autorizada. P4-01 PARTIALLY IMPLEMENTED,
 P5 NOT STARTED. P4-01B human-checkpoint / annotation-infrastructure CI remote = **VERIFIED**
 para implementation commit 8863df4, Quality 36761156401; evidência registrada
 separadamente em commit documental posterior.

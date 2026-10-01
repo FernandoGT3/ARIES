@@ -23,7 +23,9 @@ NOTICE = "NCBI: https://www.ncbi.nlm.nih.gov/home/about/policies/ — abstracts 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="aries ingest pubmed", description=__doc__, epilog=NOTICE)
     parser.add_argument(
-        "--query", required=True, help="Consulta técnica; estratégia científica ainda OPEN"
+        "--query",
+        required=True,
+        help="Consulta técnica explícita; aquisição do estudo em historical acquire",
     )
     parser.add_argument("--database", required=True, type=Path)
     parser.add_argument("--max-records", type=int, default=100)

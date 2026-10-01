@@ -76,3 +76,16 @@ sem freeze; imutabilidade após uso humano simulado somente em memória; CLI/rep
 Nenhum arquivo de resposta humana real é produzido. As simulações com discriminator
 human testam guards, não são participantes ou evidências científicas. Suíte bloqueia
 rede; [checks completos](../docs/development.md#calibração-científica--s15).
+
+## S16 — aquisição histórica e reposição
+
+[test_historical_acquisition.py](test_historical_acquisition.py) acrescenta 23 testes
+SYNTHETIC / ENGINEERING ONLY: consultas/limites, datas numéricas e recorte, frames,
+zero resultados, retries/bloqueio/budget e execução parcial, replay de snapshots,
+hashes/corrupção/lineage, governança antes de persistir, permissões separadas,
+reference_only/cegamento, CLI privada, déficit e sucesso com 60 candidatos/pacotes
+exclusivamente sintéticos. Reposição preserva outros
+selecionados, fonte/estrato/ordem; testa déficit, grupo conhecido, motivo por label
+recusado e uso humano simulado em memória bloqueando reposição. Testes S15/S14 mantêm
+os casos de 60 sintéticos, quotas/seed e compatibilidade. Rede continua bloqueada na
+suíte; aquisição real S16 foi CLI opt-in separada e não produz labels.

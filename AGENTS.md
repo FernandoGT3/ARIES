@@ -17,7 +17,8 @@ baseline lexical e evaluator v2; P4-01A CI VERIFIED. P4-01B infraestrutura de
 anotação/seleção/direitos/consenso/agreement IMPLEMENTED; human-checkpoint /
 annotation-infrastructure CI remote VERIFIED para implementation commit 8863df4,
 Quality 36761156401 (registro documental posterior separado). Human Study Design DECIDED
-em S15/ADR-023, corpus real NOT CREATED, anotação/avaliação NOT PERFORMED,
+em S15/ADR-023. S16/ADR-024: pool histórico PARTIAL, 250 referências reais, 0 elegíveis;
+calibração/pacotes NOT CREATED, anotação/avaliação NOT PERFORMED,
 agreement real NOT CALCULATED, guia/protocolo NOT FROZEN. Evidência e CI em
 [development.md](docs/development.md#calibração-científica--s15). Nunca anuncie
 execução não verificada. Modelos, RAG e P5 continuam futuros.
@@ -145,7 +146,8 @@ Consulte docs/open-questions.md. OQ-007/008/011/012/014 CLOSED para o estudo S15
 OQ-021 CLOSED como política, direitos individuais ainda pendentes. Não reabrir
 essas escolhas por inércia. Modelo/OQ-002, ontologia, tecnologias candidatas,
 operação, licença do código e demais decisões não afetadas permanecem abertas.
-Próximo: obter pool elegível permitido e reproduzível, selecionar calibração real
+Próximo: resolver direitos individuais e cobertura/estratos históricos ECDC; obter
+pool elegível permitido e reproduzível, selecionar calibração real
 N=60 e realizar dupla anotação conforme docs/classification-annotation-protocol-v1.md.
 Não iniciar P5, criar labels humanos ou completar corpus real com fixtures.
 
@@ -161,3 +163,16 @@ impede freeze/gold/test. Primeiro uso humano válido torna a versão semanticame
 imutável, mesmo draft/needs_review; aprovação para principal exige gate separado.
 Permissão por item/artefato: unknown não autoriza armazenamento/redistribuição de
 texto. Não publicar corpus, notas privadas ou respostas humanas com commits de código.
+
+## Aquisição histórica S16
+
+Estratégia canônica em docs/historical-acquisition-v1.md; execução/comandos em
+[development.md](docs/development.md#aquisição-histórica--s16). `historical acquire`
+é opt-in, limitado, sem classifier. Query match não é label. Conteúdo sem permissão
+individual de armazenamento vira projeção de referência ANTES de persistir; título,
+abstract e metadata textual não são armazenados. Raw/Prepared anteriores nunca são
+reescritos. ContentPermission separa armazenamento, exibição interna/anotação e
+redistribuição; export textual continua exigindo permissão S15. Não inferir direitos
+pelo nome da fonte. Reposição pré-anotação exige motivo técnico, mesmo estrato/fonte,
+nova versão e histórico humano completo; não é permitida após uso humano nem por label.
+A política de IC é proposta/checkpoint estatístico, sem alterar evaluator v2.

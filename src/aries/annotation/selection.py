@@ -28,13 +28,13 @@ def publication_interval(value: str | None) -> tuple[date, date] | None:
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
             instant = date.fromisoformat(value)
             return instant, instant
-        match = re.fullmatch(r"(\d{4})(?: ([A-Za-z]{3})(?: (\d{1,2}))?)?", value)
+        match = re.fullmatch(r"(\d{4})(?: ([A-Za-z]{3}|\d{1,2})(?: (\d{1,2}))?)?", value)
         if match:
             year = int(match[1])
             if match[2] is None:
                 return date(year, 1, 1), date(year, 12, 31)
             months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
-            month = months.index(match[2]) + 1
+            month = int(match[2]) if match[2].isdigit() else months.index(match[2]) + 1
             if match[3]:
                 instant = date(year, month, int(match[3]))
                 return instant, instant
@@ -152,20 +152,12 @@ def validate_plan(data: object) -> dict[str, Any]:
     return plan
 
 
-def select_calibration(
+def analyze_pool(
     pool: Sequence[CandidateExample],
     documents: Mapping[str, PreparedDocument],
-    plan: object,
-    *,
-    created_at: datetime,
-    provenance: str,
     raw_documents: Mapping[tuple[str, str], RawDocument],
-) -> tuple[CandidateManifest | None, dict[str, Any]]:
-    """Pool/seed idênticos → mesma ordem; déficit nunca relaxa quota ou inclui fixture."""
-    policy = validate_plan(plan)
-    _instant("created_at", created_at)
-    if provenance not in {"human", "synthetic"}:
-        raise ContractError("selection: procedência obrigatória")
+) -> tuple[list[int], dict[int, dict[str, Any]], list[int], dict[str, int]]:
+    """Mesmos filtros/grupos S15; retorna componentes conhecidos sem inferência semântica."""
     eligible = []
     excluded: dict[str, int] = {}
     seen = set()
@@ -239,6 +231,24 @@ def select_calibration(
             excluded[reason] = excluded.get(reason, 0) + 1
         else:
             eligible.append(index)
+    return eligible, metadata, [root(index) for index in range(len(pool))], excluded
+
+
+def select_calibration(
+    pool: Sequence[CandidateExample],
+    documents: Mapping[str, PreparedDocument],
+    plan: object,
+    *,
+    created_at: datetime,
+    provenance: str,
+    raw_documents: Mapping[tuple[str, str], RawDocument],
+) -> tuple[CandidateManifest | None, dict[str, Any]]:
+    """Pool/seed idênticos → mesma ordem; déficit nunca relaxa quota ou inclui fixture."""
+    policy = validate_plan(plan)
+    _instant("created_at", created_at)
+    if provenance not in {"human", "synthetic"}:
+        raise ContractError("selection: procedência obrigatória")
+    eligible, metadata, group_roots, excluded = analyze_pool(pool, documents, raw_documents)
     selected, groups, deficits = [], set(), {}
     # Ordem fixa das células; déficit conservador, não busca otimização oculta de quotas.
     for source in SOURCES:
@@ -256,10 +266,10 @@ def select_calibration(
             )
             count = 0
             for index in candidates:
-                if root(index) in groups:
+                if group_roots[index] in groups:
                     continue
                 selected.append(index)
-                groups.add(root(index))
+                groups.add(group_roots[index])
                 count += 1
                 if count == policy["quotas"][source][stratum]:
                     break

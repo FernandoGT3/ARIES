@@ -934,3 +934,190 @@ seu próprio hash no conteúdo. A verificação do SHA documental publicado é r
 separadamente ao final da sessão. Nenhuma alteração de código ou artefato científico
 acompanha esse registro. As contagens de validação local acima referem-se ao incremento
 S15; CI VERIFIED não altera NOT CREATED/NOT PERFORMED dos estados científicos.
+
+## Aquisição histórica — S16
+
+Baseline real antes das alterações: main limpo, igual a origin/main em
+`3fb83e6421134e1a870bb38f936a32a2bfa99b50`; implementação S15
+`8863df4537d9ec7f54ae6de0f659035148ef9696`. `git log/status/branch` conferidos;
+Quality documental [36761349113](https://github.com/FernandoGT3/ARIES/actions/runs/36761349113)
+consultado no SHA exato: completed/success. Baseline local: 458 testes + 82 subtestes.
+S15/ADR-023, quotas, ARIE/1/ARIP/1, Raw/Prepared, NFC, baseline/evaluator v2 preservados.
+[Estratégia versionada antes da rede](historical-acquisition-v1.md),
+[ADR-024](15-decisions.md#adr-024--pool-histórico-governado-e-reposição-pré-anotação).
+
+### Comandos e contratos operacionais
+
+Com venv/PYTHONPATH e NCBI_EMAIL no ambiente (contato autorizado, não gravado em
+config/logs/Git), o comando real executado foi:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries historical acquire \
+  --strategy config/historical-acquisition-v1.json \
+  --sampling-plan config/calibration-selection-v1.json \
+  --database data/s16-raw.sqlite3 \
+  --prepared-database data/s16-prepared.sqlite3 \
+  --output-directory data/s16-pool-v1 \
+  --pool-version historical-pool-v1 --provenance human --allow-network
+
+PYTHONPATH=src .venv/bin/python -m aries historical inspect \
+  --directory data/s16-pool-v1
+
+PYTHONPATH=src .venv/bin/python -m aries historical select \
+  --directory data/s16-pool-v1 \
+  --plan config/calibration-selection-v1.json \
+  --output-directory data/s16-selection-v1
+```
+
+Acquire retornou 0 (requisições limitadas concluídas); inspect 0 (integridade);
+select **1 com NOT_CREATED**, resultado esperado do déficit, sem criar manifesto
+ou pacotes A/B. Sucesso de transporte não implica cobertura/elegibilidade científica.
+Não sobrescrever: nova execução precisa de diretório/pool_version novos. Reutilizar
+bancos conserva identidades/snapshots; repetir consultas ao índice vivo pode mudar
+conteúdo/IDs. Reproduzir seleção/inspeção dos artefatos preservados é offline.
+
+Acquire exige `--allow-network`, paths/versão/proveniência explícitos; `human` significa
+universo real destinado a anotação, não anotação já realizada. `--permissions` opcional
+recebe lista JSON privada de ContentPermission; todos os campos do
+[contrato](09-data-model.md#pool-histórico--s16) são explícitos, checked_at ISO com
+fuso ou null. Ausência da lista → todos desconhecidos. Grant futuro deve ser documentado
+pelo curador para source/external_id/observed_sha256 exatos, nunca fabricado. Resposta
+alterada não recebe autorização de hash antigo. Nova aquisição autorizada gera
+snapshot novo, sem editar projeção anterior. Redistribuição/publicação textual exige
+também permissão/atribuição S15; packages reference_only não dão acesso ao texto.
+
+Diretório de saída 0700, JSON 0600: strategy/software antes da rede; acquisition,
+raw, prepared, pool, coverage, known-groups ao final. Nenhum payload XML é persistido.
+Permissões desconhecidas omitem título/corpo/metadata textual antes de RawRepository.
+Software snapshot registra hashes de src/**/*.py e config/**/*.json, SHA-base e dirty;
+recibo inclui versões de parser/preparação. Falhas previstas preservam recibo parcial
+com códigos/tentativas. Interrupção abrupta do processo pode deixar só bancos/arquivos
+iniciais; não há atomicidade distribuída ou retomada automática. CLI sanitiza erros,
+sem dump de conteúdo/contato. Bancos devem ser distintos; pais precisam existir.
+
+### Execução real e cobertura objetiva
+
+Instantes: 2026-10-01T00:33:15.471401+00:00 a 00:34:32.340134+00:00,
+correspondentes a 30/09/2026 21:33–21:34 America/Sao_Paulo.
+Execution ID: `d76fcd6a-cd02-4284-91f5-c3a28876737d`.
+Status técnico BOUNDED_ACQUISITION_COMPLETED; **scope_status PARTIAL**.
+80 ESearch, 5 lotes EFetch, 1 feed RSS; 85 tentativas HTTP PubMed de orçamento 90,
+1 RSS, zero retries/erros. Cada consulta PubMed capturou 100 IDs; totais de fonte
+entre 1.714 e 381.844, zero warnings. Totais de queries se sobrepõem e não constituem
+contagem de universo único. Frames/IDs/queries/traduções/payload hashes estão no recibo privado.
+
+| Contagem | PubMed | ECDC | Total |
+|---|---|---|---|
+| Ocorrências de IDs observados | 8.000 | 10 | 8.010 |
+| Documentos adquiridos únicos | 240 | 10 | 250 |
+| Elegíveis | 0 | 0 | 0 |
+| Inelegíveis | 240 | 10 | 250 |
+| Storage sem autorização registrada | 240 | 10 | 250 |
+| Annotation display sem autorização registrada | 240 | 10 | 250 |
+| Publicação fora da janela | 134 | 4 | 138 |
+| Publicação ausente/não interpretável | 3 | 0 | 3 |
+| Idioma declarado fora do recorte | 5 | 0 | 5 |
+
+Motivos se sobrepõem; não somá-los como documentos. 108 passam fonte/idioma/data,
+mas continuam bloqueados pelos direitos. Idiomas: eng=235, en=10, fre=4, por=1.
+Texto de corpo observado na fonte: 245; corpo/título armazenados: 0;
+reference_only=250; direitos de anotação confirmados=0. Zero hits duplicados entre
+IDs selecionados; inventário de grouping contém 250 componentes unitários. Isso
+não comprova ausência de republicações semânticas/textuais: texto não foi retido e
+não foi feita curadoria de famílias/eventos. Não houve merge cross-source.
+
+ECDC: 3 itens julho, 3 agosto, 4 setembro/2026 (28/07 a 28/09); 6 temporalmente
+no recorte. Não cobre toda a janela e só fornece random_source, sem outros estratos.
+Datas PubMed foram preservadas, inclusive futuras; filtro remoto DP/idioma não é
+prova de metadata canônica no recorte. Não houve substituição por collected_at.
+Datas parciais multimensais são contadas separadamente, não atribuídas a mês inventado.
+
+| Publicação canônica preservada | Quantidade |
+|---|---|
+| 2025-06 | 1 |
+| 2025-07 | 1 |
+| 2025-08 | 2 |
+| 2025-09 | 5 |
+| 2025-10 | 1 |
+| 2025-11 | 3 |
+| 2025-12 | 17 |
+| 2026-01 | 2 |
+| 2026-02 | 12 |
+| 2026-03 | 3 |
+| 2026-04 | 15 |
+| 2026-05 | 2 |
+| 2026-06 | 12 |
+| 2026-07 | 10 |
+| 2026-08 | 13 |
+| 2026-09 | 28 |
+| 2026-10 | 20 |
+| 2026-11 | 12 |
+| 2026-12 | 55 |
+| 2027-01 | 6 |
+| 2027-02 | 9 |
+| 2027-03 | 1 |
+| 2027-04 | 1 |
+| partial-multiple-months | 16 |
+| unknown | 3 |
+
+### Fingerprints e seleção real
+
+| Artefato / vínculo | SHA-256 |
+|---|---|
+| HistoricalCandidatePool | 0755e8ddaedc6ef00fd1c8a3f3eb33f92565bcc19ebd1f03edbf3fdc5ed16183 |
+| Estratégia de aquisição | 54817e4ff3d3e781920347455fc2dc976587a77cbed2d0db238c0cac0a04d2c3 |
+| Snapshot de código/configuração na execução | 514d39b9bbe467511d7981b824dd82505ae1fd64ef7e4b7e64cfe2a856b0642b |
+| Pool de candidatos calculado pelo sampler S15 | 24a346c4bf0227f4bff3cac3749538f4c5cdb1c85a5e22fb04741fbef38d7890 |
+| Plano de seleção S15 | 7016ec57a72f97a0bfa46a757563bf0ea4234a17845853eca71e40eef3eedb61 |
+
+Software na aquisição: HEAD-base 3fb83e6 com **dirty=true**, novas fontes S16 locais.
+Não afirmar execução do código S15 puro. Manifesto de hashes de cada .py/.json em
+software.json identifica exatamente a árvore usada; conferência posterior confirmou
+igualdade com código/config do incremento antes do commit. Arquivos documentais e
+testes não integram esse hash de runtime. Conteúdo real/IDs individuais não entra no
+Git; este registro contém apenas auditoria agregada e fingerprints.
+
+`historical inspect` revalidou todas as referências/rights/hashes; seleção repetida
+pela API, mesma seed/plano e pool invertido, produziu diagnóstico idêntico. SQLite
+PRAGMA integrity_check=ok, user_version=1 em ambos. Nenhuma chamada de rede foi
+necessária para essas verificações. Replay/idempotência de aquisição foi testado
+offline com transporte sintético, não por nova coleta real.
+
+Seleção `calibration-sampler-v1.1`: requested_count=60, effective_count=0,
+CALIBRATION SET = NOT CREATED. Déficits PubMed 13/11/9/3 e ECDC 8/7/6/3;
+sem relaxar quotas, preencher com fixtures ou atribuir labels. O diagnóstico S15
+reporta primeiro motivo (108 rights, 137 publication, 5 language); coverage acima
+reporta **todos** os motivos, portanto essas contagens têm denominadores diferentes.
+`data/s16-selection-v1/selection.json` é o único artefato produzido pela seleção.
+Nenhum candidato/pacote, resposta humana, consensus, agreement, split ou experimento.
+
+Reposição é API prospectiva testada offline; política/argumentos no
+[protocolo](classification-annotation-protocol-v1.md#reposição-prospectiva--s16).
+Guia READY FOR CALIBRATION / NOT FROZEN; P4-01 PARTIALLY IMPLEMENTED; P5 NOT STARTED.
+
+### Validação local S16
+
+| Comando / verificação | Resultado |
+|---|---|
+| .venv/bin/ruff check | PASSED |
+| .venv/bin/ruff format --check | PASSED, 103 arquivos |
+| .venv/bin/mypy | PASSED, 40 módulos |
+| PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q | **481 passed, 82 subtests passed**; 23 novos casos S16 |
+| .venv/bin/python -m compileall -q src tests scripts | PASSED |
+| .venv/bin/python scripts/check_links.py | PASSED, 408 links/âncoras, 0 problemas |
+| git diff --check | PASSED |
+| historical inspect / select reais | Integridade OK; déficit 0 de 60, exit 1 esperado |
+| SQLite integrity_check / user_version | ok / 1 nos dois bancos |
+
+Suíte inclui unittest herdado e continua bloqueando rede. 23 novos casos de engenharia
+S16, incluindo ramo de sucesso da CLI com 60 candidatos **sintéticos**, duas saídas
+cegas idênticas em itens e ausência de metadados privados. Isso não cria corpus real.
+A primeira rodada completa foi 480 testes + 82 subtestes; acrescentado depois o teste
+integrado desse ramo positivo, executando novamente a suíte antes do commit.
+
+Comparação com 3fb83e6: sem diff em classification/, preprocessing/, persistence/,
+contracts.py, fixtures anteriores, requirements, pyproject.toml, workflow Quality
+ou config/calibration-selection-v1.json. Nenhum modelo/dependência nova, dado real
+versionado ou execução de anotação/agreement/avaliação. CI deste incremento ainda
+PENDING neste commit de implementação; evidência remota será registrada somente
+após consultar o workflow no SHA publicado.

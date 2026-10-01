@@ -26,6 +26,8 @@ English (`en`), PubMed e ECDC News / Press Releases via RSS; publicação de
 **2025-01-01 a 2026-08-31, inclusive**. As duas categorias já possuem integração
 técnica e reduzem variáveis experimentais: literatura científica e comunicação
 institucional/oficial. Isso não comprova representatividade ou cobertura histórica.
+**Sem filtro geográfico** (clarificação S16): qualquer região pode ser objeto do
+documento; ECDC é estrato institucional/fonte, não delimitação do fenômeno.
 
 Cobrir organismos/fenótipos resistentes; genes/mecanismos; vigilância/epidemiologia;
 uso de antimicrobianos/stewardship; transmissão/reservatórios One Health ligados
@@ -72,9 +74,11 @@ e totais 21/18/15/6; arredondamento é detalhe operacional registrado de S15:
 O pool deve ser curado e versionado antes da seleção. Guardar universo acessível,
 queries/filtros efetivamente usados, cobertura temporal, mecanismo de aquisição,
 exclusões, seed e arquivos/hashes. Random source é amostra desse universo declarado,
-não de todos os documentos existentes. **Queries e aquisição histórica ainda não
-foram executadas/validadas.** O plano metodológico está decidido; sua execução é
-pendente, sem inventar strings científicas ou endpoints de arquivo.
+não de todos os documentos existentes. S16 versionou e executou
+[acquisition queries v1](historical-acquisition-v1.md): 20 meses × 4 estratos PubMed,
+frames limitados e RSS atual ECDC sem histórico presumido. Pool real PARTIAL, 250
+referências/0 elegíveis. Consulta de recuperação não é label nem estratégia validada
+de revisão sistemática; não usar classifier para completar células.
 
 [Sampler](../src/aries/annotation/selection.py) valida metadata contra raw/prepared
 exatos e ordena cada célula por SHA-256 canônico de seed+referência. A ordem de células
@@ -102,7 +106,9 @@ Permissão true exige evidência e data; nenhuma é inferida pelo nome da fonte.
 Preservar versões anteriores da evidência de direitos, inclusive revisões/revogação.
 
 - Armazenamento desconhecido: somente referência, sem copiar texto para novo corpus.
-- Anotação local: armazenamento **e** exibição internos explicitamente permitidos.
+- Anotação local: armazenamento **e** exibição internos explicitamente permitidos,
+  com autorização específica annotation_display no ContentPermission S16. Nenhuma
+  dessas flags autoriza redistribuição/publicação por si só.
 - Export textual: também redistribuição explicitamente permitida e atribuição.
 - Redistribuição desconhecida/negada: reference_only, sem título, abstract, corpo,
   snippets ou evidência textual. Offsets e referências ao snapshot podem ser usados.
@@ -260,8 +266,9 @@ e cobertura abaixo; FN cost > FP cost, **sem razão numérica inventada**.
 
 Reportar FN_classified e FN_abstained separados; não converter abstenção em
 irrelevant. Fórmulas, null e macro política B [continuam v2](10-evaluation.md).
-Metas não são resultados. Método de IC com dependência por grupos ainda precisa ser
-pré-especificado antes do teste final; não foi inferido do nível 95% nem implementado.
+Metas não são resultados. A [proposta S16 de IC95%](10-evaluation.md#política-de-ic95--proposta-s16)
+registra Wilson para marginais binomiais e o checkpoint de dependência/grupos.
+Método definitivo deve ser pré-especificado antes do teste final; não implementado.
 Esse detalhe estatístico não reabre metas ou bloqueia calibração. Volume operacional,
 latência, orçamento e SLOs gerais não são definidos por estas metas classificatórias.
 
@@ -277,12 +284,46 @@ prévias; passar em testes de software não atende esses requisitos sozinho.
 com direitos individuais.** OQ-007/008/011/012/014 encerradas nos escopos acima;
 OQ-021 encerrada como política, não como confirmação de todos os direitos.
 
-Auditoria local S15: três PubMed com publicação em 2027; três ECDC em setembro de
-2026; nenhum dentro da janela. Faltam pool histórico/negativos, direitos por item e
-snapshots preparados científicos. **Calibration Corpus = NOT CREATED**, nenhum
-preenchimento sintético, coleta adicional, anotação real ou agreement científico.
-Infraestrutura e fixtures permanecem ENGINEERING ONLY.
+Auditoria histórica S15: três PubMed com publicação em 2027; três ECDC em setembro
+de 2026, nenhum na janela. S16 acrescentou aquisição real limitada: 240 PubMed + 10
+ECDC, todos reference_only por falta de direitos individuais. 0 elegíveis,
+**Calibration Corpus = NOT CREATED**; seleção registra déficit e não gera pacotes.
+Aquisição técnica real não constitui anotação ou validação científica. Testes e
+fixtures permanecem ENGINEERING ONLY. [Evidência](development.md#aquisição-histórica--s16).
 
-Próximo: curar pool histórico permitido/reproduzível no recorte, revisar direitos,
-selecionar 60, conferir pacotes e realizar dupla anotação. P4-01 PARTIALLY IMPLEMENTED;
+Próximo: resolver direitos individuais e aquisição/estratos históricos ECDC, ampliar
+pool permitido no recorte, selecionar 60 e conferir pacotes. Rodada humana A/B é
+futura, não executada automaticamente. P4-01 PARTIALLY IMPLEMENTED;
 P4-01A VERIFIED, P4-01B infraestrutura IMPLEMENTED, ciência NOT PERFORMED. P5 não iniciado.
+
+## Reposição prospectiva — S16
+
+Política `calibration-replacement-v1`, [ADR-024](15-decisions.md#adr-024--pool-histórico-governado-e-reposição-pré-anotação).
+Target de calibração continua 60 **elegíveis para anotação**. Antes de qualquer uso
+humano, um candidato tecnicamente inelegível pode ser substituído pelo próximo
+candidato elegível na ordenação SHA-256 de seed/referência S15, da **mesma fonte e
+mesmo estrato de aquisição**, respeitando todos os agrupamentos conhecidos. Os outros
+59 (ou demais remanescentes) mantêm IDs, conteúdo e ordem. Sem candidato suficiente:
+déficit explícito, nenhum manifesto parcial promovido a N=60.
+
+Motivos fechados: INSUFFICIENT_RIGHTS, INACCESSIBLE, CORRUPT_ARTIFACT,
+LANGUAGE_OUT_OF_SCOPE, PUBLICATION_OUT_OF_SCOPE, INVALID_IDENTITY, PREPARATION_ERROR,
+CONFIRMED_DUPLICATE. Curador deve preservar evidência técnica que sustenta o código;
+nenhum código representa julgamento de relevância. Nunca substituir por label,
+score, desacordo, interesse ou para balancear classes desconhecidas.
+
+API [replace_candidates](../src/aries/annotation/replacement.py) recebe manifesto,
+pool, raw/prepared, plano, exclusions por example_id, histórico completo de annotations,
+instante real e nova corpus_version. Mantém referências excluídas no pool para
+preservar grupos transitivos; manifesto original/artefatos não são alterados.
+Recibo registra candidato original, motivo, substituto, tempo, fonte/estrato,
+sampler/plano/protocolo, pool hash e hashes dos manifestos. Novos pacotes só podem
+ser exportados de novo manifesto válido em diretório privado novo. Não há CLI de
+reposição nem reposição real executada nesta sessão.
+
+Qualquer registro de uso humano, inclusive draft/needs_review, bloqueia esta API;
+operador deve fornecer histórico completo — não existe descoberta automática de
+respostas fora dos artefatos locais. Problema descoberto após anotação requer
+tratamento metodológico versionado, não reposição por conveniência. No principal,
+N≥600 significa documentos finais **adjudicados/elegíveis**, não quantidade sorteada;
+nenhum corpus principal ou split foi construído em S16.

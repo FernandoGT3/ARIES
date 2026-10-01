@@ -254,3 +254,47 @@ Método do IC futuro precisa contemplar unidade/grupos e ser registrado antes de
 qualquer teste final; não implementado nesta sessão. Calibration Corpus NOT CREATED,
 Scientific Annotation/Evaluation NOT PERFORMED, Agreement real NOT CALCULATED.
 Histórico S14 acima descreve o alcance então implementado.
+
+## Política de IC95% — proposta S16
+
+Identificador documental: **relevance-confidence-intervals-proposal-v1**.
+**PROPOSED / CHECKPOINT estatístico; não adotada como estimador final nem implementada.**
+Metas OQ-014/S15 permanecem decididas; nenhum IC foi calculado sobre dados reais e
+`relevance-evaluation-v2` não recebeu campos/fórmulas novos. Calibração N=60 serve
+à revisão do guia, não ao cálculo de desempenho/IC de classifier.
+
+Proposta para proporções marginais, **se justificada a unidade binomial independente**:
+Wilson score, bilateral 95%, z=quantil normal 0.975, em vez de Wald simétrico. Wilson
+respeita [0,1] e tem comportamento mais adequado próximo de 0/1 e em amostras pequenas;
+Clopper–Pearson é alternativa conservadora. Referências metodológicas primárias:
+[NIST e-Handbook](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) e
+[NIST Dataplot](https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/propconf.htm).
+
+| Métrica proposta | Sucessos x | Denominador n |
+|---|---|---|
+| recall_relevant | TP | TP + FN_classified + FN_abstained, todos os gold relevant elegíveis |
+| precision_relevant | TP | TP + FP, predições relevant válidas |
+| coverage | documentos classificados | N_eligible fixado antes dos desfechos |
+
+n=0 → intervalo null com motivo explícito, nunca [0,0] nem denominador artificial.
+n pequeno/1 e extremos x=0 ou x=n → fórmula válida, intervalo largo reportado com
+x/n; não converter em evidência suficiente de qualidade. Não aplicar intervalo
+binomial diretamente a F1/macro-F1. Erros operacionais preservam o gate incomplete
+v2; não calcular IC sobre subconjunto que ignorou falhas. IC bilateral de 95% teria
+limite inferior comparado ao target ≥0.80 somente após aprovação do método final.
+
+**Checkpoint obrigatório antes de avaliação final:** especificar população/estimando
+(amostra construída versus universo de fontes), pesos dos estratos se aplicáveis,
+unidade de independência e dependência residual por famílias/eventos. Frames
+limitados, quotas e grupos não justificam automaticamente suposição IID; Wilson
+marginal ingênuo não sustenta inferência populacional ou o gate científico nessas
+condições. Definir prospectivamente com responsável metodológico se IC marginal é
+admissível ou se é necessário método por grupos/estratos (por exemplo reamostragem
+apropriada, com número de grupos, seed e replicações pré-especificados). Não há
+aprovação humana desse detalhe registrada, nem parâmetros de bootstrap inventados.
+
+Depois da decisão: versionar política executável/report separado ou nova versão
+compatível de avaliação, adicionar testes matemáticos independentes de valores
+conhecidos, simetria/extremos/nulo e executar antes de resultados reais. S16 registra
+proposta e checkpoint; não adiciona função estatística sem contrato final nem testes
+artificiais para comportamento não implementado. Não reabre targets S15.

@@ -428,3 +428,17 @@ freeze científico ou avaliação. Primeiro uso humano congelará semanticamente
 aprovação para o principal depende do gate de calibração. Próximo: pool histórico
 permitido e direitos individuais, depois dupla anotação. Modelo/OQ-002, tecnologias
 candidatas, ontologia, alertas, operação e licença do código não foram decididos.
+
+## Continuidade S16 — bloqueios operacionais demonstrados
+
+As decisões S15 continuam CLOSED no mesmo alcance. Aquisição versionada executada,
+mas Historical Pool PARTIAL: 250 referências, 0 elegíveis; calibração NOT CREATED.
+Permanecem direitos individuais de armazenamento/exibição/anotação, cobertura
+histórica/interface oficial ECDC e formação verificável de seus estratos de aquisição,
+além da ampliação do frame PubMed se necessária. Não relaxar recorte/quotas para
+preencher déficit. Sem filtro geográfico, conforme clarificação S16/OQ-011.
+
+OQ-014 mantém metas; a [proposta de IC95%](10-evaluation.md#política-de-ic95--proposta-s16)
+exige definição de unidade/população, dependência/grupos e aprovação metodológica
+antes do teste final. Não reabre targets nem bloqueia engenharia/calibração. Sem
+seleção de modelo/framework, nova ontologia, split ou início de P5.
