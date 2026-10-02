@@ -1312,3 +1312,171 @@ documental `docs: record verified S17 reaudit CI`, filho de 5a3d00a. Seu própri
 final e Quality serão verificados e informados separadamente ao fechar a sessão,
 sem tentar embutir o hash de um commit em seu próprio conteúdo. CI VERIFIED confirma
 engenharia; pool PARTIAL, N=60 NOT CREATED e ciência NOT PERFORMED permanecem.
+
+## Expansão governada — S18
+
+Continuação direta de S17, baseline `7b08fbb40dabb690596ede8451da12f2c3ec43c6`
+(implementação S17 `5a3d00aabb99b5ba63210b0c9402b5b0801ecde6`). Auditoria inicial:
+working tree limpo, 509 testes + 82 subtestes passando e funil S17 reproduzido
+exatamente a partir dos arquivos. Leitura da documentação/contratos precedeu mudanças.
+[ADR-026](15-decisions.md#adr-026--política-por-fonte-e-entrada-auditada-do-sampler)
+e [método S18](governed-expansion-v1.md) definem direitos/expansão/adapter.
+
+### Comandos e reprodução
+
+Runtime Python 3.12, sem dependência nova. Venv e setup continuam os desta página.
+Todos os diretórios/arquivos de saída devem ser novos; criação exclusiva evita
+sobrescrever evidência. Os dados privados S16/S17 são pré-requisitos para este replay.
+Não estão no Git; um checkout isolado pode executar os testes sintéticos offline.
+
+```bash
+# Planejamento offline; nenhum texto ou label influencia a escolha.
+PYTHONPATH=src .venv/bin/python -m aries.expansion plan \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 \
+  --output data/s18-expansion-plan-v1.json
+
+# Rede opt-in; NCBI_EMAIL deve estar previamente definido apenas no ambiente.
+PYTHONPATH=src .venv/bin/python -m aries.expansion pubmed \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 \
+  --expansion-plan data/s18-expansion-plan-v1.json \
+  --output data/s18-pubmed-v1 --allow-network
+
+# Diagnóstico offline, sem selecionar N=60 nem criar pacotes.
+PYTHONPATH=src .venv/bin/python -m aries.expansion report \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1 \
+  --output data/s18-report-v1
+```
+
+Defaults: `--config config/historical-expansion-v1.json` e
+`--selection-plan config/calibration-selection-v1.json`. Para repetir o diagnóstico,
+usar novo diretório, por exemplo `data/s18-replay-v1`; não refazer a aquisição para
+replay. `validate_audited_input(payload, base, audits, selection_plan)` recompõe e
+valida o índice da vista. API de seleção v3 existe para checkpoint futuro e foi
+exercitada exclusivamente com fixtures. Nenhum comando de seleção na CLI S18.
+
+### Execução real e quatro populações
+
+PubMed executado em **2026-10-01 23:57:20–23:58:32 UTC**: 415/415 novas identidades
+materializadas em 27 requests, 18 recibos (9 PubMed dp+fetch e 9 PMC), zero falhas
+registradas. Prefixo 3→10 nos estratos deficitários: 138 amr_enriched, 139
+hard_negative e 138 boundary; random_source não ampliado. Todas já pertenciam ao
+universo descoberto S16. Nenhum override manual nem classifier executado.
+
+Direitos novos: 40 artefatos autorizados internamente, dos quais 29 CC-BY-4.0 e
+11 CC-BY-NC-4.0. Restantes: 246 sem PMCID, 69 sem licença suportada e 60 com licença
+conhecida mas artefato incompatível. Esses 375 permanecem somente referência.
+Corpus continua título/abstract; nenhum full text PMC persistido.
+
+| População | S17 | S18 | PubMed S18 | ECDC S18 |
+|---|---:|---:|---:|---:|
+| Discovered occurrences | 8.016 | 8.016 | 8.000 | 16 |
+| Discovered unique identities | 7.269 | 7.269 | 7.258 | 11 |
+| Materialized | 251 | 666 | 655 | 11 |
+| Eligible | 27 | 67 | 62 | 5 |
+| Calibration selected | 0 | 0 | 0 | 0 |
+
+599 excluídos únicos; 1.204 ocorrências de motivos (596 storage, 596 display/annotation,
+7 idioma, 5 período ECDC), que não devem ser confundidas com documentos. 70 artefatos
+possuem direitos internos (62 PubMed/8 ECDC), mas três ECDC autorizados estão fora
+do período. 666 componentes conhecidos, sem sobreposição detectada nesta vista;
+não é alegação de ausência de dependência semântica desconhecida.
+
+| Fonte / estrato | Elegíveis S18 | Quota S15 | Déficit do sampler |
+|---|---:|---:|---:|
+| PubMed / amr_enriched | 22 | 13 | 0 |
+| PubMed / hard_negative | 20 | 11 | 0 |
+| PubMed / random_source | 10 | 9 | 0 |
+| PubMed / boundary | 10 | 3 | 0 |
+| ECDC / amr_enriched | 0 | 8 | 8 |
+| ECDC / hard_negative | 0 | 7 | 7 |
+| ECDC / random_source | 5 | 6 | 1 |
+| ECDC / boundary | 0 | 3 | 3 |
+
+Capacidade sob o algoritmo preservado = 41, déficit = 19 (antes 34).
+**READY TO SELECT CALIBRATION N=60 = NO**, apesar de 67 elegíveis totais.
+O diagnóstico não exporta os 41 IDs: `selected_count=0`; amostra NOT CREATED.
+
+### Investigação ECDC e limite factual
+
+A consulta aos [termos oficiais](https://www.ecdc.europa.eu/en/ecdc-intellectual-property-notices)
+pela ferramenta web recebeu **HTTP 429**. O Search oficial foi observado no mesmo
+lote inicial, mas filtros/paginação/cobertura histórica não foram revalidados.
+Nenhuma chamada posterior ao host nesta sessão; sem troca de transporte/IP/identidade
+para contornar o bloqueio. Nenhum mecanismo novo foi aceito como cobertura histórica.
+
+Inspeção offline dos artefatos S17: Search tinha filtros não aplicados; Newsroom não
+comprovava arquivo independente, RSS não era histórico, robots não anunciava Sitemap.
+Não foram inventadas rotas de archive/sitemap/API. Robots S17 foi verificado às
+17:05:48.651925 UTC e tem hash
+`8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e`;
+essa evidência histórica não é apresentada como consulta nova.
+
+`data/s18-ecdc-access-observation.json` registra a observação da ferramenta e o bloqueio.
+Não é recibo HTTP bruto: corpo/hash da resposta e instante exato da consulta não
+estão disponíveis; `recorded_at` é o instante de registro, `observed_at=null`.
+Zero novos ECDC materializados. A falta de acesso não significa inexistência de
+conteúdo histórico. Próximo trabalho: retomar mecanismos oficiais quando o acesso
+normal permitir, validar filtros/paginação/datas/estratos e manter as quotas S15.
+
+### Evidência, hashes e preservação
+
+296 arquivos S16/S17, incluindo JSONs/bancos/recibos e o funil final S17, foram
+fingerprintados antes da rede e permaneceram iguais depois. Comparação privada em
+`data/s18-history-before.json`. Dados reais e observações operacionais não são Git.
+
+| Artefato / tipo de hash | SHA-256 |
+|---|---|
+| Plano de expansão / canônico | `b1b0637d238f65756bf48168471ef819f0cec834dbe3538e77a44aed94ec8373` |
+| Plano de expansão / bytes do arquivo | `c337cdb063fab9264f0d53dd2795a658d174ddb5b3c937f4142412fad152cb00` |
+| Índice aquisição S18 / bytes | `0203e9d4a42fd42f2b3a6a0702ccb52c8f1ab9a2b2a8cab84cc61b1d3e8e9374` |
+| Funil S18 / bytes | `76a82bea349013c70026b1ec5ba88ac2e1f2c0337f1c8dcbebe2be2d4c0b6e66` |
+| Vista do sampler / canônico | `cd5c5c5aad89f6bb23ad670bcb43c9dde46d574e5ef2d2cd6a6f82547842ce9f` |
+| Índice da vista / bytes | `3bc9130e9d73b74e50151e0d8fef17bd814494a694ae8dc1199056070c2e2df5` |
+| Conjunto dos itens auditados / canônico | `1e76b70f9043fee5f93e2d2a6e80612841abca1f89b21bb8b53652bc862ba660` |
+| Plano S15 preservado / canônico | `7016ec57a72f97a0bfa46a757563bf0ea4234a17845853eca71e40eef3eedb61` |
+| src/config executados na aquisição / canônico | `a77619b314fcee63f586f5d798c1cf157ca7be1b1cb7f4a2f8fa19b957d806c5` |
+| src/config finais / canônico | `d0ad87e365dc296181f7691633a383b579eba8abf9cfe1ce07bdfe8cbe693113` |
+
+Aquisição ocorreu sobre árvore local S18 dirty, baseada em `7b08fbb`, identificada
+por `data/s18-pubmed-v1/software.json`. O único arquivo runtime alterado depois foi
+`annotation/review.py`: aceitação de manifest v3 pelo gate existente, sem alterar
+fórmulas. `data/s18-final-software.json` registra a árvore final. Não atribuir a execução
+a um commit que não existia; não repetir rede por causa desse ajuste alheio à aquisição.
+
+### Verificações locais S18
+
+```bash
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+535 testes + 82 subtestes passaram, incluindo 26 casos novos de direitos/override,
+expansão, contagens, replay, temporalidade/lineage, quotas/grupos, manifests históricos,
+reposição v3, consumidor de revisão e ausência de seleção pela CLI. Ruff, formatação,
+mypy e compileall passaram; links locais e diff foram verificados.
+Replay S17 idêntico ao funil salvo; replay S18 idêntico também com a ordem dos
+diretórios de auditoria invertida. A vista serializada foi recomposta e validada
+com os artefatos privados. Permissões 0700/0600 dos diretórios/JSONs, ignore do Git
+e ausência do valor do contato NCBI nos arquivos versionáveis foram conferidos. Rotina sem rede.
+As simulações de discriminadores humanos são fixtures em memória, não anotação real.
+
+RawDocument/PreparedDocument/NFC/SQLite, configuração S15, baseline, evaluator v2 e
+guia científico preservados. `relevance-ci-v1` DECIDED / PRE-SPECIFIED: Wilson bilateral
+95%, alpha=0.05, sem continuidade; recall_relevant primário, x=TP,
+n=TP+FN_classified+FN_abstained; gate futuro recall≥0.90 e limite inferior≥0.80.
+Erros operacionais implicam avaliação incompleta. Nenhuma fórmula nova aplicada.
+
+Calibration Sample NOT CREATED; guia READY FOR CALIBRATION / NOT FROZEN;
+Scientific Annotation/Evaluation NOT PERFORMED; Agreement NOT CALCULATED;
+gold/split não criados; P4-01 PARTIALLY IMPLEMENTED; P4-01B infraestrutura IMPLEMENTED
+/ Human Study Design DECIDED; P5-01 NOT STARTED. Seleção real exige novo checkpoint
+humano após suficiência das células. S18 é alteração local, sem commit/push nem
+verificação de CI remoto nesta tarefa.

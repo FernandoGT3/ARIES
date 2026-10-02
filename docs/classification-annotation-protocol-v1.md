@@ -338,3 +338,12 @@ página ao RSS, sem usar atualização/coleta. [Método e resultado](eligibility
 Calibração/pacotes NOT CREATED; nenhuma execução do sampler sobre dados reais nesta
 sessão. Primeiro resolver déficits e revisar S17; seleção futura deve consumir os
 contratos auditados. Não reabrir decisões S15 nem iniciar anotação/modelo/P5.
+
+## Adapter operacional S18
+
+O [adapter auditado](governed-expansion-v1.md#vista-auditada-e-diagnóstico) implementa
+a entrada requerida após S17. Manifest v3 referencia a vista de elegibilidade e
+preserva algoritmo/seed/quotas/grupos/reposição. Formatos anteriores continuam
+reproduzíveis. Diagnóstico não seleciona: N=60 real requer novo checkpoint humano.
+Não há alteração semântica deste protocolo ou de relevance-guide-v1, nem primeira
+rodada humana nesta etapa; guia READY FOR CALIBRATION / NOT FROZEN.

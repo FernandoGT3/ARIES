@@ -22,7 +22,12 @@ from aries.reaudit.temporal import (
 
 
 def audit_pubmed(
-    base: Path, store: AuditStore, client: PubMedHttpClient, pmc: PubMedHttpClient
+    base: Path,
+    store: AuditStore,
+    client: PubMedHttpClient,
+    pmc: PubMedHttpClient,
+    *,
+    expansion: dict[str, Any] | None = None,
 ) -> None:
     pool, raws, _, _ = load_pool(base)
     previous = {r.external_id: r for r in raws.values() if r.source_id == "pubmed"}
@@ -33,7 +38,14 @@ def audit_pubmed(
         for e in pool.entries
         if e.candidate.source_id == "pubmed"
     }
-    ids = sorted(i for i in previous if i is not None)
+    if expansion is not None:
+        from aries.annotation.workflow import write_artifact
+        from aries.expansion_plan import validate_expansion_record
+
+        validate_expansion_record(expansion, load_pool(base)[3])
+        origins = expansion["origins"]
+        write_artifact(store.directory / "expansion-plan.json", expansion)
+    ids = sorted(i for i in (origins if expansion is not None else previous) if i is not None)
     started, attempts = instant(), []
     client.observer = lambda row: attempts.append(row)
     index, failures = [], []
@@ -126,7 +138,9 @@ def audit_pubmed(
                 raw = record.to_document(datetime.now(timezone.utc))
                 evidence = fields[record.pmid]
                 temporal = temporal_audit(
-                    previous[record.pmid].published_at_raw,
+                    previous[record.pmid].published_at_raw
+                    if record.pmid in previous
+                    else evidence["local_publication"],
                     evidence,
                     matched=record.pmid in search.ids,
                 )
@@ -162,7 +176,7 @@ def audit_pubmed(
                 index.append(
                     store.item(
                         raw,
-                        previous=previous[record.pmid],
+                        previous=previous.get(record.pmid),
                         temporal=temporal,
                         rights=rights,
                         origins=origins[record.pmid],
@@ -176,6 +190,7 @@ def audit_pubmed(
         {
             "schema_version": "reaudit-index-v1",
             "source_id": "pubmed",
+            **({"expansion_plan_sha256": expansion["plan_sha256"]} if expansion else {}),
             "base_pool_sha256": pool.pool_sha256,
             "started_at": started,
             "finished_at": instant(),

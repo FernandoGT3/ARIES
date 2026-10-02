@@ -37,3 +37,9 @@ do ambiente. O plano S15 continua inalterado: a reauditoria verifica publicaçã
 A vista S17 ainda não é entrada do sampler histórico v1; a integração pertence ao
 checkpoint futuro de seleção. Limites operacionais e comandos efetivos em
 [development.md](../docs/development.md#reauditoria-de-elegibilidade--s17).
+
+S18: `historical-expansion-v1.json` fixa prefixo 10 (antes 3) e budget 60; só frames
+PubMed deficitários já descobertos. `python -m aries.expansion plan|pubmed|report`
+usa `--base`, `--audits`, `--output`; aquisição requer plano salvo + `--allow-network`
+e NCBI_EMAIL no ambiente. Sem comando de seleção. [Método](../docs/governed-expansion-v1.md)
+e [execução](../docs/development.md#expansão-governada--s18). Configuração S15 intacta.

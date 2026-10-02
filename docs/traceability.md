@@ -186,3 +186,14 @@ atuais; a decisão humana metodológica não está mais pendente.
 | Direitos por artefato e aquisição ECDC limitada | OR-004, NFR-006/007; AO-03/AO-05 | [rights](../src/aries/reaudit/rights.py), [ECDC](../src/aries/reaudit/ecdc.py), ADR-025 | Implemented; cobertura histórica PARTIAL |
 | Funil/replay/quotas | FR-003 parcial, RR-003/007; AO-05 | [report](../src/aries/reaudit/report.py), [testes](../tests/test_reaudit.py), [método](eligibility-reaudit-v1.md) | 251 materializados/27 elegíveis; calibração NOT CREATED |
 | relevance-ci-v1 | RR-003/007, OQ-014; AO-05 | [Política aceita](10-evaluation.md#política-de-ic95--decisão-s17) | Apenas documental/prospectiva; ciência NOT PERFORMED |
+
+## Evidência S18 — expansão e sampler auditado
+
+| Entrega | Requisito / objetivo | Evidência |
+|---|---|---|
+| Direitos por fonte + override | NFR-004/005/007; AO-03 | [policy.py](../src/aries/reaudit/policy.py), ADR-026 |
+| Prefixo determinístico dos frames | FR-001/002, NFR-002/006; AO-03 | [expansion_plan.py](../src/aries/expansion_plan.py), configuração versionada |
+| Vista, temporalidade e quotas | FR-003, RR-003/007; AO-05 | [audited.py](../src/aries/annotation/audited.py), [testes sintéticos](../tests/test_governed_expansion.py) |
+| Funil real e bloqueio ECDC | P4-01B; AO-03/AO-05 | [execução S18](development.md#expansão-governada--s18); 67 elegíveis, calibração NOT CREATED |
+
+Nenhum resultado de classificação, anotação humana, freeze, gold, split ou P5.

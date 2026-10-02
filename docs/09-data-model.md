@@ -498,3 +498,21 @@ separa ocorrências/identidades descobertas, materializados, elegíveis e calibr
 Replay recusa alteração de snapshot, permissão, recibo, temporalidade ou lineage.
 [Definições/alcance](eligibility-reaudit-v1.md). Nenhuma mudança em Raw/Prepared,
 ARIE/1, ARIP/1 ou schemas científicos; metadata dp não inventa dia de publicação.
+
+## Contratos S18 — expansão e sampler auditado
+
+`materialization-expansion-plan-v1` liga configuração, baseline/diagnóstico, IDs
+materializados, origens nos frames históricos e hashes. `reaudit-index-v1` de uma
+expansão referencia esse plano. `eligibility-audit-item-v2` guarda a resolução
+`artifact-rights-v2` (política/override/permissões/evidência); leitura v1 preservada.
+`audited-sampler-input-v1` contém hashes dos candidatos, provas temporais e índices;
+artefatos individuais são necessários para reconstrução, evitando JSON textual monolítico.
+`audited-sampler-diagnostic-v1` informa capacidade/deficits com selected_count=0;
+`eligibility-funnel-v2` usa esse mesmo algoritmo para READY TO SELECT.
+
+`corpus-manifest-v3` acrescenta eligibility_policy_version/eligibility_view_sha256;
+v1/v2 omitem esses campos e conservam seus hashes. Reposição v3 registra vistas
+anterior/nova em `calibration-replacement-v2`; formato anterior permanece compatível.
+Consumidores de anotação/fechamento aceitam v3, verificados apenas em fixtures.
+Raw/Prepared, NFC, ARIE/1/ARIP/1 e evaluator v2 não mudaram.
+[Semântica/validação](governed-expansion-v1.md#vista-auditada-e-diagnóstico).

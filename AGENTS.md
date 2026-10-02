@@ -24,7 +24,7 @@ para cc3ba02, Quality 36798223373. Evidência e CI em
 [development.md](docs/development.md#aquisição-histórica--s16). Nunca anuncie
 execução não verificada. Modelos, RAG e P5 continuam futuros.
 
-**Estado corrente S17/ADR-025:** reauditoria de todos os 250 registros S16;
+**Baseline histórico S17/ADR-025:** reauditoria de todos os 250 registros S16;
 251 materializados atuais (240 PubMed/11 ECDC), 27 elegíveis, calibração NOT CREATED.
 Publicação PubMed do estudo usa evidência oficial dp/pdat, preservando datas locais.
 Direitos por artefato, unknown→reference_only; interface ECDC histórica segue PARTIAL.
@@ -33,6 +33,15 @@ Não criar N=60/pacotes automaticamente; próxima tarefa exige resolver déficit
 revisar o checkpoint S17. Método: [eligibility-reaudit-v1.md](docs/eligibility-reaudit-v1.md).
 Implementação S17 `5a3d00a`, CI VERIFIED: [Quality 36931168715](https://github.com/FernandoGT3/ARIES/actions/runs/36931168715).
 509 testes + 82 subtestes; execução real identificada também pelos hashes src/config.
+
+**Estado corrente S18/ADR-026:** expansão de 415 PMIDs existentes; 666 materializados,
+67 elegíveis (62 PubMed/5 ECDC), 19 posições ECDC deficitárias. Direitos por fonte +
+override por artefato; entrada auditada do sampler IMPLEMENTED. READY TO SELECT N=60
+= NO. Diagnóstico não cria amostra; seleção futura exige novo checkpoint humano.
+ECDC HTTP 429 respeitado, investigação histórica ainda limitada. Quotas/guia/evaluator
+preservados; ciência não executada, P4 parcial/P5 não iniciado.
+[Método/contratos S18](docs/governed-expansion-v1.md), [verificação local](docs/development.md#expansão-governada--s18).
+Não atribuir os resultados S18 ao baseline S17 nem alegar CI remoto S18.
 
 ## Context Precedence
 

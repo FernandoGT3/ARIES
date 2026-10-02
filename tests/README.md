@@ -95,3 +95,10 @@ Cobre dp versus datas editoriais, precisão/ausência, licença/identidade/conte
 exatos, escopo editorial ECDC, filtros ignorados, limites/retries/bloqueios,
 permissão interna sem redistribuição, replay, adulteração e nenhuma criação N=60.
 A suíte padrão continua offline; testes reais são opt-in por CLI documentada.
+
+S18: [test_governed_expansion.py](test_governed_expansion.py) cobre direitos por fonte,
+exceções por artefato, projeção unknown, quatro dimensões, ECDC editorial/terceiros,
+PMC licença/texto, expansão/replay/deduplicação, vista auditada, quotas/grupos, total
+>=60 com déficit, v1/v2/v3/reposição e diagnóstico sem seleção/classifier. Somente
+fixtures sintéticas, inclusive simulação de discriminadores humanos em memória;
+nenhum resultado de estudo real. Rede bloqueada na suíte padrão.

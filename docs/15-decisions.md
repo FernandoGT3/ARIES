@@ -792,3 +792,31 @@ anotação, avaliação, modelo ou P5. A futura seleção deverá consumir a vis
 validada; o comando histórico v1 continua reproduzindo S16. Sem nova dependência,
 framework, banco ou licença do código. Propostas S16 preservadas como história;
 a presente decisão as substitui apenas nos pontos explicitados.
+
+## ADR-026 — Política por fonte e entrada auditada do sampler
+
+**Status: ACCEPTED — 2026-10-01; escopo autorizado pela instrução humana S18.**
+Continua ADR-023/024/025 sem mudar suas decisões ou temporalidades.
+
+**Contexto:** S17 recuperou 27 elegíveis, mas o sampler histórico não entendia os
+recibos dp/editoriais. A expansão requer regra de direitos por fonte com exceção
+por artefato, mantendo separadas autorização interna e publicação.
+
+**Decisão:** `artifact-rights-v2` resolve política versionada + override completo
+ligado à identidade/hash/evidência/instante; desconhecido mantém referência.
+Exceção nunca é apagada pela regra da fonte. PMC requer identidade/texto/licença
+estruturada; ECDC limita-se ao resumo editorial comprovado, sem terceiros/mídia.
+Quatro permissões independentes; redistribuição não é gate de anotação interna.
+
+`audited-eligibility-v1` recompõe a entrada a partir de artefatos/recibos verificados.
+O algoritmo amostral, seed, quotas e agrupamento permanecem os de S15/S16. O novo
+manifest v3 liga a vista auditada; v1/v2 e artefatos históricos preservam reprodução.
+Diagnóstico calcula capacidade sem criar amostra; seleção real exige novo checkpoint.
+Expansão determinística do prefixo dos frames existentes conserva origens e baseline,
+sem classificação ou labels, sem inflar descoberta por reconsulta.
+
+**Consequências:** adapter local reversível, sem serviço, framework, dependência,
+migração de banco ou alteração de Raw/Prepared/NFC/evaluator v2. Dados reais privados;
+contratos e testes em [método S18](governed-expansion-v1.md). Integração técnica não
+fecha o déficit ECDC nem inicia anotação/avaliação/P5. FR-001–003,
+NFR-002/004/005/006/007, RR-003/007; P4-01B; AO-03/AO-05.

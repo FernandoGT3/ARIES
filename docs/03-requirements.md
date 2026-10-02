@@ -185,3 +185,12 @@ reference_only. RR-003/007/AO-05: funil operacional 251 materializados/27 elegí
 sem labels ou avaliação científica. FR-003 continua parcial; RR-002 não confunde
 contagens de engenharia com desempenho. Quotas, baseline e evaluator v2 preservados.
 [Método, testes e limitações](eligibility-reaudit-v1.md).
+
+## Evidência S18 — expansão e integração auditada
+
+FR-001/002/003 e NFR-002/004/005/006/007: materialização determinística de IDs já
+descobertos, política por fonte com exceções por artefato, linhagem validada até o
+sampler e diagnóstico de quotas sem selecionar. RR-003/007: elegibilidade operacional
+separada de labels/avaliação; `relevance-ci-v1` DECIDED / PRE-SPECIFIED preservado.
+[Implementação e limites](governed-expansion-v1.md), [execução](development.md#expansão-governada--s18).
+Não fecha P4-01 nem demonstra qualidade classificatória/cobertura epidemiológica.

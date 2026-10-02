@@ -1,0 +1,5 @@
+{
+  "strategy_version": "historical-expansion-v1",
+  "records_per_cell": 10,
+  "request_budget": 60
+}

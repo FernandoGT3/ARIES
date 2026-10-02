@@ -137,13 +137,25 @@ class CandidateManifest:
     selection_protocol_version: str | None = None
     selection_plan_sha256: str | None = None
     created_at: datetime | None = None
+    eligibility_policy_version: str | None = None
+    eligibility_view_sha256: str | None = None
 
     def __post_init__(self) -> None:
         identifier(self.corpus_id)
         identifier(self.corpus_version)
         choice(self.provenance, {"synthetic", "human"})
         versions(self.task_version, self.label_guide_version, self.annotation_protocol_version)
-        choice(self.schema_version, {"corpus-manifest-v1", "corpus-manifest-v2"})
+        choice(
+            self.schema_version, {"corpus-manifest-v1", "corpus-manifest-v2", "corpus-manifest-v3"}
+        )
+        if self.schema_version == "corpus-manifest-v3":
+            if self.eligibility_policy_version != "audited-eligibility-v1":
+                raise ContractError("candidate: política de elegibilidade desconhecida")
+            digest(self.eligibility_view_sha256)
+        elif (
+            self.eligibility_policy_version is not None or self.eligibility_view_sha256 is not None
+        ):
+            raise ContractError("candidate: elegibilidade auditada exige schema v3")
         if self.schema_version == "corpus-manifest-v1":
             if any(
                 value is not None
@@ -173,7 +185,7 @@ class CandidateManifest:
             {item.prepared.prepared_id for item in self.examples}
         ) != len(self.examples):
             raise ContractError("candidate: exemplo/referência duplicada")
-        if self.schema_version == "corpus-manifest-v2" and any(
+        if self.schema_version in {"corpus-manifest-v2", "corpus-manifest-v3"} and any(
             item.rights is None or item.selection_metadata is None for item in self.examples
         ):
             raise ContractError("candidate: direitos e seleção por item obrigatórios")
@@ -190,6 +202,8 @@ class CandidateManifest:
     def _payload(self) -> dict[str, Any]:
         values = asdict(self)
         values["examples"] = [item.to_mapping() for item in self.examples]
+        if self.schema_version != "corpus-manifest-v3":
+            del values["eligibility_policy_version"], values["eligibility_view_sha256"]
         if self.schema_version == "corpus-manifest-v1":
             for name in ("selection_protocol_version", "selection_plan_sha256", "created_at"):
                 del values[name]
@@ -209,6 +223,8 @@ class CandidateManifest:
         if not isinstance(data, Mapping):
             raise ContractError("candidate: objeto obrigatório")
         expected = {field.name for field in fields(cls)} | {"manifest_sha256"}
+        if data.get("schema_version") != "corpus-manifest-v3":
+            expected -= {"eligibility_policy_version", "eligibility_view_sha256"}
         if data.get("schema_version") == "corpus-manifest-v1":
             expected -= {"selection_protocol_version", "selection_plan_sha256", "created_at"}
         values = object_fields(data, expected)

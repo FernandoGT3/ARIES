@@ -57,7 +57,10 @@ def load_items(directory: Path, base_hash: str) -> tuple[list[dict[str, Any]], d
                 "group_id",
             },
         )
-        if row.get("schema_version") != "eligibility-audit-item-v1":
+        if row.get("schema_version") not in {
+            "eligibility-audit-item-v1",
+            "eligibility-audit-item-v2",
+        }:
             raise ContractError("reaudit: schema inválido")
         raw = RawDocument.from_mapping(row["raw"])
         prepared = PreparedDocument.from_mapping(row["prepared"])
@@ -69,20 +72,38 @@ def load_items(directory: Path, base_hash: str) -> tuple[list[dict[str, Any]], d
         ):
             raise ContractError("reaudit: lineage inválido")
         rights = row["rights_evidence"]
-        grant = rights.get("grant") is True
-        if grant != (
-            permission.internal_storage is True
-            and permission.internal_display is True
-            and permission.annotation_display is True
-        ):
-            raise ContractError("reaudit: autorização divergente")
-        if grant:
-            if permission.observed_sha256 != observed_fingerprint(
-                raw
-            ) or permission.evidence != "rights-evidence-sha256:" + fingerprint(rights):
-                raise ContractError("reaudit: autorização de outro artefato")
-        elif raw.original_text is not None or raw.title is not None:
-            raise ContractError("reaudit: texto sem autorização")
+        if row["schema_version"] == "eligibility-audit-item-v2":
+            from aries.reaudit.policy import validate_resolution
+
+            validate_resolution(raw, rights, permission)
+            if permission.internal_storage is True:
+                if permission.observed_sha256 != observed_fingerprint(raw):
+                    raise ContractError("reaudit: autorização de outro artefato")
+            else:
+                import json
+
+                if (
+                    raw.original_text is not None
+                    or raw.title is not None
+                    or json.loads(raw.metadata_json or "{}").get("observed_sha256")
+                    != permission.observed_sha256
+                ):
+                    raise ContractError("reaudit: projeção de referência inválida")
+        else:
+            grant = rights.get("grant") is True
+            if grant != (
+                permission.internal_storage is True
+                and permission.internal_display is True
+                and permission.annotation_display is True
+            ):
+                raise ContractError("reaudit: autorização divergente")
+            if grant:
+                if permission.observed_sha256 != observed_fingerprint(
+                    raw
+                ) or permission.evidence != "rights-evidence-sha256:" + fingerprint(rights):
+                    raise ContractError("reaudit: autorização de outro artefato")
+            elif raw.original_text is not None or raw.title is not None:
+                raise ContractError("reaudit: texto sem autorização")
         temporal = row["temporal"]
         if raw.source_id == "pubmed":
             receipt_id = temporal.get("receipt_id", "")
@@ -150,6 +171,19 @@ def build_report(base: Path, directories: list[Path], plan: object) -> dict[str,
     for directory in directories:
         rows, index = load_items(directory, pool.pool_sha256)
         indexes.append(index)
+        expansion = None
+        if "expansion_plan_sha256" in index:
+            from aries.expansion_plan import validate_expansion_record
+
+            expansion = read_json(directory / "expansion-plan.json")
+            validate_expansion_record(expansion, acquisition)
+            if (
+                index["expansion_plan_sha256"] != expansion["plan_sha256"]
+                or expansion["base_pool_sha256"] != pool.pool_sha256
+                or index["source_id"] != "pubmed"
+                or index["requested"] != len(expansion["origins"])
+            ):
+                raise ContractError("reaudit: expansão incompatível")
         for row in rows:
             key = (row["source_id"], row["external_id"])
             if key in entries:
@@ -157,6 +191,13 @@ def build_report(base: Path, directories: list[Path], plan: object) -> dict[str,
             old = originals.get(key)
             if old and row["previous_reference"] != [old.document_id, old.document_version]:
                 raise ContractError("reaudit: referência S16 divergente")
+            if old is None and row["source_id"] == "pubmed":
+                if expansion is None or row["origins"] != expansion["origins"].get(
+                    row["external_id"]
+                ):
+                    raise ContractError("reaudit: PMID sem frame/plano de expansão")
+            elif expansion is not None:
+                raise ContractError("reaudit: expansão não pode sobrescrever identidade")
             entries[key] = row
     missing = set(originals) - set(entries)
     # O relatório incompleto é diagnóstico, não omite candidatos ausentes silenciosamente.

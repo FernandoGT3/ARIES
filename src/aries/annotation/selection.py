@@ -9,6 +9,7 @@ from email.utils import parsedate_to_datetime
 from typing import Any, Mapping, Sequence
 
 from aries.annotation.contracts import CandidateExample, CandidateManifest
+from aries.annotation.publication import ELIGIBILITY_VERSION, PublicationGate
 from aries.annotation.rights import RightsRecord
 from aries.classification.contracts import PreparedReference, object_fields
 from aries.contracts import ContractError, RawDocument, _instant, _text
@@ -156,8 +157,14 @@ def analyze_pool(
     pool: Sequence[CandidateExample],
     documents: Mapping[str, PreparedDocument],
     raw_documents: Mapping[tuple[str, str], RawDocument],
+    *,
+    publication_gates: Mapping[str, PublicationGate] | None = None,
 ) -> tuple[list[int], dict[int, dict[str, Any]], list[int], dict[str, int]]:
     """Mesmos filtros/grupos S15; retorna componentes conhecidos sem inferência semântica."""
+    if publication_gates is not None and set(publication_gates) != {
+        item.prepared.prepared_id for item in pool
+    }:
+        raise ContractError("selection: evidência auditada incompleta ou extra")
     eligible = []
     excluded: dict[str, int] = {}
     seen = set()
@@ -207,6 +214,17 @@ def analyze_pool(
             if key in owners:
                 parent[root(index)] = root(owners[key])
             owners[key] = index
+        temporal_eligible = (
+            publication_gates[item.prepared.prepared_id].validate(raw, document)
+            if publication_gates is not None
+            else bool(
+                data["publication_start"]
+                and START.isoformat()
+                <= data["publication_start"]
+                <= data["publication_end"]
+                <= END.isoformat()
+            )
+        )
         reason = None
         if item.source_id not in SOURCES:
             reason = "SOURCE_OUT_OF_SCOPE"
@@ -214,12 +232,7 @@ def analyze_pool(
             r"(?:en|eng)(?:-[A-Za-z]{2})?", item.language
         ):
             reason = "LANGUAGE_OUT_OF_SCOPE"
-        elif not data["publication_start"] or not (
-            START.isoformat()
-            <= data["publication_start"]
-            <= data["publication_end"]
-            <= END.isoformat()
-        ):
+        elif not temporal_eligible:
             reason = "PUBLICATION_OUT_OF_SCOPE_OR_UNKNOWN"
         elif (
             item.rights is None
@@ -234,21 +247,14 @@ def analyze_pool(
     return eligible, metadata, [root(index) for index in range(len(pool))], excluded
 
 
-def select_calibration(
+def rank_candidates(
     pool: Sequence[CandidateExample],
-    documents: Mapping[str, PreparedDocument],
-    plan: object,
-    *,
-    created_at: datetime,
-    provenance: str,
-    raw_documents: Mapping[tuple[str, str], RawDocument],
-) -> tuple[CandidateManifest | None, dict[str, Any]]:
-    """Pool/seed idênticos → mesma ordem; déficit nunca relaxa quota ou inclui fixture."""
-    policy = validate_plan(plan)
-    _instant("created_at", created_at)
-    if provenance not in {"human", "synthetic"}:
-        raise ContractError("selection: procedência obrigatória")
-    eligible, metadata, group_roots, excluded = analyze_pool(pool, documents, raw_documents)
+    policy: dict[str, Any],
+    eligible: list[int],
+    metadata: dict[int, dict[str, Any]],
+    group_roots: list[int],
+) -> tuple[list[int], dict[str, int]]:
+    """Algoritmo greedy S15 inalterado; compartilhado por diagnóstico e seleção futura."""
     selected, groups, deficits = [], set(), {}
     # Ordem fixa das células; déficit conservador, não busca otimização oculta de quotas.
     for source in SOURCES:
@@ -275,6 +281,31 @@ def select_calibration(
                     break
             if count < policy["quotas"][source][stratum]:
                 deficits[f"{source}/{stratum}"] = policy["quotas"][source][stratum] - count
+    return selected, deficits
+
+
+def select_calibration(
+    pool: Sequence[CandidateExample],
+    documents: Mapping[str, PreparedDocument],
+    plan: object,
+    *,
+    created_at: datetime,
+    provenance: str,
+    raw_documents: Mapping[tuple[str, str], RawDocument],
+    publication_gates: Mapping[str, PublicationGate] | None = None,
+    eligibility_view_sha256: str | None = None,
+) -> tuple[CandidateManifest | None, dict[str, Any]]:
+    """Pool/seed idênticos → mesma ordem; déficit nunca relaxa quota ou inclui fixture."""
+    policy = validate_plan(plan)
+    _instant("created_at", created_at)
+    if provenance not in {"human", "synthetic"}:
+        raise ContractError("selection: procedência obrigatória")
+    if (publication_gates is None) != (eligibility_view_sha256 is None):
+        raise ContractError("selection: vista/evidência auditada devem acompanhar-se")
+    eligible, metadata, group_roots, excluded = analyze_pool(
+        pool, documents, raw_documents, publication_gates=publication_gates
+    )
+    selected, deficits = rank_candidates(pool, policy, eligible, metadata, group_roots)
     pool_hash = fingerprint(
         sorted(
             [item.to_mapping() for item in pool], key=lambda item: item["prepared"]["prepared_id"]
@@ -312,7 +343,11 @@ def select_calibration(
         target_sample_size=60,
         sampling_rationale="S15: calibração independente; pool_sha256=" + pool_hash,
         class_balance_strategy="Sem quota de labels; estratos de aquisição 35/30/25/10",
-        schema_version="corpus-manifest-v2",
+        schema_version="corpus-manifest-v3"
+        if publication_gates is not None
+        else "corpus-manifest-v2",
+        eligibility_policy_version=ELIGIBILITY_VERSION if publication_gates is not None else None,
+        eligibility_view_sha256=eligibility_view_sha256,
         selection_protocol_version=policy["selection_protocol_version"],
         selection_plan_sha256=fingerprint(policy),
         created_at=created_at,

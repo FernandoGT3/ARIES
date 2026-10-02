@@ -159,9 +159,18 @@ def article_evidence(
         page.meta.get("og:title"),
         page.meta.get("abstract") or page.meta.get("description"),
     )
-    grant = bool(own_summary and title and summary)
+    # Um aviso específico (inclusive desconhecido) prevalece sobre a regra da fonte.
+    notices = {
+        key: value
+        for key, value in page.meta.items()
+        if any(token in key.lower() for token in ("copyright", "rights", "license"))
+    }
+    notice_status = "item_notice_requires_review" if notices else "no_override_observed"
+    grant = bool(own_summary and title and summary and not notices)
     rights = {
         "rights_source": "ECDC copyright notice + item editorial metadata",
+        "item_notice_status": notice_status,
+        "item_notice_sha256": sha256(json.dumps(notices, sort_keys=True).encode()).hexdigest(),
         "checked_at": instant(),
         "evidence_locator": TERMS,
         "terms_sha256": terms_sha,

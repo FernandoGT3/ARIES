@@ -200,7 +200,7 @@ e redistribuição foi transferida para OQ-021, sem inferir permissão uniforme.
 
 **Status atual:** CLOSED — metas pré-experimento classificatório (S15).
 
-**Decisão:** Recall relevant prioritário, condicionado a precisão/cobertura; targets e IC prospectivos estão no protocolo canônico. FN cost > FP cost sem razão numérica. Nenhum resultado atual. Método estatístico de IC ainda precisa ser pré-especificado antes do teste; SLO/latência/orçamento gerais continuam não definidos.
+**Decisão:** Recall relevant prioritário, condicionado a precisão/cobertura; targets e IC prospectivos estão no protocolo canônico. FN cost > FP cost sem razão numérica. Nenhum resultado atual. Método estatístico `relevance-ci-v1` foi decidido e pré-especificado em S17/ADR-025 (Wilson bilateral 95%, sem continuidade), ainda sem aplicação real; SLO/latência/orçamento gerais continuam não definidos.
 
 Origem: instrução humana S15, 2026-09-30, ADR-023. Regras canônicas no
 [protocolo](classification-annotation-protocol-v1.md) e [guia](classification-task-v1.md).
@@ -453,9 +453,21 @@ Limites amostrais/dependência devem acompanhar interpretação futura, sem fing
 que a decisão continua aberta. OQ-021 permanece fechada como política; S17 confirma
 direitos internos em 30 artefatos específicos, não em fontes inteiras.
 
-Bloqueios operacionais atuais: 221 referências sem autorização textual suficiente;
+Bloqueios operacionais no fechamento S17: 221 referências sem autorização textual suficiente;
 Search histórico ECDC devolveu filtros não aplicados; 34 posições faltantes por
 célula. [Diagnóstico](eligibility-reaudit-v1.md). Seleção N=60 expressamente não
 executada; tarefa futura precisa integrar a vista de elegibilidade S17 ao sampler.
 Modelo, ontologia, infraestrutura-alvo, licença do código e decisões não afetadas
 continuam abertas. Sem avaliação/annotation/agreement científicos ou início P5.
+
+## Estado atual S18 — bloqueios operacionais
+
+A integração auditada requerida em S17 está implementada; a expansão elevou o pool
+para 67 elegíveis. PubMed não tem déficit de quota; faltam 19 posições ECDC.
+HTTP 429 observado impediu prosseguir nas consultas ECDC nesta sessão; filtros
+históricos ainda não estão validados. [Evidência](development.md#expansão-governada--s18).
+Não reabre recorte, quotas, guia, OQ-014/relevance-ci-v1 ou escolhas S15/S17.
+ADR-026 formaliza política por fonte + override e entrada auditada; permissões
+individuais desconhecidas continuam referência. Novo checkpoint é necessário para
+selecionar N=60, após atendimento das células. Modelo/ontologia/infraestrutura/licença
+do código continuam nos estados anteriores; nenhuma avaliação científica executada.

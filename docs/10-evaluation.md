@@ -67,7 +67,7 @@ Propor comparação baseline sem LLM, LLM sem RAG e LLM com RAG, respeitando dis
 
 ## Critérios de conclusão e registro
 
-S15/OQ-007/OQ-014 decide tamanho amostral e metas classificatórias prospectivas no [protocolo](classification-annotation-protocol-v1.md#metas-pré-experimento--oq-014-closed-no-alcance-classificatório). Método de IC e execução estatística futura ainda exigem pré-especificação; metas de outras etapas permanecem TBD. Reportar apenas resultados efetivamente obtidos. Artefatos esperados: versão de corpus, guia de anotação, partições, configurações, resultados agregados e análise de erros. S12/S13 possuem guia e fixtures/harness de engenharia; corpus humano, partições científicas e experimento final ainda não existem.
+S15/OQ-007/OQ-014 decide tamanho amostral e metas classificatórias prospectivas no [protocolo](classification-annotation-protocol-v1.md#metas-pré-experimento--oq-014-closed-no-alcance-classificatório). S17/ADR-025 decidiu e pré-especificou `relevance-ci-v1`: Wilson bilateral 95%, alpha=0.05, sem continuidade, para recall_relevant; a execução científica ainda não ocorreu. Metas de outras etapas permanecem TBD. Reportar apenas resultados efetivamente obtidos. Artefatos esperados: versão de corpus, guia de anotação, partições, configurações, resultados agregados e análise de erros. S12/S13 possuem guia e fixtures/harness de engenharia; corpus humano, partições científicas e experimento final ainda não existem.
 
 ## Verificação de engenharia da fundação (S7)
 
@@ -239,6 +239,9 @@ aprovação científica no evaluator; completude técnica mantém o significado 
 
 ## Calibração prospectiva — S15
 
+Estado histórico S15: a pré-especificação do método de IC mencionada abaixo foi
+posteriormente concluída em S17/ADR-025, conforme a seção de decisão vigente.
+
 Desenho humano DECIDED (ADR-023), parâmetros/targets canônicos no
 [protocolo](classification-annotation-protocol-v1.md), não resultados. N=60 independente
 serve a entendimento/agreement, não a estimar desempenho final de modelo. Dupla
@@ -256,6 +259,9 @@ Scientific Annotation/Evaluation NOT PERFORMED, Agreement real NOT CALCULATED.
 Histórico S14 acima descreve o alcance então implementado.
 
 ## Política de IC95% — proposta S16
+
+Registro histórico: o status abaixo descreve S16; a decisão S17 subsequente o
+substitui. A escolha atual é DECIDED / PRE-SPECIFIED, não está aberta.
 
 Identificador documental: **relevance-confidence-intervals-proposal-v1**.
 **PROPOSED / CHECKPOINT estatístico; não adotada como estimador final nem implementada.**
@@ -329,3 +335,12 @@ nenhum IC real calculado; `relevance-evaluation-v2` permanece byte a byte.
 Scientific Evaluation NOT PERFORMED; calibração N=60 e principal não existem.
 O [funil S17](eligibility-reaudit-v1.md) contém apenas contagens operacionais,
 sem predições, métricas de classifier ou agreement científico.
+
+## S18 — elegibilidade operacional, sem avaliação
+
+Expansão governada e diagnóstico auditado não calculam desempenho científico.
+67 elegíveis não satisfazem as quotas: 19 posições ECDC permanecem deficitárias;
+READY TO SELECT N=60 = NO. Não houve amostra, anotação, agreement, gold ou split real.
+`relevance-ci-v1` continua DECIDED / PRE-SPECIFIED por S17; evaluator v2, guia e
+limiares intactos. Os testes S18 são exclusivamente de engenharia, inclusive
+compatibilidade do manifesto v3 com os consumidores de revisão existentes.

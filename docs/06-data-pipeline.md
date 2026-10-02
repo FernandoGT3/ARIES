@@ -225,3 +225,12 @@ labels ou seleção N=60. Referências/cópias S16 permanecem auditáveis em ban
 versionados; nenhuma migração física. [Contratos e limites](eligibility-reaudit-v1.md).
 O comando histórico v1 não consome esta nova vista; sua futura integração ao sampler
 deverá preservar algoritmo, grupos/quotas e evidência temporal aceita em S17.
+
+## S18 — continuação do ramo auditado
+
+Baseline S17 validado → déficit por célula → plano determinístico dos frames S16 →
+EFetch/dp/licença → política por fonte + override → raw permitido/referência → NFC →
+`audited-sampler-input-v1` → diagnóstico de capacidade. Reconsultas não incrementam
+identidades descobertas. A integração futura mencionada em S17 está implementada
+no adapter S18; o comando histórico continua reproduzindo sua entrada original.
+Sem classifier/labels ou criação de amostra. [Contratos](governed-expansion-v1.md).

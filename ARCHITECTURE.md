@@ -371,3 +371,13 @@ redistribuição pública. Quatro populações separadas; nenhuma amostra N=60 e
 O contrato de auditoria é uma vista nova, não migração ARIE/1/ARIP/1 nem substituição
 do sampler histórico. [Método/limites](docs/eligibility-reaudit-v1.md). P4 continua
 parcial; modelos/RAG/P5 futuros, sem nova dependência ou infraestrutura.
+
+## S18 — expansão governada e adapter auditado
+
+[ADR-026](docs/15-decisions.md#adr-026--política-por-fonte-e-entrada-auditada-do-sampler)
+acrescenta política por fonte + override por artefato e `audited-eligibility-v1`.
+Frames S16 → plano prospectivo de expansão → reauditoria/governança antes da
+persistência → vista auditada → diagnóstico pelo mesmo sampler. Manifest v3 futuro
+liga a vista; leitura v1/v2, agrupamento, quotas e reposição permanecem compatíveis.
+Não há seleção real, migração física, nova dependência ou mudança de guia/evaluator.
+[Método e contratos](docs/governed-expansion-v1.md). O bloqueio ECDC permanece factual.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-01 — S18: expansão governada e sampler auditado
+
+- Política por fonte + override completo por artefato, quatro permissões independentes;
+  unknown mantém reference_only, sem exigir redistribuição para anotação interna.
+- Prefixo PubMed 3→10 nos frames deficitários, plano/recibos/linhagem reproduzíveis;
+  415 novas materializações, 666 no total e 67 elegíveis. Descoberta inalterada.
+- Adapter auditado, diagnóstico sem seleção, manifest v3 e reposição compatíveis com
+  v1/v2; algoritmo/seed/quotas/grupos preservados. Déficit ECDC=19, READY=NO.
+- ECDC HTTP 429 respeitado; ADR-026/documentação sincronizados e status Wilson corrigido
+  para DECIDED / PRE-SPECIFIED, preservando proposta histórica S16.
+- Testes offline sintéticos; sem anotação, agreement, avaliação, freeze/gold/split ou P5.
+
 ## 2026-10-01 — S17: reauditoria temporal e direitos
 
 - Evidência dp/pdat por PMID, datas originais preservadas e explicação dos 138

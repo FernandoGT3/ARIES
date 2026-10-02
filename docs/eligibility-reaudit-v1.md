@@ -203,3 +203,11 @@ S16 para selecionar o pool S17**. Uma tarefa futura de seleção deverá consumi
 vista validada S17 e incorporar sua evidência temporal ao contrato de entrada do
 sampler, preservando ordenação/grupos/quotas. Nesta sessão não existe manifesto de
 60, pacote A/B, gold, anotação, agreement, split, métrica científica ou modelo novo.
+
+## Continuação S18
+
+Este documento conserva o método/resultados S17. [S18](governed-expansion-v1.md)
+versiona direitos por fonte + override, expande os frames e integra a vista auditada
+ao sampler sem migrar os artefatos anteriores. O comando histórico de relatório
+continua reproduzindo S17; `aries.expansion report` emite funil v2 e diagnóstico.
+A seleção real permanece fora do escopo e depende de novo checkpoint humano.

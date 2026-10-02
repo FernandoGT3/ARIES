@@ -113,7 +113,7 @@ def agreement(
             thresholds_met
             and len(pairs) == 60
             and manifest.provenance == "human"
-            and manifest.schema_version == "corpus-manifest-v2"
+            and manifest.schema_version in {"corpus-manifest-v2", "corpus-manifest-v3"}
             and manifest.corpus_version == "calibration-corpus-v1-candidate"
         )
         else "NOT_APPLICABLE_ENGINEERING"

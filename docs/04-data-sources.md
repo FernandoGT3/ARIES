@@ -621,3 +621,14 @@ filtros ignorados impedem confirmar cobertura histórica. RSS continua increment
 O [documento canônico S17](eligibility-reaudit-v1.md) registra interfaces, fontes
 oficiais, limites, direitos, datas e resultados, substituindo as interpretações S16
 explicitamente indicadas sem apagar sua evidência histórica.
+
+## Estado S18 — fontes e expansão governada
+
+Políticas `pubmed-pmc-text-v1` e `ecdc-editorial-summary-v1` resolvem direitos por
+artefato, com override completo e quatro permissões independentes. Regras, evidência
+oficial e exceções no [método S18](governed-expansion-v1.md#direitos-por-fonte-e-por-artefato).
+415 PMIDs já descobertos foram materializados: 655 PubMed/11 ECDC no pool atual.
+Nenhuma descoberta nova nem extensão para full text. ECDC: nova consulta aos termos
+via ferramenta web recebeu HTTP 429; chamadas posteriores ao host foram interrompidas.
+Search/listagens não ganharam cobertura histórica validada. Não houve endpoint inventado,
+bypass ou ajuste de quotas. [Evidência e limites](development.md#expansão-governada--s18).

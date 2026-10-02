@@ -1,5 +1,6 @@
 """Artefatos privados S17, versionados por criação exclusiva e verificáveis offline."""
 
+from collections.abc import Callable
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,9 +22,18 @@ def instant() -> str:
 
 
 class AuditStore:
-    def __init__(self, directory: Path) -> None:
+    def __init__(
+        self,
+        directory: Path,
+        *,
+        rights_resolver: Callable[
+            [RawDocument, dict[str, Any]], tuple[dict[str, Any], ContentPermission]
+        ]
+        | None = None,
+    ) -> None:
         directory.mkdir(mode=0o700, exist_ok=False)
         self.directory = directory
+        self.rights_resolver = rights_resolver
         (directory / "items").mkdir(mode=0o700)
         (directory / "receipts").mkdir(mode=0o700)
         write_artifact(directory / "software.json", software_snapshot())
@@ -37,7 +47,7 @@ class AuditStore:
             schema_version="2",
             stage="reaudit_eligibility",
             component="aries.reaudit",
-            component_version="s17-v1",
+            component_version="s18-v1" if self.rights_resolver else "s17-v1",
             configuration_version="publication-evidence-v1",
             source_id=index["source_id"],
             metadata_json='{"purpose":"eligibility_audit","calibration_sample":"NOT_CREATED"}',
@@ -103,12 +113,16 @@ class AuditStore:
             if grant
             else None,
         )
+        if self.rights_resolver is not None:
+            rights, permission = self.rights_resolver(raw, rights)
         saved = raw_repo.save(govern(raw, permission)).document
         prepared = prepared_repo.save(
             Preprocessor().prepare(saved, created_at=saved.collected_at)
         ).document
         item = {
-            "schema_version": "eligibility-audit-item-v1",
+            "schema_version": "eligibility-audit-item-v2"
+            if self.rights_resolver
+            else "eligibility-audit-item-v1",
             "source_id": saved.source_id,
             "external_id": saved.external_id,
             "previous_reference": [previous.document_id, previous.document_version]

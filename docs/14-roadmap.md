@@ -251,3 +251,19 @@ Próxima ação: resolver direitos/matches restantes e cobertura/estratos ECDC;
 ampliar/versionar pool permitido e rever checkpoint S17. Somente em nova tarefa,
 com quotas/grupos suficientes e vista S17 incorporada ao contrato do sampler,
 selecionar N=60. Não iniciar anotação ou P5 nesta etapa.
+
+## S18 — expansão governada e integração auditada
+
+Incremento técnico P4-01B IMPLEMENTED e verificado localmente: política por fonte
+com override, ampliação prospectiva de 415 PMIDs e entrada auditada no sampler.
+666 materializados, 67 elegíveis (62 PubMed/5 ECDC); todas as células PubMed atendem
+capacidade, mas faltam 19 posições ECDC. READY TO SELECT N=60 = NO.
+[Método](governed-expansion-v1.md), [checks e evidência](development.md#expansão-governada--s18).
+P4-01 PARTIALLY IMPLEMENTED; P4-01B infraestrutura IMPLEMENTED / desenho DECIDED;
+P5-01 NOT STARTED. Guia READY FOR CALIBRATION / NOT FROZEN; calibração NOT CREATED;
+anotação/avaliação NOT PERFORMED e agreement NOT CALCULATED.
+
+Próxima ação: retomar investigação de mecanismos oficiais ECDC somente quando o
+acesso normal estiver disponível, validar filtros/paginação/datas/estratos e ampliar
+sem relaxar quotas. Recomputar o diagnóstico. Mesmo com YES, seleção real requer
+novo checkpoint humano; não executar automaticamente anotação, gold/split ou P5.

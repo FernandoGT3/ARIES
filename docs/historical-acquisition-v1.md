@@ -127,3 +127,11 @@ não estende RSS a arquivo histórico. Recibos e snapshots S16 acima permanecem
 inalterados, inclusive sua interpretação da época. Estado corrente: 251
 materializados/27 elegíveis, calibração NOT CREATED. Não usar o comando select
 histórico v1 sobre a vista S17; integração futura deve conservar algoritmo/quotas.
+
+## Ampliação S18 dos frames existentes
+
+[historical-expansion-v1.json](../config/historical-expansion-v1.json) amplia de 3
+para 10 o prefixo dos frames deficitários PubMed, preservando seed, queries e universo
+S16. Não altera esta configuração histórica nem reexecuta descoberta. Integração
+com direitos e sampler no [método S18](governed-expansion-v1.md); aquisição real e
+replay em [development.md](development.md#expansão-governada--s18).

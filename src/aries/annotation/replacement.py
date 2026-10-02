@@ -10,6 +10,7 @@ from aries.annotation.contracts import (
     HumanAnnotation,
     identifier,
 )
+from aries.annotation.publication import PublicationGate
 from aries.annotation.selection import analyze_pool, as_reference, selection_metadata, validate_plan
 from aries.contracts import ContractError, RawDocument, _instant
 from aries.preprocessing import PreparedDocument
@@ -38,13 +39,15 @@ def replace_candidates(
     annotations: Sequence[HumanAnnotation],
     created_at: datetime,
     corpus_version: str,
+    publication_gates: Mapping[str, PublicationGate] | None = None,
+    eligibility_view_sha256: str | None = None,
 ) -> tuple[CandidateManifest | None, dict[str, Any]]:
     policy = validate_plan(plan)
     manifest.validate(documents)
     _instant("created_at", created_at)
     identifier(corpus_version)
     if (
-        manifest.schema_version != "corpus-manifest-v2"
+        manifest.schema_version not in {"corpus-manifest-v2", "corpus-manifest-v3"}
         or manifest.selection_plan_sha256 != fingerprint(policy)
         or len(manifest.examples) != 60
         or not exclusions
@@ -60,7 +63,13 @@ def replace_candidates(
         reason not in REASONS for reason in exclusions.values()
     ):
         raise ContractError("replacement: motivo/identidade não autorizado; label não é motivo")
-    eligible, metadata, components, _ = analyze_pool(pool, documents, raws)
+    if (manifest.schema_version == "corpus-manifest-v3") != (publication_gates is not None) or (
+        publication_gates is None
+    ) != (eligibility_view_sha256 is None):
+        raise ContractError("replacement: evidência/vista compatível obrigatória")
+    eligible, metadata, components, _ = analyze_pool(
+        pool, documents, raws, publication_gates=publication_gates
+    )
     pool_index = {row.prepared.prepared_id: index for index, row in enumerate(pool)}
     if any(row.prepared.prepared_id not in pool_index for row in manifest.examples):
         raise ContractError("replacement: preservar referências originais no pool")
@@ -143,11 +152,19 @@ def replace_candidates(
         "deficits": deficits,
         "status": "NOT_CREATED" if deficits else "REPLACED",
     }
+    if publication_gates is not None:
+        receipt.update(
+            schema_version="calibration-replacement-v2",
+            eligibility_policy_version=manifest.eligibility_policy_version,
+            original_eligibility_view_sha256=manifest.eligibility_view_sha256,
+            eligibility_view_sha256=eligibility_view_sha256,
+        )
     if deficits:
         return None, receipt
     changed = replace(
         manifest,
         corpus_version=corpus_version,
+        eligibility_view_sha256=eligibility_view_sha256,
         examples=tuple(result),
         created_at=created_at,
         sampling_rationale="replacement of "
