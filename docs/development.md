@@ -1668,8 +1668,8 @@ robots, replay, lineage, plano/seed e ausência de seleção/classificação.
 Próximo: obter paginação/arquivo oficial consistente e resolver a ambiguidade de
 cobertura editorial antes de concluir capacidade. Qualquer revisão metodológica S15
 ou seleção real depende de checkpoint humano próprio; não usar os 103 elegíveis
-agregados para ignorar déficits por célula. Nenhum commit, push ou execução/verificação
-de CI remoto S19 foi realizado. A etapa de publicação fica para tarefa separada.
+agregados para ignorar déficits por célula. O implementation commit e seu CI remoto
+estão registrados abaixo; isso não altera o estado científico.
 
 Auditoria final adicional: `data/s19-provenance-verification-v1.json` liga os hashes
 individualizados dos 36 itens aos hashes das três listagens aceitas; quatro listagens
@@ -1693,3 +1693,11 @@ Working tree: 25 arquivos alterados/novos, zero staged; nenhum commit/push/CI S1
 
 Os arquivos privados sob data/ são evidência local ignorada, não parte dos 25 arquivos
 versionáveis. O inventário acima não representa staging ou autorização de publicação.
+
+### Verificação remota do implementation commit S19
+
+Implementation commit: `e2c7d4e40b395d309aee8d5db517be75e170c694`.
+O workflow **Quality** foi executado nesse SHA exato por push: [run 37046275678](https://github.com/FernandoGT3/ARIES/actions/runs/37046275678),
+status **completed**, conclusion **success**, criado em 2026-10-02T18:16:05Z e
+finalizado em 2026-10-02T18:16:47Z. O job `quality` concluiu com sucesso instalação,
+Ruff check/format, mypy, pytest, compileall, check_links e diff check.
