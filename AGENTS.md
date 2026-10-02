@@ -41,7 +41,7 @@ override por artefato; entrada auditada do sampler IMPLEMENTED. READY TO SELECT 
 ECDC HTTP 429 respeitado, investigação histórica ainda limitada. Quotas/guia/evaluator
 preservados; ciência não executada, P4 parcial/P5 não iniciado.
 [Método/contratos S18](docs/governed-expansion-v1.md), [verificação local](docs/development.md#expansão-governada--s18).
-Não atribuir os resultados S18 ao baseline S17 nem alegar CI remoto S18.
+Não atribuir os resultados S18 ao baseline S17. Implementation `e671037cdb71e11c52f0482cb12f030597d6e808` publicada; CI remoto S18 VERIFIED em Quality/run 36946219479, com evidência em `docs/development.md`.
 
 ## Context Precedence
 

@@ -1478,5 +1478,14 @@ Calibration Sample NOT CREATED; guia READY FOR CALIBRATION / NOT FROZEN;
 Scientific Annotation/Evaluation NOT PERFORMED; Agreement NOT CALCULATED;
 gold/split não criados; P4-01 PARTIALLY IMPLEMENTED; P4-01B infraestrutura IMPLEMENTED
 / Human Study Design DECIDED; P5-01 NOT STARTED. Seleção real exige novo checkpoint
-humano após suficiência das células. S18 é alteração local, sem commit/push nem
-verificação de CI remoto nesta tarefa.
+humano após suficiência das células. S18 implementation foi publicada; sua evidência
+remota está registrada abaixo sem alterar o status científico.
+
+## Verificação remota do implementation commit — S18
+
+**S18 implementation CI remote = VERIFIED** para o commit
+`e671037cdb71e11c52f0482cb12f030597d6e808`. O workflow **Quality** foi executado
+por push no GitHub Actions: [run 36946219479](https://github.com/FernandoGT3/ARIES/actions/runs/36946219479),
+status **completed**, conclusion **success**, criado em 2026-10-02T00:29:08Z e
+finalizado em 2026-10-02T00:29:43Z. O job `quality` executou com sucesso instalação,
+Ruff check/format, mypy, pytest, compileall, check_links e diff check.

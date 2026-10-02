@@ -11,6 +11,8 @@
 - ECDC HTTP 429 respeitado; ADR-026/documentação sincronizados e status Wilson corrigido
   para DECIDED / PRE-SPECIFIED, preservando proposta histórica S16.
 - Testes offline sintéticos; sem anotação, agreement, avaliação, freeze/gold/split ou P5.
+- Implementation `e671037cdb71e11c52f0482cb12f030597d6e808` publicada; CI remoto
+  `Quality` VERIFIED no [run 36946219479](https://github.com/FernandoGT3/ARIES/actions/runs/36946219479).
 
 ## 2026-10-01 — S17: reauditoria temporal e direitos
 

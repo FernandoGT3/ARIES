@@ -173,4 +173,4 @@ seleção futura. HTTP 429 ECDC respeitado, sem cobertura histórica inventada.
 [Método S18](docs/governed-expansion-v1.md), [comandos/resultados](docs/development.md#expansão-governada--s18).
 Guia NOT FROZEN; anotação/avaliação NOT PERFORMED; agreement NOT CALCULATED.
 P4 parcial, P5 NOT STARTED; Wilson relevance-ci-v1 DECIDED / PRE-SPECIFIED.
-S18 verificado localmente; nenhuma publicação/CI remoto S18 declarados.
+S18 verificado localmente e publicado; CI remoto S18 VERIFIED no implementation commit, com evidência em [development.md](docs/development.md#verificação-remota-do-implementation-commit--s18).
