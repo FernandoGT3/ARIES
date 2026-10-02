@@ -77,7 +77,7 @@ PYTHONPATH=src .venv/bin/python -m aries ingest pubmed \
 ```
 
 | Opção | Padrão / limites locais |
-|---|---|
+| --- | --- |
 | --query | Obrigatória; 1–2000 caracteres; nenhum default científico. |
 | --database | Obrigatória; pai existente. |
 | --max-records | 100; 1–1000. Não colhe a base inteira. |
@@ -178,7 +178,7 @@ usuário somente no ambiente e sem API key. Consulta de demonstração, não est
 científica oficial: `antimicrobial resistance[Title/Abstract]`.
 
 | Evidência | Resultado observado |
-|---|---|
+| --- | --- |
 | Período UTC | 2026-09-28 23:36:12.756325 a 23:36:16.576452 |
 | Limites | max-records=3; batch-size=2; duas execuções explícitas |
 | Primeira execução | 3 solicitados, 3 recebidos, 3 identidades criadas; succeeded / exit 0 |
@@ -256,7 +256,6 @@ DUPLICATE_ITEM_IDENTITY; demais erros HTTP/contrato/persistência seguem o padr�
 Mesmo feed pode ter execução parcial se um item posterior falhar. Nenhum dado real
 vai ao Git. Raw/Object Storage = OPEN; banco local não preserva XML integral.
 
-
 ## Live RSS Smoke Test — S10
 
 **PASSED**, separado do pytest/CI, em 2026-09-29. CLI do exemplo acima executada
@@ -264,7 +263,7 @@ duas vezes em banco novo sob data/ ignorado, com intervalo local de 2 s.
 Sem autenticação, scraping ou fetch de páginas de itens.
 
 | Evidência | Resultado observado |
-|---|---|
+| --- | --- |
 | Fonte | ecdc_news; ECDC News/press releases; endpoint oficial da seção RSS manual |
 | Período UTC | 2026-09-29T13:32:49.332183Z a 2026-09-29T13:32:52.901550Z |
 | Execução inicial | cb5305b9-ceb1-4ce1-9617-d3a2e4da699c; 3 processados, 3 criados, 0 duplicados/atualizados/erros; succeeded, exit 0 |
@@ -284,7 +283,7 @@ não substitui seus parsers nem o repository. Não é experimento científico.
 Em 2026-09-29, os comandos da seção Ambiente e reprodução passaram:
 
 | Verificação | Resultado |
-|---|---|
+| --- | --- |
 | pytest com PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 | **234 passed, 82 subtests passed**; conftest bloqueia sockets/DNS, sem integração externa |
 | Ruff check / format --check | PASSED / PASSED |
 | mypy | PASSED, 15 módulos em src |
@@ -397,7 +396,7 @@ foreign_key_check sem violações (sem FK entre arquivos, conforme ADR-020).
 Checks finais executados em 2026-09-29:
 
 | Comando/verificação | Resultado |
-|---|---|
+| --- | --- |
 | .venv/bin/ruff check | PASSED |
 | .venv/bin/ruff format --check | PASSED |
 | .venv/bin/mypy | PASSED, 22 módulos em src |
@@ -519,11 +518,10 @@ P4-01 continua parcial: faltam validação humana do guia/taxonomia/idiomas, cor
 adjudicado e permitido, grupos/splits, metas prévias e experimento comparável.
 Próxima tarefa permanece **P4-01: classificação**; não avançar para P5-01 por inércia.
 
-
 Checks finais executados em 2026-09-29 (America/Sao_Paulo):
 
 | Comando/verificação | Resultado |
-|---|---|
+| --- | --- |
 | .venv/bin/ruff check | PASSED |
 | .venv/bin/ruff format --check | PASSED, 86 arquivos |
 | .venv/bin/mypy | PASSED, 29 módulos em src |
@@ -559,7 +557,7 @@ view confirmam **dois commits válidos com papéis diferentes**, na branch main:
   É o último estado de P3 antes do filho f471fe1, que introduziu P4.
 
 | SHA / papel | Workflow / run | Estado | Instantes UTC, criado → finalizado |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 3fd4f31 / implementação | Quality / [36618576793](https://github.com/FernandoGT3/ARIES/actions/runs/36618576793) | completed / success | 2026-09-29T19:20:46Z → 19:21:06Z |
 | 61d6349 / estado documental final | Quality / [36648107986](https://github.com/FernandoGT3/ARIES/actions/runs/36648107986) | completed / success | 2026-09-30T00:00:19Z → 00:00:42Z |
 
@@ -606,7 +604,7 @@ evaluation_status=complete, error_count=overall_error_count=0, métricas v2 conf
 Executadas em 2026-09-30, antes de commit/push:
 
 | Comando / verificação | Resultado |
-|---|---|
+| --- | --- |
 | .venv/bin/ruff check | PASSED |
 | .venv/bin/ruff format --check | PASSED, 86 arquivos |
 | .venv/bin/mypy | PASSED, 29 módulos |
@@ -627,7 +625,7 @@ artefato temporário; nenhuma dependência nova. Corpus continua somente sintét
 
 Commit do saneamento: **46e1f66b8b5925e8cb68e878aa31e47471c322b2** (46e1f66),
 fix: finalize P4 evaluation semantics, parent f471fe17e6268b83d78c611a86bd4952de97608e.
-Push normal realizado para origin/main; remote https://github.com/FernandoGT3/ARIES.git.
+Push normal realizado para origin/main; remote <https://github.com/FernandoGT3/ARIES.git>.
 Sem force push, amend ou rebase.
 
 Workflow **Quality**, branch **main**, [run 36714051539](https://github.com/FernandoGT3/ARIES/actions/runs/36714051539),
@@ -758,7 +756,7 @@ de engenharia. Nenhuma fórmula de relevance-evaluation-v2 mudou.
 Checks executados em 2026-09-30:
 
 | Comando / verificação | Resultado |
-|---|---|
+| --- | --- |
 | .venv/bin/ruff check | PASSED |
 | .venv/bin/ruff format --check | PASSED, 93 arquivos |
 | .venv/bin/mypy | PASSED, 33 módulos |
@@ -901,7 +899,7 @@ principal pelo gate. Nova versão futura exige suporte explícito dos loaders.
 Checks executados em 2026-09-30:
 
 | Comando / verificação | Resultado |
-|---|---|
+| --- | --- |
 | .venv/bin/ruff check | PASSED |
 | .venv/bin/ruff format --check | PASSED, 97 arquivos |
 | .venv/bin/mypy | PASSED, 36 módulos |
@@ -915,6 +913,7 @@ Teste da CLI select com 60 candidatos sintéticos verificou criação, replay re
 permissão 0600, déficit sem arquivo parcial e logs sem conteúdo privado. Suíte
 completa conserva regressões P1/P2/P3/P4, bloqueio de rede, evaluator v2 e NFC.
 Não houve métrica científica; valores calculados nos testes são engenharia.
+
 ### Evidência remota S15 — VERIFIED
 
 **P4-01B human-checkpoint / annotation-infrastructure CI remote = VERIFIED**
@@ -1007,7 +1006,7 @@ entre 1.714 e 381.844, zero warnings. Totais de queries se sobrepõem e não con
 contagem de universo único. Frames/IDs/queries/traduções/payload hashes estão no recibo privado.
 
 | Contagem | PubMed | ECDC | Total |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Ocorrências de IDs observados | 8.000 | 10 | 8.010 |
 | Documentos adquiridos únicos | 240 | 10 | 250 |
 | Elegíveis | 0 | 0 | 0 |
@@ -1033,7 +1032,7 @@ prova de metadata canônica no recorte. Não houve substituição por collected_
 Datas parciais multimensais são contadas separadamente, não atribuídas a mês inventado.
 
 | Publicação canônica preservada | Quantidade |
-|---|---|
+| --- | --- |
 | 2025-06 | 1 |
 | 2025-07 | 1 |
 | 2025-08 | 2 |
@@ -1063,7 +1062,7 @@ Datas parciais multimensais são contadas separadamente, não atribuídas a mês
 ### Fingerprints e seleção real
 
 | Artefato / vínculo | SHA-256 |
-|---|---|
+| --- | --- |
 | HistoricalCandidatePool | 0755e8ddaedc6ef00fd1c8a3f3eb33f92565bcc19ebd1f03edbf3fdc5ed16183 |
 | Estratégia de aquisição | 54817e4ff3d3e781920347455fc2dc976587a77cbed2d0db238c0cac0a04d2c3 |
 | Snapshot de código/configuração na execução | 514d39b9bbe467511d7981b824dd82505ae1fd64ef7e4b7e64cfe2a856b0642b |
@@ -1098,7 +1097,7 @@ Guia READY FOR CALIBRATION / NOT FROZEN; P4-01 PARTIALLY IMPLEMENTED; P5 NOT STA
 ### Validação local S16
 
 | Comando / verificação | Resultado |
-|---|---|
+| --- | --- |
 | .venv/bin/ruff check | PASSED |
 | .venv/bin/ruff format --check | PASSED, 103 arquivos |
 | .venv/bin/mypy | PASSED, 40 módulos |
@@ -1234,7 +1233,6 @@ baseline e evaluator v2 permanecem byte a byte. Wilson relevance-ci-v1 foi docum
 como decisão aceita; não existe métrica/IC científico novo. Resultados de checks,
 fingerprints finais e publicação são registrados abaixo após verificação.
 
-
 ### Evidências finais locais S17
 
 Execução vigente PubMed: 2026-10-01T17:05:45.998158Z–17:06:19.711117Z,
@@ -1251,7 +1249,7 @@ sem reescrever os recibos. Árvore de software:
 `301870490957ac35fb5d58b7c2c3c9060fc5279bbbf92da7ff4d3aa0726fa07c`.
 
 | Artefato final local ignorado | SHA-256 do arquivo |
-|---|---|
+| --- | --- |
 | data/s17-pubmed-v4/index.json | 0f189956bf2906cf76e434d3d273500a8872793dd4d4f452577121240a5279e0 |
 | data/s17-ecdc-v4/index.json | 26a33778c50a77c924ec3155814660d304ab4b6a87bb7a31587bd4151e44c4e8 |
 | software.json, idêntico nas duas execuções | 2791da0765437c92ab20339931efcfeb185786c7ab383fdbdb7f7d29de61e49a |
@@ -1272,7 +1270,7 @@ com lineage e evidências; resultado 27 elegíveis, 224 excluídos únicos e 452
 sobrepostas. Sem seleção/pacote N=60. Dados reais permanecem ignorados.
 
 | Verificação executada | Resultado |
-|---|---|
+| --- | --- |
 | Ruff check / format --check | PASSED / 114 arquivos formatados |
 | mypy | PASSED, 49 arquivos fonte |
 | pytest -q, suíte completa | **509 passed, 82 subtests passed** |
@@ -1287,7 +1285,6 @@ paginação/deduplicação ECDC, rejeição de labels/predições, timeout, limi
 e interrupção de chamadas NCBI após bloqueio PMC. Testes inteiramente
 offline, sem gold científico. Publicação/CI S17 permanecem PENDING neste commit;
 somente o registro remoto posterior poderá declarar VERIFIED.
-
 
 ### Evidência remota S17 — VERIFIED
 
@@ -1371,7 +1368,7 @@ conhecida mas artefato incompatível. Esses 375 permanecem somente referência.
 Corpus continua título/abstract; nenhum full text PMC persistido.
 
 | População | S17 | S18 | PubMed S18 | ECDC S18 |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | Discovered occurrences | 8.016 | 8.016 | 8.000 | 16 |
 | Discovered unique identities | 7.269 | 7.269 | 7.258 | 11 |
 | Materialized | 251 | 666 | 655 | 11 |
@@ -1385,7 +1382,7 @@ do período. 666 componentes conhecidos, sem sobreposição detectada nesta vist
 não é alegação de ausência de dependência semântica desconhecida.
 
 | Fonte / estrato | Elegíveis S18 | Quota S15 | Déficit do sampler |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | PubMed / amr_enriched | 22 | 13 | 0 |
 | PubMed / hard_negative | 20 | 11 | 0 |
 | PubMed / random_source | 10 | 9 | 0 |
@@ -1428,7 +1425,7 @@ fingerprintados antes da rede e permaneceram iguais depois. Comparação privada
 `data/s18-history-before.json`. Dados reais e observações operacionais não são Git.
 
 | Artefato / tipo de hash | SHA-256 |
-|---|---|
+| --- | --- |
 | Plano de expansão / canônico | `b1b0637d238f65756bf48168471ef819f0cec834dbe3538e77a44aed94ec8373` |
 | Plano de expansão / bytes do arquivo | `c337cdb063fab9264f0d53dd2795a658d174ddb5b3c937f4142412fad152cb00` |
 | Índice aquisição S18 / bytes | `0203e9d4a42fd42f2b3a6a0702ccb52c8f1ab9a2b2a8cab84cc61b1d3e8e9374` |
@@ -1520,7 +1517,7 @@ Investigação inicial: **11 GET / HTTP 200**, de 2026-10-02T11:41:13.574000+00:
 recibos HTTP, robots, projeções de links/controles e hashes; sem HTML editorial integral.
 
 | Superfície | Evidência observada | Enumeração histórica independente? |
-|---|---|---|
+| --- | --- | --- |
 | [Search](https://www.ecdc.europa.eu/en/search) | Formulário/faceta, controles s/items_per_page/date_DESC e Next; AMR e cursor inicialmente aplicados, respostas posteriores inconsistentes | Não demonstrada de modo consistente |
 | [Newsroom](https://www.ecdc.europa.eu/en/news-events) | Cinco URLs de notícia no conjunto de links; arquivo aponta ao mesmo Search | Não; nenhuma paginação independente comprovada |
 | [AMR](https://www.ecdc.europa.eu/en/antimicrobial-resistance) | Página temática, sem URL de notícia na projeção observada; link One Health descoberto | Não demonstrada |
@@ -1579,7 +1576,7 @@ três referências sem storage permitido permanecem reference_only e três dos 4
 permitidos estão fora da janela. Redistribuição pública não é gate interno.
 
 | População cumulativa | PubMed | ECDC | Total |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | Discovered occurrences | 8.000 | 82 | 8.082 |
 | Discovered unique identities | 7.258 | 48 | 7.306 |
 | Materialized | 655 | 47 | 702 |
@@ -1592,7 +1589,7 @@ fora da janela não materializada; descoberta não equivale a corpus. 702 compon
 conhecidos; não é prova de independência semântica desconhecida.
 
 | ECDC / estrato | Elegíveis | Capacidade do sampler / quota | Déficit |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | amr_enriched | 0 | 0 / 8 | 8 |
 | hard_negative | 19 | 7 / 7 | 0 |
 | random_source | 22 | 6 / 6 | 0 |
@@ -1644,7 +1641,7 @@ SOURCE_SCOPE_UNVERIFIED. Hashes não são assinaturas, e replay de projeções n
 reexecução do parser sobre HTML real (não armazenado).
 
 | Evidência | SHA-256 |
-|---|---|
+| --- | --- |
 | Frame / arquivo | `3e8f95faaa2d7a582a107e550707c50ce9a001c3ead645b18b8ca1e1fd4c31c5` |
 | Frame / canônico | `e9104cdb141efb0bf5977b02bee7f32510871318136f7e6a9282de67e959b30b` |
 | Índice de aquisição / arquivo | `bd2d5bb6bb4f6ef44bc8602add4737684bc19d245ae6bad6b8b60398b6808ae5` |
