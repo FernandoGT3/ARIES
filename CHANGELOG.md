@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-02 — S19: capacidade histórica ECDC
+
+- Listagens oficiais com validação de controles/cursor/ordem, filtro local News/Press,
+  metadados sem texto, deduplicação antes da materialização e replay offline.
+- Três vereditos de capacidade e overlay auditável de origens, preservando sampler,
+  quotas/seed, direitos S18 e snapshots históricos. ADR-027 e método prospectivo.
+- Execução real: 36 novos elegíveis; 702 materializados, 103 elegíveis, déficit ECDC=11.
+  ECDC_CAPACITY_UNRESOLVED por filtros/paginação inconsistentes; nenhuma seleção.
+- 573 testes + 82 subtestes passaram; sem dependência, modelo ou avaliação científica.
+  Alterações locais; sem commit/push, CI remoto S19 não verificado.
+
 ## 2026-10-01 — S18: expansão governada e sampler auditado
 
 - Política por fonte + override completo por artefato, quatro permissões independentes;

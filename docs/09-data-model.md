@@ -516,3 +516,12 @@ anterior/nova em `calibration-replacement-v2`; formato anterior permanece compat
 Consumidores de anotação/fechamento aceitam v3, verificados apenas em fixtures.
 Raw/Prepared, NFC, ARIE/1/ARIP/1 e evaluator v2 não mudaram.
 [Semântica/validação](governed-expansion-v1.md#vista-auditada-e-diagnóstico).
+
+## Contratos S19 — frame e capacidade ECDC
+
+official-listing-receipt-v1 liga metadata/controles/cursor a recibo HTTP e hash de
+resposta, sem título/corpo. ecdc-historical-frame-v1 liga listagens, configuração,
+software, baseline e término/falhas; exaustão é recomposta. ecdc-capacity-report-v1
+conserva populações, capacidade/quotas/déficits e um dos três vereditos, selected_count=0.
+[Método canônico](ecdc-historical-capacity-v1.md). Novos itens usam os contratos S18;
+overlay de origens em memória integra o hash da vista sem migração de dados anteriores.

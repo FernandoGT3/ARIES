@@ -267,3 +267,16 @@ Próxima ação: retomar investigação de mecanismos oficiais ECDC somente quan
 acesso normal estiver disponível, validar filtros/paginação/datas/estratos e ampliar
 sem relaxar quotas. Recomputar o diagnóstico. Mesmo com YES, seleção real requer
 novo checkpoint humano; não executar automaticamente anotação, gold/split ou P5.
+
+## S19 — capacidade histórica ECDC investigada
+
+Infraestrutura e validação local IMPLEMENTED, [método/ADR-027](ecdc-historical-capacity-v1.md).
+Frame PARTIAL; capacidade **ECDC_CAPACITY_UNRESOLVED** por filtros/paginação inconsistentes.
+702 materializados, 103 elegíveis, 11 posições ECDC deficitárias. Não é insuficiência
+estrutural demonstrada. Calibração NOT CREATED, ciência não executada; P4-01 permanece
+PARTIALLY IMPLEMENTED e P5-01 NOT STARTED.
+
+Próxima ação: obter paginação histórica oficial consistente/verificável e revalidar
+o frame e as células AMR/boundary. Preservar precedência S15; eventual revisão do
+desenho requer checkpoint humano explícito. Não criar N=60 antes de capacidade
+suficiente e novo checkpoint. [Execução e checks](development.md#capacidade-histórica-ecdc--s19).

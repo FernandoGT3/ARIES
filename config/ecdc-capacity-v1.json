@@ -1,0 +1,8 @@
+{
+  "strategy_version": "ecdc-capacity-v1",
+  "request_budget": 300,
+  "max_pages_per_query": 30,
+  "request_interval_seconds": 2,
+  "selection_plan_sha256": "7016ec57a72f97a0bfa46a757563bf0ea4234a17845853eca71e40eef3eedb61",
+  "listing_parser_version": "ecdc-listing-v2"
+}

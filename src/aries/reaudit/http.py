@@ -92,8 +92,8 @@ class OfficialClient:
         sleep: Callable[[float], None] = time.sleep,
         save_receipt: Callable[[dict[str, Any]], None] = lambda row: None,
     ) -> None:
-        if type(budget) is not int or not 1 <= budget <= 100:
-            raise ContractError("reaudit: orçamento de 1–100 tentativas obrigatório")
+        if type(budget) is not int or not 1 <= budget <= 300:
+            raise ContractError("reaudit: orçamento de 1–300 tentativas obrigatório")
         self.budget, self.send, self.sleep, self.save_receipt = budget, send, sleep, save_receipt
         self.receipts: list[dict[str, Any]] = []
         self.blocked: set[str] = set()

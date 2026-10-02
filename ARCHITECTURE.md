@@ -381,3 +381,13 @@ persistência → vista auditada → diagnóstico pelo mesmo sampler. Manifest v
 liga a vista; leitura v1/v2, agrupamento, quotas e reposição permanecem compatíveis.
 Não há seleção real, migração física, nova dependência ou mudança de guia/evaluator.
 [Método e contratos](docs/governed-expansion-v1.md). O bloqueio ECDC permanece factual.
+
+## S19 — capacidade histórica sem seleção
+
+[ecdc_capacity](src/aries/ecdc_capacity/__init__.py) separa listagem oficial → ocorrências
+→ identidades/metadata → origens de estrato → materialização governada → vista auditada
+→ diagnóstico. O overlay adiciona proveniência aos candidatos em memória; não altera
+Raw/Prepared, bancos ou evidências S16–S18. Direitos continuam artifact-rights-v2.
+[ADR-027 e critérios](docs/ecdc-historical-capacity-v1.md) distinguem suficiência,
+insuficiência demonstrada e capacidade não resolvida. Nenhum novo framework, serviço,
+modelo ou fluxo de anotação/seleção. Execução factual separada em development.

@@ -34,7 +34,7 @@ revisar o checkpoint S17. Método: [eligibility-reaudit-v1.md](docs/eligibility-
 Implementação S17 `5a3d00a`, CI VERIFIED: [Quality 36931168715](https://github.com/FernandoGT3/ARIES/actions/runs/36931168715).
 509 testes + 82 subtestes; execução real identificada também pelos hashes src/config.
 
-**Estado corrente S18/ADR-026:** expansão de 415 PMIDs existentes; 666 materializados,
+**Baseline histórico S18/ADR-026:** expansão de 415 PMIDs existentes; 666 materializados,
 67 elegíveis (62 PubMed/5 ECDC), 19 posições ECDC deficitárias. Direitos por fonte +
 override por artefato; entrada auditada do sampler IMPLEMENTED. READY TO SELECT N=60
 = NO. Diagnóstico não cria amostra; seleção futura exige novo checkpoint humano.
@@ -42,6 +42,16 @@ ECDC HTTP 429 respeitado, investigação histórica ainda limitada. Quotas/guia/
 preservados; ciência não executada, P4 parcial/P5 não iniciado.
 [Método/contratos S18](docs/governed-expansion-v1.md), [verificação local](docs/development.md#expansão-governada--s18).
 Não atribuir os resultados S18 ao baseline S17. Implementation `e671037cdb71e11c52f0482cb12f030597d6e808` publicada; CI remoto S18 VERIFIED em Quality/run 36946219479, com evidência em `docs/development.md`.
+
+**Estado corrente S19/ADR-027:** capacidade histórica ECDC **UNRESOLVED**. Search
+retorna filtros/cursor inconsistentes; 36 novos resumos elegíveis, 702 materializados,
+103 elegíveis (62 PubMed/41 ECDC). Capacidade ECDC 0/7/6/0, déficits 8/0/0/3;
+READY=NO, selected_count=0. Não confundir déficit observado com insuficiência estrutural.
+Quotas/seed/precedência S15 preservadas; random_source precede boundary, inclusive
+no overlay de origens S19. Método em [ecdc-historical-capacity-v1.md](docs/ecdc-historical-capacity-v1.md),
+comandos/resultados em [development.md](docs/development.md#capacidade-histórica-ecdc--s19).
+Runtime, testes e replay locais verificados; CI remoto S19 **NOT VERIFIED**, sem
+commit/push nesta sessão. Nenhuma anotação, agreement, avaliação, freeze ou P5.
 
 ## Context Precedence
 

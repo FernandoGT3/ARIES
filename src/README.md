@@ -47,3 +47,8 @@ S17: [aries/reaudit](aries/reaudit/__init__.py) separa reconsulta temporal, lice
 por artefato, ECDC HTML oficial limitado e funil/replay offline. CLI `python -m
 aries.reaudit`, sem seleção/anotação. [Método](../docs/eligibility-reaudit-v1.md) e
 [comandos](../docs/development.md#reauditoria-de-elegibilidade--s17).
+
+S19: [aries/ecdc_capacity](aries/ecdc_capacity/__init__.py) separa parser de listagens,
+execução governada e diagnóstico/replay. CLI opt-in acquire e report offline; nenhum
+select. [Método](../docs/ecdc-historical-capacity-v1.md). Reutiliza direitos S18 e
+sampler; overlay de origens não altera contratos brutos/preparados.

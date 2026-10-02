@@ -632,3 +632,13 @@ Nenhuma descoberta nova nem extensão para full text. ECDC: nova consulta aos te
 via ferramenta web recebeu HTTP 429; chamadas posteriores ao host foram interrompidas.
 Search/listagens não ganharam cobertura histórica validada. Não houve endpoint inventado,
 bypass ou ajuste de quotas. [Evidência e limites](development.md#expansão-governada--s18).
+
+## Investigação de capacidade S19
+
+Search, Newsroom, AMR, One Health, sitemap HTML descoberto e diretório RSS oficiais
+foram consultados. Categoria 1307 é mais ampla que notícias: filtro local ct-news,
+reconfirmado no item. Algumas respostas aplicaram parâmetros, outras os ignoraram
+inclusive em cursores retornados pela própria fonte. S19 observou 62 HTTP 200,
+nenhum novo 429; isso não invalida o bloqueio histórico S18 nem comprova exaustão.
+[Método](ecdc-historical-capacity-v1.md) e [recibos/resultados](development.md#capacidade-histórica-ecdc--s19).
+ECDC_CAPACITY_UNRESOLVED; não substituir déficit por PubMed, PDFs ou outra fonte.

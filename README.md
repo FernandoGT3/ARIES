@@ -76,7 +76,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S18 ampliou o pool: 67 elegíveis, ainda com 19 posições ECDC deficitárias; não instalar tecnologias-alvo por estarem planejadas.
+3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S19 elevou o pool a 103 elegíveis, ainda com 11 posições ECDC deficitárias e capacidade histórica UNRESOLVED; não instalar tecnologias-alvo por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:
@@ -174,3 +174,14 @@ seleção futura. HTTP 429 ECDC respeitado, sem cobertura histórica inventada.
 Guia NOT FROZEN; anotação/avaliação NOT PERFORMED; agreement NOT CALCULATED.
 P4 parcial, P5 NOT STARTED; Wilson relevance-ci-v1 DECIDED / PRE-SPECIFIED.
 S18 verificado localmente e publicado; CI remoto S18 VERIFIED no implementation commit, com evidência em [development.md](docs/development.md#verificação-remota-do-implementation-commit--s18).
+
+## Estado S19 — capacidade histórica ECDC
+
+[Método S19 / ADR-027](docs/ecdc-historical-capacity-v1.md) IMPLEMENTED localmente:
+listagens oficiais, validação de filtros/paginação, deduplicação, direitos por artefato
+e diagnóstico pelo sampler S18. Execução real: 36 novos elegíveis; 702 materializados,
+103 elegíveis (62 PubMed/41 ECDC), déficit ECDC=11. **ECDC_CAPACITY_UNRESOLVED**:
+filtros/cursor inconsistentes impedem exaustão. **READY=NO; Calibration Sample=NOT_CREATED**.
+Anotação/avaliação NOT PERFORMED, agreement NOT CALCULATED, P4 parcial/P5 não iniciado.
+[Evidência e reprodução](docs/development.md#capacidade-histórica-ecdc--s19); CI remoto
+S19 NOT VERIFIED. Os números/CI S18 acima permanecem registros históricos próprios.

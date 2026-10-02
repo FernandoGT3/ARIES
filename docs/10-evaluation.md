@@ -344,3 +344,11 @@ READY TO SELECT N=60 = NO. Não houve amostra, anotação, agreement, gold ou sp
 `relevance-ci-v1` continua DECIDED / PRE-SPECIFIED por S17; evaluator v2, guia e
 limiares intactos. Os testes S18 são exclusivamente de engenharia, inclusive
 compatibilidade do manifesto v3 com os consumidores de revisão existentes.
+
+## S19 — capacidade não é desempenho científico
+
+[Diagnóstico ECDC](ecdc-historical-capacity-v1.md) aplica os mesmos gates e sampler
+S18. Os 103 elegíveis e déficits observados são contagens operacionais, não qualidade
+de classificação. Capacity UNRESOLVED não demonstra insuficiência material da fonte.
+Guia/evaluator v2/Wilson pré-especificado intactos; nenhuma anotação, agreement,
+avaliação, gold, split ou IC científico foi executado.

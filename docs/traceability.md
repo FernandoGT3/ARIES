@@ -197,3 +197,11 @@ atuais; a decisão humana metodológica não está mais pendente.
 | Funil real e bloqueio ECDC | P4-01B; AO-03/AO-05 | [execução S18](development.md#expansão-governada--s18); 67 elegíveis, calibração NOT CREATED |
 
 Nenhum resultado de classificação, anotação humana, freeze, gold, split ou P5.
+
+## Evidência S19 — capacidade histórica ECDC
+
+| Requisito | Roadmap / objetivo | Evidência |
+|---|---|---|
+| FR-002; NFR-002/004/005 | P4-01B; AO-03/AO-05 | [Parser/recibos](../src/aries/ecdc_capacity/listing.py), [execução/replay](../src/aries/ecdc_capacity/workflow.py), [testes sintéticos](../tests/test_ecdc_capacity.py) |
+| NFR-007; RR-007 | P4-01B; AO-03/AO-05 | Direitos artifact-rights-v2, overlay sem migração, sampler preservado; [ADR-027](15-decisions.md#adr-027--capacidade-histórica-ecdc-e-exaustão-controlada) |
+| RR-002 | P4-01B; AO-05 | [Execução factual](development.md#capacidade-histórica-ecdc--s19): UNRESOLVED, 103 elegíveis, nenhuma seleção/ciência |

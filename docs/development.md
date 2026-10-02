@@ -1489,3 +1489,207 @@ por push no GitHub Actions: [run 36946219479](https://github.com/FernandoGT3/ARI
 status **completed**, conclusion **success**, criado em 2026-10-02T00:29:08Z e
 finalizado em 2026-10-02T00:29:43Z. O job `quality` executou com sucesso instalação,
 Ruff check/format, mypy, pytest, compileall, check_links e diff check.
+
+## Capacidade histórica ECDC — S19
+
+**Veredito final: ECDC_CAPACITY_UNRESOLVED. READY TO SELECT N=60 = NO.**
+Execução S19 concluída no alcance de engenharia, com frame PARTIAL e limitação
+operacional preservada. [Método](ecdc-historical-capacity-v1.md) e
+[ADR-027](15-decisions.md#adr-027--capacidade-histórica-ecdc-e-exaustão-controlada).
+Déficit observado não é insuficiência estrutural comprovada da fonte.
+
+### Auditoria e baseline preservado
+
+Início em main/origin/main, árvore limpa, HEAD `66d9f17` (registro documental S18),
+implementation S18 `e671037cdb71e11c52f0482cb12f030597d6e808`.
+Documentação S15–S18, ADR-023/024/025/026 e consumidores inspecionados antes de editar.
+Baseline: **535 testes + 82 subtestes** passaram; funis S17/S18 e vista S18
+reproduzidos exatamente, 666 materializados/67 elegíveis, déficit ECDC=19.
+
+**1.673 arquivos privados históricos S16–S18 permaneceram byte a byte iguais**,
+incluindo tentativas anteriores e artefatos vigentes; inventário em
+`data/s19-investigation-v1/history-before.json`. Não confundir esse inventário amplo
+com os 296 arquivos de uma verificação anterior S18. Replays S17/S18 finais intactos.
+Quotas, seed, baseline/classifier, evaluator v2, guia, NFC, Raw/Prepared e formatos
+ARIE/1/ARIP/1 não foram alterados. Nenhuma rede PubMed nesta sessão.
+
+### Interfaces oficiais observadas e limite de escopo
+
+Investigação inicial: **11 GET / HTTP 200**, de 2026-10-02T11:41:13.574000+00:00 a
+11:45:04.664023+00:00. Artefatos privados em `data/s19-investigation-v1`:
+recibos HTTP, robots, projeções de links/controles e hashes; sem HTML editorial integral.
+
+| Superfície | Evidência observada | Enumeração histórica independente? |
+|---|---|---|
+| [Search](https://www.ecdc.europa.eu/en/search) | Formulário/faceta, controles s/items_per_page/date_DESC e Next; AMR e cursor inicialmente aplicados, respostas posteriores inconsistentes | Não demonstrada de modo consistente |
+| [Newsroom](https://www.ecdc.europa.eu/en/news-events) | Cinco URLs de notícia no conjunto de links; arquivo aponta ao mesmo Search | Não; nenhuma paginação independente comprovada |
+| [AMR](https://www.ecdc.europa.eu/en/antimicrobial-resistance) | Página temática, sem URL de notícia na projeção observada; link One Health descoberto | Não demonstrada |
+| [One Health](https://www.ecdc.europa.eu/en/one-health) | Quatro links de notícia, nenhum Next observado | Não demonstra arquivo completo |
+| [Sitemap HTML](https://www.ecdc.europa.eu/en/sitemap) | Descoberto no rodapé; 197 URLs únicas incluindo navegação, apenas uma URL de notícia; nenhum Next observado | Não enumera o histórico requerido na projeção recebida |
+| [Diretório RSS](https://www.ecdc.europa.eu/en/rss-feeds) | Feed News/Press publicado, sem cursor histórico comprovado | Incremental; não foi rebaixado o feed nesta sessão |
+
+Não se afirma que nenhuma outra interface exista. Não foram inventados sitemap XML,
+endpoints privados ou taxonomia. News/Press → ct-news/og:type=News é **proxy operacional
+S17**, sustentado para inclusão pelo conjunto de marcadores observado, não equivalência
+comprovada de todo o universo editorial. Categoria 1307 também retornou landing/standard.
+Esses tipos não foram materializados; sua ambiguidade impede inferir ausência material
+de outras notícias. O relatório final explicita **SOURCE_SCOPE_UNVERIFIED**.
+
+### Enumeração, materialização e acesso
+
+Método versionado antes da enumeração: máximo de 300 tentativas, serial, intervalo
+mínimo 2 s, timeout 20 s, até 30 páginas/query; filtros, página ativa e Next verificados,
+sem parar por quota. Direitos artifact-rights-v2 e govern antes de persistir texto.
+
+- `data/s19-ecdc-v1`: primeira tentativa, seis GET 200; filtros ignorados e categorias
+  mistas interromperam os percursos. Zero itens novos. Preservada como diagnóstico.
+- `data/s19-ecdc-v2`: configuração `ecdc-listing-v2`; espaços `%20` como nos links
+  oficiais, mesmas queries decodificadas. Admite tipos observados na listagem ampla
+  e materializa somente o subset operacional ct-news. Não corrigiu a inconsistência
+  remota: AMR/boundary falharam na primeira página; hard_negative na página 1;
+  random_source na página 2. Cada percurso terminou FILTER_NOT_APPLIED.
+- Segunda execução: **45 GET 200**, incluindo dois de preflight, sete de listagens e
+  36 de itens. De **2026-10-02T12:42:11.457247+00:00** a
+  **12:44:23.303843+00:00** (instantes do frame). Sem retries/erro HTTP, novos 429 ou
+  bypass. Total S19: **62 requests / 62 HTTP 200**. O 429 S18 continua histórico válido.
+
+Das sete listagens da segunda execução, **três foram aceitas**, 75 resultados no
+conjunto amplo: 66 ocorrências ct-news e nove de outros tipos. As quatro respostas
+com filtros ignorados ficam no registro de auditoria e não geram origens admitidas.
+As 66 ocorrências são **45 identidades**, com 21 repetições entre/dentro dos frames;
+período observado nas listagens aceitas: 2026-05-04–2026-10-01. Não alcançou 2025.
+41 URLs candidatas no recorte, cinco já materializadas; **36 novas materializações**.
+Nenhuma pendência de materialização entre os candidatos admitidos. Um documento
+conhecido no recorte não apareceu no frame geral parcial, outro limite de cobertura.
+
+A verificação offline de **cada um dos 36 itens**, suas origens e respectivos hashes
+confirmou vínculo exclusivamente às três listagens VERIFIED, tipo ct-news no registro
+listado, recibo da página individual e permissões/temporalidade válidas. Nenhum item
+veio das quatro respostas FILTER_NOT_APPLIED. Respostas AMR da investigação inicial
+não foram reaproveitadas como frame: a projeção antiga não continha o contrato completo
+S19 de controle/paginação. Não selecionar retrospectivamente só as respostas favoráveis.
+
+### Direitos, populações e capacidade
+
+Os 36 novos resumos editoriais receberam permissão por artefato através da política
+ECDC S18 (CC-BY-4.0, titularidade/metadata/termos verificados, nenhum override real).
+Somente título/abstract editorial; nenhum corpo integral, imagem ou anexo.
+ECDC corrente: **47 materializados, 44 com permissões internas, 41 plenamente elegíveis**;
+três referências sem storage permitido permanecem reference_only e três dos 44
+permitidos estão fora da janela. Redistribuição pública não é gate interno.
+
+| População cumulativa | PubMed | ECDC | Total |
+|---|---:|---:|---:|
+| Discovered occurrences | 8.000 | 82 | 8.082 |
+| Discovered unique identities | 7.258 | 48 | 7.306 |
+| Materialized | 655 | 47 | 702 |
+| Eligible | 62 | 41 | 103 |
+| Calibration selected | 0 | 0 | 0 |
+
+Descoberta cumulativa = S16/S17 + frame S19 verificado; a investigação de interfaces e
+reaquisição de itens não inflacionam a descoberta. Há uma nova identidade descoberta
+fora da janela não materializada; descoberta não equivale a corpus. 702 componentes
+conhecidos; não é prova de independência semântica desconhecida.
+
+| ECDC / estrato | Elegíveis | Capacidade do sampler / quota | Déficit |
+|---|---:|---:|---:|
+| amr_enriched | 0 | 0 / 8 | 8 |
+| hard_negative | 19 | 7 / 7 | 0 |
+| random_source | 22 | 6 / 6 | 0 |
+| boundary | 0 | 0 / 3 | 3 |
+
+PubMed continua sem déficit. Capacidade total do sampler=49, déficit=11;
+selected_count=0. A precedência **amr_enriched → hard_negative → random_source → boundary**
+permanece. Sobreposição pode absorver matches boundary em células anteriores: zero
+nessa célula não comprova ausência de conteúdo One Health. Nesta execução, a própria
+query boundary não produziu página validada. Não se alteraram quotas/queries/ordem.
+
+**ECDC_CAPACITY_UNRESOLVED**, porque faltam exaustão e resolução do escopo editorial
+amplo. Não emitido SOURCE_CAPACITY_INSUFFICIENT. READY=NO. Calibration Sample/Pacotes
+NOT CREATED; Scientific Annotation/Evaluation NOT PERFORMED; Agreement NOT CALCULATED;
+guia NOT FROZEN; gold/splits ausentes; relevance-ci-v1 DECIDED/PRE-SPECIFIED, não executado.
+P4-01 PARTIALLY IMPLEMENTED; P5-01 NOT STARTED.
+
+### Comandos executados e replay
+
+Runtime stdlib/Python 3.12. `acquire` exige opt-in; não repetir para fazer replay.
+Diretórios/arquivos novos, criação exclusiva, JSON 0600 e diretórios 0700. Configuração
+sem segredos em [ecdc-capacity-v1.json](../config/ecdc-capacity-v1.json).
+
+```bash
+PYTHONPATH=src .venv/bin/python -m aries.ecdc_capacity acquire \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1 \
+  --output data/s19-ecdc-v2 --allow-network
+
+PYTHONPATH=src .venv/bin/python -m aries.ecdc_capacity report \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1 \
+  --run data/s19-ecdc-v2 --output data/s19-capacity-v2.json
+```
+
+Para repetir o segundo comando, escolher novo output. Requer artefatos privados,
+que não acompanham o clone público. Testes sintéticos funcionam sem eles. Não usar
+`historical select` nem `expansion report` como seleção/vista S19: o overlay de origens
+é recomposto por `audited_capacity_view`. Snapshot da vista final em
+`data/s19-sampler-input-v1.json`; sua serialização não contém textos nem seleção.
+
+A aquisição ocorreu sobre HEAD-base `66d9f17`, dirty=true, identificada pelo snapshot
+src/config. Depois, sem nova rede, finalizaram-se o argumento de override da API,
+populações no relatório e o guard conservador de escopo editorial. Os recibos/bancos
+não foram reescritos. O relatório inicial em cada diretório e
+`data/s19-capacity-v1.json` permanecem; **resultado final é data/s19-capacity-v2.json**.
+Contagens, vista e veredito são os mesmos; a versão final acrescenta o motivo explícito
+SOURCE_SCOPE_UNVERIFIED. Hashes não são assinaturas, e replay de projeções não é
+reexecução do parser sobre HTML real (não armazenado).
+
+| Evidência | SHA-256 |
+|---|---|
+| Frame / arquivo | `3e8f95faaa2d7a582a107e550707c50ce9a001c3ead645b18b8ca1e1fd4c31c5` |
+| Frame / canônico | `e9104cdb141efb0bf5977b02bee7f32510871318136f7e6a9282de67e959b30b` |
+| Índice de aquisição / arquivo | `bd2d5bb6bb4f6ef44bc8602add4737684bc19d245ae6bad6b8b60398b6808ae5` |
+| Relatório final / arquivo | `82b547a590d920bcb31a1b9bd3a6f415efb81e35ba83846612a174eab3562500` |
+| Vista auditada / canônico | `4e4ab7e4a852d665646e48b5233e37167a9c6300294012498b5bc2acb906d7a8` |
+| src/config na aquisição / canônico | `a92f12661c9bd494ca659c315520c336a69e4f9d3bfe647b9a9563b65d9a1ad9` |
+| src/config finais / canônico | `306db2d8e3174226d4065feef5a5f02ebcfed1bb0fbf1c8976a9b0ff9929dd75` |
+
+Verificações privadas: `data/s19-verification-v1.json` e v2. Replay final idêntico
+inclusive invertendo a ordem dos diretórios de auditoria; S17/S18 também idênticos.
+Ambos os novos bancos: integrity_check=ok, foreign_key_check vazio, user_version=1.
+
+### Verificação local e próximo passo
+
+**573 testes + 82 subtestes passaram**, 38 casos S19 sintéticos. Ruff check/format,
+mypy (58 arquivos fonte), compileall, links e diff verificados no fechamento.
+Sem API paga, modelo ou rede na suíte. Casos incluem três vereditos, paginação,
+filtros, tipos ambíguos, datas, duplicatas, direitos/override, bloqueios 401/403/429,
+robots, replay, lineage, plano/seed e ausência de seleção/classificação.
+
+Próximo: obter paginação/arquivo oficial consistente e resolver a ambiguidade de
+cobertura editorial antes de concluir capacidade. Qualquer revisão metodológica S15
+ou seleção real depende de checkpoint humano próprio; não usar os 103 elegíveis
+agregados para ignorar déficits por célula. Nenhum commit, push ou execução/verificação
+de CI remoto S19 foi realizado. A etapa de publicação fica para tarefa separada.
+
+Auditoria final adicional: `data/s19-provenance-verification-v1.json` liga os hashes
+individualizados dos 36 itens aos hashes das três listagens aceitas; quatro listagens
+rejeitadas não fornecem origens. 23 arquivos de configuração/contratos/guia/baseline/
+preparação/persistência foram comparados com HEAD e permanecem intactos. Snapshot
+src/config final confere; 526 links/âncoras locais sem problemas. Nenhum segredo,
+contato NCBI ou arquivo de dados real no conjunto candidato ao versionamento.
+Working tree: 25 arquivos alterados/novos, zero staged; nenhum commit/push/CI S19.
+
+### Arquivos alterados neste incremento
+
+- Runtime: `src/aries/ecdc_capacity/__init__.py`, `__main__.py`, `listing.py`,
+  `workflow.py`; `src/aries/reaudit/http.py` (teto de orçamento explícito).
+- Configuração/testes: `config/ecdc-capacity-v1.json`, `tests/test_ecdc_capacity.py`.
+- Documentação raiz e módulos: `AGENTS.md`, `ARCHITECTURE.md`, `CHANGELOG.md`,
+  `README.md`, `config/README.md`, `src/README.md`.
+- Documentação canônica: `docs/01-project-overview.md`, `03-requirements.md`,
+  `04-data-sources.md`, `06-data-pipeline.md`, `09-data-model.md`, `10-evaluation.md`,
+  `14-roadmap.md`, `15-decisions.md`, `development.md`, `open-questions.md`,
+  `traceability.md`, `ecdc-historical-capacity-v1.md`.
+
+Os arquivos privados sob data/ são evidência local ignorada, não parte dos 25 arquivos
+versionáveis. O inventário acima não representa staging ou autorização de publicação.

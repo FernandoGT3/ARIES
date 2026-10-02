@@ -460,7 +460,7 @@ executada; tarefa futura precisa integrar a vista de elegibilidade S17 ao sample
 Modelo, ontologia, infraestrutura-alvo, licença do código e decisões não afetadas
 continuam abertas. Sem avaliação/annotation/agreement científicos ou início P5.
 
-## Estado atual S18 — bloqueios operacionais
+## Estado histórico S18 — bloqueios operacionais
 
 A integração auditada requerida em S17 está implementada; a expansão elevou o pool
 para 67 elegíveis. PubMed não tem déficit de quota; faltam 19 posições ECDC.
@@ -471,3 +471,13 @@ ADR-026 formaliza política por fonte + override e entrada auditada; permissões
 individuais desconhecidas continuam referência. Novo checkpoint é necessário para
 selecionar N=60, após atendimento das células. Modelo/ontologia/infraestrutura/licença
 do código continuam nos estados anteriores; nenhuma avaliação científica executada.
+
+## Estado atual S19 — capacidade não resolvida
+
+[Método S19](ecdc-historical-capacity-v1.md): filtros/cursor do Search inconsistentes;
+36 novos elegíveis, mas exaustão não comprovada. Déficit ECDC 8 AMR + 3 boundary,
+READY=NO. Ausência observada não demonstra inexistência. Precedência S15 preservada:
+random_source antecede boundary, o que pode absorver sobreposições numa enumeração
+geral completa. Não modificar o desenho para eliminar esse efeito silenciosamente.
+Não reabre decisões S15–S18; próximos bloqueios são paginação histórica verificável
+e capacidade sob as regras vigentes. Nenhuma amostra, anotação ou avaliação criada.

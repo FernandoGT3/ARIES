@@ -43,3 +43,7 @@ PubMed deficitários já descobertos. `python -m aries.expansion plan|pubmed|rep
 usa `--base`, `--audits`, `--output`; aquisição requer plano salvo + `--allow-network`
 e NCBI_EMAIL no ambiente. Sem comando de seleção. [Método](../docs/governed-expansion-v1.md)
 e [execução](../docs/development.md#expansão-governada--s18). Configuração S15 intacta.
+
+S19: [ecdc-capacity-v1.json](ecdc-capacity-v1.json) fixa orçamento de tentativas,
+intervalo, páginas por query, versão do parser e hash do plano S15. Sem credenciais.
+[Validação e comandos](../docs/development.md#capacidade-histórica-ecdc--s19).

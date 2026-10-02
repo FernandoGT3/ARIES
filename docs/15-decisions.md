@@ -820,3 +820,26 @@ migração de banco ou alteração de Raw/Prepared/NFC/evaluator v2. Dados reais
 contratos e testes em [método S18](governed-expansion-v1.md). Integração técnica não
 fecha o déficit ECDC nem inicia anotação/avaliação/P5. FR-001–003,
 NFR-002/004/005/006/007, RR-003/007; P4-01B; AO-03/AO-05.
+
+## ADR-027 — Capacidade histórica ECDC e exaustão controlada
+
+- **Status:** ACCEPTED para S19, por instrução explícita da tarefa; resultado factual separado.
+- **Data:** 2026-10-02.
+- **Contexto:** déficit S18 não demonstra insuficiência material ECDC. Search/RSS
+  anteriores não comprovaram cobertura histórica; quotas e desenho S15 permanecem.
+- **Decisão:** enumerar News/Press oficialmente com recibos de filtros/cursor/ordem,
+  descoberta antes de materialização, deduplicação e direitos por artefato S18.
+  Adotar três vereditos exclusivos: SUFFICIENT, INSUFFICIENT e UNRESOLVED, sob os
+  critérios pré-especificados em [ecdc-historical-capacity-v1.md](ecdc-historical-capacity-v1.md).
+  Paginação limitada/bloqueada não comprova exaustão. Reutilizar o diagnóstico do
+  sampler com overlay auditável de origens; nenhum snapshot histórico reescrito.
+- **Consequências:** preservar precedência inclusive random_source antes de boundary;
+  conflitos de capacidade exigem checkpoint metodológico humano, nunca quotas ajustadas.
+  Contratos de listagens/frame/relatório novos, sem migração Raw/Prepared/SQLite,
+  dependência, modelo, amostra ou mudança de guia/evaluator. Resultados e limitações
+  reais ficam em development, sem antecipar suficiência ou insuficiência neste ADR.
+
+Verificação de fechamento S19: classes técnicas ct-news/og:type=News sustentam apenas
+o filtro operacional S17, não uma taxonomia editorial completa. Tipos ambíguos na
+listagem impedem prova de insuficiência (SOURCE_SCOPE_UNVERIFIED). Isso explicita o
+gate de escopo/exaustão já exigido, sem alterar fonte, quotas ou resultados científicos.

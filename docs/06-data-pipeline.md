@@ -234,3 +234,11 @@ EFetch/dp/licença → política por fonte + override → raw permitido/referên
 identidades descobertas. A integração futura mencionada em S17 está implementada
 no adapter S18; o comando histórico continua reproduzindo sua entrada original.
 Sem classifier/labels ou criação de amostra. [Contratos](governed-expansion-v1.md).
+
+## S19 — frame histórico ECDC antes de materializar
+
+Listagem → ocorrências → URLs únicas → metadados e origens prospectivas → candidatos
+no recorte → materialização com direitos S18 → temporalidade/integridade → entrada
+auditada → capacidade. Datas fora do recorte ficam na descoberta; desconhecidas
+exigem inspeção. Origens novas são overlay versionado sem reescrever snapshots.
+[Contratos e replay](ecdc-historical-capacity-v1.md); não existe seleção automática.

@@ -194,3 +194,10 @@ sampler e diagnóstico de quotas sem selecionar. RR-003/007: elegibilidade opera
 separada de labels/avaliação; `relevance-ci-v1` DECIDED / PRE-SPECIFIED preservado.
 [Implementação e limites](governed-expansion-v1.md), [execução](development.md#expansão-governada--s18).
 Não fecha P4-01 nem demonstra qualidade classificatória/cobertura epidemiológica.
+
+## Evidência S19 — capacidade histórica oficial
+
+FR-002 e NFR-002/004/005/007: listagens/recibos, filtros e cursores verificados,
+deduplicação antes da materialização, direitos por artefato e replay. RR-007/AO-03/AO-05:
+capacidade medida pelo sampler preservado, sem seleção/label. [Método e limites](ecdc-historical-capacity-v1.md).
+Não altera requisitos nem conclui RR-003, P4-01 ou validação científica.
