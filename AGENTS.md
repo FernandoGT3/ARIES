@@ -43,15 +43,28 @@ preservados; ciência não executada, P4 parcial/P5 não iniciado.
 [Método/contratos S18](docs/governed-expansion-v1.md), [verificação local](docs/development.md#expansão-governada--s18).
 Não atribuir os resultados S18 ao baseline S17. Implementation `e671037cdb71e11c52f0482cb12f030597d6e808` publicada; CI remoto S18 VERIFIED em Quality/run 36946219479, com evidência em `docs/development.md`.
 
-**Estado corrente S19/ADR-027:** capacidade histórica ECDC **UNRESOLVED**. Search
+**Baseline histórico S19/ADR-027:** capacidade histórica ECDC **UNRESOLVED**. Search
 retorna filtros/cursor inconsistentes; 36 novos resumos elegíveis, 702 materializados,
 103 elegíveis (62 PubMed/41 ECDC). Capacidade ECDC 0/7/6/0, déficits 8/0/0/3;
 READY=NO, selected_count=0. Não confundir déficit observado com insuficiência estrutural.
 Quotas/seed/precedência S15 preservadas; random_source precede boundary, inclusive
 no overlay de origens S19. Método em [ecdc-historical-capacity-v1.md](docs/ecdc-historical-capacity-v1.md),
 comandos/resultados em [development.md](docs/development.md#capacidade-histórica-ecdc--s19).
-Runtime, testes e replay locais verificados; CI remoto S19 **NOT VERIFIED**, sem
-commit/push nesta sessão. Nenhuma anotação, agreement, avaliação, freeze ou P5.
+Runtime, testes e replay locais verificados. Registro posterior em development.md:
+implementation `e2c7d4e40b395d309aee8d5db517be75e170c694`, Quality 37046275678
+VERIFIED. Esse registro foi lido localmente em S20, sem nova consulta remota.
+Nenhuma anotação, agreement, avaliação, freeze ou P5.
+
+**Estado corrente S20/ADR-028:** `calibration-design-v2` substitui somente as oito
+quotas cartesianas como hard constraints futuras por margens simultâneas 36/24 e
+21/18/15/6, mantendo N=60, seed/ranking, precedência e gates/grupos anteriores.
+Prova exata offline sobre a mesma vista S19: CALIBRATION_CAPACITY_FEASIBLE,
+READY_TO_SELECT_N60=YES somente como capacidade, selected_count=0. Nenhuma amostra
+ou pacote criado; seleção v2 requer novo checkpoint e implementação compatível,
+não usar select legado como se consumisse o novo desenho. Guia NOT FROZEN, ciência
+não executada, P4 parcial/P5 não iniciado. [Método](docs/calibration-design-v2.md) e
+[evidência](docs/development.md#viabilidade-marginal-da-calibração--s20).
+S20 local, sem commit/push/CI; S19 UNRESOLVED permanece válido.
 
 ## Context Precedence
 
@@ -176,9 +189,10 @@ Consulte docs/open-questions.md. OQ-007/008/011/012/014 CLOSED para o estudo S15
 OQ-021 CLOSED como política, direitos individuais ainda pendentes. Não reabrir
 essas escolhas por inércia. Modelo/OQ-002, ontologia, tecnologias candidatas,
 operação, licença do código e demais decisões não afetadas permanecem abertas.
-Próximo: resolver direitos individuais e cobertura/estratos históricos ECDC; obter
-pool elegível permitido e reproduzível, selecionar calibração real
-N=60 e realizar dupla anotação conforme docs/classification-annotation-protocol-v1.md.
+Próximo: checkpoint humano sobre a prova S20; seleção futura compatível com margens
+v2 e ranking/grupos preservados, antes da dupla anotação autorizada separadamente.
+Não transformar a matriz testemunha em quotas. A limitação histórica ECDC S19
+permanece documentada; guia/protocolo em docs/classification-annotation-protocol-v1.md.
 Não iniciar P5, criar labels humanos ou completar corpus real com fixtures.
 
 ## P4-01B — atualização S15

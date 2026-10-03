@@ -130,3 +130,11 @@ Nenhuma dessas observações sustenta enumeração histórica independente/exaus
 Não inferir sitemap XML, API ou outras rotas não descobertas; não repetir rede apenas
 para transformar uma limitação em certeza negativa. As páginas iniciais de investigação
 não integram automaticamente o frame de aquisição validado nem suas contagens.
+
+## Continuidade prospectiva S20
+
+[ADR-028 / desenho marginal](calibration-design-v2.md) responde à viabilidade da
+calibração sobre o pool já elegível. Não muda este método, os três vereditos ou a
+conclusão factual S19 ECDC_CAPACITY_UNRESOLVED. As quotas e o diagnóstico acima
+continuam reproduzíveis como histórico S15–S19; células deixam de ser hard constraints
+somente na calibração futura v2, por decisão humana explícita.

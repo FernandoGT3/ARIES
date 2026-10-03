@@ -1,0 +1,20 @@
+{
+  "schema_version": "calibration-design-v2",
+  "target_n": 60,
+  "source_margins": {"pubmed": 36, "ecdc_news": 24},
+  "acquisition_stratum_margins": {"amr_enriched": 21, "hard_negative": 18, "random_source": 15, "boundary": 6},
+  "seed": "aries-calibration-v1",
+  "ranking_version": "sha256-seed-reference-v1",
+  "historical_selection_plan_sha256": "7016ec57a72f97a0bfa46a757563bf0ea4234a17845853eca71e40eef3eedb61",
+  "publication_start": "2025-01-01",
+  "publication_end": "2026-08-31",
+  "language": "en",
+  "geographic_filter": null,
+  "grouping_policy_version": "known-transitive-components-v1",
+  "acquisition_precedence_version": "acquisition-precedence-v1",
+  "acquisition_precedence": ["amr_enriched", "hard_negative", "random_source", "boundary"],
+  "eligibility_policy_version": "audited-eligibility-v1",
+  "audited_view_version": "audited-sampler-input-v1",
+  "feasibility_algorithm_version": "calibration-margin-feasibility-v1",
+  "solver_ordering_version": "component-cell-mask-v1"
+}

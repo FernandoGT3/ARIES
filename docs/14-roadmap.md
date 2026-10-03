@@ -280,3 +280,16 @@ Próxima ação: obter paginação histórica oficial consistente/verificável e
 o frame e as células AMR/boundary. Preservar precedência S15; eventual revisão do
 desenho requer checkpoint humano explícito. Não criar N=60 antes de capacidade
 suficiente e novo checkpoint. [Execução e checks](development.md#capacidade-histórica-ecdc--s19).
+
+## S20 — margens prospectivas e prova exata
+
+Continuação P4-01B IMPLEMENTED/verificada localmente, [ADR-028/método](calibration-design-v2.md).
+702 materializados/103 elegíveis herdados de S19, nenhuma aquisição. Prova exata:
+CALIBRATION_CAPACITY_FEASIBLE, READY_TO_SELECT_N60=YES somente capacidade do desenho
+36/24 e 21/18/15/6, um por componente. S19 ECDC_CAPACITY_UNRESOLVED permanece histórico.
+
+Calibração/pacotes NOT CREATED, selected_count=0; guia NOT FROZEN, ciência não
+executada; P4-01 PARTIALLY IMPLEMENTED/P5-01 NOT STARTED. Próximo: checkpoint humano
+sobre a prova e seleção compatível com v2 em tarefa própria, preservando ranking e
+gates; não congelar a matriz testemunha como quotas. Nenhuma seleção/anotação automática.
+[Reprodução e validação](development.md#viabilidade-marginal-da-calibração--s20).

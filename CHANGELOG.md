@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-02 — S20: margens e prova exata de viabilidade
+
+- ADR-028: decisão humana prospectiva, N=60 com margens simultâneas 36/24 e
+  21/18/15/6; antigas oito células apenas diagnóstico, sem congelar matriz testemunha.
+- Novo desenho v2 e prova exata stdlib com componentes transitivos, hashes e contagens;
+  CLI offline, sem IDs de amostra, seleção/export, aquisição ou dependência nova.
+- Replay S19 idêntico; mesmo pool 702/103. CALIBRATION_CAPACITY_FEASIBLE, READY=YES
+  somente capacidade, selected_count=0; S19 ECDC_CAPACITY_UNRESOLVED preservado.
+- 600 testes + 82 subtestes passaram, incluindo 27 casos S20; Ruff/mypy/compileall,
+  links, diff e replays S17–S20 verificados. Documentação sincronizada. Sem anotação/agreement/avaliação, freeze/gold/split/P5 ou commit/push/CI.
+
 ## 2026-10-02 — S19: capacidade histórica ECDC
 
 - Listagens oficiais com validação de controles/cursor/ordem, filtro local News/Press,
@@ -9,7 +20,8 @@
 - Execução real: 36 novos elegíveis; 702 materializados, 103 elegíveis, déficit ECDC=11.
   ECDC_CAPACITY_UNRESOLVED por filtros/paginação inconsistentes; nenhuma seleção.
 - 573 testes + 82 subtestes passaram; sem dependência, modelo ou avaliação científica.
-  Alterações locais; sem commit/push, CI remoto S19 não verificado.
+  No fechamento local, sem commit/push e CI não verificado; registro posterior
+  em development.md confirma implementation e2c7d4e / Quality 37046275678 VERIFIED.
 
 ## 2026-10-01 — S18: expansão governada e sampler auditado
 

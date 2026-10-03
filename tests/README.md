@@ -102,3 +102,13 @@ PMC licença/texto, expansão/replay/deduplicação, vista auditada, quotas/grup
 >=60 com déficit, v1/v2/v3/reposição e diagnóstico sem seleção/classifier. Somente
 fixtures sintéticas, inclusive simulação de discriminadores humanos em memória;
 nenhum resultado de estudo real. Rede bloqueada na suíte padrão.
+
+## S20 — prova exata de margens
+
+[test_calibration_capacity.py](test_calibration_capacity.py): somente fixtures
+SYNTHETIC / ENGINEERING ONLY. Oráculo independente por enumeração exaustiva,
+instâncias determinísticas, margens simultâneas, ECDC/AMR zero factível, contraexemplo
+a greedy, grupos transitivos via inelegível, permutação/replay, corrupção e ausência
+como incomplete, contratos/seed/precedência legados, nenhuma seleção/export/classifier.
+A suíte não requer os artefatos privados S19; prova real é replay offline separado.
+[Resultados e comandos](../docs/development.md#viabilidade-marginal-da-calibração--s20).

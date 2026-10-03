@@ -52,3 +52,8 @@ S19: [aries/ecdc_capacity](aries/ecdc_capacity/__init__.py) separa parser de lis
 execução governada e diagnóstico/replay. CLI opt-in acquire e report offline; nenhum
 select. [Método](../docs/ecdc-historical-capacity-v1.md). Reutiliza direitos S18 e
 sampler; overlay de origens não altera contratos brutos/preparados.
+
+S20: [aries/calibration_capacity](aries/calibration_capacity/__init__.py) valida desenho
+v2 e recompõe a vista S19; solver.py prova exatamente margens sobre células/componentes.
+CLI offline em __main__.py escreve somente diagnóstico agregado, sem select/export.
+[Contrato e limites](../docs/calibration-design-v2.md); nenhuma dependência nova.

@@ -205,3 +205,11 @@ Nenhum resultado de classificação, anotação humana, freeze, gold, split ou P
 | FR-002; NFR-002/004/005 | P4-01B; AO-03/AO-05 | [Parser/recibos](../src/aries/ecdc_capacity/listing.py), [execução/replay](../src/aries/ecdc_capacity/workflow.py), [testes sintéticos](../tests/test_ecdc_capacity.py) |
 | NFR-007; RR-007 | P4-01B; AO-03/AO-05 | Direitos artifact-rights-v2, overlay sem migração, sampler preservado; [ADR-027](15-decisions.md#adr-027--capacidade-histórica-ecdc-e-exaustão-controlada) |
 | RR-002 | P4-01B; AO-05 | [Execução factual](development.md#capacidade-histórica-ecdc--s19): UNRESOLVED, 103 elegíveis, nenhuma seleção/ciência |
+
+## Evidência S20 — margens e existência exata
+
+| Requisito / objetivo | Decisão / implementação | Evidência e limite |
+| --- | --- | --- |
+| FR-003, RR-007; P4-01B / AO-05 | [ADR-028](15-decisions.md#adr-028--margens-de-calibração-e-prova-exata-de-viabilidade), [desenho v2](calibration-design-v2.md) | Revisão humana prospectiva; margens simultâneas, células diagnósticas |
+| NFR-002/004/005; AO-03/AO-05 | [calibration_capacity](../src/aries/calibration_capacity/__init__.py), [solver](../src/aries/calibration_capacity/solver.py) | Vista/hash/gates/grupos preservados; prova exata sem IDs de amostra |
+| RR-002/003/007, NFR-007; AO-05 | [testes sintéticos](../tests/test_calibration_capacity.py), [replay real offline](development.md#viabilidade-marginal-da-calibração--s20) | FEASIBLE sem ciência/seleção; S19 UNRESOLVED preservado, dados privados |

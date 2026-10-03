@@ -843,3 +843,42 @@ Verificação de fechamento S19: classes técnicas ct-news/og:type=News sustenta
 o filtro operacional S17, não uma taxonomia editorial completa. Tipos ambíguos na
 listagem impedem prova de insuficiência (SOURCE_SCOPE_UNVERIFIED). Isso explicita o
 gate de escopo/exaustão já exigido, sem alterar fonte, quotas ou resultados científicos.
+
+## ADR-028 — Margens de calibração e prova exata de viabilidade
+
+**Status: ACCEPTED — 2026-10-02; decisão humana explícita S20.**
+P4-01B; FR-003, RR-003/007, NFR-002/004/005/007; AO-03/AO-05.
+
+**Contexto e conflito:** ADR-023 e calibration-selection-v1 impõem oito quotas
+cartesianas. S19 reproduz déficit sob essas regras, mas não demonstra insuficiência
+estrutural ECDC: filtros/cursor e escopo editorial impedem exaustão verificável.
+Sua conclusão **ECDC_CAPACITY_UNRESOLVED permanece válida**. A instrução S20
+supersede somente as células como restrições rígidas da calibração futura.
+
+**Decisão:** calibration-design-v2 exige simultaneamente N=60, margens por fonte
+PubMed=36/ECDC=24 e margens globais de aquisição 21/18/15/6. As oito células passam
+a diagnóstico; nenhuma matriz testemunha se torna nova quota. Estratos representam
+aquisição, não classes científicas. O objetivo científico não exige que cada fonte
+reproduza individualmente todos os estratos na mesma proporção. Esta revisão é
+prospectiva, antes de anotação humana, labels gold, agreement, avaliação científica
+ou resultados de modelo; não é ajuste pós-hoc por desempenho.
+
+Preservar seed/ranking S15, precedência amr_enriched → hard_negative → random_source
+→ boundary, no máximo um candidato por componente transitivo (inclusive vínculos
+via inelegíveis), inglês, PubMed/ECDC, janela inclusiva 2025-01-01–2026-08-31, ausência
+de filtro geográfico, gates/direitos S17/S18, revisores A/B, consenso, guia, metas e
+relevance-ci-v1. Não alterar corpus principal, reposição, seleção ou contratos antigos.
+
+**Implementação autorizada:** prova exata determinística em Python stdlib, separada
+do sampler greedy histórico; vista S19 recomposta offline com overlay/lineage. Saída
+versionada com hashes, margens, diagnóstico por célula, contagens de componentes e
+eventual testemunho somente agregado. Erro/ausência de evidência produz incomplete,
+nunca INFEASIBLE. Detalhes e argumento de exatidão em
+[calibration-design-v2.md](calibration-design-v2.md).
+
+**Consequências:** FEASIBLE permite READY_TO_SELECT_N60=YES apenas como capacidade;
+exige novo checkpoint humano e seleção compatível com v2 em tarefa posterior.
+S20 não chama select/export, não persiste lista de 60 IDs, não cria amostra/pacotes,
+anotação, gold/splits/freeze, agreement, avaliação ou P5. Sem aquisição, dependência,
+modelo, migração ou nova infraestrutura. Contratos S15–S19 permanecem reproduzíveis;
+a capacidade histórica da fonte continua limitada, independentemente da prova S20.

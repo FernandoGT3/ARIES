@@ -47,3 +47,10 @@ e [execução](../docs/development.md#expansão-governada--s18). Configuração 
 S19: [ecdc-capacity-v1.json](ecdc-capacity-v1.json) fixa orçamento de tentativas,
 intervalo, páginas por query, versão do parser e hash do plano S15. Sem credenciais.
 [Validação e comandos](../docs/development.md#capacidade-histórica-ecdc--s19).
+
+S20: [calibration-design-v2.json](calibration-design-v2.json) fixa N=60, margens 36/24
+e 21/18/15/6, versões e vínculo SHA-256 ao plano histórico. Não contém quotas por
+célula nem dados reais; consumidor exclusivo atual `python -m aries.calibration_capacity`.
+calibration-selection-v1 permanece necessário ao replay/lineage S15–S19; não alterá-lo
+para satisfazer v2. Seletor antigo não aceita o novo desenho.
+[Reprodução offline](../docs/development.md#viabilidade-marginal-da-calibração--s20).

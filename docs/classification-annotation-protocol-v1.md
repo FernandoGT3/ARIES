@@ -62,7 +62,7 @@ genérico, antibiótico sem discussão de resistência, resistência em outro do
 microbiologia sem implicação AMR e saúde geral. Cada item requer decisão independente.
 A categoria de aquisição não determina o label.
 
-[calibration-selection-v1.json](../config/calibration-selection-v1.json) fixa seed,
+**Histórico S15–S19:** [calibration-selection-v1.json](../config/calibration-selection-v1.json) fixa seed,
 janela, idioma e quotas da calibração. Distribuição inteira mantém 36/24 por fonte
 e totais 21/18/15/6; arredondamento é detalhe operacional registrado de S15:
 
@@ -70,6 +70,12 @@ e totais 21/18/15/6; arredondamento é detalhe operacional registrado de S15:
 |---|---|---|---|---|---|
 | pubmed | 13 | 11 | 9 | 3 | 36 |
 | ecdc_news | 8 | 7 | 6 | 3 | 24 |
+
+**Decisão prospectiva vigente S20:** as oito células acima permanecem históricas e
+diagnósticas. [calibration-design-v2](calibration-design-v2.md) exige somente as
+margens simultâneas fonte=36/24 e aquisição=21/18/15/6, N=60, por ADR-028; nenhuma
+matriz testemunha vira quota. O sampler greedy descrito abaixo continua legado,
+reproduzível, sem equivaler à prova exata ou seleção v2 futura.
 
 O pool deve ser curado e versionado antes da seleção. Guardar universo acessível,
 queries/filtros efetivamente usados, cobertura temporal, mecanismo de aquisição,
@@ -280,8 +286,9 @@ prévias; passar em testes de software não atende esses requisitos sozinho.
 
 ## Checkpoint humano
 
-**Human Study Design = DECIDED. Ready for Human Annotation? NO — falta corpus elegível
-com direitos individuais.** OQ-007/008/011/012/014 encerradas nos escopos acima;
+**Human Study Design = DECIDED (S15, revisão amostral S20). Ready for Human Annotation?
+NO — calibração e pacotes ainda não criados. READY_TO_SELECT_N60=YES no sentido de
+capacidade S20; novo checkpoint humano necessário para seleção v2.** OQ-007/008/011/012/014 encerradas nos escopos acima;
 OQ-021 encerrada como política, não como confirmação de todos os direitos.
 
 Auditoria histórica S15: três PubMed com publicação em 2027; três ECDC em setembro
@@ -291,8 +298,9 @@ ECDC, todos reference_only por falta de direitos individuais. 0 elegíveis,
 Aquisição técnica real não constitui anotação ou validação científica. Testes e
 fixtures permanecem ENGINEERING ONLY. [Evidência](development.md#aquisição-histórica--s16).
 
-Próximo: resolver direitos individuais e aquisição/estratos históricos ECDC, ampliar
-pool permitido no recorte, selecionar 60 e conferir pacotes. Rodada humana A/B é
+No checkpoint histórico S16, a próxima ação era resolver direitos e ampliar o pool.
+No estado S20, a prova exata está registrada; próximo: checkpoint humano e seleção
+compatível com v2, depois conferência dos pacotes. Rodada humana A/B é
 futura, não executada automaticamente. P4-01 PARTIALLY IMPLEMENTED;
 P4-01A VERIFIED, P4-01B infraestrutura IMPLEMENTED, ciência NOT PERFORMED. P5 não iniciado.
 
@@ -347,3 +355,24 @@ preserva algoritmo/seed/quotas/grupos/reposição. Formatos anteriores continuam
 reproduzíveis. Diagnóstico não seleciona: N=60 real requer novo checkpoint humano.
 Não há alteração semântica deste protocolo ou de relevance-guide-v1, nem primeira
 rodada humana nesta etapa; guia READY FOR CALIBRATION / NOT FROZEN.
+
+## Revisão prospectiva da calibração — S20
+
+[ADR-028 / método v2](calibration-design-v2.md) supersede somente as quotas cartesianas
+como hard constraints futuras; não altera recorte, guia relevance-guide-v1,
+relevance-annotation-v1, reviewers A/B, consenso, reposição, metas ou relevance-ci-v1.
+O desenho de seleção tem versão própria nova, calibration-design-v2; não reinterpreta
+manifestos antigos. Revisão explícita antes de qualquer anotação, gold, agreement,
+avaliação científica ou resultados de modelo, sem ajuste pós-hoc por desempenho.
+Estratos são aquisição; não se exige a mesma proporção dentro de cada fonte.
+
+Prova offline sobre vista S19: CALIBRATION_CAPACITY_FEASIBLE. Exige margens simultâneas
+36/24 e 21/18/15/6 e no máximo um por componente transitivo, incluindo pontes via
+inelegíveis. Precedência, seed/ranking e gates anteriores permanecem. ECDC_CAPACITY_UNRESOLVED
+continua válido como limite histórico da fonte; zero boundary pode decorrer de
+precedência, sem demonstrar ausência de conteúdo One Health.
+
+Nenhuma amostra/pacote/rodada criada. Guia/protocolo READY FOR CALIBRATION / NOT FROZEN;
+primeiro uso humano continua gatilho de imutabilidade. FEASIBLE não autoriza selecionar
+automaticamente; futuro contrato/execução v2 requer novo checkpoint humano. Não usar
+view.select ou historical select legados como seleção do desenho marginal.

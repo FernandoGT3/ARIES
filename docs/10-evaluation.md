@@ -352,3 +352,14 @@ S18. Os 103 elegíveis e déficits observados são contagens operacionais, não 
 de classificação. Capacity UNRESOLVED não demonstra insuficiência material da fonte.
 Guia/evaluator v2/Wilson pré-especificado intactos; nenhuma anotação, agreement,
 avaliação, gold, split ou IC científico foi executado.
+
+## S20 — revisão prospectiva do desenho, sem avaliação
+
+[ADR-028 / desenho v2](calibration-design-v2.md) retira somente a exigência das oito
+quotas cartesianas para calibração futura, preservando N=60 e margens simultâneas
+por fonte/estrato. Revisão humana explícita antes de anotação, gold, agreement,
+avaliação científica ou resultados de modelo; não ajusta desempenho observado.
+Estratos são aquisição, não classes. A prova exata FEASIBLE é de capacidade operacional;
+S19 permanece UNRESOLVED. Metas, guia, evaluator v2 e relevance-ci-v1 estão intactos.
+Wilson continua DECIDED/PRE-SPECIFIED, apenas documental; nenhum IC/agreement real.
+O principal, grupos/splits futuros e critérios científicos não são alterados.

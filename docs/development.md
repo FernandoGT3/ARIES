@@ -1698,3 +1698,176 @@ O workflow **Quality** foi executado nesse SHA exato por push: [run 37046275678]
 status **completed**, conclusion **success**, criado em 2026-10-02T18:16:05Z e
 finalizado em 2026-10-02T18:16:47Z. O job `quality` concluiu com sucesso instalação,
 Ruff check/format, mypy, pytest, compileall, check_links e diff check.
+
+## Viabilidade marginal da calibração — S20
+
+**Decisão prospectiva:** [ADR-028](15-decisions.md#adr-028--margens-de-calibração-e-prova-exata-de-viabilidade).
+[Método, contrato e argumento de exatidão](calibration-design-v2.md).
+**CALIBRATION_CAPACITY_FEASIBLE; READY_TO_SELECT_N60=YES somente capacidade.**
+Calibration Sample=NOT_CREATED, selected_count=0; novo checkpoint humano obrigatório.
+
+### Auditoria, baseline e linhagem
+
+Início limpo em main/origin/main, HEAD `1c14e63cd2c75d062ec9253ffabbcc5781d1dfff`.
+Ancestral S19 implementation `e2c7d4e40b395d309aee8d5db517be75e170c694`; depois vieram
+`2eb137c` (registro do CI) e `1c14e63` (tabelas documentais). Comparação Git local
+confirma src/config inalterados entre implementation e HEAD. Quality 37046275678
+VERIFIED foi lido no registro acima, **sem consulta/verificação remota em S20**.
+AGENTS/README ainda diziam NOT VERIFIED: corrigidos com base no registro posterior,
+sem apagar o estado do fechamento local S19 nem atribuir CI a S20.
+
+ADRs 023–027, arquitetura, protocolo/guia, auditoria temporal/direitos, expansão,
+capacidade ECDC, avaliação, roadmap, OQs/rastreabilidade e consumidores inspecionados.
+Antes de editar, **573 testes + 82 subtestes passaram**; relatório final S19 e vista
+reproduzidos integralmente. Plano S15, seed, precedência, gates e histórico permanecem.
+A contradição entre hard constraints S15 e instrução S20 foi resolvida explicitamente
+por ADR-028, somente para calibração futura. Nenhuma aquisição ou chamada de rede S20.
+
+Entradas privadas existentes: `data/s16-pool-v1`, `data/s17-pubmed-v4`,
+`data/s17-ecdc-v4`, `data/s18-pubmed-v1` e `data/s19-ecdc-v2`. S19 final:
+`data/s19-capacity-v2.json`, vista `data/s19-sampler-input-v1.json`. Não usar o relatório
+S19 inicial ou entrada sem o overlay como se fossem o baseline final.
+
+### Prova factual sobre o pool existente
+
+As populações S19 permanecem: **702 materializados (655 PubMed/47 ECDC), 103 elegíveis
+(62/41), 599 excluídos**. S20 não acrescentou documentos/descobertas; os 36 novos
+ECDC pertencem a S19. Descoberta histórica continua 8.082 ocorrências/7.306 identidades.
+
+| Fonte / composição elegível | amr_enriched | hard_negative | random_source | boundary | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PubMed | 22 | 20 | 10 | 10 | 62 |
+| ECDC | 0 | 19 | 22 | 0 | 41 |
+| Total elegível | 22 | 39 | 32 | 10 | 103 |
+| Margem global requerida | 21 | 18 | 15 | 6 | 60 |
+
+702 componentes conhecidos no pool completo, **103 com elegíveis**, zero componentes
+multicélula nesta vista. Máximo permitido: um representante por componente transitivo,
+inclusive pontes via inelegíveis. Nenhum novo agrupamento semântico presumido.
+Não se conclui independência desconhecida pela ausência de vínculos registrados.
+
+`calibration-margin-feasibility-v1` / `component-cell-mask-v1` encontrou solução
+exata em **um estado**: nesta instância os componentes de uma célula admitem resolução
+pelos intervalos inteiros. Testes separados verificam busca em componentes multicélula.
+A matriz abaixo é somente **testemunho agregado**, nunca novas quotas nem membership:
+
+| Fonte / testemunho de existência | amr_enriched | hard_negative | random_source | boundary | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PubMed | 21 | 9 | 0 | 6 | 36 |
+| ECDC | 0 | 9 | 15 | 0 | 24 |
+| Total | 21 | 18 | 15 | 6 | 60 |
+
+As duas famílias de margens foram verificadas simultaneamente. Nenhum ID de
+representante foi escolhido/persistido pelo solver; ele manipula apenas opções
+categóricas/componentes e contagens. Nada chama select/export/classifier.
+
+**S19 permanece ECDC_CAPACITY_UNRESOLVED**, capacidade greedy histórica=49,
+déficit ECDC=11 (8 AMR+3 boundary), READY histórico=NO. Filtros/cursor e proxy
+ct-news/og:type=News continuam limitando exaustão/escopo. A prova S20 não reclassifica
+a fonte como SUFFICIENT/INSUFFICIENT. Precedência random_source antes de boundary
+permanece; zero boundary não demonstra ausência de conteúdo One Health.
+
+### Reprodução offline
+
+Na raiz, com o ambiente instalado e os artefatos privados disponíveis:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.calibration_capacity \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1 \
+  --run data/s19-ecdc-v2 \
+  --design config/calibration-design-v2.json \
+  --historical-plan config/calibration-selection-v1.json \
+  --output data/s20-feasibility-v1.json
+```
+
+Executado com exit 0; saída privada `data/s20-feasibility-v1.json`, criação exclusiva
+0600. Para repetir, fornecer output novo, ou comparar em memória pela API report.
+Sem --allow-network, select ou export. Ausência/corrupção de entrada ou erro de execução
+→ exit 1/status=incomplete/feasible=null/READY=UNKNOWN, não INFEASIBLE. Arquivo parcial
+por falha de disco permanece para inspeção, conforme write_artifact existente.
+Clones sem os artefatos privados executam a suíte sintética, não reproduzem o pool real.
+
+### Estado científico e próximo checkpoint
+
+Guia/protocolo READY FOR CALIBRATION / NOT FROZEN. Calibration Sample e pacotes
+NOT_CREATED, selected_count=0. Scientific Annotation/Evaluation NOT_PERFORMED;
+Agreement NOT_CALCULATED; gold/splits/freeze ausentes. relevance-ci-v1 DECIDED /
+PRE-SPECIFIED, apenas documental e sem IC real. P4-01 PARTIALLY IMPLEMENTED,
+P5-01 NOT STARTED. Sem alteração de Raw/Prepared/NFC/SQLite, classifier/evaluator,
+seed/ranking/precedência, direitos, dependências ou tecnologias futuras.
+
+Próxima ação: checkpoint humano sobre o relatório e implementação/execução de seleção
+compatível com v2, preservando ranking e gates, em tarefa separada. A API select
+histórica ainda aplica quotas antigas; não usá-la como se implementasse o desenho novo.
+Capacidade provada não cria amostra, não aprova anotação e não resolve representatividade,
+viés de cobertura/direitos ou relações desconhecidas. Pior caso do solver é exponencial
+em componentes multicélula, sem limite arbitrário convertido em inviabilidade.
+
+S20 não fez commit, push, execução ou verificação de CI remoto.
+
+### Checks locais, hashes e preservação
+
+Comandos efetivamente executados no fechamento:
+
+```sh
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+.venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+**600 testes + 82 subtestes passaram** (27 casos novos S20). Ruff check PASSED;
+format: 132 arquivos; mypy: 61 fontes, sem problemas; compileall e diff check PASSED.
+563 links/âncoras locais, zero problemas. Os testes S20 confrontam o solver com
+**1.080 instâncias enumeradas exaustivamente** (pares de opções × margens) e mais
+160 instâncias pequenas de seed fixa com oráculo independente; também cobrem
+contraexemplo ao greedy, grupos via inelegível, permutação, gates/corrupção e
+nenhuma seleção/export/classificação. Tudo SYNTHETIC / ENGINEERING ONLY, rede bloqueada.
+
+Replays S17/S18/S19 **idênticos** aos artefatos finais; S20 repetido invertendo os
+diretórios de auditoria foi **idêntico byte a byte**. Rede bloqueada explicitamente
+nessa verificação. Dez bancos vigentes, abertos somente para leitura:
+integrity_check=ok, foreign_key_check vazio, user_version=1. Nenhum snapshot alterado.
+
+Inventário prévio: **1.824 arquivos preexistentes sob data/**, incluindo data/README.md,
+comparados byte a byte, sem alterações. **91 arquivos históricos versionados de
+runtime/configuração/testes (.py/.json)** iguais a HEAD; código S15–S19 e fixtures
+não foram reescritos. Novos artefatos privados, confirmados ignorados pelo Git:
+`data/s20-feasibility-v1.json`, `data/s20-history-before-v1.json`,
+`data/s20-software-v1.json` e `data/s20-verification-v1.json`. Nenhum manifesto,
+pacote A/B, ID de amostra ou resposta humana gerado. Zero arquivos staged.
+
+| Evidência S20 | SHA-256 |
+| --- | --- |
+| Vista auditada S19 / canônico | `4e4ab7e4a852d665646e48b5233e37167a9c6300294012498b5bc2acb906d7a8` |
+| Desenho v2 / canônico | `547795c524f5b6fc255bd7ebb4987137e7b43082052634f72e36e4905a030d8a` |
+| Plano S15 / canônico | `7016ec57a72f97a0bfa46a757563bf0ea4234a17845853eca71e40eef3eedb61` |
+| Relatório S19 final / arquivo, preservado | `82b547a590d920bcb31a1b9bd3a6f415efb81e35ba83846612a174eab3562500` |
+| Relatório S20 / arquivo | `65f9753f1558628075b0f7dbf8d1a3b704196dd0e6685fb2f6a78c87915d0e1e` |
+| src/config S20 / canônico | `3197deb3b4fb4889ff4c2f65ad5855fc70e21c09cba43c8f6e14b3d7d3104f6b` |
+
+Software identificado por HEAD-base `1c14e63`, dirty=true, mapa e hash src/config;
+isso não representa commit de implementação S20. Hashes detectam mudanças, não
+substituem a evidência nem autenticam suas declarações. Todos os resultados de
+aquisição continuam atribuídos a S17–S19; S20 é decisão/prova sobre esses artefatos.
+
+### Arquivos alterados S20
+
+25 arquivos versionáveis, sem staging/publicação:
+
+- Novos: `src/aries/calibration_capacity/__init__.py`, `solver.py`, `__main__.py`,
+  `config/calibration-design-v2.json`, `tests/test_calibration_capacity.py` e
+  `docs/calibration-design-v2.md`.
+- Documentação raiz/módulos: `AGENTS.md`, `ARCHITECTURE.md`, `README.md`, `CHANGELOG.md`,
+  `src/README.md`, `config/README.md`, `tests/README.md`.
+- Documentos: `docs/01-project-overview.md`, `03-requirements.md`, `06-data-pipeline.md`,
+  `09-data-model.md`, `10-evaluation.md`, `14-roadmap.md`, `15-decisions.md`,
+  `classification-annotation-protocol-v1.md`, `ecdc-historical-capacity-v1.md`,
+  `open-questions.md`, `traceability.md`, `development.md`.
+
+Os arquivos privados de evidência não integram esses 25. Guia de labels, evaluator,
+contratos, configurações históricas e suas implementações permaneceram intactos.

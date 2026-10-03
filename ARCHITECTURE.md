@@ -391,3 +391,16 @@ Raw/Prepared, bancos ou evidências S16–S18. Direitos continuam artifact-right
 [ADR-027 e critérios](docs/ecdc-historical-capacity-v1.md) distinguem suficiência,
 insuficiência demonstrada e capacidade não resolvida. Nenhum novo framework, serviço,
 modelo ou fluxo de anotação/seleção. Execução factual separada em development.
+
+## S20 — prova de capacidade marginal separada da seleção
+
+[ADR-028](docs/15-decisions.md#adr-028--margens-de-calibração-e-prova-exata-de-viabilidade)
+e [calibration_capacity](src/aries/calibration_capacity/__init__.py): vista S19 validada
+→ gates/grupos existentes → opções categóricas por componente → solver exato stdlib
+→ relatório agregado. A aplicação valida lineage e desenho; o solver só recebe
+células e margens, sem texto, label, score ou IDs. Não há manifesto, export ou seleção.
+
+calibration-design-v2 aplica margens simultâneas; contratos e algoritmos históricos
+permanecem intactos. Sem mudança em Raw/Prepared/NFC/SQLite, baseline, evaluator ou
+stack. [Método e exatidão](docs/calibration-design-v2.md). A seleção futura precisa
+contrato compatível e novo checkpoint; prontidão de capacidade não executa ciência.

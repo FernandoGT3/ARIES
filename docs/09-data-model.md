@@ -525,3 +525,24 @@ software, baseline e término/falhas; exaustão é recomposta. ecdc-capacity-rep
 conserva populações, capacidade/quotas/déficits e um dos três vereditos, selected_count=0.
 [Método canônico](ecdc-historical-capacity-v1.md). Novos itens usam os contratos S18;
 overlay de origens em memória integra o hash da vista sem migração de dados anteriores.
+
+## Contratos S20 — desenho e prova marginal
+
+`calibration-design-v2` exige target_n=60, source_margins=36/24,
+acquisition_stratum_margins=21/18/15/6, seed/ranking e hash do plano S15,
+janela/idioma/ausência de geografia, grouping/precedência/vista/gates/algoritmo e
+suas versões. Campos extras, tipos ou escolhas divergentes da decisão são rejeitados.
+A versão de grouping nomeia a regra existente em analyze_pool; não a substitui.
+
+`calibration-feasibility-report-v1`: design/hash, audited_view_sha256, status/verdict,
+feasible, materializados/elegíveis, eligible_by_cell/margins, excluded_first_reason,
+group_constraints, states_examined, witness_cell_counts/margins ou null, razões
+estruturadas de inviabilidade, ready_to_select_n60, readiness_scope=DESIGN_CAPACITY_ONLY,
+calibration_sample=NOT_CREATED, selected_count=0 e human_checkpoint_required=true.
+O relatório de disco inclui s19_diagnostic, conservando seu veredito e déficits.
+Não contém referências aos 60 IDs, labels ou corpus-manifest; witness é só contagem.
+
+CLI: erro esperado produz stderr sanitizado status=incomplete, feasible=null,
+READY=UNKNOWN e exit 1. Relatório completo factível ou inviável: exit 0, criação
+exclusiva 0600; não sobrescreve arquivos. Runtime stdlib, sem alteração dos schemas
+antigos ou bancos. [Contrato, método e limites](calibration-design-v2.md).

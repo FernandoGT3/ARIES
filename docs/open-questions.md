@@ -73,7 +73,7 @@ localmente). Packaging continua OPEN; isso não reabre a linguagem.
 
 ## OQ-007 — Qual corpus e protocolo de avaliação?
 
-**Status atual:** CLOSED — desenho do estudo de classificação (S15).
+**Status atual:** CLOSED — desenho S15, margens da calibração revistas prospectivamente em S20/ADR-028. As oito células deixam de ser hard constraints; N=60, margens 36/24 e 21/18/15/6 preservados. [Decisão e método](calibration-design-v2.md).
 
 **Decisão:** Calibração de 60 documentos reais, dupla anotação independente; principal mínimo 600 adjudicados, seleção inicial ~360 PubMed/~240 ECDC, estratos de aquisição e futuro split 60/20/20 por grupos. Sem quota de labels. Corpus, freeze e splits reais ainda não existem.
 
@@ -472,7 +472,7 @@ individuais desconhecidas continuam referência. Novo checkpoint é necessário 
 selecionar N=60, após atendimento das células. Modelo/ontologia/infraestrutura/licença
 do código continuam nos estados anteriores; nenhuma avaliação científica executada.
 
-## Estado atual S19 — capacidade não resolvida
+## Estado histórico S19 — capacidade não resolvida
 
 [Método S19](ecdc-historical-capacity-v1.md): filtros/cursor do Search inconsistentes;
 36 novos elegíveis, mas exaustão não comprovada. Déficit ECDC 8 AMR + 3 boundary,
@@ -481,3 +481,17 @@ random_source antecede boundary, o que pode absorver sobreposições numa enumer
 geral completa. Não modificar o desenho para eliminar esse efeito silenciosamente.
 Não reabre decisões S15–S18; próximos bloqueios são paginação histórica verificável
 e capacidade sob as regras vigentes. Nenhuma amostra, anotação ou avaliação criada.
+
+## Estado atual S20 — capacidade marginal provada, seleção pendente
+
+A instrução humana S20 resolve explicitamente a revisão metodológica da calibração
+por ADR-028. Não reabre OQ-008/011/012/014/021 nem transforma aquisições em labels.
+[Prova exata](calibration-design-v2.md): FEASIBLE sobre a vista S19; nenhum déficit
+marginal/conhecido de grupos impede existência. S19 continua UNRESOLVED quanto à
+capacidade histórica ECDC, com cobertura/escopo editorial limitados.
+
+Bloqueio seguinte: novo checkpoint humano para selecionar, integração executável
+v2 que preserve ranking/gates e artefatos auditados, depois conferência dos pacotes
+antes de qualquer rodada humana. S20 não implementa essa seleção nem a autoriza.
+Relações semânticas desconhecidas e representatividade continuam limitações.
+Modelo/ontologia/infraestrutura/operação/licença permanecem abertos; ciência não executada.

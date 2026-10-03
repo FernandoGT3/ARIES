@@ -76,7 +76,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S19 elevou o pool a 103 elegíveis, ainda com 11 posições ECDC deficitárias e capacidade histórica UNRESOLVED; não instalar tecnologias-alvo por estarem planejadas.
+3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S20 prova capacidade para as margens autorizadas sobre os 103 elegíveis S19, sem criar amostra. Próximo: checkpoint humano para seleção compatível com v2. Capacidade histórica ECDC continua UNRESOLVED; não instalar tecnologias-alvo por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:
@@ -162,7 +162,7 @@ S17 implementation CI = **VERIFIED**, commit `5a3d00a`,
 Validação local: 509 testes + 82 subtestes, Ruff/mypy/compileall e links sem erros.
 Registro posterior exclusivamente documental; dados reais permanecem fora do Git.
 
-## Estado atual — S18
+## Estado histórico — S18
 
 **666 materializados; 67 elegíveis (62 PubMed/5 ECDC); N=60 NOT CREATED.**
 Expansão determinística de 415 PMIDs já descobertos, direitos por fonte com override
@@ -184,4 +184,20 @@ e diagnóstico pelo sampler S18. Execução real: 36 novos elegíveis; 702 mater
 filtros/cursor inconsistentes impedem exaustão. **READY=NO; Calibration Sample=NOT_CREATED**.
 Anotação/avaliação NOT PERFORMED, agreement NOT CALCULATED, P4 parcial/P5 não iniciado.
 [Evidência e reprodução](docs/development.md#capacidade-histórica-ecdc--s19); CI remoto
-S19 NOT VERIFIED. Os números/CI S18 acima permanecem registros históricos próprios.
+S19 VERIFIED conforme registro posterior local do implementation `e2c7d4e`,
+Quality 37046275678. Os números/CI S18 acima permanecem registros históricos próprios.
+
+## Estado atual — S20: viabilidade marginal
+
+[Desenho v2 / ADR-028](docs/calibration-design-v2.md) e prova exata offline implementados.
+Sobre a mesma vista S19 (702 materializados, 103 elegíveis), existe composição que
+satisfaz simultaneamente PubMed/ECDC=36/24 e aquisição=21/18/15/6, com no máximo um
+por componente transitivo. **CALIBRATION_CAPACITY_FEASIBLE; READY_TO_SELECT_N60=YES**
+apenas como capacidade. Células 2×4 são diagnóstico; a matriz testemunha não é quota.
+
+**Calibration Sample=NOT_CREATED; selected_count=0.** Seleção real depende de novo
+checkpoint humano e integração v2 própria, sem reutilizar o greedy legado como prova.
+Guia READY FOR CALIBRATION / NOT FROZEN; anotação/avaliação NOT PERFORMED, agreement
+NOT CALCULATED; relevance-ci-v1 DECIDED/PRE-SPECIFIED. P4 parcial/P5 não iniciado.
+Nenhuma aquisição S20; S19 permanece ECDC_CAPACITY_UNRESOLVED. [Reprodução e checks](docs/development.md#viabilidade-marginal-da-calibração--s20).
+Sem commit, push ou CI remoto nesta tarefa.

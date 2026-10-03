@@ -201,3 +201,12 @@ FR-002 e NFR-002/004/005/007: listagens/recibos, filtros e cursores verificados,
 deduplicação antes da materialização, direitos por artefato e replay. RR-007/AO-03/AO-05:
 capacidade medida pelo sampler preservado, sem seleção/label. [Método e limites](ecdc-historical-capacity-v1.md).
 Não altera requisitos nem conclui RR-003, P4-01 ou validação científica.
+
+## Evidência S20 — viabilidade marginal prospectiva
+
+FR-003/RR-007 e NFR-002/004/005: desenho v2 aprovado por ADR-028, prova exata sobre
+vista/grupos auditados e diagnóstico sem amostra. As oito células são composição,
+com margens simultâneas 36/24 e 21/18/15/6; demais gates preservados. RR-002/003 e
+NFR-007: dados privados, nenhuma anotação ou métrica científica; FEASIBLE não conclui
+P4. [Método/contratos](calibration-design-v2.md),
+[testes](../tests/test_calibration_capacity.py); P4-01B, AO-03/AO-05.

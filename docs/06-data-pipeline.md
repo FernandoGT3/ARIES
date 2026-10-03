@@ -242,3 +242,11 @@ no recorte → materialização com direitos S18 → temporalidade/integridade �
 auditada → capacidade. Datas fora do recorte ficam na descoberta; desconhecidas
 exigem inspeção. Origens novas são overlay versionado sem reescrever snapshots.
 [Contratos e replay](ecdc-historical-capacity-v1.md); não existe seleção automática.
+
+## S20 — diagnóstico exato sem aquisição ou seleção
+
+Artefatos privados S16–S19 → adapter S19 com overlay → elegibilidade/grupos transitivos
+→ conjuntos de células por componente → prova exata das margens v2 → contagens/hash.
+A saída não inclui IDs de amostra e não alimenta automaticamente select/export,
+anotação ou classifier. Falha de artefato é incomplete, não inviabilidade. A vista e
+os snapshots anteriores não são reescritos. [Método](calibration-design-v2.md).
