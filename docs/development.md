@@ -1804,7 +1804,17 @@ Capacidade provada não cria amostra, não aprova anotação e não resolve repr
 viés de cobertura/direitos ou relações desconhecidas. Pior caso do solver é exponencial
 em componentes multicélula, sem limite arbitrário convertido em inviabilidade.
 
-S20 não fez commit, push, execução ou verificação de CI remoto.
+S20 implementation foi publicada; sua verificação remota está registrada abaixo.
+
+### CI remoto do implementation commit S20
+
+Implementation commit: `b10ea438d0500bd06a477cfe9d63e51e2114d6a8`.
+O workflow **Quality** foi executado nesse `headSha` exato por push: [run 37125843017](https://github.com/FernandoGT3/ARIES/actions/runs/37125843017),
+status **completed**, conclusion **success**, criado em 2026-10-03T13:20:30Z e
+finalizado em 2026-10-03T13:21:07Z. O job `quality` concluiu com sucesso instalação,
+Ruff check/format, mypy, pytest, compileall, check_links e diff check.
+Essa evidência é de engenharia; não transforma a prova de capacidade em seleção,
+anotação, avaliação científica ou mudança do estado histórico S19.
 
 ### Checks locais, hashes e preservação
 
