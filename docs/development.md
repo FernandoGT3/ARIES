@@ -2083,12 +2083,22 @@ mypy (65 fontes), compileall, 596 links/âncoras e diff sem problemas no fechame
 | relevance-ci-v1 | DECIDED / PRE-SPECIFIED / NOT APPLIED |
 | P4-01 / P5-01 | PARTIALLY IMPLEMENTED / NOT STARTED |
 | S19 ECDC capacity | ECDC_CAPACITY_UNRESOLVED |
-| Commit / push / CI remoto S21 | NÃO realizados |
+| Commit / push / CI remoto S21 | implementation publicado; CI VERIFIED no run 37152244191 |
 
-Próxima ação: fechamento Git/CI em tarefa separada; depois checkpoint sobre a seleção
+Próxima ação: checkpoint sobre a seleção
 para adaptar/preparar/conferir pacotes compatíveis com resultado v2. Novo checkpoint
 antes de qualquer uso humano real. Não converter automaticamente manifestos antigos,
 recriar a seleção, congelar guia ou iniciar P5.
+
+### CI remoto do implementation commit S21
+
+Implementation commit: `5c6f5fca8fccae8cfce3f670cee94ed07cc338aa`.
+O workflow **Quality** foi executado nesse `headSha` exato por push: [run 37152244191](https://github.com/FernandoGT3/ARIES/actions/runs/37152244191),
+status **completed**, conclusion **success**, criado em 2026-10-03T20:38:08Z e
+finalizado em 2026-10-03T20:38:49Z. O job `quality` concluiu com sucesso instalação,
+Ruff check/format, mypy, pytest, compileall, check_links e diff check.
+Essa evidência é de engenharia; não altera a seleção já verificada localmente nem
+autoriza pacotes, anotação humana, agreement, avaliação científica ou P5.
 
 ### Arquivos alterados S21
 
