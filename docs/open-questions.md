@@ -482,7 +482,7 @@ geral completa. Não modificar o desenho para eliminar esse efeito silenciosamen
 Não reabre decisões S15–S18; próximos bloqueios são paginação histórica verificável
 e capacidade sob as regras vigentes. Nenhuma amostra, anotação ou avaliação criada.
 
-## Estado atual S20 — capacidade marginal provada, seleção pendente
+## Estado histórico S20 — capacidade marginal provada, seleção pendente
 
 A instrução humana S20 resolve explicitamente a revisão metodológica da calibração
 por ADR-028. Não reabre OQ-008/011/012/014/021 nem transforma aquisições em labels.
@@ -495,3 +495,14 @@ v2 que preserve ranking/gates e artefatos auditados, depois conferência dos pac
 antes de qualquer rodada humana. S20 não implementa essa seleção nem a autoriza.
 Relações semânticas desconhecidas e representatividade continuam limitações.
 Modelo/ontologia/infraestrutura/operação/licença permanecem abertos; ciência não executada.
+
+## Estado atual S21 — seleção concluída, preparação humana pendente
+
+A tarefa S21 forneceu o checkpoint exigido por S20. Seleção N=60 criada/verificada
+com ranking e margens preservados, [ADR-029](calibration-selection-v2.md).
+Bloqueio operacional para uso humano: pacotes compatíveis com resultado v2 e revisão
+pré-anotação ainda não executados; requerem próximo incremento autorizado. Não
+reabre OQ-007/008/011/012/014/021 nem congela o guia. Cobertura ECDC permanece
+UNRESOLVED, com viés de disponibilidade/direitos e relações semânticas desconhecidas.
+Modelo, ontologia, operação, tecnologias candidatas e licença do código continuam
+abertos. P4 parcial/P5 não iniciado; ciência não executada.

@@ -1881,3 +1881,227 @@ aquisição continuam atribuídos a S17–S19; S20 é decisão/prova sobre esses
 
 Os arquivos privados de evidência não integram esses 25. Guia de labels, evaluator,
 contratos, configurações históricas e suas implementações permaneceram intactos.
+
+## Seleção determinística da calibração — S21
+
+**Calibration Sample = CREATED / VERIFIED LOCALLY; selected_count=60.**
+[ADR-029/método](calibration-selection-v2.md) preserva desenho S20, ranking S15,
+gates/direitos S17/S18 e vista S19. Este incremento separa capacidade, seleção,
+preparação dos pacotes e anotação. Somente as duas primeiras estão realizadas.
+
+### Repository audit, baseline e checkpoint
+
+Início em main, working tree limpa, HEAD e referência local origin/main idênticos:
+`f92595bfd68536fff3fcf7dfd8a4baef08950651`. Implementation S20:
+`b10ea438d0500bd06a477cfe9d63e51e2114d6a8`. Entre ambos, apenas development.md mudou:
+registro posterior do Quality/run 37125843017, completed/success, headSha exato
+b10ea438, conforme seção S20 acima. Evidência **lida localmente**, sem nova consulta
+remota, fetch, commit ou push em S21. Resumos ainda referentes ao fechamento local
+S20 foram contextualizados; seu estado histórico não foi apagado.
+
+Linhagem: S17 `5a3d00a` → S18 `e671037` → S19 `e2c7d4e` → S20 `b10ea438` → registro
+`f92595b`. Antes de editar, leitura da documentação e consumidores, **600 testes +
+82 subtestes** aprovados e replays S17–S20 idênticos. Hash src/config S20
+`3197deb3b4fb4889ff4c2f65ad5855fc70e21c09cba43c8f6e14b3d7d3104f6b` confirmado.
+
+A tarefa humana S21 é o checkpoint explícito requerido em S20, limitado a selecionar
+N=60 e persistir/verificar o resultado privado. Não autoriza pacotes ou uso humano.
+ADR-029 e método foram registrados prospectivamente antes da primeira seleção real.
+Não houve nova aquisição, escolha de modelo, label ou mudança de desenho/ranking.
+
+### Execução e reabertura independentes
+
+Dry-run `diagnose` revalidou o relatório S20 inteiro, mantendo selected_count=0.
+Após contrato, verificador e checks locais aprovados (**632 testes + 82 subtestes**),
+a seleção real gerou `data/s21-calibration-selection-v2`, em
+**2026-10-03T13:56:07.404102+00:00**. Reabertura separada com operação verify passou.
+Replay com auditorias invertidas gerou novo diretório privado
+`data/s21-calibration-selection-replay-v2`, em **13:57:05.204859+00:00**.
+Ambos foram novamente reabertos pelo verificador após a escrita. Na continuação
+após interrupção, o original foi reaberto mais uma vez; não se reiniciou a seleção.
+
+O verificador recompõe a vista e a prova S20 dos arquivos, valida hashes/lineage,
+PreparedReference/raw exatos, evidência temporal e permissões individuais de storage,
+internal display e annotation display. Confirma ausência de reference_only entre
+selecionados, 60 referências únicas/elegíveis, 60 componentes e margens simultâneas.
+Verifica a preferência sequencial **sem chamar select/choose**: nenhuma alternativa
+anterior omitida, ainda admissível pelo prefixo, admite conclusão exata. Não basta
+uma composição factível. Grupos transitivos incluem pontes por inelegíveis.
+
+Membership, ordem e manifesto lógico foram **idênticos byte a byte** entre pastas;
+os recibos têm instantes/hashes diferentes e não participam do hash lógico. Snapshot
+src/config idêntico nas duas execuções. O verificador exige checkout compatível com
+esses hashes para reabrir um bundle; alterações futuras não reescrevem seu recibo.
+Hashes verificam integridade, não são assinatura de autorização ou validação jurídica.
+
+### Populações e composição efetiva
+
+Nenhum documento novo: as três primeiras populações continuam as de S19/S20.
+O novo estado de seleção pertence a S21; artefatos S19/S20 continuam selected_count=0.
+
+| População | PubMed | ECDC | Total |
+| --- | ---: | ---: | ---: |
+| Discovered occurrences | 8.000 | 82 | 8.082 |
+| Discovered unique identities | 7.258 | 48 | 7.306 |
+| Materialized | 655 | 47 | 702 |
+| Eligible | 62 | 41 | 103 |
+| Calibration Sample selecionada S21 | 36 | 24 | 60 |
+
+| Diagnóstico da seleção source × acquisition_stratum | amr_enriched | hard_negative | random_source | boundary | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PubMed | 21 | 9 | 0 | 6 | 36 |
+| ECDC | 0 | 9 | 15 | 0 | 24 |
+| Margem global obtida e requerida | 21 | 18 | 15 | 6 | 60 |
+
+As oito células são **resultado**, não quotas. Coincidir com a matriz testemunha S20
+não a transforma em regra: o código não a consome para selecionar; fixtures demonstram
+outros arranjos válidos. Preferência: PubMed/ECDC, ordem de estratos S15 e chave
+canônica (hash de seed+referência, prepared_id); seed aries-calibration-v1.
+Nenhum score/peso, texto temático ou rótulo determina escolha. O hash de corpo serve
+apenas ao agrupamento histórico existente. Dos 702 componentes conhecidos, 103 têm
+elegíveis; os 60 escolhidos são distintos. Não se infere independência semântica.
+
+**S19 ECDC_CAPACITY_UNRESOLVED permanece válido.** Seleção v2 demonstra viabilidade
+do desenho no pool disponível, não exaustão, representatividade ou suficiência
+editorial universal. Direitos/cobertura limitam o pool; precedência random_source
+antes de boundary pode absorver sobreposição, sem provar ausência material One Health.
+
+### Comandos executados e reprodução
+
+Python 3.12/stdlb e ambiente existente. Foram executadas as operações abaixo por
+`main()` com os mesmos argumentos, usando wrapper local temporário que bloqueia DNS
+e conexões de socket, conforme conftest. Não houve rede. Equivalentes na CLI do
+checkout, com artefatos privados S16–S20 disponíveis:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.calibration_selection diagnose \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1 \
+  --run data/s19-ecdc-v2 --capacity-proof data/s20-feasibility-v1.json \
+  --output data/s21-diagnostic-v1.json
+
+PYTHONPATH=src .venv/bin/python -m aries.calibration_selection select \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1 \
+  --run data/s19-ecdc-v2 --capacity-proof data/s20-feasibility-v1.json \
+  --output data/s21-calibration-selection-v2 --confirm-human-checkpoint
+
+PYTHONPATH=src .venv/bin/python -m aries.calibration_selection verify \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1 \
+  --run data/s19-ecdc-v2 --capacity-proof data/s20-feasibility-v1.json \
+  --output data/s21-calibration-selection-v2
+
+PYTHONPATH=src .venv/bin/python -m aries.calibration_selection select \
+  --base data/s16-pool-v1 \
+  --audits data/s18-pubmed-v1 data/s17-ecdc-v4 data/s17-pubmed-v4 \
+  --run data/s19-ecdc-v2 --capacity-proof data/s20-feasibility-v1.json \
+  --output data/s21-calibration-selection-replay-v2 --confirm-human-checkpoint
+```
+
+Defaults explícitos: --design config/calibration-design-v2.json e --historical-plan
+config/calibration-selection-v1.json. Outputs acima já existem e não devem ser
+reutilizados em select/diagnose; para uma reprodução autorizada, escolher novos
+nomes. verify somente lê seu --output. Sem os dados privados, usar a suíte sintética;
+nunca adquirir dados automaticamente para completar entrada ausente.
+
+select exige confirmação antes de ler os dados; ausência retorna exit 2. Diretório
+novo 0700, três arquivos 0600: manifest.json, software.json, execution.json. Recibo
+completo é escrito por último; falha de disco conserva tentativa para inspeção e não
+produz bundle válido. Saída existente (mesmo vazia/symlink) é recusada. Corrupção ou
+prova S20 divergente → incomplete, feasible=null, selected_count=0, exit 1. Se uma
+entrada válida for provadamente inviável, somente diagnostic.json, NOT_CREATED/0;
+nenhuma regra é relaxada. Logs de sucesso contêm contagens/hashes, nunca os 60 IDs.
+
+### Hashes e preservação histórica
+
+| Evidência | SHA-256 |
+| --- | --- |
+| Vista S19 / canônico preservado | `4e4ab7e4a852d665646e48b5233e37167a9c6300294012498b5bc2acb906d7a8` |
+| Desenho S20 / canônico preservado | `547795c524f5b6fc255bd7ebb4987137e7b43082052634f72e36e4905a030d8a` |
+| Plano S15 / canônico preservado | `7016ec57a72f97a0bfa46a757563bf0ea4234a17845853eca71e40eef3eedb61` |
+| Relatório S20 / canônico usado no lineage | `654455e423a4f2987b1f3acdfc179a51badb5881b7674af379a1c6d8f8df9320` |
+| Manifesto S21 / canônico | `2be703491386af3640a4d95bc796dc49249dcc092362b41c036f27f7a8bebef8` |
+| Manifesto original e replay / bytes | `43ab97c6d4457ff0c3c1b350deeb4beca73831c9134a4e7b134e554abe04182a` |
+| Lista ordenada selecionada / canônico | `9ec62eaca3f4c8030f64b77d376cd1a1141d09120d980d5d5ca8880ed35090d1` |
+| src/config S21 / canônico | `b5858e1870542fc77142514e30788d3ed142b6ac8f248e55b516351d05ad65f5` |
+| Recibo original / bytes | `3c7ccceef3e4d10e488a30c0021bc2d9550fa893c2e554631e41cf5cb9316aec` |
+| Recibo replay / bytes | `2d012eafc6db57ee67f0b20c6f3dde12867b805814fe48a3015f52fa6e24d91d` |
+
+Execução sobre HEAD-base f92595b, dirty=true; não atribuir a um commit S21 inexistente.
+Mapa completo está em software.json; IDs e hashes individuais somente nos privados.
+O hash **canônico** do relatório S20 acima difere legitimamente do hash de **arquivo**
+registrado na seção S20: são serializações distintas do mesmo relatório preservado.
+
+Inventário `data/s21-history-before-v1.json`: **1.828 arquivos privados preexistentes
+byte a byte iguais**, incluindo tentativas, recibos e bancos históricos. **103 arquivos
+versionados** anteriores de runtime/config/testes/manifests de engenharia preservados;
+a única alteração no código preexistente extrai ranking_key compartilhada, com
+semântica e replays S15–S20 conservados. Nenhuma configuração JSON histórica mudou.
+
+Replays S17/S18/S19/S20/S21 idênticos, com rede bloqueada. Dez bancos vigentes abertos
+com `mode=ro&immutable=1`: PRAGMA integrity_check=ok, foreign_key_check vazio,
+user_version=1. Referências/hashes dos snapshots revalidados pelos loaders, sem
+reprocessamento/escrita. Evidência privada em `data/s21-verification-v1.json`.
+Dados S21 e IDs selecionados permanecem ignorados pelo Git; nenhum arquivo privado
+foi staged. Hashes agregados/contagens nesta documentação seguem a política existente.
+
+### Checks locais e estado científico final
+
+Comandos canônicos executados antes da seleção e repetidos no fechamento local:
+
+```sh
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+.venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+632 testes + 82 subtestes passaram; 32 casos novos S21. Oráculo independente:
+**4.608 instâncias exaustivas**, mais 250 instâncias pequenas de seed fixa. Cobre
+optimalidade, componentes multicélula, rejeição que preserva alternativa do grupo,
+ponte inelegível, desempate, permutação, gates, corrupção e erro de escrita. Verificador
+recusa amostra factível rehasheada que perde pela ordem histórica. CI usa fixtures
+sintéticas; nenhum dado real é necessário à suíte. Ruff check/format (138 arquivos),
+mypy (65 fontes), compileall, 596 links/âncoras e diff sem problemas no fechamento.
+
+| Dimensão | Estado S21 |
+| --- | --- |
+| Calibration Capacity | FEASIBLE, prova S20 preservada |
+| Calibration Sample / Selection | CREATED / VERIFIED LOCALLY; selected_count=60 |
+| Calibration Corpus humano/anotado | NOT CREATED |
+| Annotation Packages | NOT CREATED |
+| Ready for Human Annotation | NO — pacotes e revisão pré-anotação pendentes |
+| Label Guide | READY FOR CALIBRATION / NOT FROZEN |
+| Scientific Annotation | NOT PERFORMED |
+| Agreement | NOT CALCULATED |
+| Scientific Evaluation | NOT PERFORMED |
+| Gold / splits / freeze | NOT CREATED |
+| relevance-ci-v1 | DECIDED / PRE-SPECIFIED / NOT APPLIED |
+| P4-01 / P5-01 | PARTIALLY IMPLEMENTED / NOT STARTED |
+| S19 ECDC capacity | ECDC_CAPACITY_UNRESOLVED |
+| Commit / push / CI remoto S21 | NÃO realizados |
+
+Próxima ação: fechamento Git/CI em tarefa separada; depois checkpoint sobre a seleção
+para adaptar/preparar/conferir pacotes compatíveis com resultado v2. Novo checkpoint
+antes de qualquer uso humano real. Não converter automaticamente manifestos antigos,
+recriar a seleção, congelar guia ou iniciar P5.
+
+### Arquivos alterados S21
+
+- Runtime novo: `src/aries/calibration_selection/{__init__,selector,workflow,__main__}.py`;
+  helper compartilhado em `src/aries/annotation/selection.py`.
+- Testes: `tests/test_calibration_selection.py`; nenhum teste histórico removido.
+- Documentação: `AGENTS.md`, `ARCHITECTURE.md`, `README.md`, `CHANGELOG.md`,
+  `src/README.md`, `config/README.md`, `tests/README.md`, `docs/01-project-overview.md`,
+  `03-requirements.md`, `06-data-pipeline.md`, `09-data-model.md`, `10-evaluation.md`,
+  `14-roadmap.md`, `15-decisions.md`, `calibration-design-v2.md`,
+  `calibration-selection-v2.md`, `classification-annotation-protocol-v1.md`,
+  `open-questions.md`, `traceability.md` e este `development.md`.
+
+Sem nova dependência, configuração de quotas, migração, modelo, pacote A/B ou dado
+real entre os arquivos versionáveis. Alterações locais aguardam tarefa própria de
+commit/push/CI; nenhum sucesso de CI S21 é inferido dos checks locais.

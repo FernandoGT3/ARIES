@@ -55,7 +55,7 @@ implementation `e2c7d4e40b395d309aee8d5db517be75e170c694`, Quality 37046275678
 VERIFIED. Esse registro foi lido localmente em S20, sem nova consulta remota.
 Nenhuma anotação, agreement, avaliação, freeze ou P5.
 
-**Estado corrente S20/ADR-028:** `calibration-design-v2` substitui somente as oito
+**Baseline histórico S20/ADR-028:** `calibration-design-v2` substitui somente as oito
 quotas cartesianas como hard constraints futuras por margens simultâneas 36/24 e
 21/18/15/6, mantendo N=60, seed/ranking, precedência e gates/grupos anteriores.
 Prova exata offline sobre a mesma vista S19: CALIBRATION_CAPACITY_FEASIBLE,
@@ -64,7 +64,19 @@ ou pacote criado; seleção v2 requer novo checkpoint e implementação compatí
 não usar select legado como se consumisse o novo desenho. Guia NOT FROZEN, ciência
 não executada, P4 parcial/P5 não iniciado. [Método](docs/calibration-design-v2.md) e
 [evidência](docs/development.md#viabilidade-marginal-da-calibração--s20).
-S20 local, sem commit/push/CI; S19 UNRESOLVED permanece válido.
+O fechamento local S20 foi posteriormente publicado: implementation b10ea438,
+registro documental f92595b, Quality 37125843017 VERIFIED conforme development.
+Registro lido localmente em S21, sem nova consulta remota. S19 UNRESOLVED preservado.
+
+**Estado corrente S21/ADR-029:** seleção marginal real CREATED / VERIFIED LOCALLY,
+60 documentos/60 componentes (36 PubMed/24 ECDC), margens globais 21/18/15/6.
+Mesmo pool S19 702/103, sem aquisição. Ranking histórico + exact feasibility
+look-ahead; resultado próprio privado, sem reutilizar manifests v1/v2/v3.
+[método](docs/calibration-selection-v2.md), [execução](docs/development.md#seleção-determinística-da-calibração--s21).
+Pacotes NOT CREATED; Ready for Human Annotation=NO. Guia READY FOR CALIBRATION /
+NOT FROZEN; anotação/avaliação NOT PERFORMED, agreement NOT CALCULATED; Wilson
+DECIDED/PRE-SPECIFIED/NOT APPLIED. P4 parcial/P5 não iniciado. S21 sem commit/push/CI.
+Novo checkpoint antes de pacotes/revisão pré-anotação e uso humano real.
 
 ## Context Precedence
 
@@ -189,8 +201,8 @@ Consulte docs/open-questions.md. OQ-007/008/011/012/014 CLOSED para o estudo S15
 OQ-021 CLOSED como política, direitos individuais ainda pendentes. Não reabrir
 essas escolhas por inércia. Modelo/OQ-002, ontologia, tecnologias candidatas,
 operação, licença do código e demais decisões não afetadas permanecem abertas.
-Próximo: checkpoint humano sobre a prova S20; seleção futura compatível com margens
-v2 e ranking/grupos preservados, antes da dupla anotação autorizada separadamente.
+Próximo: checkpoint sobre a seleção S21 e preparação/conferência de pacotes
+compatíveis com v2; uso humano real depende de autorização própria posterior.
 Não transformar a matriz testemunha em quotas. A limitação histórica ECDC S19
 permanece documentada; guia/protocolo em docs/classification-annotation-protocol-v1.md.
 Não iniciar P5, criar labels humanos ou completar corpus real com fixtures.

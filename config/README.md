@@ -50,7 +50,13 @@ intervalo, páginas por query, versão do parser e hash do plano S15. Sem creden
 
 S20: [calibration-design-v2.json](calibration-design-v2.json) fixa N=60, margens 36/24
 e 21/18/15/6, versões e vínculo SHA-256 ao plano histórico. Não contém quotas por
-célula nem dados reais; consumidor exclusivo atual `python -m aries.calibration_capacity`.
+célula nem dados reais; consumidores `python -m aries.calibration_capacity` (S20)
+e `python -m aries.calibration_selection` (S21).
 calibration-selection-v1 permanece necessário ao replay/lineage S15–S19; não alterá-lo
 para satisfazer v2. Seletor antigo não aceita o novo desenho.
 [Reprodução offline](../docs/development.md#viabilidade-marginal-da-calibração--s20).
+
+S21 não cria configuração de quotas nova. select exige --confirm-human-checkpoint,
+--capacity-proof e diretório --output novo; diagnose escreve só contagens e verify
+reabre o bundle. Mesmos --base/--audits/--run/--design/--historical-plan; sem rede ou
+credenciais. [Comandos](../docs/development.md#seleção-determinística-da-calibração--s21).

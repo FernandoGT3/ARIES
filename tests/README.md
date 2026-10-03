@@ -112,3 +112,14 @@ a greedy, grupos transitivos via inelegível, permutação/replay, corrupção e
 como incomplete, contratos/seed/precedência legados, nenhuma seleção/export/classifier.
 A suíte não requer os artefatos privados S19; prova real é replay offline separado.
 [Resultados e comandos](../docs/development.md#viabilidade-marginal-da-calibração--s20).
+
+## S21 — preferência lexicográfica e seleção privada
+
+[test_calibration_selection.py](test_calibration_selection.py): 32 casos sintéticos,
+4.608 instâncias exaustivas e 250 aleatórias de seed fixa contra enumeração de
+subconjuntos independente. Inclui greedy bloqueado, alternativas do mesmo componente,
+ponte inelegível, múltiplas soluções, desempate, margens 36/24+21/18/15/6, replay,
+contratos antigos, corrupção e amostra factível rehasheada que perde pelo ranking.
+CLI sem checkpoint/escopo indevido, saída existente/symlink, permissões, erro de
+escrita, diagnóstico sem IDs e guards contra classificação/avaliação/export são
+verificados offline. Fixtures não são anotação ou corpus científico.

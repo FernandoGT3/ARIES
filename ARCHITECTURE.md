@@ -404,3 +404,18 @@ calibration-design-v2 aplica margens simultâneas; contratos e algoritmos histó
 permanecem intactos. Sem mudança em Raw/Prepared/NFC/SQLite, baseline, evaluator ou
 stack. [Método e exatidão](docs/calibration-design-v2.md). A seleção futura precisa
 contrato compatível e novo checkpoint; prontidão de capacidade não executa ciência.
+
+## Incremento S21 — seleção marginal separada da capacidade
+
+[calibration_selection](src/aries/calibration_selection/__init__.py) consome a vista
+S19 e a prova S20 revalidada. Fonte/estrato/chave histórica definem preferência;
+[selector.py](src/aries/calibration_selection/selector.py) recebe apenas células e
+identidades de componentes e consulta o solver S20 sobre o residual posterior.
+Capacidade continua somente prova de existência; não passa a escolher IDs.
+
+Resultado calibration-selection-result-v2 e recibo de execução privados separados.
+Verificador independente valida referências/margens/grupos e rejeita qualquer
+alternativa anterior omitida que ainda admitisse conclusão. CLI select opt-in,
+diagnose agregado e verify offline; nenhuma ponte automática a pacotes/avaliação.
+Manifests v1/v2/v3 e suas APIs permanecem legados. Raw/Prepared/NFC/SQLite,
+evaluator, dependências e tecnologias-alvo intactos. [Contrato](docs/calibration-selection-v2.md).

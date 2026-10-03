@@ -76,7 +76,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S20 prova capacidade para as margens autorizadas sobre os 103 elegíveis S19, sem criar amostra. Próximo: checkpoint humano para seleção compatível com v2. Capacidade histórica ECDC continua UNRESOLVED; não instalar tecnologias-alvo por estarem planejadas.
+3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S21 selecionou e verificou 60 documentos dos 103 elegíveis S19, conforme margens S20. Próximo: preparar/conferir pacotes em nova tarefa autorizada; uso humano ainda não liberado. Capacidade histórica ECDC continua UNRESOLVED; não instalar tecnologias-alvo por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:
@@ -141,7 +141,8 @@ separadamente em commit documental posterior.
 S16 acquisition infrastructure CI remote = **VERIFIED** para implementação `cc3ba02`,
 [Quality 36798223373](https://github.com/FernandoGT3/ARIES/actions/runs/36798223373).
 Checks locais: 481 testes + 82 subtestes; registro posterior exclusivamente documental.
-Pool PARTIAL e calibração NOT CREATED permanecem os resultados científicos/operacionais.
+Pool PARTIAL e calibração NOT CREATED permanecem os resultados históricos S16;
+o estado corrente da amostra é registrado na seção S21 abaixo.
 
 ## Reauditoria histórica — S17
 
@@ -187,7 +188,7 @@ Anotação/avaliação NOT PERFORMED, agreement NOT CALCULATED, P4 parcial/P5 n�
 S19 VERIFIED conforme registro posterior local do implementation `e2c7d4e`,
 Quality 37046275678. Os números/CI S18 acima permanecem registros históricos próprios.
 
-## Estado atual — S20: viabilidade marginal
+## Histórico — S20: viabilidade marginal
 
 [Desenho v2 / ADR-028](docs/calibration-design-v2.md) e prova exata offline implementados.
 Sobre a mesma vista S19 (702 materializados, 103 elegíveis), existe composição que
@@ -200,4 +201,21 @@ checkpoint humano e integração v2 própria, sem reutilizar o greedy legado com
 Guia READY FOR CALIBRATION / NOT FROZEN; anotação/avaliação NOT PERFORMED, agreement
 NOT CALCULATED; relevance-ci-v1 DECIDED/PRE-SPECIFIED. P4 parcial/P5 não iniciado.
 Nenhuma aquisição S20; S19 permanece ECDC_CAPACITY_UNRESOLVED. [Reprodução e checks](docs/development.md#viabilidade-marginal-da-calibração--s20).
-Sem commit, push ou CI remoto nesta tarefa.
+No fechamento local S20, sem commit/push/CI; publicação posterior b10ea438 e
+registro f92595b confirmam Quality 37125843017 VERIFIED, conforme development.
+
+## Estado atual — S21: seleção real verificada
+
+[Seleção v2 / ADR-029](docs/calibration-selection-v2.md) IMPLEMENTED; **Calibration
+Sample=CREATED / VERIFIED LOCALLY, selected_count=60**. Mesmo pool S19 702/103;
+36 PubMed + 24 ECDC, margens de aquisição 21/18/15/6 e 60 componentes distintos.
+Ranking histórico com look-ahead exato, manifesto privado com lineage/hashes;
+nenhum dado adquirido ou redistribuído. [Reprodução e checks](docs/development.md#seleção-determinística-da-calibração--s21).
+
+**Ready for Human Annotation=NO:** pacotes/revisão pré-anotação pendentes.
+Guia READY FOR CALIBRATION / NOT FROZEN; anotação e avaliação NOT PERFORMED;
+agreement NOT CALCULATED; Calibration Corpus humano/anotado e gold/splits/freeze
+NOT CREATED; relevance-ci-v1
+DECIDED / PRE-SPECIFIED / NOT APPLIED. P4-01 PARTIALLY IMPLEMENTED, P5 NOT STARTED.
+S19 ECDC_CAPACITY_UNRESOLVED e limites de cobertura/direitos permanecem. Sem
+commit/push/CI S21; próximo checkpoint trata preparação/conferência dos pacotes.

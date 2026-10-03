@@ -247,6 +247,11 @@ def analyze_pool(
     return eligible, metadata, [root(index) for index in range(len(pool))], excluded
 
 
+def ranking_key(item: CandidateExample, seed: str) -> tuple[str, str]:
+    """Chave S15 extraída sem mudar canonicalização ou desempate."""
+    return fingerprint([seed, as_reference(item)]), item.prepared.prepared_id
+
+
 def rank_candidates(
     pool: Sequence[CandidateExample],
     policy: dict[str, Any],
@@ -265,10 +270,7 @@ def rank_candidates(
                     for i in eligible
                     if pool[i].source_id == source and metadata[i]["sampling_stratum"] == stratum
                 ),
-                key=lambda i: (
-                    fingerprint([policy["seed"], as_reference(pool[i])]),
-                    pool[i].prepared.prepared_id,
-                ),
+                key=lambda i: ranking_key(pool[i], policy["seed"]),
             )
             count = 0
             for index in candidates:

@@ -57,3 +57,9 @@ S20: [aries/calibration_capacity](aries/calibration_capacity/__init__.py) valida
 v2 e recompõe a vista S19; solver.py prova exatamente margens sobre células/componentes.
 CLI offline em __main__.py escreve somente diagnóstico agregado, sem select/export.
 [Contrato e limites](../docs/calibration-design-v2.md); nenhuma dependência nova.
+
+S21: [aries/calibration_selection](aries/calibration_selection/__init__.py) contém
+contrato/problema, selector.py (preferência com look-ahead e verificador), workflow.py
+(recomposição, direitos, bundle privado) e __main__.py (diagnose/select/verify).
+Reutiliza ranking_key extraída de annotation/selection.py sem alterar sua semântica.
+Capacidade S20 permanece separada; não cria pacotes. [Método](../docs/calibration-selection-v2.md).

@@ -250,3 +250,13 @@ Artefatos privados S16–S19 → adapter S19 com overlay → elegibilidade/grupo
 A saída não inclui IDs de amostra e não alimenta automaticamente select/export,
 anotação ou classifier. Falha de artefato é incomplete, não inviabilidade. A vista e
 os snapshots anteriores não são reescritos. [Método](calibration-design-v2.md).
+
+## S21 — seleção com opt-in e verificação independente
+
+Artefatos S19 + prova S20 → recomposição/validação → elegíveis na ordem histórica
+→ candidato + residual sem seu componente → solver exato → aceitar/rejeitar →
+manifesto lógico → recibo de execução/software → reabertura/verificação.
+Somente candidatos posteriores participam do residual; rejeição não elimina
+alternativas posteriores do mesmo componente. Saída exclusiva privada; falha deixa
+evidência incompleta, nunca amostra parcial válida. [Método](calibration-selection-v2.md).
+Não há aquisição, reprocessamento de snapshots ou fluxo automático para pacotes.

@@ -293,3 +293,17 @@ executada; P4-01 PARTIALLY IMPLEMENTED/P5-01 NOT STARTED. Próximo: checkpoint h
 sobre a prova e seleção compatível com v2 em tarefa própria, preservando ranking e
 gates; não congelar a matriz testemunha como quotas. Nenhuma seleção/anotação automática.
 [Reprodução e validação](development.md#viabilidade-marginal-da-calibração--s20).
+
+## S21 — seleção determinística real concluída no alcance técnico
+
+P4-01B: [seletor/ADR-029](calibration-selection-v2.md) IMPLEMENTED e seleção N=60
+CREATED / VERIFIED LOCALLY, margens 36/24 e 21/18/15/6, 60 componentes; mesmo pool
+S19 702/103. Capacidade e seleção são entregas diferentes. Pacotes NOT CREATED;
+Ready for Human Annotation=NO. Guia NOT FROZEN; anotação/avaliação NOT PERFORMED,
+agreement NOT CALCULATED, gold/splits NOT CREATED, Wilson NOT APPLIED.
+P4-01 permanece PARTIALLY IMPLEMENTED; P5-01 NOT STARTED; S19 UNRESOLVED preservado.
+
+Próximo incremento: checkpoint da seleção, contrato/adaptação e preparação/conferência
+dos pacotes A/B em tarefa própria; autorização posterior antes do uso humano real.
+Não reaplicar o seletor/cartesianas legado ou converter o resultado v2 implicitamente.
+[Comandos e evidências](development.md#seleção-determinística-da-calibração--s21).

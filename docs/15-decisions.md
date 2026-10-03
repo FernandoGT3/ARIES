@@ -882,3 +882,47 @@ S20 não chama select/export, não persiste lista de 60 IDs, não cria amostra/p
 anotação, gold/splits/freeze, agreement, avaliação ou P5. Sem aquisição, dependência,
 modelo, migração ou nova infraestrutura. Contratos S15–S19 permanecem reproduzíveis;
 a capacidade histórica da fonte continua limitada, independentemente da prova S20.
+
+## ADR-029 — Seleção determinística v2 por ranking histórico com exact feasibility look-ahead
+
+**Status: ACCEPTED — decisão prospectiva S21, 2026-10-03.**
+Autorização: instrução humana explícita desta tarefa, limitada a implementar,
+verificar e persistir seleção privada N=60. P4-01B; FR-003, RR-003/007,
+NFR-002/004/005/006/007; AO-03/AO-05.
+
+**Contexto:** S20 provou existência sem escolher IDs. Sua matriz testemunha não
+é quota. S19 continua ECDC_CAPACITY_UNRESOLVED. Baseline publicado S20 e replays
+S17–S20 foram conferidos antes desta decisão e de qualquer seleção real.
+
+**Decisão:** calibration-selection-v2 percorre a ordem histórica completa: fonte
+PubMed/ECDC, estratos amr_enriched → hard_negative → random_source → boundary,
+e, dentro da célula, (SHA-256 canônico de [seed, referência], prepared_id).
+A referência é [source_id, source_document_id, source_document_version, prepared_id];
+JSON canônico existente, seed aries-calibration-v1. Extração de helper compartilhado
+preserva exatamente a fórmula e o desempate existentes; nenhum critério novo.
+Aceitar candidato somente quando margens disponíveis e componente livre e o solver
+exato S20 confirmar uma conclusão usando apenas candidatos posteriores, retirando
+todo o componente aceito. Rejeitar uma escolha não retira alternativas posteriores
+do mesmo componente. Agrupamento inclui pontes por inelegíveis.
+
+**Optimalidade:** por indução, o prefixo admitido sempre tem conclusão factível.
+Na primeira diferença em relação a outra seleção factível, o algoritmo aceita o
+candidato preferido se e somente se existe conclusão; portanto nenhuma seleção
+factível pode preferir candidato anterior que ele rejeitou. Isso define a seleção
+lexicograficamente mínima das posições ordenadas, sem score, pesos ou conteúdo/label.
+O solver decide existência residual, não fornece representantes ou quotas por célula.
+
+**Contrato:** resultado calibration-selection-result-v2 separado dos manifests
+v1/v2/v3, que permanecem legíveis e semanticamente intactos. Manifesto lógico
+independe de instante/pasta; recibo de execução separado liga timestamp/software,
+checkpoint e hash do manifesto. Verificador reabre evidências, valida restrições
+e testa a impossibilidade de toda alternativa anterior rejeitada. Hashes detectam
+alterações, não autenticam autorização. CLI exige opt-in e saída exclusiva privada.
+
+**Consequências:** determinismo condicionado ao pool/desenho/ranking; mudança de
+entrada exige nova execução. Custo potencialmente exponencial em componentes
+multicélula, repetido no look-ahead; falhas de recursos são incomplete, não prova de
+inviabilidade. Sem alteração Raw/Prepared/SQLite/NFC/evaluator/guia, dependência nova,
+modelo ou revisão científica pós-hoc. Seleção não cria pacotes, anotação, agreement,
+freeze, gold/splits ou P5. Método em [calibration-selection-v2.md](calibration-selection-v2.md);
+resultados efetivamente verificados serão registrados em development.

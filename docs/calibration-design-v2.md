@@ -88,3 +88,11 @@ semântica desconhecida ou qualidade científica. A prova é condicionada aos ar
 direitos e agrupamentos conhecidos da vista; mudanças exigem nova prova e hash.
 Comandos, resultados e limites factuais estão registrados em
 [development.md](development.md#viabilidade-marginal-da-calibração--s20).
+
+## Continuidade S21 — checkpoint e seleção separados
+
+A tarefa humana S21 autorizou a seleção real sob este desenho, sem mudar este
+contrato ou a prova S20. [Método/ADR-029](calibration-selection-v2.md): ranking S15
+com look-ahead exato, resultado próprio privado e verificação independente.
+A prova acima continua selected_count=0 como artefato histórico; o novo resultado
+S21 registra selected_count=60. Não autoriza pacotes, anotação ou avaliação.

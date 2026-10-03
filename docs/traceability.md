@@ -213,3 +213,11 @@ Nenhum resultado de classificação, anotação humana, freeze, gold, split ou P
 | FR-003, RR-007; P4-01B / AO-05 | [ADR-028](15-decisions.md#adr-028--margens-de-calibração-e-prova-exata-de-viabilidade), [desenho v2](calibration-design-v2.md) | Revisão humana prospectiva; margens simultâneas, células diagnósticas |
 | NFR-002/004/005; AO-03/AO-05 | [calibration_capacity](../src/aries/calibration_capacity/__init__.py), [solver](../src/aries/calibration_capacity/solver.py) | Vista/hash/gates/grupos preservados; prova exata sem IDs de amostra |
 | RR-002/003/007, NFR-007; AO-05 | [testes sintéticos](../tests/test_calibration_capacity.py), [replay real offline](development.md#viabilidade-marginal-da-calibração--s20) | FEASIBLE sem ciência/seleção; S19 UNRESOLVED preservado, dados privados |
+
+## Evidência S21 — seleção determinística e verificação independente
+
+| Requisito / objetivo | Implementação / decisão | Evidência e limite |
+| --- | --- | --- |
+| FR-003, RR-007; P4-01B / AO-05 | [ADR-029/método](calibration-selection-v2.md), [selector](../src/aries/calibration_selection/selector.py) | Ranking histórico + existência residual; 60 selecionados, sem labels |
+| NFR-002/004/005/006/007; AO-03/AO-05 | [Contrato](../src/aries/calibration_selection/__init__.py), [workflow](../src/aries/calibration_selection/workflow.py) | Vista/gates/grupos/direitos reabertos, hashes, opt-in e privacidade |
+| RR-002/003/007; AO-05 | [Oráculos sintéticos](../tests/test_calibration_selection.py), [execução](development.md#seleção-determinística-da-calibração--s21) | Verificação lexicográfica e replay; não é agreement/avaliação; P4 parcial |

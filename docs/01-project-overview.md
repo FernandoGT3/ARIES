@@ -49,6 +49,7 @@ O método acadêmico de S1 organiza revisão da literatura, desenvolvimento expe
 | Expansão governada e sampler auditado S18 | [governed-expansion-v1.md](governed-expansion-v1.md) |
 | Capacidade histórica ECDC S19 | [ecdc-historical-capacity-v1.md](ecdc-historical-capacity-v1.md) |
 | Margens de calibração e viabilidade S20 | [calibration-design-v2.md](calibration-design-v2.md) |
+| Seleção determinística real S21 | [calibration-selection-v2.md](calibration-selection-v2.md) |
 | Agentes e contratos propostos | [05-agent-system.md](05-agent-system.md) |
 | Pipeline | [06-data-pipeline.md](06-data-pipeline.md) |
 | LLM e RAG | [07-llm-strategy.md](07-llm-strategy.md), [08-rag-strategy.md](08-rag-strategy.md) |

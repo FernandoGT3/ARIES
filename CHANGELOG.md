@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-10-03 — S21: seleção determinística real da calibração
+
+- ADR-029 e calibration_selection: ranking S15 compartilhado, look-ahead exato
+  S20, resultado v2 próprio, CLI opt-in privada e verificador independente.
+- Seleção real de 60 documentos/60 componentes, 36/24 por fonte e margens globais
+  21/18/15/6, sem quotas por célula. Mesmo pool 702/103; sem aquisição.
+- 632 testes + 82 subtestes, incluindo oráculos exaustivos e rejeição de amostra
+  factível mas inferior pelo ranking. Checks/replays em development.
+- Pacotes/anotação/agreement/avaliação/freeze/gold/splits/P5 não executados.
+  Guia NOT FROZEN, S19 UNRESOLVED; nenhum commit/push/CI remoto S21.
+- Baseline S20 publicado em b10ea438; registro f92595b confirma Quality
+  37125843017 VERIFIED. Corrige resumos ainda referentes ao fechamento local.
+
 ## 2026-10-02 — S20: margens e prova exata de viabilidade
 
 - ADR-028: decisão humana prospectiva, N=60 com margens simultâneas 36/24 e

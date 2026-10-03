@@ -546,3 +546,29 @@ CLI: erro esperado produz stderr sanitizado status=incomplete, feasible=null,
 READY=UNKNOWN e exit 1. Relatório completo factível ou inviável: exit 0, criação
 exclusiva 0600; não sobrescreve arquivos. Runtime stdlib, sem alteração dos schemas
 antigos ou bancos. [Contrato, método e limites](calibration-design-v2.md).
+
+## Contratos S21 — seleção lógica e execução separadas
+
+[calibration-selection-result-v2](calibration-selection-v2.md) é próprio, sem mudar
+corpus-manifest-v1/v2/v3. design completo incorpora versão/hash do plano S15,
+seed/ranking, margens requeridas, recorte e versões de vista/gates/grouping/precedência.
+Envelope registra schema, algoritmo, traversal S15, identidade de componentes,
+políticas de direitos/publicação, design_sha256, audited_view_sha256,
+source_artifacts/base_pool_sha256, lineage S19/S20 e checkpoint S21 restrito.
+
+selected contém 60 PreparedReference exatas, source/language/stratum, ordem,
+posição/chave histórica, component_sha256 e hashes de candidato/raw/recibo temporal/
+item auditado/direitos. selection_sha256 cobre essa lista; manifest_sha256 cobre
+todo payload. target_n/selected_count=60, margens efetivas, composição diagnóstica,
+60 componentes e estado CREATED são revalidados; campos extras/tipos divergentes
+falham. Nenhum texto, label, predição ou resultado científico.
+
+calibration-selection-execution-v1 registra created_at com timezone, checkpoint,
+manifest_sha256, software_sha256, versões Python/SQLite/Unicode e execution_sha256.
+software.json conserva commit-base/dirty e mapa/hash de src/config. O recibo liga
+execução e manifesto lógico; instante/pasta não mudam o hash lógico. Bundle válido
+exige exatamente os três arquivos e validação completa. Reabrir exige os artefatos
+privados de origem e checkout com os hashes src/config da execução; hashes não são
+assinaturas. Novas execuções nunca sobrescrevem anteriores. Diretório 0700, JSON
+0600, limite existente de 1 MiB por arquivo; falha de disco pode deixar tentativa
+incompleta para inspeção. Nenhuma migração de banco ou export de dataset.

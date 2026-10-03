@@ -8,7 +8,9 @@ Não afirma homologação por especialista AMR externo nem participação já re
 Task relevance-task-v1; [guia canônico relevance-guide-v1](classification-task-v1.md).
 
 **Scientific Annotation = NOT PERFORMED. Agreement = NOT CALCULATED.
-Calibration Corpus = NOT CREATED. Scientific Evaluation = NOT PERFORMED.**
+Calibration Sample = CREATED / VERIFIED LOCALLY (S21).
+Calibration Corpus humano/anotado = NOT CREATED.
+Scientific Evaluation = NOT PERFORMED.**
 Infraestrutura offline implementada em [annotation/](../src/aries/annotation/__init__.py).
 [Reprodução e evidências](development.md#calibração-científica--s15).
 
@@ -75,7 +77,7 @@ e totais 21/18/15/6; arredondamento é detalhe operacional registrado de S15:
 diagnósticas. [calibration-design-v2](calibration-design-v2.md) exige somente as
 margens simultâneas fonte=36/24 e aquisição=21/18/15/6, N=60, por ADR-028; nenhuma
 matriz testemunha vira quota. O sampler greedy descrito abaixo continua legado,
-reproduzível, sem equivaler à prova exata ou seleção v2 futura.
+reproduzível, sem equivaler à prova exata ou à seleção v2 implementada em S21.
 
 O pool deve ser curado e versionado antes da seleção. Guardar universo acessível,
 queries/filtros efetivamente usados, cobertura temporal, mecanismo de aquisição,
@@ -287,8 +289,8 @@ prévias; passar em testes de software não atende esses requisitos sozinho.
 ## Checkpoint humano
 
 **Human Study Design = DECIDED (S15, revisão amostral S20). Ready for Human Annotation?
-NO — calibração e pacotes ainda não criados. READY_TO_SELECT_N60=YES no sentido de
-capacidade S20; novo checkpoint humano necessário para seleção v2.** OQ-007/008/011/012/014 encerradas nos escopos acima;
+NO — seleção criada/verificada em S21, pacotes/revisão pré-anotação pendentes.
+Checkpoint S21 autorizou somente seleção; novo checkpoint antes de uso humano.** OQ-007/008/011/012/014 encerradas nos escopos acima;
 OQ-021 encerrada como política, não como confirmação de todos os direitos.
 
 Auditoria histórica S15: três PubMed com publicação em 2027; três ECDC em setembro
@@ -299,8 +301,8 @@ Aquisição técnica real não constitui anotação ou validação científica. 
 fixtures permanecem ENGINEERING ONLY. [Evidência](development.md#aquisição-histórica--s16).
 
 No checkpoint histórico S16, a próxima ação era resolver direitos e ampliar o pool.
-No estado S20, a prova exata está registrada; próximo: checkpoint humano e seleção
-compatível com v2, depois conferência dos pacotes. Rodada humana A/B é
+No estado S20, a prova exata exigia checkpoint e seleção. S21 concluiu a seleção;
+próximo: preparação/conferência dos pacotes em tarefa autorizada própria. Rodada humana A/B é
 futura, não executada automaticamente. P4-01 PARTIALLY IMPLEMENTED;
 P4-01A VERIFIED, P4-01B infraestrutura IMPLEMENTED, ciência NOT PERFORMED. P5 não iniciado.
 
@@ -376,3 +378,13 @@ Nenhuma amostra/pacote/rodada criada. Guia/protocolo READY FOR CALIBRATION / NOT
 primeiro uso humano continua gatilho de imutabilidade. FEASIBLE não autoriza selecionar
 automaticamente; futuro contrato/execução v2 requer novo checkpoint humano. Não usar
 view.select ou historical select legados como seleção do desenho marginal.
+
+## Seleção efetiva — S21
+
+Checkpoint humano S21 autorizou apenas implementar/executar/verificar seleção privada.
+[Resultado próprio v2](calibration-selection-v2.md): 60 documentos/60 componentes,
+36/24 por fonte e margens globais 21/18/15/6. Sem alteração semântica de guide/task/
+annotation-protocol, revisores, consenso, reposição, metas ou primeiro uso humano.
+Manifests legados e reposição S16 não são conversores implícitos do novo resultado.
+Pacotes/revisão pré-anotação dependem de incremento/checkpoint separado, assim como
+uso humano real. Nenhum pacote A/B, resposta, agreement, freeze ou corpus gold existe.

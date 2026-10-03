@@ -363,3 +363,12 @@ Estratos são aquisição, não classes. A prova exata FEASIBLE é de capacidade
 S19 permanece UNRESOLVED. Metas, guia, evaluator v2 e relevance-ci-v1 estão intactos.
 Wilson continua DECIDED/PRE-SPECIFIED, apenas documental; nenhum IC/agreement real.
 O principal, grupos/splits futuros e critérios científicos não são alterados.
+
+## S21 — seleção real não é avaliação
+
+[Seleção v2](calibration-selection-v2.md) criou/verificou 60 referências com as margens
+S20. A contagem, os oráculos do algoritmo e a reabertura são engenharia, não métricas
+de classificação/agreement. Nenhum label, prediction, baseline, modelo ou evaluator
+foi executado sobre o pool real. relevance-ci-v1 segue DECIDED/PRE-SPECIFIED/NOT APPLIED;
+evaluator v2 e metas intactos. Pacotes/anotação/freeze/gold/splits ainda não existem.
+S19 UNRESOLVED preservado; seleção não prova cobertura universal ou independência.

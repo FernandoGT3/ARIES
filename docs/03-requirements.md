@@ -47,13 +47,13 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 | RR-004 | Avaliar clareza e qualidade/factualidade dos resumos. | Verificar utilidade sem perda de suporte. | P1 | Established concept / Planned; rubrica Proposed | S1 p.5; AO-05 |
 | RR-005 | Avaliar pertinência dos alertas e obter feedback de especialistas quando possível. | Aproximar o protótipo das necessidades do ARIES. | P1 | Established concept / Planned; participação TBD | S1 p.5; AO-05 |
 | RR-006 | Comparar baseline, LLM e RAG quando aplicável, com controle de versões e dados. | Medir contribuição de cada técnica sem presumir benefício. | P1 | Proposed / Planned | Esta consolidação a partir de S2; AO-04/AO-05 |
-| RR-007 | Definir corpus, rotulagem, partições e prevenção de vazamento. | Tornar avaliação interpretável e reproduzível. | P0 | Proposed / Planned | Esta consolidação a partir de S2; AO-05 |
+| RR-007 | Definir corpus, rotulagem, partições e prevenção de vazamento. | Tornar avaliação interpretável e reproduzível. | P0 | Desenho DECIDED S15/S20; seleção S21 IMPLEMENTED; corpus anotado/partições Planned | S2; S15/S20/S21; AO-05 |
 
 ## Open Requirements
 
 | ID | Descrição | Justificativa | Prioridade | Status | Origem |
 |---|---|---|---|---|---|
-| OR-001 | Definir fontes, idiomas, geografia, período e recorte AMR do piloto. | O escopo amplo não é contrato de teste. | P0 | CLOSED para recorte S15 (OQ-001/011); pool S16 PARTIAL, calibração NOT CREATED | Lacuna S1; AO-02/AO-03 |
+| OR-001 | Definir fontes, idiomas, geografia, período e recorte AMR do piloto. | O escopo amplo não é contrato de teste. | P0 | CLOSED para recorte S15 (OQ-001/011); amostra S21 N=60 criada/verificada, anotação não executada | Lacuna S1; AO-02/AO-03 |
 | OR-002 | Definir volume, latência, disponibilidade e orçamento alvo. | Dimensionar solução e custo. | P1 | Metas classificatórias CLOSED S15/OQ-014; volume/latência/orçamento operacionais OPEN | Lacuna S1; AO-02/AO-05 |
 | OR-003 | Definir rótulos de relevância, política de prioridade e aprovação de alertas. | Evitar decisões de domínio implícitas. | P0 | Relevância CLOSED S15/OQ-008; alertas OPEN/OQ-009 | Lacuna S1; AO-04/AO-05 |
 | OR-004 | Definir responsáveis, acesso, retenção, uso e licença dos dados/código. | Estabelecer governança do protótipo. | P0 | Revisores/política do estudo CLOSED S15/OQ-012/021; direitos individuais/operacionais e licença código OPEN/OQ-017 | Lacuna S1/S2; AO-02 |
@@ -155,6 +155,8 @@ provisórios e ciência pendente. OR-001/003/004 e OQs científicas não foram e
 
 ## Alcance atual — S15 / P4-01B
 
+Registro histórico do estado em S15; não substitui a evidência S21 abaixo.
+
 FR-003 permanece parcial: desenho humano decidido, sem avaliação científica.
 RR-003/007 e OR-001/003/004 recebem recorte, fronteira, revisores/consenso, amostragem,
 gate e metas prospectivas em [protocolo](classification-annotation-protocol-v1.md).
@@ -166,6 +168,8 @@ engenharia de ciência: corpus real NOT CREATED, sem anotações/experimento. As
 S7–S14 preservam alcance e decisões daquele momento; ADR-023 registra a evolução.
 
 ## Alcance atual — S16 / P4-01B
+
+Registro histórico do estado em S16; não substitui a evidência S21 abaixo.
 
 FR-001/002 e NFR-002/004/005: aquisição histórica limitada com clientes existentes,
 projeção governada, preparação e pool exato; filtros de fonte/idioma/publicação sem
@@ -210,3 +214,12 @@ com margens simultâneas 36/24 e 21/18/15/6; demais gates preservados. RR-002/00
 NFR-007: dados privados, nenhuma anotação ou métrica científica; FEASIBLE não conclui
 P4. [Método/contratos](calibration-design-v2.md),
 [testes](../tests/test_calibration_capacity.py); P4-01B, AO-03/AO-05.
+
+## Evidência S21 — seleção verificável da calibração
+
+FR-003 parcial/RR-007, NFR-002/004/005/006/007: seleção marginal, ranking preservado,
+look-ahead exato, opt-in e referências privadas com direitos/lineage revalidados.
+[ADR-029/método](calibration-selection-v2.md), [testes](../tests/test_calibration_selection.py).
+P4-01B/AO-03/AO-05: 60 documentos selecionados não satisfazem avaliação RR-003 nem
+concluem P4. RR-002 distingue capacidade, seleção, pacotes e anotação; últimos dois
+continuam pendentes. Sem alteração de requisitos científicos ou metas.
