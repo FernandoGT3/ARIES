@@ -2304,4 +2304,15 @@ não o aciona. Diagnóstico cobre esta execução/bundle, não respostas externa
   `annotation-packages-v1.md`.
 
 Nenhuma dependência/configuração/CI alterada; nenhum dado real versionado.
-**Commit realizado? NO. Push realizado? NO. CI remoto S22 verificado? NO.**
+Implementation commit e CI remoto S22 estão registrados abaixo; o checkpoint humano
+continua obrigatório.
+
+### CI remoto do implementation commit S22
+
+Implementation commit: `877ba80dcce5e68c3a35700ce19879b385128616`.
+O workflow **Quality** foi executado nesse `headSha` exato por push: [run 37166534054](https://github.com/FernandoGT3/ARIES/actions/runs/37166534054),
+status **completed**, conclusion **success**, criado em 2026-10-04T00:57:34Z e
+finalizado em 2026-10-04T00:58:14Z. O job `quality` concluiu com sucesso instalação,
+Ruff check/format, mypy, pytest, compileall, check_links e diff check.
+Essa evidência é de engenharia; não autoriza entrega, anotação humana, agreement,
+avaliação científica, freeze, gold/split ou P5.
