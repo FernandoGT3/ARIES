@@ -231,3 +231,12 @@ S21 em pacotes internos A/B com mapping privado, direitos e projeção revalidad
 verificação independente e replay. [Contrato/limites](annotation-packages-v1.md),
 [testes sintéticos](../tests/test_annotation_packages.py). RR-002 distingue preparação
 de primeiro uso humano; não conclui RR-003 nem P4 e não implementa FR-008 operacional.
+
+## Evidência S23 — autorização separada da engenharia
+
+FR-003/RR-007 e NFR-002/004/005/006/007: gate versionado, lineage verificável,
+ponte explícita S22→HumanAnnotation e import privado com histórico/opt-in.
+RR-002: prontidão, decisão humana, anotação e integração são estados separados.
+[ADR-031/contratos](preannotation-checkpoint-and-response-integration-v1.md), [testes](../tests/test_preannotation.py).
+P4-01B, AO-02/AO-05; não satisfaz RR-003 científico nem FR-008 operacional.
+Nenhuma alteração de metas/labels ou declaração de avaliação real.

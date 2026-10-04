@@ -381,3 +381,12 @@ atuou, nenhum label, agreement, evaluator, Wilson, freeze, gold/split ou corpus
 humano foi criado. Guia READY FOR CALIBRATION / NOT FROZEN; primeiro uso humano
 válido continua gatilho de imutabilidade. Ready for Human Annotation=NO — HUMAN
 CHECKPOINT REQUIRED. P4 parcial/P5 não iniciado; metas e semântica intactas.
+
+## S23 — engenharia de integração não é avaliação
+
+[Gate/ponte explícita](preannotation-checkpoint-and-response-integration-v1.md) revalida S22 e testa futuras respostas com fixtures.
+O dossiê real é PENDING; nenhuma resposta/draft real ou primeiro uso humano.
+Completude de import não fecha rodada; drafts/needs_review preservam sua semântica.
+Primeiro uso válido continua exigindo imutabilidade, sem significar freeze para
+estudo principal. Agreement/consenso/evaluator não são chamados pelo fluxo S23.
+Guia READY FOR CALIBRATION / NOT FROZEN, Wilson NOT APPLIED, ciência NOT PERFORMED.

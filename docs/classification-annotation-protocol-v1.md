@@ -414,3 +414,14 @@ example_id identifica o documento nos dois pacotes. annotation_id continua reser
 intactos; a API legada de importação não aceita automaticamente o novo mapping.
 Uso humano/entrega e integração de respostas exigem continuação explicitamente
 autorizada. Ready for Human Annotation = NO — HUMAN CHECKPOINT REQUIRED.
+
+## Infraestrutura posterior — S23
+
+[ADR-031/checkpoint e integração](preannotation-checkpoint-and-response-integration-v1.md) implementa o gate explícito e a ponte
+do mapping S22 para o HumanAnnotation existente. Este apêndice não altera semântica
+de labels, evidências, revisores, primeiro uso humano, fechamento ou consenso.
+S22 permanece ligado aos hashes documentais históricos de sua execução; a reabertura
+usa esses snapshots do Git local, sem regenerar pacotes. A inspeção real S23 produz
+PENDING; não aprova/entrega/anota. annotation_id continua recebido/validado, sem
+novo gerador; import exige histórico explícito e APPROVED persistido. Novas rodadas
+e fechamento científico não são executados por esta ponte round=1.

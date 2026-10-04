@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-03 — S23: checkpoint pré-anotação e integração de respostas
+
+- ADR-031: gate PENDING/APPROVED/REJECTED ligado aos artefatos históricos;
+  prontidão de engenharia não autoriza rodada humana.
+- Ponte explícita S22→HumanAnnotation, import futuro opt-in, validação de
+  reviewers/IDs/evidências/histórico, criação privada e reabertura determinística.
+- Testes sintéticos de sucesso/falha, privacidade e isolamento; execução real
+  limitada a reabrir origens e produzir dossiê PENDING. Sem resposta humana.
+- S22 publicado em 877ba80/adb9c25; evidência local de CI implementation em development.
+  S23 sem commit/push/CI; guia NOT FROZEN, ciência não executada, P4 parcial/P5 futuro.
+
 ## 2026-10-03 — S22: pacotes internos e gate pré-anotação
 
 - ADR-030 e annotation_packages: ponte explícita S21→A/B, projeção interna permitida,
@@ -9,7 +20,8 @@
 - Testes sintéticos de direitos/lineage, vazamento, corrupção, igualdade A/B,
   replay, permissões e preservação das APIs legadas; evidências em development.
 - Prontidão técnica não autoriza anotação. Guia NOT FROZEN, ciência não executada;
-  P4 parcial/P5 não iniciado, S19 UNRESOLVED; sem commit/push/CI S22.
+  P4 parcial/P5 não iniciado, S19 UNRESOLVED; sem commit/push/CI no fechamento
+  local S22. Publicação posterior registrada em development.
 
 ## 2026-10-03 — S21: seleção determinística real da calibração
 

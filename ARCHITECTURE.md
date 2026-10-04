@@ -429,3 +429,16 @@ separa consulta interna do export legado com redistribuição. Verificador S21 o
 roda sob cópia temporária de suas fontes/configuração com hashes conferidos.
 Não modifica seleção, schemas antigos, bancos, NFC, guia, evaluator ou dependências.
 Não há UI/ACL, entrega, resposta humana ou passagem automática para ciência.
+
+## Incremento S23 — checkpoint e integração explícita
+
+[ADR-031/contratos](docs/preannotation-checkpoint-and-response-integration-v1.md): annotation/ separa inspeção técnica PENDING,
+registro de decisão humana, validação de lote por reviewer e integração persistida.
+Pacote S22 → resposta fornecida → mapping privado → HumanAnnotation existente.
+PreparedReference vem exclusivamente do mapping; campos científicos são recebidos
+e validados, nunca inferidos. Gate APPROVED persistido precede import opt-in;
+histórico explícito impede duplicações conhecidas. Não há registry/ACL institucional.
+Verificador S22 histórico isolado confere fontes e snapshots documentais sem
+regeneração. CandidateManifest, contratos científicos, seleção, banco, dependências
+e evaluator permanecem intactos. Engenharia não autoriza uso humano: estado real
+PENDING, sem respostas, agreement ou avaliação; P4 parcial/P5 não iniciado.

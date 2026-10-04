@@ -960,3 +960,42 @@ Importação de respostas do novo mapping não é implicitamente suportada pelas
 CandidateManifest antigas; integração futura deve ser explícita, sem inventar formulário.
 Nenhuma aquisição, nova seleção, reposição, anotação, agreement, avaliação, freeze,
 gold/split ou P5. N=60/margens/ranking/direitos/metas/ADRs anteriores preservados.
+
+## ADR-031 — Checkpoint humano pré-anotação e integração explícita de respostas
+
+**Status: ACCEPTED — infraestrutura S23, 2026-10-03.** A tarefa autoriza engenharia,
+nunca aprovação do checkpoint real ou início de rodada. P4-01B; FR-003, RR-002/007,
+NFR-002/004/005/006/007; AO-02/AO-05.
+
+**Contexto:** S22 verificou pacotes internos, deixando autorização humana e integração
+do mapping fora das APIs CandidateManifest. Readiness, decisão humana, anotação e
+integração são estados distintos; nenhum implica agreement ou avaliação científica.
+
+**Decisão:** estender annotation/ com checkpoint versionado PENDING/APPROVED/REJECTED
+ligado à seleção, mapping, pacotes, versões/snapshots de guia/protocolo e rodada.
+Inspeção produz somente PENDING e dossiê de fatos, sem julgamento de cegamento.
+Uma decisão futura exige registro humano explícito, com autor por código, instante,
+justificativa e referência ao checkpoint pendente, preservado em arquivo novo.
+Hashes não autenticam pessoas nem representam assinatura ou homologação institucional.
+
+Respostas futuras usam envelope de transporte explícito ligado ao pacote/checkpoint.
+Cada registro contém os campos HumanAnnotation existentes, exceto PreparedReference,
+resolvida exclusivamente pelo mapping privado. HumanAnnotation.from_mapping valida
+tipos, versões, labels, rationale/needs_review e evidências; nenhum schema científico
+concorrente. annotation_id é recebido obrigatoriamente do autor e validado pelo
+identifier existente, com unicidade; não gerar UUID, contador ou hash novo. example_id
+continua identificando o documento. Import oficial exige APPROVED persistido e
+verificado, nunca booleano de CLI suficiente. A/B são integrados separadamente.
+
+Import completo exige os 60 exemplos do revisor; diagnóstico detecta ausências sem
+preenchimento. Draft válido continua draft e não fecha rodada. Histórico explícito
+impede reimport/duplicações conhecidas, sem registry global fictício. Operador deve
+preservar e fornecer histórico completo, como no protocolo anterior. Primeiro uso
+humano válido, inclusive draft/needs_review, continua gatilho de imutabilidade;
+integração registra evidências observadas, não inventa uso humano externo desconhecido.
+
+**Consequências:** verificador histórico S22 usa fontes/configuração e snapshots
+documentais conferidos por hash a partir do Git local, sem regenerar artefatos.
+Sem alteração de HumanAnnotation, CandidateManifest, seleção, direitos, guia ou
+evaluator. Fechamento/agreement/consenso seguem etapas posteriores explícitas.
+S23 real termina PENDING, sem entrega, resposta, import, freeze, gold/split ou P5.

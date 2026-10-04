@@ -2316,3 +2316,185 @@ finalizado em 2026-10-04T00:58:14Z. O job `quality` concluiu com sucesso instala
 Ruff check/format, mypy, pytest, compileall, check_links e diff check.
 Essa evidência é de engenharia; não autoriza entrega, anotação humana, agreement,
 avaliação científica, freeze, gold/split ou P5.
+
+## Checkpoint pré-anotação e integração — S23
+
+### Auditoria de entrada e contrato existente
+
+Tarefa S23: implementar gate/ponte, executar fixtures e verificar artefatos reais
+somente para produzir PENDING. Sem autorização para entrega, rodada, respostas,
+import real, agreement/evaluation, freeze, P5, commit/push/CI ou rede.
+
+Entrada local: main limpa, HEAD=origin/main=`adb9c2569214304d2c6c8d6c1dac201730b3e533`,
+divergência 0/0. Implementation S22=`877ba80dcce5e68c3a35700ce19879b385128616`;
+entre ambos, somente 13 linhas documentais em development. Quality implementation
+37166534054 completed/success está registrado acima. Quality documental 37166776696
+success foi informado pela tarefa, mas não estava registrado no repositório:
+**não verificado independentemente em S23**. Nenhum CI remoto foi consultado.
+
+Antes de editar, reabertos S22 e origens S21/S20 pelo verificador original; baseline
+canônico: Ruff check/format (143 arquivos), mypy (68 fontes), **675 testes + 82 subtestes**,
+compileall, **623 links / 0 issues**, diff check passaram. Fingerprint privado inicial
+`data/s23-history-before-v1.json`: 1866 arquivos históricos, sem modificar origens.
+
+Auditoria HumanAnnotation: fields/enums/validators em annotation/contracts.py e
+regras de review/workflow preservados. IDs são recebidos e validados por identifier;
+não existe geração automática a adotar e S23 não introduz uma. `needs_review` não
+é label; `needs_expert_adjudication` pertence ao consenso. Draft humano válido
+continua primeiro uso semântico conforme protocolo. Mapping S22 não é CandidateManifest.
+
+[ADR-031 e método](preannotation-checkpoint-and-response-integration-v1.md) centralizam
+schemas, decisão, integração, histórico, privacidade, CLI e limitações. Novas fontes
+estão em annotation/{checkpoint,responses,response_io,response_cli}.py. Nenhum arquivo
+runtime/config histórico foi editado; nenhuma nova dependência ou schema SQL.
+
+### Verificação real e dossiê pendente
+
+Sem regenerar seleção ou pacotes, a infraestrutura reabriu o bundle S22 corrente
+`data/s22-annotation-packages-v2`, com verificador original isolado e snapshots de
+guia/protocolo obtidos do Git local 877ba80 e conferidos por hash. Isso preserva
+os bytes históricos de protocolo mesmo após o apêndice documental S23. Reabertura
+S21 exige seus próprios snapshots src/config. Rede bloqueada nos processos.
+
+Entrada: base `data/s16-pool-v1`, auditorias `data/s17-pubmed-v4`, `data/s17-ecdc-v4`,
+`data/s18-pubmed-v1`, expansão `data/s19-ecdc-v2`, prova `data/s20-feasibility-v1.json`,
+seleção `data/s21-calibration-selection-v2`. Nenhuma aquisição/seleção nova.
+
+| Evidência preservada | Resultado |
+| --- | --- |
+| Pool / elegíveis | 702 / 103; elegíveis 62 PubMed + 41 ECDC |
+| Calibration Sample / componentes | 60 / 60, referências únicas elegíveis |
+| Fonte | 36 PubMed / 24 ECDC |
+| Acquisition margins | 21 / 18 / 15 / 6 |
+| Pacotes A/B | 60 cada; mesmos exemplos e mesma ordem |
+| Lineage, permissões internas, evidências temporais, snapshots | Revalidados por S22/S21/S20 |
+| S19 | ECDC_CAPACITY_UNRESOLVED preservado |
+
+Diretório novo `data/s23-preannotation-checkpoint-v1`, criado em
+2026-10-04T02:23:23.680906+00:00; 0700, quatro arquivos 0600, exclusivos:
+checkpoint.json, dossier.json, software.json, execution.json. O recibo preserva
+hashes de bytes, snapshot de software e instante; não contém respostas.
+
+| Hash lógico | SHA-256 |
+| --- | --- |
+| Seleção S21 | `2be703491386af3640a4d95bc796dc49249dcc092362b41c036f27f7a8bebef8` |
+| Mapping S22 | `e79a7ad57d742b303fb336484c5560cd38904efec8fa31229a8e6928422fb713` |
+| Pacote A | `13604f44d07ddde13800890b9976c29ebf084ea0d396ebcf67424a75396ba571` |
+| Pacote B | `ef0763eff4427ce96d3afe3a12872d7681e39daf7f77339c96a0686678aa660f` |
+| Checkpoint PENDING S23 | `9011f9145298b54b9407d523966ec6cf1341852f3d63e1d1728faaf67c4d880f` |
+| src/config S23 | `9d2a74c9ba085d3cce8f4881a6d5880b6b952c02e5d818d8a812cbeaf05edef9` |
+
+Software registra HEAD-base adb9c25 e dirty=true; **não** é implementation commit S23.
+Dossiê lista campos visíveis reais: example_id, prepared, language, display_mode,
+normalized_title, prepared_text, attribution, governance_reference. Sem label,
+prediction, ranking ou stratum na superfície. Mapping continua privado. Atribuição,
+conteúdo, ordem e referências podem revelar contexto editorial; não há garantia de
+cegamento absoluto, entrega ou ACL por reviewer. Independência exige operação humana.
+
+### Comandos de reprodução local
+
+Executados inspect e, em processo separado, verify-inspection com os mesmos argumentos
+abaixo. Nesta sessão foram envolvidos por bloqueio explícito de socket/connect/DNS;
+os verificadores históricos também bloqueiam rede e seleção. Para repetir inspect,
+usar pasta **nova**; destino existente falha, não sobrescreve evidência. Para reabrir,
+substituir apenas `inspect` por `verify-inspection`, preservando o destino existente.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.annotation.response_cli inspect \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1 \
+  --run data/s19-ecdc-v2 \
+  --capacity-proof data/s20-feasibility-v1.json \
+  --selection data/s21-calibration-selection-v2 \
+  --packages data/s22-annotation-packages-v2 \
+  --output data/s23-preannotation-checkpoint-v1
+```
+
+Nenhum comando decide/import-response-batch foi executado com dados reais. Operações
+futuras de resposta exigem `--history` explícito, inclusive vazio para declarar
+primeiro import; checkpoint APPROVED e opt-in são exigências independentes.
+
+### Testes, privacidade e preservação
+
+64 casos novos em test_preannotation.py, somente fixtures SYNTHETIC / ENGINEERING
+ONLY. Gates pending/rejected/approved, hashes e versões, seleção/mapping/pacote,
+reviewer/round, IDs desconhecidos/duplicados/ausentes/extras, campos/types/labels,
+evidência fora do snapshot, drafts/needs_review, primeiro uso observado, cadeia de
+histórico A/B, reimport, corrupção, permissões/symlink/destino existente e saída
+sem conteúdo privado. Os testes constroem e reabrem o HumanAnnotation verdadeiro.
+
+Replay sintético em dois diretórios preserva bytes do resultado lógico; recibos são
+separados. Reordenar entradas preserva a ordem canônica das anotações, mas o hash do
+lote original registra corretamente essa diferença. Guardas demonstram ausência de
+chamadas a aquisição, seletor, classifier, evaluator, agreement e fechamento. Rede
+bloqueada na suíte; nenhum modelo/LLM instalado ou invocado.
+
+Auditoria privada `data/s23-final-audit-v1.json`: **1866/1866 históricos idênticos**,
+**73/73 arquivos src/config S22 intactos**, **24 bancos SQLite** com integrity_check=ok
+e foreign_key_check vazio, abertos mode=ro&immutable=1. Comparação de IDs selecionados,
+referências e textos/títulos completos com arquivos versionados e novos não ignorados:
+zero correspondências privadas. Verificação de padrões de segredos/chaves e contato
+NCBI sem achados. Não é garantia criptográfica de ausência de todo segredo possível.
+`git ls-files data` contém somente data/README.md; novos artefatos privados ignorados,
+nenhum banco/pacote/mapping/resposta em Git, staged=0.
+
+Checks finais de código executados:
+
+```sh
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+Ruff check OK; format **149 arquivos**; mypy **72 fontes**; **739 testes + 82 subtestes**
+passaram (42.67 s); compileall e diff check OK. Links e reabertura independente estão
+registrados no fechamento abaixo.
+
+### Estado científico e próximos bloqueios
+
+| Dimensão | Estado S23 |
+| --- | --- |
+| Infraestrutura checkpoint / integração | IMPLEMENTED / VERIFIED LOCALLY |
+| Checkpoint review | READY / PENDING HUMAN DECISION |
+| Human Checkpoint / Ready for Human Annotation | PENDING / NO |
+| Calibration Sample / Annotation Packages | CREATED / VERIFIED LOCALLY |
+| selected_count | 60 |
+| Human Annotation / Imported Human Responses | NOT PERFORMED / NONE |
+| Agreement / Scientific Evaluation | NOT CALCULATED / NOT PERFORMED |
+| Calibration Corpus humano/anotado, gold/splits/freeze | NOT CREATED |
+| Label Guide | READY FOR CALIBRATION / NOT FROZEN |
+| relevance-ci-v1 | DECIDED / PRE-SPECIFIED / NOT APPLIED |
+| P4-01 / P5-01 | PARTIALLY IMPLEMENTED / NOT STARTED |
+| S19 | ECDC_CAPACITY_UNRESOLVED |
+| Commit / push / CI remoto S23 | NO / NO / NOT RUN |
+
+Não há bloqueio técnico de identidade: annotation_id recebido conforme contrato
+existente. Persistem decisão humana prévia, revisão contextual, autorização de
+entrega/rodada e operação independente A/B. ACL/registry global não implementados;
+histórico completo é responsabilidade do coordenador. Fechamento/agreement futuros
+exigem integração científica explícita; não reinterpretar mapping como CandidateManifest.
+Próxima ação é **decisão humana separada sobre liberar a primeira rodada A/B**,
+nunca aprovação automática por testes. Commit/Push/CI dependem de tarefa própria.
+
+### Arquivos S23
+
+24 arquivos de trabalho: quatro módulos novos annotation, test_preannotation.py e
+este documento de método novo; 18 documentos atualizados (AGENTS, ARCHITECTURE,
+README, CHANGELOG, src/README, tests/README, overview, requirements, pipeline,
+data-model, evaluation, roadmap, decisions, open-questions, traceability,
+annotation-protocol, annotation-packages, development). Guia, runtime legado,
+configuração, dependências, workflows e artefatos S15–S22 preservados.
+
+### Fechamento local S23
+
+A reabertura independente por verify-inspection terminou com
+PREANNOTATION_CHECKPOINT_READY_FOR_HUMAN_REVIEW, Human Checkpoint=PENDING,
+Ready for Human Annotation=NO, Human Annotation=NOT PERFORMED, Imported Responses=NONE.
+**654 links/âncoras locais, zero problemas**; git diff --check OK após sincronização
+documental. Working tree: 18 documentos modificados + 6 arquivos novos = 24;
+staged=0, HEAD/origin/main local permanecem adb9c25. Sem commit/push/CI S23.
+A verificação não autoriza a rodada; a próxima decisão é exclusivamente humana.

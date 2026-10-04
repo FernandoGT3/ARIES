@@ -63,3 +63,10 @@ O método acadêmico de S1 organiza revisão da literatura, desenvolvimento expe
 | Planejamento e decisões | [14-roadmap.md](14-roadmap.md), [15-decisions.md](15-decisions.md), [open-questions.md](open-questions.md) |
 | Tecnologias | [technology-stack.md](technology-stack.md) |
 | Bibliografia e auditoria | [references.md](references.md), [context-audit.md](context-audit.md) |
+
+## Estado S23 — preparação do checkpoint humano
+
+[Checkpoint e integração explícita](preannotation-checkpoint-and-response-integration-v1.md) centralizam contrato, governança e
+limites da ponte S22→HumanAnnotation. Infraestrutura implementada; decisão real
+PENDING, Ready for Human Annotation=NO. Engineering readiness não equivale a uso
+humano. Anotação/agreement/avaliação continuam não executados; P4 parcial/P5 não iniciado.

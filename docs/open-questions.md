@@ -507,7 +507,7 @@ UNRESOLVED, com viés de disponibilidade/direitos e relações semânticas desco
 Modelo, ontologia, operação, tecnologias candidatas e licença do código continuam
 abertos. P4 parcial/P5 não iniciado; ciência não executada.
 
-## Estado atual S22 — preparação técnica concluída
+## Estado histórico S22 — preparação técnica concluída
 
 [Pacotes internos/ADR-030](annotation-packages-v1.md) preparados/verificados; não há
 decisão metodológica bloqueadora identificada para esta geração. A/B preservam
@@ -517,3 +517,15 @@ integração explícita de respostas ao mapping novo. Ready for Human Annotation
 Não reabre as decisões S15–S21. Guia NOT FROZEN, ciência não executada, P4 parcial/P5
 não iniciado. Cobertura ECDC UNRESOLVED, modelos, ontologia, operação e licença do
 código continuam pendentes. Direitos não equivalem a autorização de publicação.
+
+## Estado atual S23 — decisão humana ainda pendente
+
+[ADR-031/ponte S22→HumanAnnotation](preannotation-checkpoint-and-response-integration-v1.md) resolve a integração técnica.
+Não foi necessária nova política de annotation_id: contrato existente recebe/valida
+código opaco obrigatório; nenhum generator é introduzido. Dossiê PENDING pronto
+para revisão contextual/decisão humana separada. Ainda não há autorização de
+entrega/rodada, ACL por reviewer ou registry global de imports; histórico completo
+depende do coordenador. Correções/novas rodadas e ligação científica posterior a
+fechamento/agreement precisam de tarefa explícita; não converter mapping em
+CandidateManifest. Modelo/ontologia/operação/licença e cobertura ECDC permanecem
+abertos nos seus alcances anteriores. Ciência não executada, guia NOT FROZEN.

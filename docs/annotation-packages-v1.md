@@ -95,3 +95,11 @@ imutável. Guia READY FOR CALIBRATION/NOT FROZEN; P4 parcial/P5 não iniciado.
 S19 ECDC_CAPACITY_UNRESOLVED continua válido; não demonstra ausência material One Health.
 
 Comandos, execução factual, checks e hashes em [development.md](development.md).
+
+## Continuação explícita — S23
+
+A lacuna de integração registrada no fechamento S22 é tratada prospectivamente por
+[ADR-031/checkpoint e respostas](preannotation-checkpoint-and-response-integration-v1.md). Mapping não se torna CandidateManifest;
+HumanAnnotation permanece intacto. Inspeção S23 reabre o verificador histórico e
+registra PENDING; decisão humana/import futuro são opt-in separados. Este avanço
+não autoriza entrega/anotação e não modifica os pacotes ou snapshots S22.

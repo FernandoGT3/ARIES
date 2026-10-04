@@ -319,3 +319,13 @@ Próximo: revisão humana do preparo/pistas contextuais, autorização de entreg
 integração explícita das respostas ao novo mapping; só depois iniciar rodada
 independente A/B em tarefa própria. Guia NOT FROZEN, ciência não executada;
 P4-01 PARTIALLY IMPLEMENTED/P5-01 NOT STARTED; S19 UNRESOLVED preservado.
+
+## S23 — infraestrutura pronta para decisão humana separada
+
+P4-01B: [checkpoint/integração explícita/ADR-031](preannotation-checkpoint-and-response-integration-v1.md) IMPLEMENTED.
+Inspeção real somente PENDING; A/B S22 e seleção S21 preservados/verificados.
+Contrato HumanAnnotation reutilizado, import futuro exige APPROVED e histórico
+explícito. Próximo passo: decisão humana sobre revisão contextual e liberação da
+primeira rodada A/B; entrega/execução exigem autorização própria. Não é consequência
+automática dos testes. Anotação, imports humanos, agreement, avaliação e freeze
+não realizados; P4-01 PARTIALLY IMPLEMENTED, P5-01 NOT STARTED, S19 UNRESOLVED.

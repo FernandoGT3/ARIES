@@ -266,3 +266,11 @@ Somente candidatos posteriores participam do residual; rejeição não elimina
 alternativas posteriores do mesmo componente. Saída exclusiva privada; falha deixa
 evidência incompleta, nunca amostra parcial válida. [Método](calibration-selection-v2.md).
 Não há aquisição, reprocessamento de snapshots ou fluxo automático para pacotes.
+
+## S23 — ramo pré-anotação e integração
+
+Pacotes S22 verificados → dossiê/checkpoint PENDING → decisão humana futura explícita
+→ resposta fornecida por reviewer → mapping privado → HumanAnnotation existente.
+[Contrato S23](preannotation-checkpoint-and-response-integration-v1.md) exige APPROVED antes do import oficial e preserva lote original,
+histórico, PreparedReference e evidências. O fluxo real para em PENDING; não há
+entrega, resposta, fechamento, agreement, avaliação ou nova aquisição.

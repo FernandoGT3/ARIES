@@ -69,3 +69,12 @@ consulta interna A/B a partir da seleção S21. workflow.py reabre evidências, 
 verificador histórico com fontes conferidas e cria bundle privado exclusivo;
 __main__.py oferece prepare opt-in/verify. Sem seleção, UI, anotação ou dependências
 novas; contratos legados intactos. [Método](../docs/annotation-packages-v1.md).
+
+## S23 — checkpoint e respostas
+
+`aries.annotation.checkpoint`: binding/dossiê PENDING e decisão humana futura.
+`aries.annotation.responses`: valida lote S22 por reviewer e reconstrói HumanAnnotation
+com PreparedReference do mapping privado. `response_io`/`response_cli`: origens
+históricas verificadas, criação exclusiva, replay e import futuro opt-in com histórico
+explícito. [Contrato canônico](../docs/preannotation-checkpoint-and-response-integration-v1.md). Nenhuma resposta real em S23;
+APIs CandidateManifest e evaluator não alterados.

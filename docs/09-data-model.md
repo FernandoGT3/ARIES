@@ -583,3 +583,12 @@ preannotation-readiness-report-v1 separa prontidão técnica de autorização hu
 example_id existente identifica o documento; annotation_id permanece identidade de
 resposta futura, não criada. Nenhuma conversão implícita em CandidateManifest nem
 migração Raw/Prepared/SQLite. Texto real e mapping ficam exclusivamente privados.
+
+## S23 — contratos auxiliares de checkpoint/transporte
+
+[Contrato canônico](preannotation-checkpoint-and-response-integration-v1.md): preannotation-human-checkpoint-v1 e dossiê;
+s22-response-batch-v1 e s22-integrated-responses-v1 são envelopes de governança/I/O.
+HumanAnnotation permanece o único contrato científico, sem alteração de campos,
+enums ou identidade. annotation_id é obrigatório, recebido e validado pelo identifier
+existente; nenhum gerador novo. PreparedReference vem do mapping S22 por example_id.
+Histórico/recibos privados são arquivos exclusivos, sem mudança de schema SQL.

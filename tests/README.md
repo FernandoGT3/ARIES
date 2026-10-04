@@ -133,3 +133,12 @@ recibos corrompidos, diretório existente/symlink/permissões, replay e ausênci
 seleção/rede/ciência. Exportador/manifesto legado mantém sua semântica. O loader de
 origem é controlado nos testes de disco; reabertura integrada real é verificação
 privada separada, sem exigir corpus real na suíte. Não são resultados científicos.
+
+## S23 — fixtures de checkpoint e integração
+
+[test_preannotation.py](test_preannotation.py): fixtures SYNTHETIC / ENGINEERING ONLY,
+com gates PENDING/APPROVED/REJECTED, integridade/lineage, schemas, IDs, duplicações,
+ausências, troca A/B, drafts, primeiro uso observado, histórico explícito, replay,
+permissões e falhas sem exposição de conteúdo. Testes usam o HumanAnnotation real;
+aprovações e provenance=human são dados sintéticos, nunca revisão de pessoas.
+[Contrato e limites](../docs/preannotation-checkpoint-and-response-integration-v1.md); resultados canônicos em development.

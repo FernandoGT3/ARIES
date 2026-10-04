@@ -229,3 +229,11 @@ Nenhum resultado de classificação, anotação humana, freeze, gold, split ou P
 | FR-003, RR-007; P4-01B / AO-05 | [ADR-030/método](annotation-packages-v1.md), [projeção](../src/aries/annotation_packages/__init__.py) | Mesmos 60 A/B, allowlist existente e mapping privado; sem labels |
 | NFR-002/004/005/006/007; AO-02/AO-05 | [workflow](../src/aries/annotation_packages/workflow.py) | Reabre S21/auditorias, direitos/temporalidade, recibos, replay e permissões |
 | RR-002; AO-05 | [testes](../tests/test_annotation_packages.py), [execução](development.md#pacotes-internos-e-gate-pré-anotação--s22) | Engenharia verificada não é anotação/avaliação; checkpoint humano pendente |
+
+## Evidência S23 — checkpoint humano e ponte de respostas
+
+| Requisito / objetivo | Implementação / decisão | Evidência e limite |
+| --- | --- | --- |
+| FR-003, RR-007; P4-01B / AO-05 | [ADR-031/contratos](preannotation-checkpoint-and-response-integration-v1.md), [checkpoint](../src/aries/annotation/checkpoint.py) | Readiness não aprova decisão humana; real PENDING |
+| NFR-002/004/005/006/007; AO-02/AO-05 | [responses](../src/aries/annotation/responses.py), [I/O](../src/aries/annotation/response_io.py) | HumanAnnotation preservado, referências pelo mapping, histórico explícito e dados privados |
+| RR-002/003; AO-05 | [fixtures](../tests/test_preannotation.py), [verificação](development.md#checkpoint-pré-anotação-e-integração--s23) | Engenharia testada não é anotação/agreement/avaliação; P4 parcial |

@@ -79,7 +79,7 @@ DECIDED/PRE-SPECIFIED/NOT APPLIED. P4 parcial/P5 não iniciado. Publicação pos
 implementation 5c6f5fc, documentação a8b80f1; CI implementation 37152244191 registrado.
 Novo checkpoint antes de pacotes/revisão pré-anotação e uso humano real.
 
-**Estado corrente S22/ADR-030:** pacotes A/B internos CREATED / VERIFIED LOCALLY,
+**Baseline histórico S22/ADR-030:** pacotes A/B internos CREATED / VERIFIED LOCALLY,
 mesmos 60 documentos da seleção S21, sem aquisição ou nova seleção. Mapping privado,
 projeção por allowlist, verificador e replay em [annotation-packages-v1.md](docs/annotation-packages-v1.md).
 Pre-Annotation Engineering Readiness=YES; Ready for Human Annotation=NO — HUMAN
@@ -88,7 +88,17 @@ Guia NOT FROZEN; anotação/avaliação NOT PERFORMED; agreement NOT CALCULATED;
 corpus humano/gold/splits/freeze NOT CREATED; Wilson NOT APPLIED; P4 parcial/P5 não
 iniciado; S19 UNRESOLVED. Primeiro uso humano não decorre da geração de arquivos.
 Mapping S22 não é CandidateManifest legado; importação futura exige integração explícita.
-S22 local, sem commit/push/CI. [Evidência](docs/development.md#pacotes-internos-e-gate-pré-anotação--s22).
+S22 publicado: implementation 877ba80, registro adb9c25; Quality implementation
+37166534054 success registrado localmente. [Evidência](docs/development.md#pacotes-internos-e-gate-pré-anotação--s22).
+
+**Estado corrente S23/ADR-031:** infraestrutura de checkpoint/integração explícita
+implementada em annotation/, sem alterar HumanAnnotation/CandidateManifest.
+[Contrato canônico](docs/preannotation-checkpoint-and-response-integration-v1.md). Inspeção real somente PENDING;
+Ready for Human Annotation=NO. Import futuro exige decisão APPROVED persistida,
+opt-in e histórico explícito. Não gerar annotation_id/labels/rationale: recebem-se
+pelo contrato anterior. Nenhuma resposta/entrega/import humano, agreement, avaliação
+ou freeze; guia NOT FROZEN, P4 parcial/P5 não iniciado, S19 UNRESOLVED.
+S23 não autoriza commit/push/CI. Próximo: decisão humana separada sobre a rodada.
 
 ## Context Precedence
 
@@ -214,7 +224,8 @@ OQ-021 CLOSED como política, direitos individuais ainda pendentes. Não reabrir
 essas escolhas por inércia. Modelo/OQ-002, ontologia, tecnologias candidatas,
 operação, licença do código e demais decisões não afetadas permanecem abertas.
 Próximo: checkpoint humano sobre os pacotes S22, revisão de pistas contextuais,
-entrega e integração de respostas em tarefa autorizada própria posterior.
+autorização de entrega e primeira rodada em tarefa própria; infraestrutura de
+integração S23 não concede essa autorização.
 Não transformar a matriz testemunha em quotas. A limitação histórica ECDC S19
 permanece documentada; guia/protocolo em docs/classification-annotation-protocol-v1.md.
 Não iniciar P5, criar labels humanos ou completar corpus real com fixtures.
