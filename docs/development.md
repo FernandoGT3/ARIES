@@ -2906,5 +2906,24 @@ bloqueio de operações científicas. Testes não chamam APIs ou modelos reais.
 18 documentos existentes atualizados, novo método S25, cinco arquivos em
 src/aries/provisional_labeling/ e tests/test_provisional_labeling.py: 25 arquivos
 versionáveis alterados/novos. Nenhum runtime/teste histórico alterado; sem nova
-dependência. Working tree permanece unstaged, main/HEAD/origin/main local
-3184304, divergência 0/0; sem commit/push/tag/merge/release/CI remoto S25.
+dependência. No fechamento local, working tree permaneceu unstaged, main/HEAD/
+origin/main local era 3184304, divergência 0/0; naquele momento ainda não havia
+commit/push/tag/merge/release/CI remoto S25.
+
+### Publicação posterior S25 — implementação VERIFIED
+
+Após o fechamento local, a implementação S25 foi publicada normalmente em
+origin/main como `5ec2d21f82f62d831d45af212c17e3d899af42dd`, com a mensagem
+`feat(annotation): add S25 provisional machine labeling harness`. O workflow
+**Quality** [run 37222802163](https://github.com/FernandoGT3/ARIES/actions/runs/37222802163)
+foi consultado no SHA exato: `headSha` correspondente, status **completed**,
+conclusion **success**, criado em 2026-10-04T18:02:03Z e atualizado em
+2026-10-04T18:05:28Z.
+
+Esta publicação e o CI remoto verificam somente o incremento técnico e não
+alteram qualquer estado científico: Machine Pass A/B continuam NOT EXECUTED,
+Provisional Machine Labels NOT CREATED, OQ-002 OPEN, S24 PENDING, Ready for
+Human Annotation=NO, Guide NOT FROZEN, P4-01 PARTIALLY IMPLEMENTED, P5-01 NOT
+STARTED e S19 ECDC_CAPACITY_UNRESOLVED. A documentação deste registro é feita
+em commit posterior exclusivamente documental; seu próprio SHA e CI serão
+verificados e reportados separadamente, sem tentar embutir seu hash no conteúdo.
