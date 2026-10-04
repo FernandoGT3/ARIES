@@ -281,3 +281,11 @@ S20/S21/S22/S23 reabertos → decisão humana REJECTED da configuração anterio
 plano privado/pacotes v2 → verificador independente → novo checkpoint PENDING.
 [Contrato](reviewer-presentation-and-human-governance-v1.md). Não altera a ordem canônica S21, mapping, snapshots ou
 projeções S22; modifica somente apresentação. Sem aquisição, seleção ou respostas.
+
+## Ramo paralelo S25 — provisório
+
+S24 validado → requests A/B na ordem já existente → executor futuro isolado →
+contrato machine-only → import/verificação → diagnóstico agregado. O ramo
+[provisório](provisional-machine-labeling-v1.md) termina em dados de desenvolvimento;
+nenhuma aresta automática para HumanAnnotation, consenso, evaluator ou gold.
+Nesta execução o fluxo terminou em requests verificados, sem inferência/labels.

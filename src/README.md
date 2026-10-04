@@ -86,3 +86,10 @@ ordens determinísticas A/B e verificador independente, sem gerar HumanAnnotatio
 workflow.py reabre origens históricas e preserva I/O privado; __main__.py oferece
 prepare opt-in, verify e verify-predecessor. [Contratos](../docs/reviewer-presentation-and-human-governance-v1.md).
 Checkpoint S24 somente PENDING; import/decisão v2 requerem continuidade explícita.
+
+## S25 — provisional_labeling/
+
+Contratos/prompt, validação independente, I/O privado e CLI em
+[provisional_labeling](aries/provisional_labeling/). Trilha machine-only separada
+de HumanAnnotation; nenhum executor/provider selecionado ou label real gerado.
+[Contrato canônico](../docs/provisional-machine-labeling-v1.md).

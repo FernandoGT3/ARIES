@@ -338,3 +338,12 @@ do predecessor é específica à configuração; não invalida S21–S23. Próxi
 confirmar B, independência, orientação e enquadramento institucional aplicável,
 então decidir explicitamente sobre S24. Nenhuma entrega/rodada autorizada pelos
 checks; P4 parcial/P5 não iniciado, S19 ECDC_CAPACITY_UNRESOLVED preservado.
+
+## S25 — engenharia machine-only, P4 ainda parcial
+
+[ADR-033/harness](provisional-machine-labeling-v1.md) IMPLEMENTED; entradas A/B
+verificadas, passes NOT EXECUTED e labels NOT CREATED. Próxima engenharia: definir
+executor/configuração com contexto isolado e direitos de processamento aplicáveis.
+Próxima rodada humana: formalização aplicável, orientação/segregação efetivas e
+autorização separada de entrega/início/integração v2. B já confirmado pelo
+coordenador. P4-01 PARTIALLY IMPLEMENTED; P5-01 NOT STARTED; S19 UNRESOLVED.

@@ -249,3 +249,11 @@ RR-002 separa rejeição da configuração, engenharia e liberação humana. Cla
 prospectiva da apresentação, sem novo requisito científico ou meta retrospectiva.
 [ADR-032](reviewer-presentation-and-human-governance-v1.md), [testes](../tests/test_reviewer_presentation.py); P4-01B,
 AO-02/AO-05. RR-003 continua pendente; nenhuma avaliação humana realizada.
+
+## Evidência S25 — desenvolvimento sem referência humana fictícia
+
+FR-003 parcial, RR-002/007, NFR-002/004/005/006/007; P4-01, AO-02/AO-04/AO-05:
+[contratos machine-only](provisional-machine-labeling-v1.md),
+[testes sintéticos](../tests/test_provisional_labeling.py). Projeção exata, provenance,
+verificação privada e rejeição de promoção para HumanAnnotation/gold. Não satisfaz
+RR-003 científico, não mede relevância real nem autoriza FR-008 operacional.

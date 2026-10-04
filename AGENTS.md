@@ -101,7 +101,7 @@ ou freeze; guia NOT FROZEN, P4 parcial/P5 não iniciado, S19 UNRESOLVED.
 No fechamento local S23 não havia commit/push/CI; publicação posterior e63f3e1/c719d0d,
 CI implementation 37195644544 success registrado em development.
 
-**Estado corrente S24/ADR-032:** [apresentação/governança](docs/reviewer-presentation-and-human-governance-v1.md).
+**Baseline histórico S24/ADR-032:** [apresentação/governança](docs/reviewer-presentation-and-human-governance-v1.md).
 Rejeição autorizada da liberação da configuração S22 em registro novo; PENDING
 S23 original preservado. Pacotes v2/plano privado preservam os 60 S21 e conteúdo
 S22, com ordens SHA-256 por slot A/B distintas, verificáveis e reproduzíveis.
@@ -110,7 +110,23 @@ Ready for Human Annotation=NO. Confirmar B, independência, orientação e enqua
 institucional aplicável; designações S15 não substituem confirmação operacional.
 Sem entrega, respostas, import, agreement/consenso/avaliação/freeze/P5. S19 UNRESOLVED.
 Não reinterpretar contratos v1 nem usar import S23 como compatível com v2.
-S24 não autoriza commit/push/CI; guia READY FOR CALIBRATION / NOT FROZEN.
+No fechamento local S24 não havia commit/push/CI; publicação posterior 52255a7/3184304,
+CI implementation 37214178161 success registrado em development. Guia NOT FROZEN.
+
+**Estado corrente S25/ADR-033:** [trilha machine-only](docs/provisional-machine-labeling-v1.md)
+separada de HumanAnnotation. Contratos/harness implementados, entradas privadas A/B
+verificadas; passes NOT EXECUTED, labels NOT CREATED por ausência de executor isolado.
+Não fabricar julgamentos nem apresentar outputs individuais ao futuro Reviewer A.
+B/Prof. Marcos Gonçalves Quiles CONFIRMED BY COORDINATOR INPUT para futura rodada;
+sem autenticação, assinatura, resposta ou primeiro uso. A preservado; políticas de
+independência/orientação/segregação DECIDED. Formalização institucional DEFERRED
+DURING MACHINE-ONLY PROTOTYPE DEVELOPMENT, não dispensa/waiver/aprovação; exigida
+antes de entrega/coleta humana ou uso externo/operacional conforme determinação
+institucional aplicável. S24 PENDING/Ready=NO, governança PENDING FINAL RELEASE.
+Machine labels são development-only, nunca ground truth, agreement humano ou gold.
+Os 60 não são holdout final; ajustes com eles impedem alegação de teste independente.
+Guia NOT FROZEN, ciência não executada, P4 parcial/P5 não iniciado, S19 UNRESOLVED.
+S25 local sem commit/push/CI; OQ-002 permanece OPEN.
 
 ## Context Precedence
 
@@ -235,7 +251,7 @@ Consulte docs/open-questions.md. OQ-007/008/011/012/014 CLOSED para o estudo S15
 OQ-021 CLOSED como política, direitos individuais ainda pendentes. Não reabrir
 essas escolhas por inércia. Modelo/OQ-002, ontologia, tecnologias candidatas,
 operação, licença do código e demais decisões não afetadas permanecem abertas.
-Próximo: checkpoint humano sobre os pacotes S24, revisão de pistas contextuais,
+Próximo humano: formalização aplicável e checkpoint sobre os pacotes S24, revisão de pistas contextuais,
 autorização de entrega e primeira rodada em tarefa própria; infraestrutura de
 integração S23 não concede essa autorização.
 Não transformar a matriz testemunha em quotas. A limitação histórica ECDC S19

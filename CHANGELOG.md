@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-04 — S25: harness de rotulagem provisória por modelo
+
+- ADR-033 e provisional_labeling/: contratos machine-only, projeção exata S24,
+  prompt versionado, import opt-in, recibos separados e verificador independente.
+- Entradas privadas A/B e replay; nenhum executor configurado, passes NOT EXECUTED
+  e labels reais NOT CREATED. Nenhuma HumanAnnotation/avaliação científica.
+- Reviewer B confirmado pelo coordenador; formalização institucional postergada
+  durante protótipo machine-only, sem aprovação/dispensa. Checkpoint S24 PENDING.
+- S20–S24 preservados; testes sintéticos e checks locais em development.
+  S25 sem commit/push/CI; guia NOT FROZEN, P4 parcial/P5 futuro.
+
+
 ## 2026-10-04 — S24: ordens independentes e governança humana
 
 - ADR-032: nova geração v2 dos mesmos itens S21/S22, plano privado com ordens

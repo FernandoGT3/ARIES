@@ -452,3 +452,15 @@ chaves, bijeção e projeção exata; I/O reabre S20–S23 sem regenerar artefat
 Checkpoint v2 novo permanece PENDING, ligado à rejeição específica de liberação S23
 e à governança ainda pendente. Não há autorização, entrega, UI/ACL ou import v2.
 Schemas e runtime históricos intactos; nenhuma dependência ou banco novo.
+
+## Incremento S25 — trilha provisória machine-only
+
+[ADR-033/contratos](docs/provisional-machine-labeling-v1.md) acrescenta
+provisional_labeling/ separado de annotation/ e do evaluator: S24 verificado →
+entradas privadas por passe → futuro executor isolado (ausente) → respostas próprias
++ recibo de geração → import opt-in/verificador → diagnóstico agregado.
+Nenhum provider/framework/dependência/banco escolhido. Helpers de I/O/hashes e
+EvidenceSpan/Label são reutilizados sem alteração. Histórico src/config é conferido
+em snapshots exatos; sem migração ou regeneração de S20–S24. Governança S25 em
+registro novo, nunca mutação do checkpoint PENDING. Labels reais NOT CREATED;
+HumanAnnotation e fluxo científico intactos. RR-003 continua pendente.

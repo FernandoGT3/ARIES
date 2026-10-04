@@ -76,7 +76,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S21 selecionou e verificou 60 documentos dos 103 elegíveis S19, conforme margens S20. S22 preparou/verificou pacotes internos; S23 implementa checkpoint e integração; próximo: decisão humana e revisão contextual. Uso humano ainda não liberado. Capacidade histórica ECDC continua UNRESOLVED; não instalar tecnologias-alvo por estarem planejadas.
+3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S21 selecionou e verificou 60 documentos dos 103 elegíveis S19, conforme margens S20. S22 preparou/verificou pacotes internos; S23 implementa checkpoint e integração; S24 criou apresentações distintas; S25 acrescenta harness machine-only sem inferência real. Próximo: executor isolado para desenvolvimento, ou formalização aplicável e decisão humana em tarefa separada. Uso humano ainda não liberado. Capacidade histórica ECDC continua UNRESOLVED; não instalar tecnologias-alvo por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:
@@ -243,12 +243,27 @@ NOT CALCULATED, corpus humano/gold/splits/freeze NOT CREATED, Wilson NOT APPLIED
 P4 parcial/P5 não iniciado; S19 UNRESOLVED. Sem commit/push/CI S23.
 [Checks e reprodução](docs/development.md#checkpoint-pré-anotação-e-integração--s23).
 
-## Estado atual — S24: apresentações distintas, decisão humana pendente
+## Estado histórico — S24: apresentações distintas, decisão humana pendente
 
 [Pacotes v2/ADR-032](docs/reviewer-presentation-and-human-governance-v1.md) preservam exatamente a amostra S21 e as
 projeções S22, com permutações determinísticas diferentes por slot. O PENDING S23
 foi preservado e sua liberação rejeitada em novo registro específico à configuração.
 **Human Governance=PENDING HUMAN CONFIRMATION; checkpoint S24=PENDING; Ready for
 Human Annotation=NO.** Sem entrega, respostas, import ou ciência. Guia NOT FROZEN;
-P4 parcial/P5 não iniciado; S19 UNRESOLVED. Sem commit/push/CI S24.
+P4 parcial/P5 não iniciado; S19 UNRESOLVED. Sem commit/push/CI no fechamento local S24;
+publicação posterior 52255a7/3184304 registrada em development.
 [Execução e checks](docs/development.md#apresentação-e-governança-humana--s24).
+
+## Estado atual — S25: harness provisório, rodada humana não iniciada
+
+[Rotulagem machine-only / ADR-033](docs/provisional-machine-labeling-v1.md):
+contratos, entradas privadas A/B, importação/verificação e diagnóstico agregado
+implementados. **Passes NOT EXECUTED; labels NOT CREATED**: não há executor isolado
+configurado. Mesmo N=60 S21/S24; nenhum dado adquirido ou seleção alterada.
+B confirmado pelo coordenador para futura calibração humana; formalização
+institucional postergada apenas durante protótipo machine-only, sem dispensa ou
+aprovação. S24 PENDING, Ready for Human Annotation=NO; pacotes não entregues.
+Guia NOT FROZEN, sem anotação/agreement/consenso/avaliação/gold/splits/freeze.
+P4 parcial/P5 não iniciado; S19 UNRESOLVED. S25 local sem commit/push/CI.
+Labels futuros são development-only, nunca ground truth; proteger futuros humanos
+de acesso prévio e não tratar estes 60 como holdout final.

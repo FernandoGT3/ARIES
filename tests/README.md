@@ -150,3 +150,10 @@ SYNTHETIC / ENGINEERING ONLY: ordens por slot, desempate, replay, verificador se
 builder, membership/projeção, corrupção mesmo rehasheada, troca A/B, governance
 sem autoaprovação, histórico S23, permissões, symlink e ausência de ciência/rede.
 [Contrato](../docs/reviewer-presentation-and-human-governance-v1.md); contagens finais em development.
+
+## S25 — contratos de desenvolvimento
+
+[test_provisional_labeling.py](test_provisional_labeling.py) usa somente fixtures
+sintéticas. Cobre integridade de request/pass/recibos, membership/ordem/semântica
+de needs_review, rejeições de leakage/promoção humana, I/O privado, verificador
+independente, replay e reabertura histórica. Não representa anotação científica.

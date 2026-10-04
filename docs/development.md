@@ -2731,3 +2731,180 @@ commit/push/CI ainda não haviam sido realizados; a publicação posterior foi
 [run 37214178161](https://github.com/FernandoGT3/ARIES/actions/runs/37214178161)
 concluído com **success**. A verificação não autoriza a rodada nem a decisão humana,
 embora o software tenha sido publicado e validado no CI remoto.
+
+## Rotulagem provisória por modelo — S25
+
+### Baseline e escopo
+
+Auditoria local inicial: main limpa, HEAD e origin/main local
+`3184304642d4db33e0a9e02ce32d2e50dd5653e0`, divergência 0/0. Implementation S24
+`52255a71feb6d6db2f66d1901a83e998a8cb5372`; diferença até HEAD somente registro
+em development.md. CI implementation 37214178161 success lido no registro local.
+CI documental 37215219361 success foi informado na tarefa pelo coordenador; não
+houve consulta remota nem nova verificação independente desse run em S25.
+
+Antes das alterações: 798 testes + 82 subtestes, Ruff/formatação/mypy/compileall,
+685 links sem problemas e diff check OK. Verificador S24 reabriu integralmente
+os 60 e ordens distintas, checkpoint PENDING, Ready=NO. Inventário privado
+`data/s25-history-before-v1.json`: 1896 arquivos históricos fingerprintados antes
+de qualquer escrita S25. Contratos/runtime S1–S24 não modificados.
+
+[Método e ADR-033](provisional-machine-labeling-v1.md): contratos/harness próprios
+machine-only; nenhuma aquisição, seleção, entrega ou inferência real. B confirmado
+por instrução do coordenador, formalização institucional postergada sem dispensa.
+A atualização está em documento/registro prospectivo; não altera JSON histórico S24.
+
+### Operação offline reproduzível
+
+A CLI aceita as seguintes fontes históricas; usar somente diretórios privados
+novos em prepare/import/record-governance, pois criação é exclusiva. As flags de
+escrita são opt-in, não autorizam modelo, entrega humana ou uso científico:
+
+```sh
+s25_inputs=(
+  --base data/s16-pool-v1
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1
+  --run data/s19-ecdc-v2
+  --capacity-proof data/s20-feasibility-v1.json
+  --selection data/s21-calibration-selection-v2
+  --packages data/s22-annotation-packages-v2
+  --s23 data/s23-preannotation-checkpoint-v1
+  --rejection data/s24-s23-release-decision-v1/rejected-checkpoint.json
+  --s24 data/s24-reviewer-presentation-v1
+)
+PYTHONPATH=src .venv/bin/python -m aries.provisional_labeling prepare \
+  "${s25_inputs[@]}" --pass-id machine-pass-A \
+  --output data/s25-machine-input-A-v1 --confirm-machine-only
+PYTHONPATH=src .venv/bin/python -m aries.provisional_labeling prepare \
+  "${s25_inputs[@]}" --pass-id machine-pass-B \
+  --output data/s25-machine-input-B-v1 --confirm-machine-only
+PYTHONPATH=src .venv/bin/python -m aries.provisional_labeling record-governance \
+  "${s25_inputs[@]}" --output data/s25-machine-governance-v1 --confirm-machine-only
+PYTHONPATH=src .venv/bin/python -m aries.provisional_labeling verify-input \
+  "${s25_inputs[@]}" --pass-id machine-pass-A --output data/s25-machine-input-A-v1
+PYTHONPATH=src .venv/bin/python -m aries.provisional_labeling verify-input \
+  "${s25_inputs[@]}" --pass-id machine-pass-B --output data/s25-machine-input-B-v1
+PYTHONPATH=src .venv/bin/python -m aries.provisional_labeling verify-governance \
+  "${s25_inputs[@]}" --output data/s25-machine-governance-v1
+```
+
+Na execução S25, as mesmas APIs `load_source`, `prepare`, `inspect_request` e
+`inspect_governance` foram chamadas por wrapper local temporário
+`/tmp/aries_s25_run.py`, com bloqueio explícito de sockets, seletor e builders
+históricos. Isso permite carregar uma vez por processo as mesmas evidências,
+sem adquirir dados nem regenerar artefatos. Comandos efetivamente usados:
+
+```sh
+PYTHONPATH=src .venv/bin/python /tmp/aries_s25_run.py prepare
+PYTHONPATH=src .venv/bin/python /tmp/aries_s25_run.py replay
+PYTHONPATH=src .venv/bin/python /tmp/aries_s25_run.py verify
+```
+
+O replay escreve `data/s25-machine-input-replay-A-v1` e
+`data/s25-machine-input-replay-B-v1`, invertendo a ordem dos diretórios de auditoria.
+A verificação em novo processo bloqueia também build_request/prepare/import_pass.
+Cada diretório de input tem request.json/software.json/execution.json; governança
+possui governance.json/software.json/execution.json. Diretórios 0700, arquivos 0600.
+Projeções mantêm as duas ordens S24 e os 60 conteúdos/referências exatos.
+
+`import-pass` futuro exige `--inputs` (bundle verificado), `--response` e
+`--generation-receipt` privados, `--pass-id`, novo `--output` e
+`--confirm-machine-only`. `verify-pass` reabre o resultado; `compare` exige bundle
+A em `--output` e B em `--other-pass`. Somente testes sintéticos exercitaram essas
+operações nesta sessão. Não existe CLI de inferência ou promoção humana/gold.
+O recibo local registra importação; datas de geração são fornecidas em recibo
+separado, declaradas pelo executor e não autenticadas pelo software.
+
+### Resultado e limites de execução
+
+Sem executor/modelo configurado ou ferramenta de inferência textual em contextos
+isolados, a alternativa autorizada foi executar somente contratos/harness e
+preparação/verificação. Machine Pass A=NOT EXECUTED; Machine Pass B=NOT EXECUTED.
+**Provisional Machine Labels=NOT CREATED (0 registros reais)**; relevant/irrelevant/
+needs_review e comparação A/B=NOT AVAILABLE. Não confundir ausência de execução
+com zero relevante ou resultado negativo. Nenhuma resposta/rationale real foi
+inventada, armazenada ou exposta. Não há modelo/version/score fictício.
+
+A finalidade futura é DEVELOPMENT-ONLY / PROVISIONAL / NOT GROUND TRUTH. O modelo
+não é Reviewer A/B humano, e dois passes não fornecem independência humana. Os
+60 são calibração/desenvolvimento, não teste final independente após ajustes.
+Reviewer B CONFIRMED BY COORDINATOR INPUT, sem assinatura/autenticação/anotação.
+Formalização DEFERRED DURING MACHINE-ONLY PROTOTYPE DEVELOPMENT, requerida antes
+de dados humanos/entrega/uso externo ou operacional conforme determinação aplicável.
+
+### Estado científico
+
+| Dimensão | Estado S25 |
+| --- | --- |
+| Calibration Sample / selected_count | CREATED / VERIFIED, 60 |
+| Componentes / fontes / acquisition margins | 60 / 36 PubMed + 24 ECDC / 21 + 18 + 15 + 6 |
+| Human Reviewer Packages S24 | CREATED / VERIFIED / NOT DELIVERED |
+| Reviewer B / Human Reviewer A | CONFIRMED FOR FUTURE HUMAN CALIBRATION / PRESERVED |
+| Machine Pass A / B | NOT EXECUTED / NOT EXECUTED |
+| Provisional Machine Labels | NOT CREATED |
+| Human Annotation / Human Responses | NOT PERFORMED / NONE |
+| Human Agreement / Consensus / Scientific Evaluation | NOT CALCULATED / NOT PERFORMED / NOT PERFORMED |
+| Guide | READY FOR CALIBRATION / NOT FROZEN |
+| Human Governance | PENDING FINAL RELEASE / INSTITUTIONAL FORMALIZATION DEFERRED |
+| S24 Human Checkpoint / Ready for Human Annotation | PENDING / NO |
+| Calibration Corpus humano / Gold / Splits / Freeze | NOT CREATED |
+| relevance-ci-v1 | DECIDED / PRE-SPECIFIED / NOT APPLIED |
+| P4-01 / P5-01 | PARTIALLY IMPLEMENTED / NOT STARTED |
+| S19 | ECDC_CAPACITY_UNRESOLVED |
+| Commit / Push / CI remoto S25 | NO / NO / NO |
+
+### Verificação, preservação e checks finais S25
+
+Entradas verificadas em processo separado com builders S24 e S25 bloqueados.
+Replay com auditorias invertidas: requests idênticos byte a byte, mesmos hashes
+lógicos; diretório e recibos temporais diferentes não alteram as entradas. A/B
+preservam ordens distintas e o mesmo membership. Esta prova é de engenharia,
+não de determinismo de outputs de modelo (nenhum foi gerado).
+
+| Artefato | SHA-256 lógico |
+| --- | --- |
+| Request A | 4a5cf4f0fc9877727fea119819d771a91affeae4382fefd6b0eef605f0e77934 |
+| Request B | 329f3cede907edc6b07c2e6cd65d7bdd1440ccbbf06de10d236607bc468df1fb |
+| Snapshot src/config S25 | 6ab9e05176dee9ef9a7eec637effc220734bc0485ae5c1f9e0abd51a8da0644a |
+
+Registro privado: data/s25-independent-verification-v1.json. Auditoria
+`PYTHONPATH=src .venv/bin/python /tmp/aries_s25_audit.py` registrada em
+`data/s25-final-audit-v1.json`, repetida após sincronização documental em
+`data/s25-final-audit-v2.json`: **1896/1896 arquivos históricos inalterados**, 80/80
+arquivos src/config S24 inalterados, **24 bancos SQLite** com integrity_check=ok e
+foreign_key_check vazio, abertos mode=ro&immutable=1. Recibos/gates antigos preservados:
+S23 PENDING original, rejeição de liberação S24 específica REJECTED, novo S24 PENDING.
+
+15 arquivos nos cinco bundles S25 (entradas A/B, replay A/B, governança), todos
+privados, sem response.json nem generation-receipt.json real. O scan de arquivos
+versionados + novos não ignorados contra IDs/referências/hashes individuais
+selecionados, títulos/textos completos e representações JSON, contato NCBI e padrões
+de segredos não encontrou vazamentos. Não é garantia universal de ausência de todo
+segredo possível. `git ls-files data` continua apenas data/README.md; artefatos S25
+ignorados, nada staged. Nenhum texto/rationale/label individual real foi exibido.
+
+Checks canônicos executados:
+
+```sh
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+Resultado: Ruff OK; 161 arquivos formatados; mypy OK em 80 arquivos fonte;
+**866 passed + 82 subtests passed** (115,58 s); compileall OK; **713 links/âncoras,
+zero problemas**; diff check OK. Os 68 testes novos S25 são sintéticos e incluem
+schemas/labels/rationale/needs_review, campos desconhecidos, membership/ordem,
+troca/mistura de passes, leakage, provenance/hashes, evidências, recibos temporais,
+reabertura independente, permissões/symlinks/criação exclusiva, preservação S24 e
+bloqueio de operações científicas. Testes não chamam APIs ou modelos reais.
+
+18 documentos existentes atualizados, novo método S25, cinco arquivos em
+src/aries/provisional_labeling/ e tests/test_provisional_labeling.py: 25 arquivos
+versionáveis alterados/novos. Nenhum runtime/teste histórico alterado; sem nova
+dependência. Working tree permanece unstaged, main/HEAD/origin/main local
+3184304, divergência 0/0; sem commit/push/tag/merge/release/CI remoto S25.

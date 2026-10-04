@@ -440,3 +440,15 @@ seu pacote em futura entrega autorizada; mapping/plano coordinator-only, respost
 separadas. Confirmar independência, orientação e enquadramento institucional quando
 aplicável; software não decide necessidade/dispensa de CEP/CONEP. Checkpoint novo
 PENDING, sem entrega, resposta ou primeiro uso; needs_review/consenso/metas intactos.
+
+## Continuidade prospectiva S25 — fora da rodada humana
+
+[ADR-033/método machine-only](provisional-machine-labeling-v1.md) autoriza apenas
+trilha provisória de desenvolvimento, não mudança da semântica deste protocolo.
+B confirmado pelo coordenador; formalização institucional postergada no estágio
+machine-only, exigida antes de entrega/coleta humana/uso externo ou operacional
+conforme determinação aplicável. S24 continua PENDING, sem resposta ou primeiro uso.
+LLM permanece proibido DURANTE a anotação humana. Labels/rationales de máquina não
+entram nos pacotes/orientação nem são vistos na primeira passagem independente.
+Os 60 são desenvolvimento/calibração; não holdout final, especialmente após ajustes.
+Guia NOT FROZEN; nenhum agreement/consenso/evaluator/gold/split/freeze/P5.

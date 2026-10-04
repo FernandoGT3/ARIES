@@ -398,3 +398,13 @@ por permutações distintas por slot, sem afirmar eliminação de viés ou cegam
 absoluto. Nenhum label/resultado motivou a mudança. Guia, needs_review, primeiro
 uso humano, closure/agreement, consenso e metas preservados. Engenharia e replay
 não constituem RR-003, acordo, avaliação científica ou representatividade.
+
+## Limite prospectivo S25 — labels provisórios não são ground truth
+
+[ADR-033/método](provisional-machine-labeling-v1.md): os 60 são CALIBRATION/DEVELOPMENT,
+não holdout final. Ajustes com seus labels de modelo impedem uso desses mesmos
+exemplos como teste final independente. Dois passes da mesma família não são dois
+reviewers humanos: contagens same/different/needs_review são somente diagnóstico
+de estabilidade, sem kappa, Wilson ou métricas científicas. Outputs privados não
+devem ser vistos por futuros reviewers antes da primeira passagem independente.
+Passes reais NOT EXECUTED; ciência NOT PERFORMED, relevance-ci-v1 NOT APPLIED.

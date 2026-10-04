@@ -77,3 +77,10 @@ humano. Anotação/agreement/avaliação continuam não executados; P4 parcial/P
 S22, com novas ordens determinísticas por reviewer. S23 PENDING original permanece;
 decisão posterior REJECTED refere-se à liberação daquela configuração. Novo
 checkpoint S24 PENDING, sem entrega/anotação/import ou ciência.
+
+## Continuidade S25
+
+[Rotulagem provisória machine-only](provisional-machine-labeling-v1.md) é o documento
+canônico dos contratos, governança prospectiva e proteção contra leakage S25.
+Harness implementado; labels reais NOT CREATED. Não substitui reviewers humanos,
+referência científica ou avaliação AO-05; executor/modelo permanecem abertos.

@@ -142,3 +142,16 @@ continua gatilho de imutabilidade; S24 não é primeiro uso. S19 UNRESOLVED não
 insuficiência ou ausência One Health, nem a amostra prova cobertura/validade externa.
 P4 parcial/P5 não iniciado; anotação, import, agreement, consenso, avaliação,
 gold/splits/freeze ausentes. Sem commit/push/CI remoto S24.
+
+## Continuidade prospectiva S25 — sem reescrever governança S24
+
+[ADR-033](provisional-machine-labeling-v1.md) registra em novo artefato a confirmação
+operacional de B pelo coordenador e a formalização institucional DEFERRED DURING
+MACHINE-ONLY PROTOTYPE DEVELOPMENT. Não implica waiver/dispensa/aprovação, nem
+assinatura/primeiro uso de B. Estado corrente: PENDING FINAL RELEASE / INSTITUTIONAL
+FORMALIZATION DEFERRED; S24 permanece PENDING e Ready=NO. Exigências voltam antes
+de entrega oficial, dados humanos ou uso externo/operacional conforme determinação
+institucional aplicável. Políticas humanas preservadas; proibição de LLM durante
+a rodada e de acesso prévio a labels provisórios. Pacotes/plano/hashes S24 intactos.
+Os estados acima descrevem o fechamento S24, publicado depois em 52255a7/3184304;
+S25 não altera retrospectivamente seus registros.

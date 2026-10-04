@@ -1057,3 +1057,47 @@ Nenhuma determinação automática de CEP/CONEP: confirmação institucional apr
 é humana quando aplicável, especialmente se julgamentos de pessoa externa forem
 coletados como dados de pesquisa. [Método/política S24](reviewer-presentation-and-human-governance-v1.md)
 centraliza contratos, referências normativas, limites e comandos.
+
+## ADR-033 — Rotulagem provisória por modelo separada da calibração humana
+
+**Status: ACCEPTED — S25, decisão prospectiva do autor/coordenador, 2026-10-04.**
+P4-01 parcial; FR-003, RR-002/007, NFR-002/004/005/006/007; AO-02/AO-04/AO-05.
+RR-003 científico não é satisfeito por labels de máquina.
+
+**Motivo:** permitir engenharia de classificação no protótipo enquanto a rodada
+humana não foi liberada. S24 publicado é baseline; seus artefatos não são alterados.
+
+**Decisão:** trilha privada machine-only separada, development-only / silver /
+provisional; contratos próprios não reutilizam nem modificam HumanAnnotation.
+Mesmo N=60 S21, projeções/direitos S22 e ordens S24, mesmos guia/protocolo. Sem
+coleta, seleção, reposição ou alteração de ranking/margens. Rótulos devem ser
+posteriormente aceitos, corrigidos ou substituídos por julgamentos humanos
+apropriados; nunca ground truth humana ou base de métrica científica final.
+Dois passes do mesmo modelo são no máximo process-separated model passes, não
+reviewers humanos independentes; diagnóstico agregado não é agreement humano.
+Sem executor/contextos defensavelmente separados, implementar harness e registrar
+passes não executados, em vez de fabricar julgamentos ou isolamento.
+
+**Prevenção de leakage:** labels/rationales privados não são apresentados aos
+reviewers antes da primeira passagem humana, inclusive ao autor caso atue como A.
+Não entram nos pacotes/orientação/mapping visível/documentação por item. Os 60 são
+CALIBRATION/DEVELOPMENT, não holdout final. Ajuste de prompts/regras/modelos/thresholds
+com esses exemplos impede usá-los como teste final independente. Avaliação final
+exige referência humana e desenho prospectivo apropriado.
+
+**Governança prospectiva autorizada:** Prof. Marcos Gonçalves Quiles é Reviewer B
+operacional CONFIRMED BY COORDINATOR INPUT; não assinatura, autenticação ou anotação.
+Reviewer A preservado, políticas de primeira passagem independente, orientação
+comum e segregação DECIDED. Formalização institucional DEFERRED DURING MACHINE-ONLY
+PROTOTYPE DEVELOPMENT; não waiver, dispensa, aprovação ou parecer jurídico.
+REQUIRED BEFORE HUMAN DATA COLLECTION OR EXTERNAL/OPERATIONAL USE, subject to the
+applicable institutional determination: inclui entrega oficial, respostas humanas,
+participantes/especialistas externos, disponibilização pública/operacional e uso em
+decisão/processo institucional. Essa pendência não bloqueia engenharia machine-only.
+
+**Consequências:** S20–S24 históricos preservados. Checkpoint S24 PENDING e Ready
+for Human Annotation=NO. Guia NOT FROZEN; sem primeiro uso humano, agreement,
+consenso, avaliação, corpus humano, gold/splits/freeze, relevance-ci-v1 aplicado ou
+P5. Sem mudança de provider/stack/OQ-002, banco, seleção ou evaluator. Contratos,
+limites e estados efetivos centralizados no [método S25](provisional-machine-labeling-v1.md);
+[execução](development.md#rotulagem-provisória-por-modelo--s25).

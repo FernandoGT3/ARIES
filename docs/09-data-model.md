@@ -601,3 +601,12 @@ calibration-annotation-package-v2 substituem apenas a promessa de mesma ordem da
 geração v1. Checkpoint preannotation-human-checkpoint-v2 inclui novo binding e
 predecessor REJECTED, permanecendo PENDING/decision=null. Não é aceito implicitamente
 pelo validator/import v1. HumanAnnotation, PreparedReference, SQL e NFC inalterados.
+
+## Contratos adicionais S25 — sem migração científica
+
+[provisional-machine-request/pass/annotation/generation-receipt-v1 e governança
+S25](provisional-machine-labeling-v1.md#contratos-e-validação) são arquivos privados,
+sem schema SQLite novo. PreparedReference/EvidenceSpan/Label existentes preservados.
+Passes têm provenance machine-only e estado development-only; não aceitam campos
+de identidade humana, gold ou avaliação. Timestamps de geração declarados separados
+do manifesto lógico e do recibo local de importação.

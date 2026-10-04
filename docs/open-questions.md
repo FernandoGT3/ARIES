@@ -530,7 +530,7 @@ fechamento/agreement precisam de tarefa explícita; não converter mapping em
 CandidateManifest. Modelo/ontologia/operação/licença e cobertura ECDC permanecem
 abertos nos seus alcances anteriores. Ciência não executada, guia NOT FROZEN.
 
-## Estado atual S24 — confirmação humana operacional pendente
+## Estado histórico S24 — confirmação humana operacional pendente
 
 [ADR-032/método](reviewer-presentation-and-human-governance-v1.md) decide prospectivamente ordens por slot sem reabrir
 membership, margens ou guia. Designações S15 são históricas: confirmar Reviewer B
@@ -541,3 +541,14 @@ S24 implementa somente checkpoint v2 PENDING: futura decisão/import v2 exigem
 continuidade explícita, sem adaptar v1 silenciosamente. S19 UNRESOLVED não bloqueia
 a calibração selecionada, mas limita afirmações de cobertura/representatividade.
 Guia NOT FROZEN, ciência não executada; demais questões abertas preservadas.
+
+## Estado atual S25 — B confirmado, liberação humana pendente
+
+A instrução do coordenador encerra identidade/intenção operacional de B/Prof. Marcos
+Gonçalves Quiles. [ADR-033](provisional-machine-labeling-v1.md) posterga formalização
+institucional enquanto houver apenas engenharia machine-only; não é waiver nem
+dispensa. Volta a bloquear antes de entrega/coleta humana/uso externo ou operacional
+conforme determinação institucional aplicável. S24 PENDING/Ready=NO. Políticas de
+independência/orientação/segregação DECIDED; cumprimento real ainda não demonstrado.
+OQ-002 e executor isolado seguem OPEN; nenhum modelo/provider escolhido.
+Labels reais NOT CREATED, guia NOT FROZEN; futura decisão/import v2 em tarefa própria.
