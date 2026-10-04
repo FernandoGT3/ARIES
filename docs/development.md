@@ -2470,7 +2470,7 @@ registrados no fechamento abaixo.
 | relevance-ci-v1 | DECIDED / PRE-SPECIFIED / NOT APPLIED |
 | P4-01 / P5-01 | PARTIALLY IMPLEMENTED / NOT STARTED |
 | S19 | ECDC_CAPACITY_UNRESOLVED |
-| Commit / push / CI remoto S23 | NO / NO / NOT RUN |
+| Commit / push / CI remoto S23 | YES / YES / VERIFIED (software only) |
 
 Não há bloqueio técnico de identidade: annotation_id recebido conforme contrato
 existente. Persistem decisão humana prévia, revisão contextual, autorização de
@@ -2479,6 +2479,15 @@ histórico completo é responsabilidade do coordenador. Fechamento/agreement fut
 exigem integração científica explícita; não reinterpretar mapping como CandidateManifest.
 Próxima ação é **decisão humana separada sobre liberar a primeira rodada A/B**,
 nunca aprovação automática por testes. Commit/Push/CI dependem de tarefa própria.
+
+**Publicação posterior S23**: no fechamento local do checkpoint S23, commit/push/CI
+não haviam sido realizados. O implemento foi publicado depois em
+`e63f3e1a471a91979d2caff51970bba8ee560ad1` (`feat(annotation): add S23
+preannotation checkpoint and response integration`), e o workflow **Quality**
+[run 37195644544](https://github.com/FernandoGT3/ARIES/actions/runs/37195644544)
+concluiu com **status completed** e **conclusion success**. Essa verificação
+confirma a qualidade do software versionado e não autoriza decisão humana,
+Ready for Human Annotation, import real de respostas, agreement, freeze ou P5.
 
 ### Arquivos S23
 
@@ -2496,5 +2505,9 @@ PREANNOTATION_CHECKPOINT_READY_FOR_HUMAN_REVIEW, Human Checkpoint=PENDING,
 Ready for Human Annotation=NO, Human Annotation=NOT PERFORMED, Imported Responses=NONE.
 **654 links/âncoras locais, zero problemas**; git diff --check OK após sincronização
 documental. Working tree: 18 documentos modificados + 6 arquivos novos = 24;
-staged=0, HEAD/origin/main local permanecem adb9c25. Sem commit/push/CI S23.
-A verificação não autoriza a rodada; a próxima decisão é exclusivamente humana.
+staged=0, HEAD/origin/main local permanecem adb9c25. No fechamento local S23,
+commit/push/CI ainda não haviam sido realizados; a publicação posterior foi
+`e63f3e1a471a91979d2caff51970bba8ee560ad1` com workflow **Quality**
+[run 37195644544](https://github.com/FernandoGT3/ARIES/actions/runs/37195644544)
+concluído com **success**. A verificação não autoriza a rodada; a próxima decisão é
+exclusivamente humana.
