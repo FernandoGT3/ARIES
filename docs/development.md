@@ -2700,7 +2700,7 @@ novos: método S24, três módulos reviewer_presentation e test_reviewer_present
 | relevance-ci-v1 | DECIDED / PRE-SPECIFIED / NOT APPLIED |
 | P4-01 / P5-01 | PARTIALLY IMPLEMENTED / NOT STARTED |
 | S19 | ECDC_CAPACITY_UNRESOLVED |
-| Commit / Push / CI remoto S24 | NO / NO / NOT RUN |
+| Commit / Push / CI remoto S24 | YES / YES / VERIFIED (software only) |
 
 Pendentes: confirmar B real/código, independência e orientação dos dois, operação
 privada e enquadramento institucional/ético quando aplicável; então decisão humana
@@ -2709,6 +2709,15 @@ absoluto, dispensa CEP, independência estatística universal ou representativid
 S19 continua limite de cobertura, não bloqueio à calibração selecionada. A evolução
 futura de aprovação/import v2 deve ser explícita e preservar HumanAnnotation.
 
+**Publicação posterior S24**: no fechamento local S24, commit/push/CI ainda não
+haviam sido realizados. O implemento foi publicado depois em
+`52255a71feb6d6db2f66d1901a83e998a8cb5372` (`feat(annotation): add S24
+reviewer presentation governance`), e o workflow **Quality**
+[run 37214178161](https://github.com/FernandoGT3/ARIES/actions/runs/37214178161)
+concluiu com **status completed** e **conclusion success**. Essa verificação
+confirma a qualidade do software versionado e não autoriza revisão humana,
+Ready for Human Annotation, importação real de respostas, agreement, freeze ou P5.
+
 ### Fechamento local S24
 
 Reabertura independente concluída para execução e replay: relatórios idênticos,
@@ -2716,4 +2725,9 @@ builder/ordenador bloqueados, checkpoint PENDING. **685 links/âncoras locais e 
 problemas**; diff check OK após documentação. Auditoria final após sincronização
 registrada em data/s24-final-audit-v2.json; inventário histórico permanece 1873/1873
 inalterado. Working tree: 19 documentos modificados + 5 arquivos novos, todos unstaged;
-HEAD/origin/main local c719d0d, divergência 0/0. Commit=NO; Push=NO; CI remoto S24=NO.
+HEAD/origin/main local c719d0d, divergência 0/0. No fechamento local S24,
+commit/push/CI ainda não haviam sido realizados; a publicação posterior foi
+`52255a71feb6d6db2f66d1901a83e998a8cb5372` com workflow **Quality**
+[run 37214178161](https://github.com/FernandoGT3/ARIES/actions/runs/37214178161)
+concluído com **success**. A verificação não autoriza a rodada nem a decisão humana,
+embora o software tenha sido publicado e validado no CI remoto.
