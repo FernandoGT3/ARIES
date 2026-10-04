@@ -926,3 +926,37 @@ inviabilidade. Sem alteração Raw/Prepared/SQLite/NFC/evaluator/guia, dependên
 modelo ou revisão científica pós-hoc. Seleção não cria pacotes, anotação, agreement,
 freeze, gold/splits ou P5. Método em [calibration-selection-v2.md](calibration-selection-v2.md);
 resultados efetivamente verificados serão registrados em development.
+
+## ADR-030 — Pacotes internos ligados à seleção S21 e checkpoint pré-anotação
+
+**Status: ACCEPTED — tarefa S22, 2026-10-03; antes da geração real.**
+P4-01B; FR-003, RR-002/007, NFR-002/004/005/006/007; AO-02/AO-05.
+
+O exportador blind-annotation-package-v1 consome CandidateManifest legado e exige
+redistribuição para texto. O resultado S21 tem outro contrato. Não converter S21
+em manifesto cartesiano nem reinterpretar esse exportador. S22 autoriza uma ponte
+explícita para **consulta acadêmica interna privada**, com storage, internal_display
+e annotation_display verdadeiros por artefato, sem exigir redistribuição pública.
+
+Preservar a allowlist de apresentação existente: example_id opaco, PreparedReference
+exata, idioma, título/texto preparado, atribuição e referência opaca de governança.
+Reutilizar example_id do candidato auditado; annotation_id continua sendo identidade
+de uma futura resposta humana e não é criado pelo gerador. Ordem: lista S21, como o
+exportador legado preserva a lista de entrada; mesma ordem A/B, sem permutação nova.
+Ordem, atribuição e conteúdo podem revelar contexto editorial: não há garantia de
+cegamento absoluto. Estratos, ranking e demais metadata técnica ficam no mapping privado.
+
+Separar pacote lógico interno versionado, mapping de provenance, recibo/software e
+readiness. O verificador reabre S21 e entradas auditadas; não chama o seletor. Como
+o verificador de disco S21 exige seu snapshot src/config exato, executá-lo em cópia
+temporária dos arquivos históricos cujos hashes conferem, sem modificar S21 ou seus
+recibos. O processo é offline; arquivos novos S22 não pertencem ao snapshot S21.
+
+Criação exclusiva privada, reabertura independente e replay são requisitos. Readiness
+de engenharia não libera entrega nem rodada: novo checkpoint humano obrigatório.
+Gerar pacotes não cria HumanAnnotation nem primeiro uso humano. Guia e protocolo
+sem alteração semântica; regra de imutabilidade por primeiro uso humano preservada.
+Importação de respostas do novo mapping não é implicitamente suportada pelas APIs
+CandidateManifest antigas; integração futura deve ser explícita, sem inventar formulário.
+Nenhuma aquisição, nova seleção, reposição, anotação, agreement, avaliação, freeze,
+gold/split ou P5. N=60/margens/ranking/direitos/metas/ADRs anteriores preservados.

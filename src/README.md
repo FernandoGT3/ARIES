@@ -63,3 +63,9 @@ contrato/problema, selector.py (preferência com look-ahead e verificador), work
 (recomposição, direitos, bundle privado) e __main__.py (diagnose/select/verify).
 Reutiliza ranking_key extraída de annotation/selection.py sem alterar sua semântica.
 Capacidade S20 permanece separada; não cria pacotes. [Método](../docs/calibration-selection-v2.md).
+
+S22: [aries/annotation_packages](aries/annotation_packages/__init__.py) projeta/verifica
+consulta interna A/B a partir da seleção S21. workflow.py reabre evidências, executa
+verificador histórico com fontes conferidas e cria bundle privado exclusivo;
+__main__.py oferece prepare opt-in/verify. Sem seleção, UI, anotação ou dependências
+novas; contratos legados intactos. [Método](../docs/annotation-packages-v1.md).

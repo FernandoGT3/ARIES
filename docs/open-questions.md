@@ -496,7 +496,7 @@ antes de qualquer rodada humana. S20 não implementa essa seleção nem a autori
 Relações semânticas desconhecidas e representatividade continuam limitações.
 Modelo/ontologia/infraestrutura/operação/licença permanecem abertos; ciência não executada.
 
-## Estado atual S21 — seleção concluída, preparação humana pendente
+## Estado histórico S21 — seleção concluída, preparação humana pendente
 
 A tarefa S21 forneceu o checkpoint exigido por S20. Seleção N=60 criada/verificada
 com ranking e margens preservados, [ADR-029](calibration-selection-v2.md).
@@ -506,3 +506,14 @@ reabre OQ-007/008/011/012/014/021 nem congela o guia. Cobertura ECDC permanece
 UNRESOLVED, com viés de disponibilidade/direitos e relações semânticas desconhecidas.
 Modelo, ontologia, operação, tecnologias candidatas e licença do código continuam
 abertos. P4 parcial/P5 não iniciado; ciência não executada.
+
+## Estado atual S22 — preparação técnica concluída
+
+[Pacotes internos/ADR-030](annotation-packages-v1.md) preparados/verificados; não há
+decisão metodológica bloqueadora identificada para esta geração. A/B preservam
+allowlist/identidade/ordem existente, com limites de cegamento documentados. Próximo
+checkpoint deve revisar pistas contextuais e autorizar entrega/rodada, incluindo
+integração explícita de respostas ao mapping novo. Ready for Human Annotation=NO.
+Não reabre as decisões S15–S21. Guia NOT FROZEN, ciência não executada, P4 parcial/P5
+não iniciado. Cobertura ECDC UNRESOLVED, modelos, ontologia, operação e licença do
+código continuam pendentes. Direitos não equivalem a autorização de publicação.

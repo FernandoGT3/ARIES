@@ -419,3 +419,13 @@ alternativa anterior omitida que ainda admitisse conclusão. CLI select opt-in,
 diagnose agregado e verify offline; nenhuma ponte automática a pacotes/avaliação.
 Manifests v1/v2/v3 e suas APIs permanecem legados. Raw/Prepared/NFC/SQLite,
 evaluator, dependências e tecnologias-alvo intactos. [Contrato](docs/calibration-selection-v2.md).
+
+## Incremento S22 — consulta interna A/B e gate pré-anotação
+
+[annotation_packages](src/aries/annotation_packages/__init__.py) consome seleção S21
+reaberta e vista auditada: projeção permitida → mapping privado + pacotes A/B → recibo
+→ verificador independente → readiness técnico. [ADR-030/contrato](docs/annotation-packages-v1.md)
+separa consulta interna do export legado com redistribuição. Verificador S21 original
+roda sob cópia temporária de suas fontes/configuração com hashes conferidos.
+Não modifica seleção, schemas antigos, bancos, NFC, guia, evaluator ou dependências.
+Não há UI/ACL, entrega, resposta humana ou passagem automática para ciência.

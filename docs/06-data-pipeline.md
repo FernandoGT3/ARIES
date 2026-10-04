@@ -1,5 +1,11 @@
 # Pipeline de dados
 
+Continuidade atual S22: seleção S21 existente → reabertura histórica/vista auditada
+→ [pacotes internos A/B e mapping privado](annotation-packages-v1.md) → verificação
+e readiness → checkpoint humano futuro. Não chama aquisição, seletor ou classifier;
+não gera respostas, agreement, freeze ou avaliação. As seções S15–S21 abaixo
+preservam os estados históricos das respectivas execuções.
+
 Base: S1, pp.7–11. Responsabilidades e fluxo geral são conceituais; os contratos, estados e regras operacionais abaixo são **Proposed**. S9 implementa PubMed e S10 valida RSS 2.0 no mesmo fluxo: coleta/parsing → RawDocument → validação → repository/SQLite. A CLI local de S8 permanece disponível; S11 implementa a preparação determinística descrita na seção final. Etapas analíticas abaixo continuam propostas. Ver [contratos v1](09-data-model.md#contratos-v1-da-fundação-local).
 
 ## Etapas e artefatos

@@ -2028,7 +2028,8 @@ nenhuma regra é relaxada. Logs de sucesso contêm contagens/hashes, nunca os 60
 | Recibo original / bytes | `3c7ccceef3e4d10e488a30c0021bc2d9550fa893c2e554631e41cf5cb9316aec` |
 | Recibo replay / bytes | `2d012eafc6db57ee67f0b20c6f3dde12867b805814fe48a3015f52fa6e24d91d` |
 
-Execução sobre HEAD-base f92595b, dirty=true; não atribuir a um commit S21 inexistente.
+Execução original sobre HEAD-base f92595b, dirty=true; não atribuir retroativamente
+seus recibos ao commit S21 publicado posteriormente (5c6f5fc).
 Mapa completo está em software.json; IDs e hashes individuais somente nos privados.
 O hash **canônico** do relatório S20 acima difere legitimamente do hash de **arquivo**
 registrado na seção S20: são serializações distintas do mesmo relatório preservado.
@@ -2113,5 +2114,194 @@ autoriza pacotes, anotação humana, agreement, avaliação científica ou P5.
   `open-questions.md`, `traceability.md` e este `development.md`.
 
 Sem nova dependência, configuração de quotas, migração, modelo, pacote A/B ou dado
-real entre os arquivos versionáveis. Alterações locais aguardam tarefa própria de
-commit/push/CI; nenhum sucesso de CI S21 é inferido dos checks locais.
+real entre os arquivos versionáveis. No fechamento local, alterações aguardavam
+commit/push/CI; a publicação posterior está registrada acima. Sucesso de CI não
+é inferido dos checks locais.
+
+## Pacotes internos e gate pré-anotação — S22
+
+**Annotation Packages = CREATED / VERIFIED LOCALLY. Pre-Annotation Engineering
+Readiness = YES. Ready for Human Annotation = NO — HUMAN CHECKPOINT REQUIRED.**
+[ADR-030/método](annotation-packages-v1.md); P4-01B/AO-02/AO-05. Nenhuma entrega,
+anotação, nova seleção, aquisição ou avaliação foi executada.
+
+### Repository audit e baseline
+
+Início: main limpa, HEAD e referência local origin/main
+`a8b80f1e5bcd4c9c344e1701e00334df24e077a1`, divergência 0/0. Implementation S21
+`5c6f5fca8fccae8cfce3f670cee94ed07cc338aa` presente; somente development.md difere
+entre esses commits. Registro local acima confirma Quality 37152244191 completed/success
+para implementation. O run 37153317756 da documentação final foi informado pelo
+usuário, mas não consta na documentação versionada encontrada: **não verificado
+independentemente nesta sessão**. Nenhuma consulta de rede/CI, fetch ou publicação.
+Resumos S21 ainda dizendo ausência de commit foram contextualizados sem apagar
+o fechamento local ou modificar seus recibos históricos.
+
+Antes da implementação, baseline **632 testes + 82 subtestes** passou e o bundle
+S21 original foi reaberto pelo verificador S21 original: 60 referências únicas/elegíveis,
+60 componentes, margens 36/24 e 21/18/15/6 e propriedade de ranking verificadas.
+Todos os selecionados tinham atribuição registrada. ADR-029, desenho v2, ranking,
+seleção e arquivos runtime/config históricos permaneceram inalterados.
+
+### Execução real e verificação independente
+
+Após testes sintéticos, geração interna exclusiva em
+`data/s22-annotation-packages-v2`, recibo em **2026-10-04T00:15:53.419942+00:00**.
+Reabertura separada por verify aprovada. Replay em
+`data/s22-annotation-packages-replay-v2`, **2026-10-04T00:17:31.473518+00:00**, com
+auditorias em ordem inversa; verificador executado novamente após escrita.
+
+Os diretórios finais terminam em v2 para distinguir a segunda execução; os schemas
+dos pacotes continuam v1. A primeira geração v1 e seu replay (2026-10-03,
+21:26:03.686944 e 21:28:36.737189 UTC) passaram e foram preservados. Na revisão final,
+um snapshot de software sintético com caminho vazio revelou IndexError; foi corrigido
+para rejeição tipada ContractError, com teste de regressão. Nenhum método/projeção
+ou seleção mudou. A fonte anterior de workflow.py foi preservada privadamente em
+`data/s22-first-generation-source`, com hash conferido contra software.json inicial.
+Os bundles finais usam o runtime corrigido; mapping, pacotes e readiness são idênticos
+byte a byte inclusive à primeira geração. Não houve sobrescrita ou nova seleção S21.
+
+Cada verificação reabre prova S20/vista S19 e S21, executando seu verificador
+original sob cópia temporária src/config de hashes exatos, rede e seletor bloqueados.
+Reconstrói a projeção a partir de fontes auditadas, confere storage/internal_display/
+annotation_display, hash observado, PreparedReference/raw, evidência temporal,
+atribuição, mapping, recibos, hashes e permissões de disco. Nenhum pacote é validado
+apenas por hashes autodeclarados. S22 não chama select/choose nem modifica S21.
+
+| Verificação | Resultado |
+| --- | --- |
+| Materializados / elegíveis, pool S19 preservado | 702 / 103 (62 PubMed + 41 ECDC elegíveis) |
+| Reviewer A / Reviewer B | 60 / 60, mesmos documentos S21 |
+| Membership e ordem | A = B = seleção S21; 60 referências e example_ids únicos |
+| Fontes | PubMed=36, ECDC=24 |
+| Acquisition margins privadas | amr_enriched=21, hard_negative=18, random_source=15, boundary=6 |
+| Componentes transitivos | 60, no máximo um representante por componente |
+| Projeção permitida | Título/texto preparado exatos, sem aquisição/ampliação de conteúdo |
+| Metadata de seleção/ciência na superfície | Ausente; schemas/valores conferidos contra allowlist |
+| Permissões de armazenamento | Dois diretórios 0700, doze arquivos 0600, criação exclusiva |
+| Dados reais no Git | Nenhum pacote, mapping, texto ou ID selecionado; arquivos ignorados |
+| Histórico privado | 1.837 arquivos preexistentes byte a byte preservados |
+| Bancos locais | 24 SQLite: integrity_check=ok, foreign_key_check vazio |
+| Staged / commit / push / CI S22 | 0 / NO / NO / NOT RUN |
+
+Os bancos incluem execuções históricas preservadas, além dos dez vigentes conferidos
+em S21. Leitura `mode=ro&immutable=1`; nenhum banco regravado. Inventário inicial em
+`data/s22-history-before-v1.json`; auditoria agregada em `data/s22-final-audit-v2.json`.
+O inventário exclui data/README.md, que permanece versionado e inalterado. Scans de
+arquivos versionados e novos versionáveis não encontraram IDs/textos da seleção ou
+o contato NCBI real. Nenhum segredo novo foi acrescentado.
+As duas execuções iniciais também permanecem privadas e intactas: 24 arquivos de
+pacotes/recibos ao todo em quatro diretórios, além dos inventários e fonte histórica.
+
+### Replay, hashes e limites
+
+Mapping, ambos os pacotes, readiness e software são **byte-identical** entre execuções.
+Recibos têm timestamps/hashes diferentes, sem alterar membership, ordem ou hashes
+lógicos. A/B diferem apenas em annotator_id e package_sha256; items idênticos.
+
+| Artefato / serialização | SHA-256 |
+| --- | --- |
+| Seleção S21 canônica preservada | `2be703491386af3640a4d95bc796dc49249dcc092362b41c036f27f7a8bebef8` |
+| Mapping S22 lógico | `e79a7ad57d742b303fb336484c5560cd38904efec8fa31229a8e6928422fb713` |
+| Reviewer A lógico | `13604f44d07ddde13800890b9976c29ebf084ea0d396ebcf67424a75396ba571` |
+| Reviewer B lógico | `ef0763eff4427ce96d3afe3a12872d7681e39daf7f77339c96a0686678aa660f` |
+| src/config S22 canônico | `6e6a60b3a1595b2a35b29db165ae81fd835e67a7c790b7d2010b7c99557e9dd6` |
+
+Software registra HEAD-base a8b80f1 e dirty=true, não um implementation commit S22.
+IDs individuais, atribuições e evidências completas ficam somente no mapping privado.
+Reabertura exige os mesmos snapshots de software e guia/protocolo. Hashes não são
+anonimização forte, autorização assinada ou validação jurídica.
+
+Limitações: ordem herdada, referências, atribuição e conteúdo podem permitir inferências
+editoriais; não se promete cegamento absoluto. Revisão humana de pistas continua
+pendente. Não há UI/ACL ou entrega implementada. O mapping novo não é aceito
+implicitamente pelas APIs CandidateManifest legadas; futura integração de respostas
+deve preservar HumanAnnotation e as regras existentes. Nenhum formulário novo foi
+inventado. S19 permanece ECDC_CAPACITY_UNRESOLVED; sobreposição/precedência pode
+absorver boundary, sem comprovar ausência material de conteúdo One Health.
+
+### Comandos e reprodução
+
+Operações executadas por `main()` com barreira de socket/DNS no processo chamador;
+o verificador histórico também bloqueia rede/select/choose. Equivalentes CLI no
+checkout S22 e com dados privados existentes:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.annotation_packages prepare \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1 \
+  --run data/s19-ecdc-v2 --capacity-proof data/s20-feasibility-v1.json \
+  --selection data/s21-calibration-selection-v2 \
+  --output data/s22-annotation-packages-v2 --confirm-preparation
+
+PYTHONPATH=src .venv/bin/python -m aries.annotation_packages verify \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1 \
+  --run data/s19-ecdc-v2 --capacity-proof data/s20-feasibility-v1.json \
+  --selection data/s21-calibration-selection-v2 \
+  --output data/s22-annotation-packages-v2
+
+PYTHONPATH=src .venv/bin/python -m aries.annotation_packages prepare \
+  --base data/s16-pool-v1 \
+  --audits data/s18-pubmed-v1 data/s17-ecdc-v4 data/s17-pubmed-v4 \
+  --run data/s19-ecdc-v2 --capacity-proof data/s20-feasibility-v1.json \
+  --selection data/s21-calibration-selection-v2 \
+  --output data/s22-annotation-packages-replay-v2 --confirm-preparation
+```
+
+Destinos acima já existem: nunca reutilizá-los em prepare. Para replay autorizado,
+escolher novo diretório; verify só lê. Sem os artefatos reais, executar a suíte
+sintética; não adquirir dados para suprir ausências. Nenhuma variável NCBI é necessária.
+
+### Checks locais e estado científico
+
+```sh
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+**675 testes + 82 subtestes** passaram, 43 casos S22; 143 arquivos formatados e
+68 fontes sem erros mypy. Ruff, compileall, links e diff verificados no fechamento.
+623 links/âncoras locais, zero problemas. Recibo dos checks finais em
+`data/s22-checks-v1.json`, criado exclusivamente após todos os comandos passarem.
+Os testes de disco usam loader sintético controlado; a reabertura integrada dos
+arquivos reais acima é evidência separada. Nenhum teste é anotação ou resultado científico.
+
+| Dimensão | Estado S22 |
+| --- | --- |
+| Calibration Sample | CREATED / VERIFIED LOCALLY; selected_count=60 |
+| Annotation Packages | CREATED / VERIFIED LOCALLY |
+| Pre-Annotation Engineering Readiness | YES — PACKAGES_READY_FOR_HUMAN_CHECKPOINT |
+| Ready for Human Annotation | NO — HUMAN CHECKPOINT REQUIRED |
+| Label Guide | READY FOR CALIBRATION / NOT FROZEN |
+| Human Annotation / Scientific Evaluation | NOT PERFORMED / NOT PERFORMED |
+| Agreement | NOT CALCULATED |
+| Calibration Corpus humano / gold / splits / freeze | NOT CREATED |
+| relevance-ci-v1 | DECIDED / PRE-SPECIFIED / NOT APPLIED |
+| P4-01 / P5-01 | PARTIALLY IMPLEMENTED / NOT STARTED |
+| S19 | ECDC_CAPACITY_UNRESOLVED |
+
+Nenhuma decisão metodológica bloqueadora para gerar os pacotes foi identificada.
+Próximo: checkpoint humano, revisão contextual, autorização de entrega e integração
+das respostas ao novo mapping; anotação real somente em tarefa própria. Primeiro
+uso humano válido futuro conserva seu gatilho de imutabilidade; geração de arquivos
+não o aciona. Diagnóstico cobre esta execução/bundle, não respostas externas desconhecidas.
+
+### Arquivos alterados S22
+
+- Runtime novo: `src/aries/annotation_packages/{__init__,workflow,__main__}.py`.
+- Teste novo: `tests/test_annotation_packages.py`; runtime/config/testes anteriores intactos.
+- Documentação: `AGENTS.md`, `ARCHITECTURE.md`, `README.md`, `CHANGELOG.md`,
+  `src/README.md`, `tests/README.md`, `docs/01-project-overview.md`,
+  `03-requirements.md`, `06-data-pipeline.md`, `09-data-model.md`, `10-evaluation.md`,
+  `14-roadmap.md`, `15-decisions.md`, `open-questions.md`, `traceability.md`,
+  `classification-annotation-protocol-v1.md`, `development.md` e novo
+  `annotation-packages-v1.md`.
+
+Nenhuma dependência/configuração/CI alterada; nenhum dado real versionado.
+**Commit realizado? NO. Push realizado? NO. CI remoto S22 verificado? NO.**

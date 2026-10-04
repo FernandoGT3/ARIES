@@ -76,7 +76,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S21 selecionou e verificou 60 documentos dos 103 elegíveis S19, conforme margens S20. Próximo: preparar/conferir pacotes em nova tarefa autorizada; uso humano ainda não liberado. Capacidade histórica ECDC continua UNRESOLVED; não instalar tecnologias-alvo por estarem planejadas.
+3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S21 selecionou e verificou 60 documentos dos 103 elegíveis S19, conforme margens S20. S22 preparou/verificou pacotes internos; próximo: checkpoint humano, revisão contextual e integração de respostas. Uso humano ainda não liberado. Capacidade histórica ECDC continua UNRESOLVED; não instalar tecnologias-alvo por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:
@@ -204,7 +204,7 @@ Nenhuma aquisição S20; S19 permanece ECDC_CAPACITY_UNRESOLVED. [Reprodução e
 No fechamento local S20, sem commit/push/CI; publicação posterior b10ea438 e
 registro f92595b confirmam Quality 37125843017 VERIFIED, conforme development.
 
-## Estado atual — S21: seleção real verificada
+## Baseline histórico — S21: seleção real verificada
 
 [Seleção v2 / ADR-029](docs/calibration-selection-v2.md) IMPLEMENTED; **Calibration
 Sample=CREATED / VERIFIED LOCALLY, selected_count=60**. Mesmo pool S19 702/103;
@@ -217,5 +217,16 @@ Guia READY FOR CALIBRATION / NOT FROZEN; anotação e avaliação NOT PERFORMED;
 agreement NOT CALCULATED; Calibration Corpus humano/anotado e gold/splits/freeze
 NOT CREATED; relevance-ci-v1
 DECIDED / PRE-SPECIFIED / NOT APPLIED. P4-01 PARTIALLY IMPLEMENTED, P5 NOT STARTED.
-S19 ECDC_CAPACITY_UNRESOLVED e limites de cobertura/direitos permanecem. Sem
-commit/push/CI S21; próximo checkpoint trata preparação/conferência dos pacotes.
+S19 ECDC_CAPACITY_UNRESOLVED e limites de cobertura/direitos permanecem. Publicação
+posterior: 5c6f5fc/a8b80f1, CI implementation registrado em development.
+
+## Estado atual — S22: pacotes internos verificados
+
+[Pacotes A/B / ADR-030](docs/annotation-packages-v1.md): CREATED / VERIFIED LOCALLY,
+mesmos 60 documentos S21, mapping privado, direitos/lineage revalidados e replay
+determinístico. Pre-Annotation Engineering Readiness=YES. **Ready for Human
+Annotation=NO — HUMAN CHECKPOINT REQUIRED.** Nenhuma entrega/rodada humana iniciada.
+Guia READY FOR CALIBRATION/NOT FROZEN; anotação e avaliação NOT PERFORMED; agreement
+NOT CALCULATED; corpus humano/gold/splits/freeze NOT CREATED; Wilson NOT APPLIED.
+P4-01 parcial/P5 não iniciado; S19 UNRESOLVED. Sem aquisição, nova seleção ou
+commit/push/CI S22. [Execução e limites](docs/development.md#pacotes-internos-e-gate-pré-anotação--s22).

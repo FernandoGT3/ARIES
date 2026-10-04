@@ -123,3 +123,13 @@ contratos antigos, corrupção e amostra factível rehasheada que perde pelo ran
 CLI sem checkpoint/escopo indevido, saída existente/symlink, permissões, erro de
 escrita, diagnóstico sem IDs e guards contra classificação/avaliação/export são
 verificados offline. Fixtures não são anotação ou corpus científico.
+
+## S22 — pacotes internos e verificação independente
+
+[test_annotation_packages.py](test_annotation_packages.py): 43 casos sintéticos,
+60 referências iguais A/B, direitos internos sem redistribuição, projeção exata,
+gates/lineage, duplicação/ausência, schema/unknown fields, vazamento de metadados,
+recibos corrompidos, diretório existente/symlink/permissões, replay e ausência de
+seleção/rede/ciência. Exportador/manifesto legado mantém sua semântica. O loader de
+origem é controlado nos testes de disco; reabertura integrada real é verificação
+privada separada, sem exigir corpus real na suíte. Não são resultados científicos.

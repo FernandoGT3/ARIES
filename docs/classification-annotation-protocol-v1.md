@@ -388,3 +388,29 @@ annotation-protocol, revisores, consenso, reposição, metas ou primeiro uso hum
 Manifests legados e reposição S16 não são conversores implícitos do novo resultado.
 Pacotes/revisão pré-anotação dependem de incremento/checkpoint separado, assim como
 uso humano real. Nenhum pacote A/B, resposta, agreement, freeze ou corpus gold existe.
+
+## Preparação interna — S22
+
+[ADR-030 / contrato de pacotes](annotation-packages-v1.md) integra a seleção v2 sem
+reinterpretar CandidateManifest ou o exportador textual legado. A tarefa S22 autoriza
+armazenar os pacotes **somente no ambiente privado interno**, com storage/display/
+annotation_display confirmados para cada artefato; não autoriza distribuição pública.
+O export legado continua exigindo redistribuição. O pacote novo é uma projeção de
+consulta interna, sem UI, ACL ou entrega aos revisores nesta etapa.
+
+Preserva os campos da apresentação já definida: example_id do candidato, referência
+PreparedReference exata, idioma, normalized_title, prepared_text, attribution e
+governance_reference opaca. Não acrescenta fonte/data/URL como novos campos visíveis;
+atribuição e conteúdo podem conter esses elementos, como antes. Não remove referência
+exata exigida pelo protocolo. Texto mantém offsets/NFC; sem novas fontes ou full text.
+Mantém ordem da lista selecionada, assim como o exportador conserva a lista recebida,
+igual para A/B; nenhuma randomização nova. Essa ordem e o contexto editorial podem
+permitir inferências: não se promete cegamento absoluto, e revisão humana de pistas
+continua necessária no checkpoint. Estratos, ranking e razões ficam no mapping privado.
+
+example_id identifica o documento nos dois pacotes. annotation_id continua reservado
+à futura resposta humana; nenhuma resposta vazia/draft é gerada. A preparação não
+é primeiro uso humano nem freeze. HumanAnnotation e governança de respostas permanecem
+intactos; a API legada de importação não aceita automaticamente o novo mapping.
+Uso humano/entrega e integração de respostas exigem continuação explicitamente
+autorizada. Ready for Human Annotation = NO — HUMAN CHECKPOINT REQUIRED.

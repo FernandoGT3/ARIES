@@ -372,3 +372,12 @@ de classificação/agreement. Nenhum label, prediction, baseline, modelo ou eval
 foi executado sobre o pool real. relevance-ci-v1 segue DECIDED/PRE-SPECIFIED/NOT APPLIED;
 evaluator v2 e metas intactos. Pacotes/anotação/freeze/gold/splits ainda não existem.
 S19 UNRESOLVED preservado; seleção não prova cobertura universal ou independência.
+
+## S22 — preparação não é anotação
+
+[Pacotes internos](annotation-packages-v1.md) CREATED / VERIFIED LOCALLY, com os
+mesmos 60 selecionados S21. Reabertura/replay/testes são engenharia. Nenhum revisor
+atuou, nenhum label, agreement, evaluator, Wilson, freeze, gold/split ou corpus
+humano foi criado. Guia READY FOR CALIBRATION / NOT FROZEN; primeiro uso humano
+válido continua gatilho de imutabilidade. Ready for Human Annotation=NO — HUMAN
+CHECKPOINT REQUIRED. P4 parcial/P5 não iniciado; metas e semântica intactas.

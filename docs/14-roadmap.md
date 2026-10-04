@@ -307,3 +307,15 @@ Próximo incremento: checkpoint da seleção, contrato/adaptação e preparaçã
 dos pacotes A/B em tarefa própria; autorização posterior antes do uso humano real.
 Não reaplicar o seletor/cartesianas legado ou converter o resultado v2 implicitamente.
 [Comandos e evidências](development.md#seleção-determinística-da-calibração--s21).
+
+## S22 — pacotes internos preparados, checkpoint humano pendente
+
+P4-01B: [integração/ADR-030](annotation-packages-v1.md) IMPLEMENTED; pacotes A/B
+CREATED / VERIFIED LOCALLY, mesmos 60 S21, com mapping privado, direitos/lineage,
+verificação independente e replay. Pre-Annotation Engineering Readiness=YES;
+Ready for Human Annotation=NO — HUMAN CHECKPOINT REQUIRED. Sem aquisição/seleção.
+
+Próximo: revisão humana do preparo/pistas contextuais, autorização de entrega e
+integração explícita das respostas ao novo mapping; só depois iniciar rodada
+independente A/B em tarefa própria. Guia NOT FROZEN, ciência não executada;
+P4-01 PARTIALLY IMPLEMENTED/P5-01 NOT STARTED; S19 UNRESOLVED preservado.

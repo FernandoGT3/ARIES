@@ -223,3 +223,11 @@ look-ahead exato, opt-in e referências privadas com direitos/lineage revalidado
 P4-01B/AO-03/AO-05: 60 documentos selecionados não satisfazem avaliação RR-003 nem
 concluem P4. RR-002 distingue capacidade, seleção, pacotes e anotação; últimos dois
 continuam pendentes. Sem alteração de requisitos científicos ou metas.
+
+## Evidência S22 — pacotes internos auditáveis
+
+FR-003/RR-007, NFR-002/004/005/006/007 e AO-02/AO-05: integração explícita da seleção
+S21 em pacotes internos A/B com mapping privado, direitos e projeção revalidados,
+verificação independente e replay. [Contrato/limites](annotation-packages-v1.md),
+[testes sintéticos](../tests/test_annotation_packages.py). RR-002 distingue preparação
+de primeiro uso humano; não conclui RR-003 nem P4 e não implementa FR-008 operacional.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-03 — S22: pacotes internos e gate pré-anotação
+
+- ADR-030 e annotation_packages: ponte explícita S21→A/B, projeção interna permitida,
+  mapping privado, recibo/software e readiness separados; legado preservado.
+- Verificador reabre evidências e o verificador S21 original sob snapshot histórico;
+  pacotes A/B dos mesmos 60, sem aquisição/seleção ou uso humano.
+- Testes sintéticos de direitos/lineage, vazamento, corrupção, igualdade A/B,
+  replay, permissões e preservação das APIs legadas; evidências em development.
+- Prontidão técnica não autoriza anotação. Guia NOT FROZEN, ciência não executada;
+  P4 parcial/P5 não iniciado, S19 UNRESOLVED; sem commit/push/CI S22.
+
 ## 2026-10-03 — S21: seleção determinística real da calibração
 
 - ADR-029 e calibration_selection: ranking S15 compartilhado, look-ahead exato
@@ -9,7 +20,8 @@
 - 632 testes + 82 subtestes, incluindo oráculos exaustivos e rejeição de amostra
   factível mas inferior pelo ranking. Checks/replays em development.
 - Pacotes/anotação/agreement/avaliação/freeze/gold/splits/P5 não executados.
-  Guia NOT FROZEN, S19 UNRESOLVED; nenhum commit/push/CI remoto S21.
+  Guia NOT FROZEN, S19 UNRESOLVED. Fechamento local então sem commit/push/CI;
+  publicação posterior 5c6f5fc/a8b80f1 e CI implementation registrados em development.
 - Baseline S20 publicado em b10ea438; registro f92595b confirma Quality
   37125843017 VERIFIED. Corrige resumos ainda referentes ao fechamento local.
 

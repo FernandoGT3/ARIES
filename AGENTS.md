@@ -68,15 +68,27 @@ O fechamento local S20 foi posteriormente publicado: implementation b10ea438,
 registro documental f92595b, Quality 37125843017 VERIFIED conforme development.
 Registro lido localmente em S21, sem nova consulta remota. S19 UNRESOLVED preservado.
 
-**Estado corrente S21/ADR-029:** seleção marginal real CREATED / VERIFIED LOCALLY,
+**Baseline histórico S21/ADR-029:** seleção marginal real CREATED / VERIFIED LOCALLY,
 60 documentos/60 componentes (36 PubMed/24 ECDC), margens globais 21/18/15/6.
 Mesmo pool S19 702/103, sem aquisição. Ranking histórico + exact feasibility
 look-ahead; resultado próprio privado, sem reutilizar manifests v1/v2/v3.
 [método](docs/calibration-selection-v2.md), [execução](docs/development.md#seleção-determinística-da-calibração--s21).
 Pacotes NOT CREATED; Ready for Human Annotation=NO. Guia READY FOR CALIBRATION /
 NOT FROZEN; anotação/avaliação NOT PERFORMED, agreement NOT CALCULATED; Wilson
-DECIDED/PRE-SPECIFIED/NOT APPLIED. P4 parcial/P5 não iniciado. S21 sem commit/push/CI.
+DECIDED/PRE-SPECIFIED/NOT APPLIED. P4 parcial/P5 não iniciado. Publicação posterior:
+implementation 5c6f5fc, documentação a8b80f1; CI implementation 37152244191 registrado.
 Novo checkpoint antes de pacotes/revisão pré-anotação e uso humano real.
+
+**Estado corrente S22/ADR-030:** pacotes A/B internos CREATED / VERIFIED LOCALLY,
+mesmos 60 documentos da seleção S21, sem aquisição ou nova seleção. Mapping privado,
+projeção por allowlist, verificador e replay em [annotation-packages-v1.md](docs/annotation-packages-v1.md).
+Pre-Annotation Engineering Readiness=YES; Ready for Human Annotation=NO — HUMAN
+CHECKPOINT REQUIRED. Não entregar pacotes nem iniciar rodada sem nova autorização.
+Guia NOT FROZEN; anotação/avaliação NOT PERFORMED; agreement NOT CALCULATED;
+corpus humano/gold/splits/freeze NOT CREATED; Wilson NOT APPLIED; P4 parcial/P5 não
+iniciado; S19 UNRESOLVED. Primeiro uso humano não decorre da geração de arquivos.
+Mapping S22 não é CandidateManifest legado; importação futura exige integração explícita.
+S22 local, sem commit/push/CI. [Evidência](docs/development.md#pacotes-internos-e-gate-pré-anotação--s22).
 
 ## Context Precedence
 
@@ -201,8 +213,8 @@ Consulte docs/open-questions.md. OQ-007/008/011/012/014 CLOSED para o estudo S15
 OQ-021 CLOSED como política, direitos individuais ainda pendentes. Não reabrir
 essas escolhas por inércia. Modelo/OQ-002, ontologia, tecnologias candidatas,
 operação, licença do código e demais decisões não afetadas permanecem abertas.
-Próximo: checkpoint sobre a seleção S21 e preparação/conferência de pacotes
-compatíveis com v2; uso humano real depende de autorização própria posterior.
+Próximo: checkpoint humano sobre os pacotes S22, revisão de pistas contextuais,
+entrega e integração de respostas em tarefa autorizada própria posterior.
 Não transformar a matriz testemunha em quotas. A limitação histórica ECDC S19
 permanece documentada; guia/protocolo em docs/classification-annotation-protocol-v1.md.
 Não iniciar P5, criar labels humanos ou completar corpus real com fixtures.

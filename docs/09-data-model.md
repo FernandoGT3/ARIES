@@ -572,3 +572,14 @@ privados de origem e checkout com os hashes src/config da execução; hashes nã
 assinaturas. Novas execuções nunca sobrescrevem anteriores. Diretório 0700, JSON
 0600, limite existente de 1 MiB por arquivo; falha de disco pode deixar tentativa
 incompleta para inspeção. Nenhuma migração de banco ou export de dataset.
+
+## Contratos S22 — pacotes internos, mapping e readiness
+
+[Contrato canônico](annotation-packages-v1.md): calibration-annotation-package-v1
+preserva a allowlist existente de apresentação e referencia o hash do mapping;
+calibration-annotation-mapping-v1 conserva seleção/vista e evidências por example_id.
+annotation-package-execution-v1 liga hashes de bytes, instante e software;
+preannotation-readiness-report-v1 separa prontidão técnica de autorização humana.
+example_id existente identifica o documento; annotation_id permanece identidade de
+resposta futura, não criada. Nenhuma conversão implícita em CandidateManifest nem
+migração Raw/Prepared/SQLite. Texto real e mapping ficam exclusivamente privados.

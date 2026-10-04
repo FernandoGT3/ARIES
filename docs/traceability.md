@@ -221,3 +221,11 @@ Nenhum resultado de classificação, anotação humana, freeze, gold, split ou P
 | FR-003, RR-007; P4-01B / AO-05 | [ADR-029/método](calibration-selection-v2.md), [selector](../src/aries/calibration_selection/selector.py) | Ranking histórico + existência residual; 60 selecionados, sem labels |
 | NFR-002/004/005/006/007; AO-03/AO-05 | [Contrato](../src/aries/calibration_selection/__init__.py), [workflow](../src/aries/calibration_selection/workflow.py) | Vista/gates/grupos/direitos reabertos, hashes, opt-in e privacidade |
 | RR-002/003/007; AO-05 | [Oráculos sintéticos](../tests/test_calibration_selection.py), [execução](development.md#seleção-determinística-da-calibração--s21) | Verificação lexicográfica e replay; não é agreement/avaliação; P4 parcial |
+
+## Evidência S22 — pacotes privados e gate pré-anotação
+
+| Requisito / objetivo | Implementação / decisão | Evidência e limite |
+| --- | --- | --- |
+| FR-003, RR-007; P4-01B / AO-05 | [ADR-030/método](annotation-packages-v1.md), [projeção](../src/aries/annotation_packages/__init__.py) | Mesmos 60 A/B, allowlist existente e mapping privado; sem labels |
+| NFR-002/004/005/006/007; AO-02/AO-05 | [workflow](../src/aries/annotation_packages/workflow.py) | Reabre S21/auditorias, direitos/temporalidade, recibos, replay e permissões |
+| RR-002; AO-05 | [testes](../tests/test_annotation_packages.py), [execução](development.md#pacotes-internos-e-gate-pré-anotação--s22) | Engenharia verificada não é anotação/avaliação; checkpoint humano pendente |
