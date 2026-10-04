@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-04 — S24: ordens independentes e governança humana
+
+- ADR-032: nova geração v2 dos mesmos itens S21/S22, plano privado com ordens
+  SHA-256 distintas por slot e verificador independente sem builder.
+- Registro autorizado REJECTED da liberação da configuração S22, preservando
+  PENDING S23; novo checkpoint S24 PENDING e governança humana explícita.
+- Replay privado, testes sintéticos, integridade e preservação histórica;
+  nenhuma entrega/resposta/import, anotação, agreement/avaliação ou freeze.
+- S23 publicado em e63f3e1/c719d0d; CI implementation registrado em development.
+  S24 permanece local, unstaged, sem commit/push/CI.
+
 ## 2026-10-03 — S23: checkpoint pré-anotação e integração de respostas
 
 - ADR-031: gate PENDING/APPROVED/REJECTED ligado aos artefatos históricos;

@@ -2511,3 +2511,209 @@ commit/push/CI ainda não haviam sido realizados; a publicação posterior foi
 [run 37195644544](https://github.com/FernandoGT3/ARIES/actions/runs/37195644544)
 concluído com **success**. A verificação não autoriza a rodada; a próxima decisão é
 exclusivamente humana.
+
+## Apresentação e governança humana — S24
+
+### Repository audit e baseline
+
+Tarefa S24 autoriza engenharia, novos artefatos privados e rejeição explícita da
+liberação da configuração S22. Não autoriza entrega, resposta/draft/import humano,
+agreement/consenso/avaliação, freeze/gold/split/P5, aquisição/seleção ou commit/push/CI.
+
+Entrada: main limpa; HEAD=origin/main local=
+`c719d0defdf34d2435bf6100377386ba31d24314`, divergência 0/0. Implementation S23
+`e63f3e1a471a91979d2caff51970bba8ee560ad1`. Só development mudou entre ambos:
+16 linhas adicionadas/3 removidas, registro posterior. Quality implementation
+37195644544 completed/success está versionado acima. Run documental 37195830555
+completed/success foi informado na tarefa, sem evidência local adicional encontrada;
+não foi consultado remotamente. Nenhum fetch/pull/reset/rebase ou CI nesta sessão.
+
+Baseline antes da implementação: Ruff check OK, format 149 arquivos, mypy 72 fontes,
+**739 testes + 82 subtestes** (40.74 s), compileall, **654 links / 0 problemas** e
+diff check OK. verify-inspection S23 reabriu S22/S21/S20 e confirmou PENDING/Ready=NO.
+Inventário privado anterior à execução: `data/s24-history-before-v1.json`,
+**1873 arquivos históricos**. Nenhum artefato ausente foi reconstruído.
+
+### Decisão humana S23 e evolução de contratos
+
+A ordem S22 v1 é explicitamente a ordem S21, idêntica em A/B. Por isso S24 cria
+calibration-annotation-package-v2, mantendo mapping v1 como provenance canônica.
+ADR-032 e [método canônico](reviewer-presentation-and-human-governance-v1.md)
+registram algoritmo, política de governança, schemas, fontes e limites prospectivos.
+
+Código operacional decided_by=`reviewer-A`, já atribuído ao autor em S15; não foi
+necessário criar project-author ou pessoa nova. A designação histórica de B em S15
+não é tratada como confirmação operacional S24: a tarefa atual mantém esse gate
+pendente. Hash/registro não autenticam pessoas nem constituem assinatura institucional.
+
+A API S23 decide foi executada somente com REJECTED, rationale integral da tarefa,
+instante real **2026-10-04T11:09:29.096259+00:00** (08:09:29, America/Sao_Paulo).
+Arquivos privados novos em `data/s24-s23-release-decision-v1`:
+decision-request.json e rejected-checkpoint.json. validate_checkpoint e
+verify_rejection reabriram/validaram o registro, também durante as verificações
+posteriores independentes. O PENDING original permaneceu byte a byte intacto.
+
+| Artefato | Hash lógico |
+| --- | --- |
+| PENDING S23 original | `9011f9145298b54b9407d523966ec6cf1341852f3d63e1d1728faaf67c4d880f` |
+| REJECTED novo | `3696df1567525739d10e6a370543d69d17e272ef6307f39352f6567fe3cfd745` |
+
+Rationale: rejeitar somente a liberação humana da configuração com mesma ordem
+estruturada; criar apresentações determinísticas distintas antes do primeiro uso,
+sem mudar membership, conteúdo, identidade, direitos, mapping ou protocolo. Não
+invalida seleção, direitos, guia, ciência pré-especificada ou código S22/S23.
+A rationale canônica completa está no método/constante RATIONALE e nos registros
+privados, sem texto ou IDs individuais da amostra na documentação pública.
+
+### Execução e replay privados
+
+Entradas preservadas: base data/s16-pool-v1; auditorias data/s17-pubmed-v4,
+data/s17-ecdc-v4, data/s18-pubmed-v1; expansão data/s19-ecdc-v2; prova
+data/s20-feasibility-v1.json; seleção data/s21-calibration-selection-v2;
+pacotes data/s22-annotation-packages-v2; checkpoint data/s23-preannotation-checkpoint-v1.
+
+Criação exclusiva em `data/s24-reviewer-presentation-v1`, instante
+2026-10-04T11:12:31.967816+00:00; replay em `data/s24-reviewer-presentation-replay-v1`,
+com ordem das três auditorias invertida. Cada bundle possui oito arquivos: plano,
+pacotes A/B, checkpoint, dossiê, readiness, software e recibo. Diretórios 0700,
+arquivos regulares 0600, sem symlink; planos/mapping coordinator-only, nenhuma entrega.
+
+| Evidência | Resultado |
+| --- | --- |
+| Pool / elegíveis | 702 / 103 (elegíveis: 62 PubMed / 41 ECDC) |
+| Amostra / componentes | 60 / 60 |
+| Fontes selecionadas | 36 PubMed / 24 ECDC |
+| Acquisition margins | 21 / 18 / 15 / 6 |
+| A / B | 60 / 60, cada exemplo uma única vez |
+| Membership A=B=S21 / conteúdo S22 | Idênticos |
+| Ordem A vs B | Distintas, chaves recalculadas pelo verificador |
+| Direitos, temporalidade, PreparedReference, lineage | Revalidados sem ampliação |
+| S19 | ECDC_CAPACITY_UNRESOLVED preservado |
+
+| Artefato | Hash lógico |
+| --- | --- |
+| Plano S24 | `89d568dab8fa82a8874be1e246c44d621c8c8f9dc72f5f96f7e457678d718b14` |
+| Pacote A v2 | `237af98498a60c7a87c72f97011eeb976ea9d2cfee42c489cb17b56bf4d31259` |
+| Pacote B v2 | `4c96f5898e113a7f8a62ffc5e21f1b03f652201716996691a9564b6ae99ff12e` |
+| Novo checkpoint PENDING v2 | `2dacaf50bfce3b11fc66c56a42f8d3445b7db31bc6b046586ba4bdca0cce5298` |
+| src/config S24 | `1ca01d4ccf1a1a92a7fed9fb77ecdf35e5496226f4d3e1f11fc7af5462198b29` |
+
+Software registra HEAD-base c719d0d e dirty=true, não implementation commit S24.
+Plano, A, B, checkpoint, dossiê, readiness e software são **byte-idênticos** entre
+execução/replay; recibos/instantes diferem legitimamente. A seleção e mapping S21/S22
+conservam seus hashes já publicados nos registros S21–S23. Nenhum dos 60 IDs é exposto.
+
+Reabertura independente dos dois bundles em processo novo bloqueia build e
+presentation_order, além de rede, e reabre todas as origens antes de verificar.
+O recibo privado `data/s24-independent-verification-v1.json` registra o resultado.
+O verificador S24 prova ordem correta por chaves/adjacências; não confia somente em
+hashes declarados nem usa o builder como oráculo.
+
+### Comandos e reprodução
+
+Na execução, wrappers locais bloquearam socket/connect/DNS e select/choose. CLI
+canônica abaixo; para replay, usar pasta nova e inverter apenas os caminhos em
+--audits. Para reabertura read-only, usar verify no lugar de prepare, sem opt-in.
+Destinos existentes falham; nunca apagar/regenerar para obter outro resultado.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.reviewer_presentation prepare \
+  --confirm-private-preparation \
+  --base data/s16-pool-v1 \
+  --audits data/s17-pubmed-v4 data/s17-ecdc-v4 data/s18-pubmed-v1 \
+  --run data/s19-ecdc-v2 \
+  --capacity-proof data/s20-feasibility-v1.json \
+  --selection data/s21-calibration-selection-v2 \
+  --packages data/s22-annotation-packages-v2 \
+  --s23 data/s23-preannotation-checkpoint-v1 \
+  --rejection data/s24-s23-release-decision-v1/rejected-checkpoint.json \
+  --output data/s24-reviewer-presentation-v1
+```
+
+verify-predecessor recebe as mesmas origens/rejection, sem precisar de output, e
+valida separadamente a rejeição e o PENDING histórico. Não há operação APPROVED,
+entrega, geração de respostas ou import v2 na CLI S24. A ponte v1 S23 permanece
+intacta e não aceita os novos contratos implicitamente.
+
+### Qualidade, privacidade e preservação
+
+**59 casos sintéticos novos**, SYNTHETIC / ENGINEERING ONLY: ordem determinística,
+desempate, independência de fonte/estrato/ranking/texto/ordem de entrada, mesma
+projeção/membership, verificação sem builder, replay em pastas distintas, troca A/B,
+ausência/duplicação/inclusão, fields/schema/hashes, permutação errada mesmo rehasheada,
+rejeição S23 separada, PENDING v2 sem autoaprovação mesmo com recibo rehasheado,
+direitos, histórico, corrupção, permissões/symlink/destino existente e diagnósticos.
+Guardas bloqueiam aquisição, seleção, classificação/evaluator, agreement/closure,
+HumanAnnotation/import/freeze e rede. Nenhum caso real foi anotado por testes.
+
+Checks canônicos finais: Ruff check OK, **154 arquivos** formatados, mypy **75 fontes**,
+**798 testes + 82 subtestes** passaram (70.31 s), compileall OK, git diff --check OK.
+Links/âncoras registrados no fechamento abaixo. Comandos:
+
+```sh
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+`data/s24-final-audit-v1.json`: **1873/1873 arquivos históricos inalterados**;
+**77/77 src/config S23 preservados**, incluindo todo runtime legado; **24 bancos**
+SQLite com integrity_check=ok e foreign_key_check vazio, modo ro&immutable. Raw,
+Prepared/NFC, guia, seleção, configuração, manifests antigos, dependências e CI
+workflow não foram modificados. O protocolo recebe somente clarificação prospectiva
+de apresentação/governança, sem mudança de task/labels/needs_review ou metas.
+
+Scans dos arquivos versionados + novos não ignorados contra example_ids,
+PreparedReferences/IDs/hashes individuais selecionados, títulos/textos completos
+(incluindo representação JSON), contato NCBI e padrões de chaves/segredos: zero
+achados. Não é garantia absoluta de inexistência de todo segredo possível.
+`git ls-files data`: somente data/README.md; artefatos reais ignorados, staged=0.
+Dois bundles e a decisão possuem 18 arquivos privados; inventário/relatórios de
+auditoria ficam separados, também ignorados e 0600. Nenhuma resposta real criada.
+
+### Documentação e estado final
+
+19 documentos modificados: AGENTS, ARCHITECTURE, README, CHANGELOG, src/README,
+tests/README, overview, requirements, pipeline, data-model, evaluation, roadmap,
+decisions, open-questions, traceability, annotation-protocol, annotation-packages,
+preannotation-checkpoint-and-response-integration-v1 e development. Cinco arquivos
+novos: método S24, três módulos reviewer_presentation e test_reviewer_presentation.
+24 arquivos versionáveis no total; sem alteração dos testes históricos.
+
+| Dimensão | Estado final S24 |
+| --- | --- |
+| Calibration Sample / selected_count | CREATED / VERIFIED, 60 |
+| Annotation Packages S22 | HISTORICAL / VERIFIED |
+| S23 Human Checkpoint | REJECTED FOR HUMAN RELEASE, configuration-specific; PENDING original preservado |
+| S24 Reviewer Packages | CREATED / VERIFIED LOCALLY |
+| Presentation Engineering Readiness | YES |
+| Human Governance | PENDING HUMAN CONFIRMATION |
+| S24 Human Checkpoint / Ready for Human Annotation | PENDING / NO |
+| Human Annotation / Imported Human Responses | NOT PERFORMED / NONE |
+| Agreement / Consensus / Scientific Evaluation | NOT CALCULATED / NOT PERFORMED / NOT PERFORMED |
+| Label Guide | READY FOR CALIBRATION / NOT FROZEN |
+| Calibration Corpus humano / Gold / Splits / Freeze | NOT CREATED |
+| relevance-ci-v1 | DECIDED / PRE-SPECIFIED / NOT APPLIED |
+| P4-01 / P5-01 | PARTIALLY IMPLEMENTED / NOT STARTED |
+| S19 | ECDC_CAPACITY_UNRESOLVED |
+| Commit / Push / CI remoto S24 | NO / NO / NOT RUN |
+
+Pendentes: confirmar B real/código, independência e orientação dos dois, operação
+privada e enquadramento institucional/ético quando aplicável; então decisão humana
+APPROVED ou REJECTED sobre **o novo checkpoint S24**. Nenhuma promessa de cegamento
+absoluto, dispensa CEP, independência estatística universal ou representatividade.
+S19 continua limite de cobertura, não bloqueio à calibração selecionada. A evolução
+futura de aprovação/import v2 deve ser explícita e preservar HumanAnnotation.
+
+### Fechamento local S24
+
+Reabertura independente concluída para execução e replay: relatórios idênticos,
+builder/ordenador bloqueados, checkpoint PENDING. **685 links/âncoras locais e zero
+problemas**; diff check OK após documentação. Auditoria final após sincronização
+registrada em data/s24-final-audit-v2.json; inventário histórico permanece 1873/1873
+inalterado. Working tree: 19 documentos modificados + 5 arquivos novos, todos unstaged;
+HEAD/origin/main local c719d0d, divergência 0/0. Commit=NO; Push=NO; CI remoto S24=NO.

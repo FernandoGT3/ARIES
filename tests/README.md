@@ -142,3 +142,11 @@ ausências, troca A/B, drafts, primeiro uso observado, histórico explícito, re
 permissões e falhas sem exposição de conteúdo. Testes usam o HumanAnnotation real;
 aprovações e provenance=human são dados sintéticos, nunca revisão de pessoas.
 [Contrato e limites](../docs/preannotation-checkpoint-and-response-integration-v1.md); resultados canônicos em development.
+
+## S24 — ordens distintas, conteúdo preservado
+
+[test_reviewer_presentation.py](test_reviewer_presentation.py) usa somente fixtures
+SYNTHETIC / ENGINEERING ONLY: ordens por slot, desempate, replay, verificador sem
+builder, membership/projeção, corrupção mesmo rehasheada, troca A/B, governance
+sem autoaprovação, histórico S23, permissões, symlink e ausência de ciência/rede.
+[Contrato](../docs/reviewer-presentation-and-human-governance-v1.md); contagens finais em development.

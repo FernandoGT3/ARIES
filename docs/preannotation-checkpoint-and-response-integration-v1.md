@@ -151,3 +151,12 @@ O booleano não substitui APPROVED válido. verify-response detecta ausências c
 exit=1; verify-import reabre o lote persistido sem criar novos registros.
 Comandos reais read-only/inspeção estão em development. Aprovação/entrega/primeira
 rodada dependem de nova decisão humana separada, nunca da aprovação dos testes.
+
+## Continuação prospectiva S24
+
+S23 terminou PENDING, como registrado acima. A tarefa [S24/ADR-032](reviewer-presentation-and-human-governance-v1.md)
+autorizou registrar REJECTED em arquivo separado para liberação humana da configuração
+S22, preservando o original. Novo plano/pacotes v2 e checkpoint v2 PENDING possuem
+binding próprio. Não são aceitos pelas APIs v1 deste documento nem transformados
+em CandidateManifest; aprovação/import v2 futuros exigem continuação explícita.
+S24 não cria respostas nem modifica HumanAnnotation ou a semântica do primeiro uso.

@@ -592,3 +592,12 @@ HumanAnnotation permanece o único contrato científico, sem alteração de camp
 enums ou identidade. annotation_id é obrigatório, recebido e validado pelo identifier
 existente; nenhum gerador novo. PreparedReference vem do mapping S22 por example_id.
 Histórico/recibos privados são arquivos exclusivos, sem mudança de schema SQL.
+
+## S24 — contratos de apresentação prospectiva
+
+[Contrato canônico](reviewer-presentation-and-human-governance-v1.md): reviewer-presentation-plan-v1 privado vincula
+seleção/mapping, versão/seed, membership canônico e listas/hashes A/B. Pacotes
+calibration-annotation-package-v2 substituem apenas a promessa de mesma ordem da
+geração v1. Checkpoint preannotation-human-checkpoint-v2 inclui novo binding e
+predecessor REJECTED, permanecendo PENDING/decision=null. Não é aceito implicitamente
+pelo validator/import v1. HumanAnnotation, PreparedReference, SQL e NFC inalterados.

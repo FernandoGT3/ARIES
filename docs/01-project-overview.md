@@ -70,3 +70,10 @@ O método acadêmico de S1 organiza revisão da literatura, desenvolvimento expe
 limites da ponte S22→HumanAnnotation. Infraestrutura implementada; decisão real
 PENDING, Ready for Human Annotation=NO. Engineering readiness não equivale a uso
 humano. Anotação/agreement/avaliação continuam não executados; P4 parcial/P5 não iniciado.
+
+## Estado S24 — apresentações independentes, autorização pendente
+
+[ADR-032/apresentação e governança](reviewer-presentation-and-human-governance-v1.md) preserva os 60 S21 e a projeção
+S22, com novas ordens determinísticas por reviewer. S23 PENDING original permanece;
+decisão posterior REJECTED refere-se à liberação daquela configuração. Novo
+checkpoint S24 PENDING, sem entrega/anotação/import ou ciência.

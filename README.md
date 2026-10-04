@@ -232,7 +232,7 @@ P4-01 parcial/P5 não iniciado; S19 UNRESOLVED. Sem aquisição, nova seleção 
 commit/push/CI no fechamento local S22; publicação posterior 877ba80/adb9c25 e
 CI implementation registrados em development. [Execução e limites](docs/development.md#pacotes-internos-e-gate-pré-anotação--s22).
 
-## Estado atual — S23: checkpoint pendente, integração implementada
+## Estado histórico — S23: checkpoint pendente, integração implementada
 
 [Gate e ponte explícita](docs/preannotation-checkpoint-and-response-integration-v1.md) reutilizam HumanAnnotation,
 com pacote/round/mapping verificados e import futuro opt-in. **Human Checkpoint=PENDING;
@@ -242,3 +242,13 @@ Guia READY FOR CALIBRATION / NOT FROZEN; anotação/avaliação NOT PERFORMED, a
 NOT CALCULATED, corpus humano/gold/splits/freeze NOT CREATED, Wilson NOT APPLIED.
 P4 parcial/P5 não iniciado; S19 UNRESOLVED. Sem commit/push/CI S23.
 [Checks e reprodução](docs/development.md#checkpoint-pré-anotação-e-integração--s23).
+
+## Estado atual — S24: apresentações distintas, decisão humana pendente
+
+[Pacotes v2/ADR-032](docs/reviewer-presentation-and-human-governance-v1.md) preservam exatamente a amostra S21 e as
+projeções S22, com permutações determinísticas diferentes por slot. O PENDING S23
+foi preservado e sua liberação rejeitada em novo registro específico à configuração.
+**Human Governance=PENDING HUMAN CONFIRMATION; checkpoint S24=PENDING; Ready for
+Human Annotation=NO.** Sem entrega, respostas, import ou ciência. Guia NOT FROZEN;
+P4 parcial/P5 não iniciado; S19 UNRESOLVED. Sem commit/push/CI S24.
+[Execução e checks](docs/development.md#apresentação-e-governança-humana--s24).

@@ -240,3 +240,12 @@ RR-002: prontidão, decisão humana, anotação e integração são estados sepa
 [ADR-031/contratos](preannotation-checkpoint-and-response-integration-v1.md), [testes](../tests/test_preannotation.py).
 P4-01B, AO-02/AO-05; não satisfaz RR-003 científico nem FR-008 operacional.
 Nenhuma alteração de metas/labels ou declaração de avaliação real.
+
+## Evidência S24 — ordem de apresentação e governança
+
+FR-003/RR-007; NFR-002/004/005/006/007: pacotes v2 preservam membership e conteúdo,
+com ordens distintas verificadas independentemente, lineage, replay e privacidade.
+RR-002 separa rejeição da configuração, engenharia e liberação humana. Clarificação
+prospectiva da apresentação, sem novo requisito científico ou meta retrospectiva.
+[ADR-032](reviewer-presentation-and-human-governance-v1.md), [testes](../tests/test_reviewer_presentation.py); P4-01B,
+AO-02/AO-05. RR-003 continua pendente; nenhuma avaliação humana realizada.

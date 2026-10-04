@@ -288,7 +288,7 @@ prévias; passar em testes de software não atende esses requisitos sozinho.
 
 ## Checkpoint humano
 
-**Human Study Design = DECIDED (S15, revisão amostral S20). Ready for Human Annotation?
+**Estado histórico S21: Human Study Design = DECIDED (S15, revisão amostral S20). Ready for Human Annotation?
 NO — seleção criada/verificada em S21, pacotes/revisão pré-anotação pendentes.
 Checkpoint S21 autorizou somente seleção; novo checkpoint antes de uso humano.** OQ-007/008/011/012/014 encerradas nos escopos acima;
 OQ-021 encerrada como política, não como confirmação de todos os direitos.
@@ -425,3 +425,18 @@ usa esses snapshots do Git local, sem regenerar pacotes. A inspeção real S23 p
 PENDING; não aprova/entrega/anota. annotation_id continua recebido/validado, sem
 novo gerador; import exige histórico explícito e APPROVED persistido. Novas rodadas
 e fechamento científico não são executados por esta ponte round=1.
+
+## Apresentação prospectiva e governança — S24
+
+[ADR-032/política canônica](reviewer-presentation-and-human-governance-v1.md) mantém task/guide/protocol e round=1.
+S22 produziu mesma ordem A/B; S23 registrou checkpoint PENDING; S24 rejeita sua
+liberação nessa configuração e cria nova apresentação, sem mudar seleção/conteúdo.
+Primeira passagem separada, sem discussão dos casos, respostas alheias ou assistência
+de LLM/classifier/baseline/prediction. Orientação igual somente com guia/protocolo
+e exemplos sintéticos/externos, nunca os 60 selecionados. Inglês técnico suficiente
+é necessário; familiaridade de domínio desejável, sem certificação automática.
+Designações S15 não comprovam confirmação operacional S24. Cada slot recebe apenas
+seu pacote em futura entrega autorizada; mapping/plano coordinator-only, respostas
+separadas. Confirmar independência, orientação e enquadramento institucional quando
+aplicável; software não decide necessidade/dispensa de CEP/CONEP. Checkpoint novo
+PENDING, sem entrega, resposta ou primeiro uso; needs_review/consenso/metas intactos.

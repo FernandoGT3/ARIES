@@ -329,3 +329,12 @@ explícito. Próximo passo: decisão humana sobre revisão contextual e liberaç
 primeira rodada A/B; entrega/execução exigem autorização própria. Não é consequência
 automática dos testes. Anotação, imports humanos, agreement, avaliação e freeze
 não realizados; P4-01 PARTIALLY IMPLEMENTED, P5-01 NOT STARTED, S19 UNRESOLVED.
+
+## S24 — apresentações prospectivas e governança pendente
+
+P4-01B: [ADR-032](reviewer-presentation-and-human-governance-v1.md) implementa/verifica plano e pacotes v2 dos mesmos
+60 documentos, ordens A/B distintas e novo checkpoint PENDING. Rejeição humana
+do predecessor é específica à configuração; não invalida S21–S23. Próximo:
+confirmar B, independência, orientação e enquadramento institucional aplicável,
+então decidir explicitamente sobre S24. Nenhuma entrega/rodada autorizada pelos
+checks; P4 parcial/P5 não iniciado, S19 ECDC_CAPACITY_UNRESOLVED preservado.

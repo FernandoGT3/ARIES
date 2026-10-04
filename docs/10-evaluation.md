@@ -390,3 +390,11 @@ Completude de import não fecha rodada; drafts/needs_review preservam sua semân
 Primeiro uso válido continua exigindo imutabilidade, sem significar freeze para
 estudo principal. Agreement/consenso/evaluator não são chamados pelo fluxo S23.
 Guia READY FOR CALIBRATION / NOT FROZEN, Wilson NOT APPLIED, ciência NOT PERFORMED.
+
+## S24 — risco de sequência antes do primeiro julgamento
+
+[ADR-032/política](reviewer-presentation-and-human-governance-v1.md) reduz uma pista evitável da ordem estruturada S21
+por permutações distintas por slot, sem afirmar eliminação de viés ou cegamento
+absoluto. Nenhum label/resultado motivou a mudança. Guia, needs_review, primeiro
+uso humano, closure/agreement, consenso e metas preservados. Engenharia e replay
+não constituem RR-003, acordo, avaliação científica ou representatividade.

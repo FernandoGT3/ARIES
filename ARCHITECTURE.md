@@ -442,3 +442,13 @@ Verificador S22 histórico isolado confere fontes e snapshots documentais sem
 regeneração. CandidateManifest, contratos científicos, seleção, banco, dependências
 e evaluator permanecem intactos. Engenharia não autoriza uso humano: estado real
 PENDING, sem respostas, agreement ou avaliação; P4 parcial/P5 não iniciado.
+
+## Incremento S24 — apresentação independente e gate humano
+
+[ADR-032/método](docs/reviewer-presentation-and-human-governance-v1.md) acrescenta reviewer_presentation/, separado de
+seleção, anotação e avaliação. Pacotes v2 permutam apenas apresentações por slot;
+mapping S22 v1 e seleção S21 permanecem canônicos. Verificador independente confere
+chaves, bijeção e projeção exata; I/O reabre S20–S23 sem regenerar artefatos.
+Checkpoint v2 novo permanece PENDING, ligado à rejeição específica de liberação S23
+e à governança ainda pendente. Não há autorização, entrega, UI/ACL ou import v2.
+Schemas e runtime históricos intactos; nenhuma dependência ou banco novo.

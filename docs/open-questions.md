@@ -518,7 +518,7 @@ Não reabre as decisões S15–S21. Guia NOT FROZEN, ciência não executada, P4
 não iniciado. Cobertura ECDC UNRESOLVED, modelos, ontologia, operação e licença do
 código continuam pendentes. Direitos não equivalem a autorização de publicação.
 
-## Estado atual S23 — decisão humana ainda pendente
+## Estado histórico S23 — decisão humana ainda pendente
 
 [ADR-031/ponte S22→HumanAnnotation](preannotation-checkpoint-and-response-integration-v1.md) resolve a integração técnica.
 Não foi necessária nova política de annotation_id: contrato existente recebe/valida
@@ -529,3 +529,15 @@ depende do coordenador. Correções/novas rodadas e ligação científica poster
 fechamento/agreement precisam de tarefa explícita; não converter mapping em
 CandidateManifest. Modelo/ontologia/operação/licença e cobertura ECDC permanecem
 abertos nos seus alcances anteriores. Ciência não executada, guia NOT FROZEN.
+
+## Estado atual S24 — confirmação humana operacional pendente
+
+[ADR-032/método](reviewer-presentation-and-human-governance-v1.md) decide prospectivamente ordens por slot sem reabrir
+membership, margens ou guia. Designações S15 são históricas: confirmar Reviewer B
+real/código operacional, independência dos dois e orientação igual concluída;
+confirmar enquadramento institucional/ético quando aplicável antes da decisão
+sobre o novo checkpoint. Não inventar pessoa/ACL/CAAE ou presumir dispensa CEP.
+S24 implementa somente checkpoint v2 PENDING: futura decisão/import v2 exigem
+continuidade explícita, sem adaptar v1 silenciosamente. S19 UNRESOLVED não bloqueia
+a calibração selecionada, mas limita afirmações de cobertura/representatividade.
+Guia NOT FROZEN, ciência não executada; demais questões abertas preservadas.

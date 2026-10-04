@@ -999,3 +999,61 @@ documentais conferidos por hash a partir do Git local, sem regenerar artefatos.
 Sem alteração de HumanAnnotation, CandidateManifest, seleção, direitos, guia ou
 evaluator. Fechamento/agreement/consenso seguem etapas posteriores explícitas.
 S23 real termina PENDING, sem entrega, resposta, import, freeze, gold/split ou P5.
+
+## ADR-032 — Ordens de apresentação independentes por reviewer e governança humana
+
+**Status: ACCEPTED — decisão prospectiva S24, 2026-10-04, antes do primeiro uso humano.**
+P4-01B; FR-003, RR-002/007, NFR-002/004/005/006/007; AO-02/AO-05. RR-003 científico
+continua pendente. Autorização: tarefa S24 do autor/coordenador; não autoriza entrega,
+anotação, import, agreement, consenso, avaliação, freeze, P5 ou commit/push/CI.
+
+**Contexto:** S22 preservou a mesma ordem estruturada S21 em A/B, coerente com seu
+contrato v1. O checkpoint S23 permaneceu PENDING; na revisão prospectiva S24 dessa
+configuração identificou-se uma pista evitável de fonte/estrato/ranking. Efeitos de
+sequência são risco documentado por [Mathur et al., EMNLP 2017](https://aclanthology.org/D17-1306/).
+Não há anotação humana ou resultado observado que motive ajuste pós-hoc. A tarefa
+S24 autoriza registrar REJECTED para liberação humana desta configuração S22,
+preservando checkpoint PENDING original e a rationale canônica em novo registro.
+Isso não invalida seleção, direitos, guia, protocolo, código ou hashes históricos.
+
+**Decisão:** manter mapping S22 v1 como provenance canônica e criar
+reviewer-presentation-plan-v1 privado + calibration-annotation-package-v2.
+Somente schema de pacote, reviewer binding, ordem e hashes distinguem a nova geração;
+itens preservam exatamente a projeção S22. Ordem crescente por (fingerprint JSON
+canônico [reviewer-presentation-sha256-v1, aries-calibration-presentation-v1, slot A/B,
+example_id], example_id). Não usar fonte/estrato/ranking/texto/label/prediction,
+posição, RNG, relógio, path ou segredo. A=B falha explicitamente, sem fallback.
+
+Invariantes: mesmos 60 S21/60 componentes, mesmas PreparedReferences, conteúdo,
+direitos, task/guide/protocol, round=1 e margens 36/24 e 21/18/15/6; sem aquisição,
+substituição, anotação ou novo schema científico. Verificador independente confere
+permutação, monotonicidade das chaves, projeção integral e evidências históricas,
+sem chamar builder/ordenador. Replay privado em pasta nova e auditorias invertidas.
+
+Checkpoint novo preannotation-human-checkpoint-v2 vincula plano/pacotes S24,
+binding histórico S22, predecessor REJECTED e governança. S24 implementa somente
+inspeção/verificação PENDING/decision=null; não reinterpreta v1, não aprova e não
+adapta implicitamente import S23 aos pacotes v2. Continuação exige tarefa explícita.
+
+**Governança:** slots A/B, primeira passagem independente, sem discussão de casos
+ou acesso às respostas alheias antes dos fechamentos individuais; sem LLM,
+classifier, baseline, predictions ou sugestões automáticas. Orientação igual por
+guia/protocolo e exemplos sintéticos/externos à amostra; nenhum dos 60 como treino.
+Compreensão de inglês técnico necessária; familiaridade de domínio desejável, sem
+certificação/score inventado. Cada slot recebe só seu pacote; mapping/plano ficam
+coordinator-only; respostas separadas, sem ACL institucional implementada.
+
+S15 contém designações históricas; não são confirmação operacional S24. A instrução
+atual mantém confirmação de B, independência, orientação e enquadramento institucional
+pendentes. O autor já tem código reviewer-A em S15, reutilizado no registro da
+rejeição como identificador operacional, sem autenticação ou assinatura. Não se
+inventa pessoa para B, nem se apaga o registro S15.
+
+**Consequências/limites:** governança humana PENDING HUMAN CONFIRMATION, novo checkpoint
+PENDING e Ready for Human Annotation=NO. Título/texto/atribuição/referência ainda podem
+revelar contexto; permutação não garante cegamento, independência estatística ou
+representatividade. S19 ECDC_CAPACITY_UNRESOLVED preservado e não impede esta calibração.
+Nenhuma determinação automática de CEP/CONEP: confirmação institucional apropriada
+é humana quando aplicável, especialmente se julgamentos de pessoa externa forem
+coletados como dados de pesquisa. [Método/política S24](reviewer-presentation-and-human-governance-v1.md)
+centraliza contratos, referências normativas, limites e comandos.

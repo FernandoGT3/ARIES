@@ -103,3 +103,10 @@ A lacuna de integração registrada no fechamento S22 é tratada prospectivament
 HumanAnnotation permanece intacto. Inspeção S23 reabre o verificador histórico e
 registra PENDING; decisão humana/import futuro são opt-in separados. Este avanço
 não autoriza entrega/anotação e não modifica os pacotes ou snapshots S22.
+
+## Evolução prospectiva S24 — contrato v1 preservado
+
+[ADR-032](reviewer-presentation-and-human-governance-v1.md) não redefine este contrato: S22 continua verificável com
+mesma ordem canônica. Nova geração usa pacote v2 e plano de apresentação privado,
+mesmos itens/projeções e ordens por slot. Rejeição do checkpoint S23 refere-se
+apenas à liberação humana da configuração, não à integridade histórica.

@@ -1,6 +1,6 @@
 # Pipeline de dados
 
-Continuidade atual S22: seleção S21 existente → reabertura histórica/vista auditada
+Continuidade histórica S22: seleção S21 existente → reabertura histórica/vista auditada
 → [pacotes internos A/B e mapping privado](annotation-packages-v1.md) → verificação
 e readiness → checkpoint humano futuro. Não chama aquisição, seletor ou classifier;
 não gera respostas, agreement, freeze ou avaliação. As seções S15–S21 abaixo
@@ -274,3 +274,10 @@ Pacotes S22 verificados → dossiê/checkpoint PENDING → decisão humana futur
 [Contrato S23](preannotation-checkpoint-and-response-integration-v1.md) exige APPROVED antes do import oficial e preserva lote original,
 histórico, PreparedReference e evidências. O fluxo real para em PENDING; não há
 entrega, resposta, fechamento, agreement, avaliação ou nova aquisição.
+
+## S24 — permutação privada antes de liberar a rodada
+
+S20/S21/S22/S23 reabertos → decisão humana REJECTED da configuração anterior →
+plano privado/pacotes v2 → verificador independente → novo checkpoint PENDING.
+[Contrato](reviewer-presentation-and-human-governance-v1.md). Não altera a ordem canônica S21, mapping, snapshots ou
+projeções S22; modifica somente apresentação. Sem aquisição, seleção ou respostas.

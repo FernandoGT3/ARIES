@@ -91,14 +91,26 @@ Mapping S22 não é CandidateManifest legado; importação futura exige integra�
 S22 publicado: implementation 877ba80, registro adb9c25; Quality implementation
 37166534054 success registrado localmente. [Evidência](docs/development.md#pacotes-internos-e-gate-pré-anotação--s22).
 
-**Estado corrente S23/ADR-031:** infraestrutura de checkpoint/integração explícita
+**Baseline histórico S23/ADR-031:** infraestrutura de checkpoint/integração explícita
 implementada em annotation/, sem alterar HumanAnnotation/CandidateManifest.
 [Contrato canônico](docs/preannotation-checkpoint-and-response-integration-v1.md). Inspeção real somente PENDING;
 Ready for Human Annotation=NO. Import futuro exige decisão APPROVED persistida,
 opt-in e histórico explícito. Não gerar annotation_id/labels/rationale: recebem-se
 pelo contrato anterior. Nenhuma resposta/entrega/import humano, agreement, avaliação
 ou freeze; guia NOT FROZEN, P4 parcial/P5 não iniciado, S19 UNRESOLVED.
-S23 não autoriza commit/push/CI. Próximo: decisão humana separada sobre a rodada.
+No fechamento local S23 não havia commit/push/CI; publicação posterior e63f3e1/c719d0d,
+CI implementation 37195644544 success registrado em development.
+
+**Estado corrente S24/ADR-032:** [apresentação/governança](docs/reviewer-presentation-and-human-governance-v1.md).
+Rejeição autorizada da liberação da configuração S22 em registro novo; PENDING
+S23 original preservado. Pacotes v2/plano privado preservam os 60 S21 e conteúdo
+S22, com ordens SHA-256 por slot A/B distintas, verificáveis e reproduzíveis.
+Novo checkpoint v2 somente PENDING, Human Governance=PENDING HUMAN CONFIRMATION,
+Ready for Human Annotation=NO. Confirmar B, independência, orientação e enquadramento
+institucional aplicável; designações S15 não substituem confirmação operacional.
+Sem entrega, respostas, import, agreement/consenso/avaliação/freeze/P5. S19 UNRESOLVED.
+Não reinterpretar contratos v1 nem usar import S23 como compatível com v2.
+S24 não autoriza commit/push/CI; guia READY FOR CALIBRATION / NOT FROZEN.
 
 ## Context Precedence
 
@@ -223,7 +235,7 @@ Consulte docs/open-questions.md. OQ-007/008/011/012/014 CLOSED para o estudo S15
 OQ-021 CLOSED como política, direitos individuais ainda pendentes. Não reabrir
 essas escolhas por inércia. Modelo/OQ-002, ontologia, tecnologias candidatas,
 operação, licença do código e demais decisões não afetadas permanecem abertas.
-Próximo: checkpoint humano sobre os pacotes S22, revisão de pistas contextuais,
+Próximo: checkpoint humano sobre os pacotes S24, revisão de pistas contextuais,
 autorização de entrega e primeira rodada em tarefa própria; infraestrutura de
 integração S23 não concede essa autorização.
 Não transformar a matriz testemunha em quotas. A limitação histórica ECDC S19

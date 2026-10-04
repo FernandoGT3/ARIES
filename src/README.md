@@ -78,3 +78,11 @@ com PreparedReference do mapping privado. `response_io`/`response_cli`: origens
 históricas verificadas, criação exclusiva, replay e import futuro opt-in com histórico
 explícito. [Contrato canônico](../docs/preannotation-checkpoint-and-response-integration-v1.md). Nenhuma resposta real em S23;
 APIs CandidateManifest e evaluator não alterados.
+
+## S24 — apresentação por reviewer
+
+[reviewer_presentation](aries/reviewer_presentation/__init__.py): pacotes v2/plano privado,
+ordens determinísticas A/B e verificador independente, sem gerar HumanAnnotation.
+workflow.py reabre origens históricas e preserva I/O privado; __main__.py oferece
+prepare opt-in, verify e verify-predecessor. [Contratos](../docs/reviewer-presentation-and-human-governance-v1.md).
+Checkpoint S24 somente PENDING; import/decisão v2 requerem continuidade explícita.
