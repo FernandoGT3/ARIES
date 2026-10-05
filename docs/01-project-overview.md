@@ -84,3 +84,10 @@ checkpoint S24 PENDING, sem entrega/anotação/import ou ciência.
 canônico dos contratos, governança prospectiva e proteção contra leakage S25.
 Harness implementado; labels reais NOT CREATED. Não substitui reviewers humanos,
 referência científica ou avaliação AO-05; executor/modelo permanecem abertos.
+
+## S26 — executor machine-only e seleção de modelo
+
+Documento canônico: [machine-executor-and-model-selection-v1.md](machine-executor-and-model-selection-v1.md).
+Contribui a AO-02/AO-04/AO-05 com interfaces, rastreabilidade e decisão prospectiva,
+sem resultado científico. OQ-002 parcialmente resolvida; modelo/runtime continuam
+abertos até benchmark autorizado, independente dos 60. P4 parcial/P5 não iniciado.

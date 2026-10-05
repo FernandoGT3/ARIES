@@ -257,3 +257,10 @@ FR-003 parcial, RR-002/007, NFR-002/004/005/006/007; P4-01, AO-02/AO-04/AO-05:
 [testes sintéticos](../tests/test_provisional_labeling.py). Projeção exata, provenance,
 verificação privada e rejeição de promoção para HumanAnnotation/gold. Não satisfaz
 RR-003 científico, não mede relevância real nem autoriza FR-008 operacional.
+
+## Evidência técnica S26 — seleção prospectiva do executor
+
+[ADR-034/contrato](machine-executor-and-model-selection-v1.md) atende ao subconjunto
+NFR-001/002/004/005/006/008/010 e OR-007: port agnóstico, provenance, gates locais,
+falhas explícitas e verificação offline. Prepara FR-003/RR-006 sem executar modelo
+real, RR-003 ou alterar rótulos. Testes sintéticos não encerram requisitos científicos.

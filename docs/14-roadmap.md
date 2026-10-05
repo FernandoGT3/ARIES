@@ -347,3 +347,13 @@ executor/configuração com contexto isolado e direitos de processamento aplicá
 Próxima rodada humana: formalização aplicável, orientação/segregação efetivas e
 autorização separada de entrega/início/integração v2. B já confirmado pelo
 coordenador. P4-01 PARTIALLY IMPLEMENTED; P5-01 NOT STARTED; S19 UNRESOLVED.
+
+## Continuidade S26 — infraestrutura local e procedimento prospectivo
+
+P4-01 PARTIALLY IMPLEMENTED: [executor/gates/plano/verificador](machine-executor-and-model-selection-v1.md)
+implementados e testados com fixtures; modelo/backend NOT SELECTED, passes NOT EXECUTED.
+Próxima tarefa autorizável: provisionamento/preflight de candidatos, evidências de
+licença/rede/isolamento e plano concreto congelado antes do benchmark prospectivo.
+Depois: benchmark → decisão determinística → novo ADR vencedor → passes A/B dos 60
+→ labels provisórios → estabilidade. Não fixa todos esses passos no mesmo incremento.
+P5 NOT STARTED; trilha humana exige liberação S24/formalização própria, sem atalhos.

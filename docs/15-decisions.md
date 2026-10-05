@@ -1101,3 +1101,33 @@ consenso, avaliação, corpus humano, gold/splits/freeze, relevance-ci-v1 aplica
 P5. Sem mudança de provider/stack/OQ-002, banco, seleção ou evaluator. Contratos,
 limites e estados efetivos centralizados no [método S25](provisional-machine-labeling-v1.md);
 [execução](development.md#rotulagem-provisória-por-modelo--s25).
+
+## ADR-034 — Executor local machine-only agnóstico ao modelo e seleção prospectiva
+
+**Status: ACCEPTED por instrução explícita S26; fechamento local em 2026-10-05.**
+Não seleciona provider/backend/modelo/família/quantização nem autoriza passes reais.
+
+**Contexto:** S25 publicou harness e entradas A/B, sem executor nem labels. Escolher
+modelo por preferência após resultados impediria justificar prospectivamente a escolha.
+S20–S25, guia, direitos, margens, seleção e checkpoint humano são preservados.
+
+**Decisão:** port MachineExecutor próprio, configuração por capabilities, execução
+local/self-hosted, sem transmissão/fallback remoto, proveniência completa e outputs
+provisórios segregados do fluxo humano. Indisponibilidade explícita, sem cloud.
+G1–G12 não compensáveis; benchmark sintético independente dos 60; procedimento
+pré-especificado com âncora e recibo exclusivos antes de observar candidatos reais.
+Modelo/runtime/artefato concreto permanece OPEN. OQ-002 PARTIALLY RESOLVED.
+
+**Ranking lexicográfico:** gates → zero violações críticas → erros de classificação,
+needs_review, evidência, rationale → divergências same-seed, cross-seed, malformed,
+falhas → peak RAM, peak VRAM, latência média, negativo do throughput, tamanho do
+artefato → candidate_id canônico. Sem pesos. Falhas/exclusões/repetições e tratamento
+de seed não suportada estão congelados no [contrato canônico S26](machine-executor-and-model-selection-v1.md).
+
+**Consequências/limites:** stdlib, JSON privado, sem migração científica/SQL ou
+adapter real. Oráculo sintético de evidência/regra é finito, não benchmark científico
+ou referência humana. Procedure freeze agora; plano executável com candidatos e
+hardware concretos será fechado antes dos seus benchmarks, nunca preenchido após
+resultados. Hashes não autenticam declarações nem garantem determinismo universal.
+Dados reais exigem direitos/gates/isolamento confirmados e tarefa futura explícita.
+Nova decisão de modelo vencedor exigirá ADR e não decorre dos testes S26.

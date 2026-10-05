@@ -174,3 +174,11 @@ permissões de processamento e isolamento verificáveis, sem exposição ao futu
 reviewer. Rodada humana continua dependendo da formalização aplicável, orientação
 e operação privada efetivas, autorização separada de entrega/início e integração
 explícita de decisão/respostas v2. Nenhuma dessas etapas foi liberada por S25.
+
+## Continuidade S26 — executor ainda sem modelo concreto
+
+[ADR-034/port e seleção prospectiva](machine-executor-and-model-selection-v1.md) implementa
+abstração separada, mantendo todos os contratos e bytes S25. Ausência histórica de
+executor S25 não é reinterpretada como execução: passes continuam NOT EXECUTED.
+Modelo/runtime/artefatos concretos só após plano/benchmark prospectivos independentes
+dos 60 e novo ADR. Não há conversão automática entre resposta de benchmark e pass S25.

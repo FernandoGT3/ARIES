@@ -289,3 +289,12 @@ contrato machine-only → import/verificação → diagnóstico agregado. O ramo
 [provisório](provisional-machine-labeling-v1.md) termina em dados de desenvolvimento;
 nenhuma aresta automática para HumanAnnotation, consenso, evaluator ou gold.
 Nesta execução o fluxo terminou em requests verificados, sem inferência/labels.
+
+## Trilha prospectiva S26 — anterior aos passes reais
+
+[Executor/procedimento](machine-executor-and-model-selection-v1.md): fixtures independentes
+→ plano concreto congelado → futuro benchmark local autorizado → decisão/ADR de modelo
+→ somente depois inputs S25 → executor → raw response/proveniência → validator S25.
+O fluxo executável atual limita-se às fixtures de engenharia; não lê os 60 para
+selecionar modelo, não chama evaluator e não altera aquisição/preparação/SQLite.
+Direitos S22/S25 e autorização futura precedem inferência; nenhum fallback remoto.

@@ -17,13 +17,17 @@ ou acesso real foi implementado em P1-01.
 
 **Contexto:** S1 cita Llama 3 ou equivalente, sem variante/provedor.
 
-**Alternativas:** Modelo candidato de S1 ou equivalente comparado com baseline; execução local ou serviço conforme restrições.
+**Alternativas históricas:** Modelo candidato de S1 ou equivalente comparado com baseline; execução local ou serviço conforme restrições.
 
 **Impactos:** Afeta qualidade, custo, privacidade e hardware.
 
 **Informações necessárias:** Corpus, tarefas, idiomas, licença, recursos e resultados de comparação.
 
-**Status:** Open.
+**Status:** PARTIALLY RESOLVED em S26/ADR-034. Executor policy DECIDED:
+local/self-hosted, model-agnostic, sem fallback remoto, proveniência obrigatória.
+Modelo/runtime/artefato concreto OPEN UNTIL PROSPECTIVE BENCHMARK. ID OQ-002 e
+significado histórico preservados; não há vencedor ou fechamento integral.
+[Procedimento pré-especificado](machine-executor-and-model-selection-v1.md).
 
 ## OQ-003 — Qual será a persistência principal e o armazenamento bruto?
 
@@ -542,7 +546,7 @@ continuidade explícita, sem adaptar v1 silenciosamente. S19 UNRESOLVED não blo
 a calibração selecionada, mas limita afirmações de cobertura/representatividade.
 Guia NOT FROZEN, ciência não executada; demais questões abertas preservadas.
 
-## Estado atual S25 — B confirmado, liberação humana pendente
+## Estado histórico S25 — B confirmado, liberação humana pendente
 
 A instrução do coordenador encerra identidade/intenção operacional de B/Prof. Marcos
 Gonçalves Quiles. [ADR-033](provisional-machine-labeling-v1.md) posterga formalização
@@ -552,3 +556,12 @@ conforme determinação institucional aplicável. S24 PENDING/Ready=NO. Polític
 independência/orientação/segregação DECIDED; cumprimento real ainda não demonstrado.
 OQ-002 e executor isolado seguem OPEN; nenhum modelo/provider escolhido.
 Labels reais NOT CREATED, guia NOT FROZEN; futura decisão/import v2 em tarefa própria.
+
+## Estado S26 — política decidida, modelo ainda aberto
+
+OQ-002 parcialmente resolvida; gates/benchmark/ranking/proveniência pré-especificados.
+[ADR-034/método](machine-executor-and-model-selection-v1.md). Próximo bloqueio técnico:
+provisionamento autorizado, licença/artefatos/runtime fixados, evidência de isolamento
+local, preflight e plano concreto congelado antes dos resultados. Nenhum candidato
+real foi testado/escolhido; nenhuma inferência nos 60. Formalização e liberação humana
+S24 permanecem pendentes no alcance S25, sem waiver. Demais OQs não afetadas intactas.

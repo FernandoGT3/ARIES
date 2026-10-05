@@ -240,3 +240,13 @@
 - Nenhuma funcionalidade, integração, inferência, coleta ou infraestrutura implementada.
 
 O histórico anterior do desenvolvimento não foi fornecido. Esta data identifica a consolidação, não a conclusão do TCC nem aprovação institucional.
+
+## S26 — executor local e seleção prospectiva (2026-10-05)
+
+- Novo machine_executor/ stdlib: port, descriptor/capabilities, configuração, preflight,
+  G1–G12, proveniência, plano/seleção/verificador independente e CLI privada.
+- Benchmark com 20 casos sintéticos independentes dos 60 e regra lexicográfica
+  prospectiva; nenhum provider/modelo/runtime concreto, instalação ou inferência real.
+- ADR-034 e OQ-002 PARTIALLY RESOLVED; estados humanos/científicos e históricos preservados.
+- [Método](docs/machine-executor-and-model-selection-v1.md) e
+  [validação local](docs/development.md#executor-local-e-seleção-prospectiva--s26).

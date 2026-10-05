@@ -2927,3 +2927,179 @@ Human Annotation=NO, Guide NOT FROZEN, P4-01 PARTIALLY IMPLEMENTED, P5-01 NOT
 STARTED e S19 ECDC_CAPACITY_UNRESOLVED. A documentação deste registro é feita
 em commit posterior exclusivamente documental; seu próprio SHA e CI serão
 verificados e reportados separadamente, sem tentar embutir seu hash no conteúdo.
+
+## Executor local e seleção prospectiva — S26
+
+### Repository Audit / baseline
+
+Início em main limpa, HEAD=origin/main local
+`1273cc41225cb56c43c9c6d2863630792148e3f4`, divergência 0/0, nada staged.
+Implementation S25 `5ec2d21f82f62d831d45af212c17e3d899af42dd`; diferença até HEAD
+somente publicação documental. Quality 37222802163 completed/success consta do
+registro local acima, sem consulta remota nesta sessão. A frase AGENTS “S25 local
+sem commit/push/CI” descrevia fechamento local anterior; preservada como histórico,
+com publicação posterior explicitada. Não foi inventado CI documental ausente.
+
+Antes de qualquer alteração de implementação, os checks canônicos reproduziram
+**866 passed + 82 subtests**, Ruff OK, 161 arquivos formatados, mypy 80 fontes,
+compileall OK, 713 links/âncoras e zero problemas, diff check OK. Sessões temporárias
+anteriores não estavam disponíveis após interrupção; checks foram reexecutados,
+sem aquisição/rede. Nenhum arquivo inesperado na árvore.
+
+Reabertura S20–S25 por verificadores históricos, sem regeneração: seleção e pacotes
+válidos, ordens S24 distintas, entradas S25/replays idênticos por passe, governança
+S25 ligada ao checkpoint S24 PENDING. Snapshot S25 original tem **85 arquivos
+src/config**; runtime anterior não foi modificado. Inventário exclusivo
+`data/s26-history-before-v1.json` fingerprintou **1915 arquivos privados históricos**
+antes de qualquer escrita S26 de implementação/dados.
+
+### Implementação e decisão
+
+[ADR-034/contrato canônico](machine-executor-and-model-selection-v1.md): novo port
+machine_executor/, descriptor/capabilities/configuração, G1–G12, preflight,
+proveniência, plano, ranking e verificador independente; JSON privado/CLI sem
+inferência real. Nenhuma dependência adicionada, nenhuma escolha de modelo/backend.
+20 fixtures sintéticas independentes dos 60; oráculo de engenharia por regra/span,
+com limitações explícitas. OQ-002 PARTIALLY RESOLVED, nunca CLOSED integralmente.
+
+O procedimento está pré-especificado antes de qualquer benchmark real. O registro
+local não possui candidatos e não é um plano executável fictício: status
+**PRE_SPECIFIED_NO_CANDIDATES**. Candidatos/configurações concretos exigirão novo
+plano congelado/ancorado antes de seus resultados. Todos os resultados sintéticos
+ficam restritos aos testes; não há resultado vencedor/modelo real nesta sessão.
+
+### Artefatos locais e reprodução
+
+Registro privado, criação exclusiva 0600 / diretórios 0700:
+
+- data/s26-preflight-v1.json: inventário stdlib, UNAVAILABLE/EXECUTOR_UNAVAILABLE,
+  nenhuma carga/smoke real; GPU/VRAM desconhecidas, não zero inventado.
+- data/s26-plan-specification-v1.json: candidates=[], hardware observado,
+  commit-base e hash src/config exato.
+- data/s26-procedure-v1 e data/s26-procedure-replay-v1: plan.json, software.json,
+  execution.json; bytes do plano iguais, recibos temporais distintos.
+- data/s26-freeze-anchor-v1.json: âncora preservada fora do bundle, anterior a qualquer
+  benchmark real. Hash não é assinatura ou atestado de autoria/cronologia independente.
+- data/s26-final-audit-v1.json: reabertura/preservação/bancos/privacidade agregadas.
+
+| Identidade agregada | SHA-256 |
+| --- | --- |
+| Procedimento | `8e6c0cba3611d98b1cc6375e30ee091ee062a59b1b56f0372db6ab881e890897` |
+| Benchmark sintético | `042c38c314c7def5d85a218aec680dceb6efeb7061380d6df9d57cc9131867d6` |
+| Plano sem candidatos / replay | `cb7ea360b29590ffd71e35fdc524f9d56b44f58818afafdab5a25bb316a36fb2` |
+| Snapshot src/config S26 | `553b7c0d9968c621ddb75ff519f80120d78d0cdc274da15859421bbbb3641cd5` |
+
+Snapshot registra HEAD-base 1273cc4 e dirty=true, não um implementation commit S26.
+Nenhum hash individual dos selecionados foi publicado. Registros antigos não foram
+reescritos para aceitar arquivos novos; verificadores usam cópias temporárias dos
+arquivos src/config registrados, conferidos byte a byte.
+
+CLI de inspeção atual (executável sem rede/modelo):
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.machine_executor describe
+PYTHONPATH=src .venv/bin/python -m aries.machine_executor preflight
+PYTHONPATH=src .venv/bin/python -m aries.machine_executor verify-plan \
+  --plan data/s26-procedure-v1 \
+  --expected-plan-sha256 cb7ea360b29590ffd71e35fdc524f9d56b44f58818afafdab5a25bb316a36fb2
+PYTHONPATH=src .venv/bin/python scripts/verify_s26_history.py
+```
+
+A auditoria sem argumento final é somente leitura. Um argumento de saída opcional
+cria relatório novo 0600 e recusa existente. Ela bloqueia sockets/seletores/builders,
+reabre S20–S25, confere inventário e SQLite mode=ro&immutable=1, procura vazamento em
+arquivos versionados/novos não ignorados e exige HEAD-base e zero staged de S26.
+Depois de versionamento futuro, essa guarda de HEAD exige o checkout histórico
+correto; não adaptar recibos para fazê-los passar na árvore nova.
+
+Operações de escrita são opt-in. Exemplo de replay em **destino novo**:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.machine_executor create-plan \
+  --specification data/s26-plan-specification-v1.json \
+  --output data/s26-procedure-another-replay \
+  --confirm-private-write
+```
+
+O comando compara commit/snapshot fornecidos com o software corrente antes da escrita.
+`validate-descriptor --input` e `inspect-candidate --input` leem JSON privado 0600.
+`verify-result --plan --expected-plan-sha256 --result` reabre plano/recibos/runs e
+resultado, sem chamar executor/selector. Nenhum resultado real existe para esse
+comando nesta sessão; foi exercitado somente com fixtures. Não existe comando infer.
+
+### Verificação local e preservação
+
+A reabertura independente bloqueou builders; plano/replay lógico iguais em pastas
+novas, timestamps/recibos separados. Suíte nova cobre descriptor/capabilities,
+12 gates individualmente FAIL/UNKNOWN, falhas múltiplas, âncora externa contra
+corrupção rehasheada, campos/membership/schedule, provenance/model/runtime/artefatos,
+qualidade antes de custo, desempate, ordem dos runs, direitos S22/S25, spans/rationale,
+privacidade e bloqueio de executor/dados reais antes da chamada.
+
+Auditoria S26: **1915/1915 históricos**, **85/85 src/config S25** intactos;
+**24 bancos** integrity_check=ok / foreign_key_check vazio. Pool **702/103**,
+seleção **60/60 componentes**, **36 PubMed/24 ECDC**, margens **21/18/15/6**.
+S24 PENDING, Ready=NO; replay das entradas S25 preservado, labels reais=0.
+Scan de IDs/referências/hashes individuais, títulos/textos completos e representações
+JSON, mais padrões de chaves/segredos: zero achados. Scan não prova ausência universal
+de qualquer segredo. `git ls-files data` contém apenas data/README.md; novos dados
+S26 ignorados. Rede bloqueada na auditoria e suíte; nenhum modelo/runtime baixado,
+instalado ou executado, nenhuma transmissão de documento real.
+
+Checks canônicos de fechamento:
+
+```sh
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+Resultado executado: **977 passed + 82 subtests passed** (119,05 s), incluindo
+111 testes novos S26. Ruff check OK; format **174 arquivos**; mypy **89 fontes**;
+compileall OK. O primeiro check de links encontrou cinco âncoras S26 enquanto esta
+seção ainda estava sendo escrita; corrigido pelo documento concluído e rechecado
+no fechamento abaixo, sem alterar runtime ou reexecutar testes desnecessariamente.
+
+### Estado humano/científico e continuação
+
+Machine Executor Architecture IMPLEMENTED / VERIFIED LOCALLY (contratos/fixtures).
+Model Selection Procedure PRE-SPECIFIED / FROZEN BEFORE REAL BENCHMARK.
+Concrete Backend/Model NOT SELECTED; Real Candidate Benchmark NOT EXECUTED.
+Machine Pass A/B NOT EXECUTED; Real Provisional Labels NOT CREATED.
+Human Annotation/Consensus/Scientific Evaluation NOT PERFORMED;
+Human Agreement NOT CALCULATED; corpus humano/gold/splits/freeze NOT CREATED.
+Guia READY FOR CALIBRATION / NOT FROZEN; relevance-ci-v1 NOT APPLIED.
+S24=PENDING, Ready=NO; B confirmado pelo coordenador, A preservado, formalização
+institucional postergada no escopo S25, não waiver. P4 parcial/P5 NOT STARTED;
+S19 ECDC_CAPACITY_UNRESOLVED preservado.
+
+Próximo: provisionamento/preflight autorizado e evidências de gates, plano concreto
+antes do benchmark, decisão determinística/novo ADR vencedor antes dos passes reais.
+Nenhum pacote humano entregue, aprovação, inferência real ou avaliação nesta etapa.
+Working tree S26 permanece unstaged; sem commit/push/tag/merge/release/CI remoto.
+
+### Fechamento local S26
+
+Reabertura em processos CLI novos confirmou ambos os bundles com a âncora preservada,
+sem builder, candidato ou inferência. Relatório final após sincronização documental:
+`data/s26-final-audit-v2.json`, mesmas invariantes e zero achados de vazamento.
+**747 links/âncoras locais, zero problemas; git diff --check OK.**
+Todos os checks canônicos concluídos no alcance descrito acima; sem CI remoto S26.
+
+**33 arquivos versionáveis alterados/novos, todos unstaged:** 19 documentos existentes
+(AGENTS.md, ARCHITECTURE.md, CHANGELOG.md, README.md, src/README.md, tests/README.md,
+docs/01-project-overview.md, docs/03-requirements.md, docs/06-data-pipeline.md,
+docs/07-llm-strategy.md, docs/09-data-model.md, docs/10-evaluation.md, docs/14-roadmap.md,
+docs/15-decisions.md, docs/development.md, docs/open-questions.md,
+docs/provisional-machine-labeling-v1.md, docs/technology-stack.md, docs/traceability.md);
+14 arquivos novos: nove Python em src/aries/machine_executor/, dois testes
+(test_machine_executor.py e test_machine_executor_rights.py),
+scripts/verify_s26_history.py, config/model-selection-benchmark-v1.json e o documento
+canônico machine-executor-and-model-selection-v1.md. Nenhum runtime histórico alterado.
+
+HEAD e origin/main local continuam 1273cc4, divergência 0/0, staged=0.
+**Commit realizado=NO; Push realizado=NO; CI remoto S26 executado/verificado=NO.**

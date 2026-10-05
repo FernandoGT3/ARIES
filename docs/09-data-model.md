@@ -610,3 +610,12 @@ sem schema SQLite novo. PreparedReference/EvidenceSpan/Label existentes preserva
 Passes têm provenance machine-only e estado development-only; não aceitam campos
 de identidade humana, gold ou avaliação. Timestamps de geração declarados separados
 do manifesto lógico e do recibo local de importação.
+
+## Contratos S26 — executor e plano próprios
+
+[Contrato canônico](machine-executor-and-model-selection-v1.md): machine-executor-descriptor-v1,
+machine-executor-preflight-v1, machine-model-selection-plan-v1,
+model-selection-benchmark-v1, machine-run-provenance-v1 e machine-model-selection-result-v1.
+Fingerprint de descriptor/configuração identifica candidato; binding liga plano,
+artefatos e runs. Recibos de execução separados do plano lógico; âncora externa
+exigida na verificação. JSON privado, nenhum schema SQL ou contrato científico alterado.

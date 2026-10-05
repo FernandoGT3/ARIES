@@ -36,6 +36,7 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 | Prototype vector search | FAISS | TARGET-PROTOTYPE | Não. |
 | Local structured persistence | SQLite / sqlite3 | LOCAL/DEV | Sim: DocumentRepository (ARIE/1) e PreparedDocumentRepository (ARIP/1), arquivos locais separados. |
 | Target structured persistence | PostgreSQL | TARGET | Não. |
+| Executor machine-only | Port Python próprio local/self-hosted, sem fallback | CONFIRMED por S26/ADR-034 | Contratos, plano e verificação sintética; nenhum adapter real. |
 | Modelo LLM/provider | A decidir; Llama 3/equivalente no histórico | OPEN | Não. |
 | Modelo NLP/NER | A decidir; BioBERT/SciBERT/spaCy/scispaCy no histórico | OPEN | Não. |
 | Modelo de embeddings | A decidir; Sentence Transformers/Transformers no histórico | OPEN | Não. |
@@ -76,3 +77,8 @@ S9/ADR-017/018 acrescenta baseline de engenharia e cliente PubMed em urllib/Elem
 
 S11/ADR-020 acrescenta preparação determinística e persistência de derivados locais,
 com stdlib e sem dependência nova. Todos os status tecnológicos acima permanecem.
+
+S26 decide política/arquitetura do executor, não tecnologia concreta: OQ-002 PARTIALLY
+RESOLVED. [Procedimento prospectivo](machine-executor-and-model-selection-v1.md)
+precede benchmark e escolha de modelo/runtime/quantização. LangChain/LangGraph e
+demais tecnologias candidatas mantêm seus estados. Nenhuma dependência instalada.

@@ -464,3 +464,13 @@ EvidenceSpan/Label são reutilizados sem alteração. Histórico src/config é c
 em snapshots exatos; sem migração ou regeneração de S20–S24. Governança S25 em
 registro novo, nunca mutação do checkpoint PENDING. Labels reais NOT CREATED;
 HumanAnnotation e fluxo científico intactos. RR-003 continua pendente.
+
+## Incremento S26 — port local e seleção prospectiva
+
+[machine_executor/](src/aries/machine_executor/__init__.py) separa descriptor/configuração,
+preflight, port de inferência, proveniência, plano/ranking e I/O. Resposta bruta futura
+retorna ao contrato S25; nunca a HumanAnnotation. [ADR-034/método](docs/machine-executor-and-model-selection-v1.md)
+fixa política local sem fallback e procedimento antes dos benchmarks. Apenas fixture
+de teste implementa o port; nenhum backend/modelo escolhido. Plano concreto futuro
+exige candidatos/artefatos/hardware/evidências fixados antes de resultados. Sem alteração
+S20–S25, contratos científicos/SQL/dependências. P4 parcial/P5 não iniciado.

@@ -157,3 +157,11 @@ sem autoaprovação, histórico S23, permissões, symlink e ausência de ciênci
 sintéticas. Cobre integridade de request/pass/recibos, membership/ordem/semântica
 de needs_review, rejeições de leakage/promoção humana, I/O privado, verificador
 independente, replay e reabertura histórica. Não representa anotação científica.
+
+## S26 — somente engenharia sintética
+
+[test_machine_executor.py](test_machine_executor.py): descriptor/capabilities, cada gate,
+plano/âncora externa e corrupção rehasheada, 20 casos canônicos, ranking lexicográfico,
+proveniência/isolamento, replay, privacidade e criação exclusiva. FixtureExecutor existe
+somente nesta suíte e não processa S21. Não mede desempenho científico/agreement.
+[Resultados canônicos](../docs/development.md#executor-local-e-seleção-prospectiva--s26).

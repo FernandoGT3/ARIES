@@ -408,3 +408,12 @@ reviewers humanos: contagens same/different/needs_review são somente diagnósti
 de estabilidade, sem kappa, Wilson ou métricas científicas. Outputs privados não
 devem ser vistos por futuros reviewers antes da primeira passagem independente.
 Passes reais NOT EXECUTED; ciência NOT PERFORMED, relevance-ci-v1 NOT APPLIED.
+
+## S26 — escolha prospectiva separada da avaliação científica
+
+[Procedimento canônico](machine-executor-and-model-selection-v1.md): hard gates e
+zero violações críticas antes de qualidade sintética, estabilidade e custo local,
+nessa ordem lexicográfica. Benchmark com 20 fixtures externas ao pool S21/S24;
+oráculo finito de evidência/regra, não referência humana nem desempenho AMR estimado.
+Nenhum candidato real testado. Os 60 permanecem desenvolvimento/calibração; passes
+só após decisão prospectiva. Não calcula kappa/Wilson/consenso; evaluator v2 intacto.

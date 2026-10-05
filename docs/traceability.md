@@ -252,3 +252,15 @@ Nenhum resultado de classificação, anotação humana, freeze, gold, split ou P
 | --- | --- | --- |
 | FR-003 parcial, RR-002/007; AO-02/AO-04/AO-05 | [ADR-033/método](provisional-machine-labeling-v1.md), [contratos](../src/aries/provisional_labeling/contracts.py) | Projeção exata e provenance machine-only, sem labels reais ou RR-003 científico |
 | NFR-002/004/005/006/007 | [verificador](../src/aries/provisional_labeling/verification.py), [I/O](../src/aries/provisional_labeling/workflow.py), [testes](../tests/test_provisional_labeling.py) | Schemas, hashes, recibos, privacidade, falhas, replay e histórico; sem ciência |
+
+## Evidência técnica S26 — executor e seleção prospectiva
+
+| Requisitos / objetivo | Implementação | Verificação / limite |
+| --- | --- | --- |
+| NFR-001/010, OR-007 / AO-02 | machine_executor port/descriptor/configuração | testes sintéticos; nenhum SDK/modelo adotado |
+| NFR-002/004/005 / AO-05 | provenance/plano/âncora/verificador independente | replay, corrupção rehasheada, falhas/denominadores fixos |
+| NFR-006/008 / AO-02/AO-04 | política local, G1–G12, driver restrito | recusa dados reais/leakage; isolamento real não atestado |
+| FR-003, RR-002/006 / AO-04/AO-05 | benchmark sintético e ranking prospectivo | sem benchmark real ou RR-003 científico |
+
+[Método/ADR-034](machine-executor-and-model-selection-v1.md),
+[suíte](../tests/test_machine_executor.py), [execução](development.md#executor-local-e-seleção-prospectiva--s26).

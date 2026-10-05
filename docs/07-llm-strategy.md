@@ -4,7 +4,7 @@
 
 S1, pp.3–8, considera LLMs para classificação, extração, sumarização e apoio à priorização; S1 p.10 exige atenção a erros e validação humana. Llama 3 ou equivalente é candidato. BioBERT/SciBERT são candidatos especializados para representação/extração, não geradores conversacionais intercambiáveis. Modelo, variante, provedor, idioma e hardware são **TBD**.
 
-A tabela abaixo é uma especificação **Proposed**. Não existem prompts, schemas de inferência LLM ou chamadas a modelos implementados; o contrato independente de classificação experimental está em S12/ADR-021. “Estruturada” descreve necessidade do contrato futuro, não suporte garantido de qualquer modelo.
+A tabela abaixo é uma especificação **Proposed**. Na consolidação não existiam prompts/schemas LLM; S25/S26 implementam contratos/prompt machine-only, ainda sem chamadas a modelos reais; o contrato independente de classificação experimental está em S12/ADR-021. “Estruturada” descreve necessidade do contrato futuro, não suporte garantido de qualquer modelo.
 
 ## Tarefas candidatas
 
@@ -64,3 +64,12 @@ Não usar seus rótulos como ground truth ou sua lista lexical como query cient�
 Comparação futura exige mesmo corpus humano/split/métricas/cobertura antes de confirmar
 LLM, checkpoint, provider, prompting, framework ou fine-tuning. BioBERT/SciBERT,
 spaCy/scispaCy/Transformers e LangChain/LangGraph mantêm seus status. QLoRA FUTURE/OPTIONAL.
+
+## Política de executor decidida — S26
+
+[ADR-034](machine-executor-and-model-selection-v1.md) decide somente port próprio,
+local/self-hosted, sem fallback remoto e proveniência obrigatória; OQ-002 PARTIALLY
+RESOLVED. Modelo/runtime/artefato continuam abertos. S25 implementou prompt/contratos
+machine-only; S26 acrescenta prompt/schema do benchmark sintético e plano prospectivo,
+sem chamadas reais a modelos. As propostas gerais da tabela inicial e tecnologias
+candidatas não são promovidas a implementadas/confirmadas por esse incremento.

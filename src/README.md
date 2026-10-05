@@ -93,3 +93,12 @@ Contratos/prompt, validação independente, I/O privado e CLI em
 [provisional_labeling](aries/provisional_labeling/). Trilha machine-only separada
 de HumanAnnotation; nenhum executor/provider selecionado ou label real gerado.
 [Contrato canônico](../docs/provisional-machine-labeling-v1.md).
+
+## S26 — machine_executor/
+
+Port MachineExecutor em executor.py; schemas/gates/configuração em contracts.py;
+benchmark finito em benchmark.py/config; proveniência em provenance.py; plano/selector
+em selection.py e verificação independente em verification.py; workflow.py/CLI para
+I/O privado. [Contrato](../docs/machine-executor-and-model-selection-v1.md). Nenhum adapter
+real, dependência nova ou caminho para HumanAnnotation. provisional_labeling mantém
+validação/import S25 sem alteração; driver atual rejeita dados e candidatos reais.
