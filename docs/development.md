@@ -3102,4 +3102,23 @@ scripts/verify_s26_history.py, config/model-selection-benchmark-v1.json e o docu
 canônico machine-executor-and-model-selection-v1.md. Nenhum runtime histórico alterado.
 
 HEAD e origin/main local continuam 1273cc4, divergência 0/0, staged=0.
-**Commit realizado=NO; Push realizado=NO; CI remoto S26 executado/verificado=NO.**
+No fechamento local, **commit realizado=NO; push realizado=NO; CI remoto S26
+executado/verificado=NO**.
+
+### Publicação posterior S26 — implementação VERIFIED
+
+Após o fechamento local, a implementação S26 foi publicada normalmente em
+origin/main como `77f46143d8cc170284726732c6531a4351abb55b`, com a mensagem
+`feat(machine-executor): add S26 prospective local model selection`. O workflow
+**Quality** [run 37316630724](https://github.com/FernandoGT3/ARIES/actions/runs/37316630724)
+foi consultado no SHA exato: `headSha` correspondente, branch `main`, status
+**completed**, conclusion **success**, criado em 2026-10-05T13:25:07Z e atualizado
+em 2026-10-05T13:27:38Z.
+
+Esta publicação e o CI remoto verificam somente o incremento técnico. OQ-002
+permanece **PARTIALLY RESOLVED**; backend/model/runtime/artefato continuam NOT
+SELECTED; benchmark real, Machine Pass A/B e labels reais continuam NOT EXECUTED /
+NOT CREATED. S24 permanece PENDING, Ready for Human Annotation=NO, Guide NOT
+FROZEN, P4-01 PARTIALLY IMPLEMENTED, P5-01 NOT STARTED e S19
+ECDC_CAPACITY_UNRESOLVED. O commit documental desta atualização e seu CI serão
+verificados separadamente, sem embutir o próprio SHA no conteúdo.
