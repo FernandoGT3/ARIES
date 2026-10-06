@@ -8,7 +8,8 @@
   proveniência e plano concreto privado com âncora/replay/verificador independente.
 - Benchmark real, vencedor, passes A/B e labels continuam ausentes; nenhuma mudança
   na trilha humana, no guia ou no evaluator. P4 parcial/P5 não iniciado.
-- Checks e limitações em docs/development.md. Sem commit/push/CI S27.
+- Checks e limitações em docs/development.md. No fechamento local, sem commit/push/CI;
+  publicação posterior e7a6171 e Quality 37466845935 success foram registradas.
 
 ## 2026-10-04 — S25: harness de rotulagem provisória por modelo
 

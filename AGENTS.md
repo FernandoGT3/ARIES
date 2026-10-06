@@ -152,7 +152,8 @@ vencedor pendente de benchmark. Driver atual apenas preflight; futura integraç�
 real exige tarefa explícita, proveniência e nova âncora se alterar software congelado.
 Benchmark real/passes A/B NOT EXECUTED, labels NOT CREATED; S24 PENDING/Ready=NO,
 guia NOT FROZEN, ciência não executada, P4 parcial/P5 não iniciado, S19 UNRESOLVED.
-Sem commit/push/CI S27; baseline publicado S26 77f4614/643ce6a, conforme development.
+Publicação posterior S27: implementation e7a6171, Quality 37466845935 success;
+registro factual completo em development. OQ-002 continua pendente do benchmark.
 
 ## Context Precedence
 

@@ -3130,7 +3130,8 @@ parcial. Auditoria inicial main limpa; HEAD=origin/main=
 `643ce6ac0f44b52b0e14990b694a6c23f762520e`, divergência 0/0 após fetch.
 S26 implementation `77f46143d8cc170284726732c6531a4351abb55b`; Quality 37316630724
 success conforme registro local. CI documental 37317430180 success informado na
-solicitação, sem nova consulta remota nesta tarefa. Nenhum CI S27 disparado.
+solicitação, sem nova consulta remota nesta tarefa. No fechamento local, nenhum CI
+S27 havia sido disparado.
 
 ### Método antes do host
 
@@ -3267,7 +3268,7 @@ relevance-ci-v1 NOT APPLIED; P4 PARTIALLY IMPLEMENTED, P5 NOT STARTED, S19 UNRES
 Próximo incremento técnico: integração do driver e benchmark prospectivo autorizado,
 pré-especificação mantida, nova âncora se software mudar; NO_ELIGIBLE_WINNER é válido.
 Nenhuma etapa autoriza entrega humana ou passes automaticamente.
-**S27 sem commit, push, tag, merge, release ou CI remoto.**
+**No fechamento local S27: sem commit, push, tag, merge, release ou CI remoto.**
 
 ### Fechamento local S27
 
@@ -3322,4 +3323,23 @@ HEAD/origin-main observado permanecem 643ce6a, divergência 0/0; staged=0.
 S27 Candidate Provisioning = COMPLETED / VERIFIED LOCALLY no escopo de candidatos,
 preflight e plano prospectivo. Benchmark driver, decisão de vencedor e passes são
 etapas posteriores; nenhuma garantia de qualidade científica ou determinismo universal.
-**Commit=NO; push=NO; merge/tag/release=NO; CI remoto S27=NOT EXECUTED/NOT VERIFIED.**
+**No fechamento local: Commit=NO; push=NO; merge/tag/release=NO; CI remoto S27=
+NOT EXECUTED/NOT VERIFIED.**
+
+### Publicação posterior S27 — implementation VERIFIED
+
+Após o fechamento local, a implementação S27 foi publicada normalmente em
+origin/main como `e7a6171e7d4c3b1e407154ba3505d9b30cea8a33`, com a mensagem
+`feat(executor): provision S27 candidates and freeze plan`, criada em
+2026-10-06T09:55:12-03:00. O workflow **Quality** [run 37466845935](https://github.com/FernandoGT3/ARIES/actions/runs/37466845935)
+foi consultado no SHA exato, branch `main`, status **completed**, conclusion
+**success**, criado em 2026-10-06T12:55:35Z e atualizado em 2026-10-06T12:59:11Z.
+
+O commit e o CI verificam somente o provisionamento/preflight técnico e o plano
+concreto congelado. SmolLM2 e Qwen continuam **CANDIDATES**, nenhum vencedor foi
+selecionado, o benchmark real permanece NOT EXECUTED, OQ-002 permanece PARTIALLY
+RESOLVED, Machine Pass A/B continuam NOT EXECUTED e labels reais NOT CREATED. S24
+permanece PENDING, Ready for Human Annotation=NO, Guide NOT FROZEN, P4-01
+PARTIALLY IMPLEMENTED, P5-01 NOT STARTED e S19 ECDC_CAPACITY_UNRESOLVED. O commit
+documental desta atualização e seu CI serão verificados separadamente, sem embutir
+o próprio SHA no conteúdo.
