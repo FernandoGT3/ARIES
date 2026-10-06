@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-05 — S27: candidatos locais e plano prospectivo
+
+- ADR-035: mismatch de needs_review explicitado; critérios mínimos antes do ranking,
+  com NO_ELIGIBLE_WINNER. Contratos/fixtures S26 preservados.
+- Dois GGUF oficiais provisionados, runtime CPU fixado, adapter de preflight isolado,
+  proveniência e plano concreto privado com âncora/replay/verificador independente.
+- Benchmark real, vencedor, passes A/B e labels continuam ausentes; nenhuma mudança
+  na trilha humana, no guia ou no evaluator. P4 parcial/P5 não iniciado.
+- Checks e limitações em docs/development.md. Sem commit/push/CI S27.
+
 ## 2026-10-04 — S25: harness de rotulagem provisória por modelo
 
 - ADR-033 e provisional_labeling/: contratos machine-only, projeção exata S24,

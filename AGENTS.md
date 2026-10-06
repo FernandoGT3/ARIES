@@ -22,7 +22,7 @@ calibração/pacotes NOT CREATED, anotação/avaliação NOT PERFORMED,
 agreement real NOT CALCULATED, guia/protocolo NOT FROZEN. S16 acquisition CI VERIFIED
 para cc3ba02, Quality 36798223373. Evidência e CI em
 [development.md](docs/development.md#aquisição-histórica--s16). Nunca anuncie
-execução não verificada. Modelos, RAG e P5 continuam futuros.
+execução não verificada. Uso de modelos nos documentos do estudo, RAG e P5 continuam futuros.
 
 **Baseline histórico S17/ADR-025:** reauditoria de todos os 250 registros S16;
 251 materializados atuais (240 PubMed/11 ECDC), 27 elegíveis, calibração NOT CREATED.
@@ -129,7 +129,7 @@ Guia NOT FROZEN, ciência não executada, P4 parcial/P5 não iniciado, S19 UNRES
 No fechamento local S25 não havia commit/push/CI; publicação posterior 5ec2d21/1273cc4,
 Quality 37222802163 success registrado em development. OQ-002 estava OPEN em S25.
 
-**Estado corrente S26/ADR-034:** [executor/procedimento](docs/machine-executor-and-model-selection-v1.md)
+**Baseline histórico S26/ADR-034:** [executor/procedimento](docs/machine-executor-and-model-selection-v1.md)
 local/self-hosted agnóstico, stdlib, gates/proveniência/plano/verificador implementados;
 benchmark somente sintético. OQ-002 PARTIALLY RESOLVED: política decidida, modelo/runtime
 concretos ainda OPEN. Procedimento pré-especificado; plano sem candidatos não é plano
@@ -137,7 +137,22 @@ executável. Exigir plano concreto ancorado antes do benchmark real. Nenhum adap
 escolhido, instalado ou executado; passes A/B NOT EXECUTED, labels reais NOT CREATED.
 Sem fallback/rede/transmissão; driver S26 somente fixtures canônicas. S24 PENDING,
 Ready=NO, guia NOT FROZEN, ciência não executada, P4 parcial/P5 não iniciado, S19 UNRESOLVED.
-S26 local sem commit/push/CI; resultados em development.
+No fechamento local S26 não havia commit/push/CI. Publicação posterior
+77f4614/643ce6a e Quality 37316630724 success registrados em development.
+
+**Estado corrente S27/ADR-035:** [candidatos/preflight/plano](docs/machine-executor-candidate-provisioning-v1.md).
+SmolLM2-1.7B-Instruct e Qwen2.5-1.5B-Instruct Q4_K_M oficiais provisionados;
+llama.cpp b11429 CPU, adapter stdlib e probes técnicos isolados da rede/corpus.
+Plano concreto privado FROZEN BEFORE RESULTS / VERIFIED LOCALLY, dois candidatos,
+nenhum vencedor. Cenário A: review_errors S26 já era mismatch; v2 usa
+needs_review_mismatch_count, nunca frequência bruta de abstenção. Aceitação mínima
+pré-especificada, NO_ELIGIBLE_WINNER quando nenhum elegível. Contratos históricos
+S20–S26 preservados. OQ-002 PARTIALLY RESOLVED — candidatos/plano definidos,
+vencedor pendente de benchmark. Driver atual apenas preflight; futura integração
+real exige tarefa explícita, proveniência e nova âncora se alterar software congelado.
+Benchmark real/passes A/B NOT EXECUTED, labels NOT CREATED; S24 PENDING/Ready=NO,
+guia NOT FROZEN, ciência não executada, P4 parcial/P5 não iniciado, S19 UNRESOLVED.
+Sem commit/push/CI S27; baseline publicado S26 77f4614/643ce6a, conforme development.
 
 ## Context Precedence
 

@@ -23,11 +23,13 @@ ou acesso real foi implementado em P1-01.
 
 **Informações necessárias:** Corpus, tarefas, idiomas, licença, recursos e resultados de comparação.
 
-**Status:** PARTIALLY RESOLVED em S26/ADR-034. Executor policy DECIDED:
-local/self-hosted, model-agnostic, sem fallback remoto, proveniência obrigatória.
-Modelo/runtime/artefato concreto OPEN UNTIL PROSPECTIVE BENCHMARK. ID OQ-002 e
-significado histórico preservados; não há vencedor ou fechamento integral.
-[Procedimento pré-especificado](machine-executor-and-model-selection-v1.md).
+**Status:** PARTIALLY RESOLVED em S27/ADR-035 — CANDIDATE SET AND PLAN FROZEN /
+WINNER PENDING BENCHMARK. Política S26 preservada: local/self-hosted, model-agnostic,
+sem fallback remoto, proveniência obrigatória. Dois candidatos oficiais Q4_K_M
+(SmolLM2-1.7B-Instruct, Qwen2.5-1.5B-Instruct), runtime CPU llama.cpp b11429 e
+preflight técnico verificados. Modelo vencedor continua OPEN; benchmark real e
+passes não executados. ID/significado histórico preservados, sem fechamento integral.
+[Plano/candidatos S27](machine-executor-candidate-provisioning-v1.md).
 
 ## OQ-003 — Qual será a persistência principal e o armazenamento bruto?
 

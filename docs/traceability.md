@@ -264,3 +264,12 @@ Nenhum resultado de classificação, anotação humana, freeze, gold, split ou P
 
 [Método/ADR-034](machine-executor-and-model-selection-v1.md),
 [suíte](../tests/test_machine_executor.py), [execução](development.md#executor-local-e-seleção-prospectiva--s26).
+
+## Evidência técnica S27 — provisionamento prospectivo
+
+| Requisitos / objetivo | Artefato | Evidência / limite |
+| --- | --- | --- |
+| FR-003 parcial, RR-002/006; AO-04/AO-05 | [Método/ADR-035](machine-executor-candidate-provisioning-v1.md) | Mismatch de revisão, mínimos, NO_ELIGIBLE_WINNER; sem ciência |
+| NFR-001/010, OR-007; AO-02 | [Adapter](../src/aries/candidate_provisioning/local.py) | CPU/GGUF, port próprio, nenhum SDK Python novo |
+| NFR-002/004/005; AO-05 | [Verificador](../src/aries/candidate_provisioning/verification.py), [testes](../tests/test_candidate_plan.py) | Digests, hardware, licenças, plano/âncora/replay privados |
+| NFR-006/008; AO-02/AO-04 | [Probes](../scripts/run_s27_preflight.py), [execução](development.md#provisionamento-prospectivo-de-candidatos--s27) | Rede/corpus isolados, apenas texto artificial |

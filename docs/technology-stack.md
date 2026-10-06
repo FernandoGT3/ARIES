@@ -1,6 +1,7 @@
 # Stack tecnológica — implementação local e arquitetura-alvo
 
-Decisões atuais: **S8**, instrução explícita de conclusão de P1-01 em 2026-09-28.
+Base tecnológica: **S8**, conclusão de P1-01 em 2026-09-28; especializações
+posteriores S9–S27 identificadas abaixo.
 Histórico acadêmico: S1 e ADR-001–014. Não atribuir decisões de S8 ao TCC I.
 A escolha tecnológica e o estado de implementação são eixos separados.
 
@@ -26,7 +27,7 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 | Role | Technology | Status | Implemented Now? |
 |---|---|---|---|
 | Core/domain | Python 3.12 | CONFIRMED | Sim: contratos próprios, CLI, port e adapter local. |
-| Ambiente/testes | venv/pip, pytest preservando unittest | LOCAL/DEV | Sim; dependências de engenharia fixadas, runtime somente biblioteca padrão. |
+| Ambiente/testes | venv/pip, pytest preservando unittest | LOCAL/DEV | Sim; dependências de engenharia fixadas, core Python somente biblioteca padrão. |
 | Qualidade/CI | Ruff, mypy, GitHub Actions | CONFIRMED por S9 | Checks locais passam, workflow configurado; CI remoto P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado final documental; implementação 3fd4f31); engineering foundation P4 VERIFIED para 46e1f66, sem conclusão científica (development.md). |
 | LLM integration | LangChain | TARGET-CANDIDATE | Não. |
 | Embeddings/RAG integration | LangChain quando útil | TARGET-CANDIDATE | Não. |
@@ -36,8 +37,9 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 | Prototype vector search | FAISS | TARGET-PROTOTYPE | Não. |
 | Local structured persistence | SQLite / sqlite3 | LOCAL/DEV | Sim: DocumentRepository (ARIE/1) e PreparedDocumentRepository (ARIP/1), arquivos locais separados. |
 | Target structured persistence | PostgreSQL | TARGET | Não. |
-| Executor machine-only | Port Python próprio local/self-hosted, sem fallback | CONFIRMED por S26/ADR-034 | Contratos, plano e verificação sintética; nenhum adapter real. |
-| Modelo LLM/provider | A decidir; Llama 3/equivalente no histórico | OPEN | Não. |
+| Executor machine-only | Port Python próprio local/self-hosted, sem fallback | CONFIRMED por S26/ADR-034 | Contratos S26 e adapter CPU técnico S27; plano concreto e preflight local. |
+| Runtime local de inferência técnica | llama.cpp b11429 CPU / bubblewrap 0.9.0 | LOCAL/DEV por S27 | Sim, preflight isolado; driver real de benchmark futuro. |
+| Modelo LLM/provider vencedor | A decidir por benchmark; SmolLM2-1.7B/Qwen2.5-1.5B candidatos | OPEN / candidatos LOCAL/DEV | Dois GGUF Q4_K_M provisionados; nenhum vencedor ou passe real. |
 | Modelo NLP/NER | A decidir; BioBERT/SciBERT/spaCy/scispaCy no histórico | OPEN | Não. |
 | Modelo de embeddings | A decidir; Sentence Transformers/Transformers no histórico | OPEN | Não. |
 | Banco vetorial de produção | A decidir | OPEN | Não; FAISS não fecha produção. |
@@ -82,3 +84,12 @@ S26 decide política/arquitetura do executor, não tecnologia concreta: OQ-002 P
 RESOLVED. [Procedimento prospectivo](machine-executor-and-model-selection-v1.md)
 precede benchmark e escolha de modelo/runtime/quantização. LangChain/LangGraph e
 demais tecnologias candidatas mantêm seus estados. Nenhuma dependência instalada.
+
+## S27 — runtime local de engenharia
+
+S27/ADR-035 especializa LOCAL/DEV: **llama.cpp b11429 CPU**, bubblewrap 0.9.0
+existente e dois GGUF Q4_K_M oficiais provisionados. Modelos **CANDIDATES /
+PREFLIGHTED**, nunca vencedor confirmado. Sem dependência Python nova: core stdlib
+e requirements-dev intactos. Pesos/runtime/evidências privados e ignorados.
+[Versões e limites](machine-executor-candidate-provisioning-v1.md). LangChain/LangGraph,
+bancos, embeddings e demais tecnologias mantêm seus estados.

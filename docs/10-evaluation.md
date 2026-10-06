@@ -417,3 +417,12 @@ nessa ordem lexicográfica. Benchmark com 20 fixtures externas ao pool S21/S24;
 oráculo finito de evidência/regra, não referência humana nem desempenho AMR estimado.
 Nenhum candidato real testado. Os 60 permanecem desenvolvimento/calibração; passes
 só após decisão prospectiva. Não calcula kappa/Wilson/consenso; evaluator v2 intacto.
+
+## S27 — aceitação mínima anterior ao ranking
+
+[ADR-035](machine-executor-candidate-provisioning-v1.md) confirma needs_review por
+mismatch com o esperado, nunca frequência bruta. Critérios zero nos canários
+sintéticos podem resultar em NO_ELIGIBLE_WINNER; não são metas de acurácia
+populacional. Preflight usa probe distinto dos 20 e dos 60; sucesso de
+JSON/carregamento não demonstra qualidade AMR. Benchmark real e avaliação científica
+NOT EXECUTED / NOT PERFORMED. Evaluator v2 e relevance-ci-v1 inalterados/não aplicados.

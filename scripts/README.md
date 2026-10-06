@@ -7,3 +7,12 @@ problemas. Incluído no CI; não verifica URLs externas nem referências bibliog
 A ingestão live usa a CLI explícita, descrita em [development.md](../docs/development.md).
 Não há scheduler, indexação ou experimento automático. Código da aplicação permanece
 em src; scripts não devem embutir credenciais nem iniciar coleta implicitamente.
+
+S27 acrescenta `inventory_s27_host.py` (inventário Linux por allowlist),
+`run_s27_preflight.py` (opt-in do probe técnico isolado), `freeze_s27_plan.py`
+(plano/replay privado, sem modelo) e `verify_s27_history.py` (reabertura offline e
+preservação). Inputs privados e comandos exatos em
+[development — S27](../docs/development.md#provisionamento-prospectivo-de-candidatos--s27).
+Nenhum script S27 baixa modelos automaticamente, executa benchmark ou lê os 60
+para escolher candidato. O preflight exige ambiente capaz de criar namespaces;
+falha de isolamento bloqueia execução, sem fallback.

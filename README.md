@@ -52,10 +52,12 @@ ADR-004/005/006/008/015/016; [tabela canônica e definições](docs/technology-s
 
 Core e modelos próprios não dependem de framework. LangChain e LangGraph são
 complementares; FAISS não substitui PostgreSQL. SQLite não é banco definitivo.
-Runtime sem terceiros; ferramentas de engenharia fixadas em requirements-dev.txt.
+Runtime Python somente stdlib; ferramentas de engenharia fixadas em requirements-dev.txt.
+S27 usa runtime externo CPU isolado para preflight, sem biblioteca Python nova.
 PubMed e RSS são as duas categorias implementadas; feed oficial ECDC verificado em P2-02.
 Comandos, limites e evidências ficam em [development.md](docs/development.md#rss-manual--p2-02).
-ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
+ARIES permanece multi-fonte; S27 provisionou dois modelos candidatos somente para
+preflight técnico local, sem benchmark ou classificação dos documentos reais.
 
 ## Organização
 
@@ -67,7 +69,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 | [docs/01-project-overview.md](docs/01-project-overview.md) | Escopo, objetivos acadêmicos e mapa da documentação. |
 | [src/README.md](src/README.md) | Fundação implementada e mapa dos módulos futuros. |
 | [tests/README.md](tests/README.md) | Suíte offline e estratégia de testes futuros. |
-| [scripts/README.md](scripts/README.md) | Lugar reservado para automações futuras. |
+| [scripts/README.md](scripts/README.md) | Checks locais, inventário, preflight opt-in e auditorias. |
 | [config/README.md](config/README.md) | Configuração local, PubMed e RSS; segredos via ambiente. |
 | [data/README.md](data/README.md) | Proveniência, dados locais e fixtures. |
 | [notebooks/README.md](notebooks/README.md) | Experimentos futuros e reprodutibilidade. |
@@ -76,7 +78,7 @@ ARIES permanece multi-fonte; nenhuma tecnologia de IA foi instalada.
 
 1. Leia `AGENTS.md`, `ARCHITECTURE.md` e os registros de decisão aplicáveis.
 2. Consulte o [roadmap](docs/14-roadmap.md), os [requisitos](docs/03-requirements.md) e as [questões abertas](docs/open-questions.md).
-3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S21 selecionou e verificou 60 documentos dos 103 elegíveis S19, conforme margens S20. S22 preparou/verificou pacotes internos; S23 implementa checkpoint e integração; S24 criou apresentações distintas; S25 acrescentou harness machine-only e S26 implementa port/procedimento prospectivo sem inferência real. Próximo: provisionamento/preflight autorizado e plano concreto antes do benchmark, ou formalização aplicável e decisão humana em tarefa separada. Uso humano ainda não liberado. Capacidade histórica ECDC continua UNRESOLVED; não instalar tecnologias-alvo por estarem planejadas.
+3. P3-01: preparação está **COMPLETED** no escopo técnico de S11/ADR-020. [CLI offline e limites](docs/development.md#preparação-offline--p3-01). CI remoto de P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado documental final; implementação em 3fd4f31). P4-01 está **PARTIALLY IMPLEMENTED**, cenário C: [guia experimental](docs/classification-task-v1.md), contratos, corpus schema, baseline e harness offline. Próximo: continuar **P4-01: classificação** com corpus humano permitido e calibração conforme desenho S15; não avançar a P5-01. Recorte e metas decididos; S21 selecionou e verificou 60 documentos dos 103 elegíveis S19, conforme margens S20. S22 preparou/verificou pacotes internos; S23 implementa checkpoint e integração; S24 criou apresentações distintas; S25 acrescentou harness machine-only, S26 implementou port/procedimento prospectivo e S27 provisionou dois candidatos CPU com preflight técnico e plano congelado. Próximo: benchmark prospectivo em tarefa própria, ou formalização aplicável e decisão humana em tarefa separada. Uso humano ainda não liberado. Capacidade histórica ECDC continua UNRESOLVED; não instalar tecnologias-alvo por estarem planejadas.
 4. Ao implementar, registre stack/versões, comandos de instalação, execução e teste, contratos e resultados no mesmo conjunto de alterações.
 
 Na raiz do repositório, com Python 3.12 instalado:
@@ -269,7 +271,7 @@ publicação posterior 5ec2d21/1273cc4 registrada em development.
 Labels futuros são development-only, nunca ground truth; proteger futuros humanos
 de acesso prévio e não tratar estes 60 como holdout final.
 
-## Estado atual — S26: executor local e decisão de modelo prospectiva
+## Estado histórico — S26: executor local e decisão de modelo prospectiva
 
 [Arquitetura e procedimento](docs/machine-executor-and-model-selection-v1.md) implementados
 com verificação local sintética: port próprio, capabilities, hard gates, proveniência,
@@ -278,3 +280,15 @@ e passes A/B NOT EXECUTED; labels reais NOT CREATED. OQ-002 parcialmente resolvi
 Procedimento pré-especificado não equivale a plano executável com candidatos já escolhidos.
 S24 PENDING/Ready=NO, guia NOT FROZEN, ciência não executada, P4 parcial/P5 não iniciado.
 [Comandos e evidências](docs/development.md#executor-local-e-seleção-prospectiva--s26).
+
+## Estado atual — S27: candidatos provisionados, vencedor pendente
+
+[ADR-035/provisionamento](docs/machine-executor-candidate-provisioning-v1.md):
+SmolLM2-1.7B-Instruct e Qwen2.5-1.5B-Instruct Q4_K_M, runtime local llama.cpp b11429
+CPU, probes técnicos isolados e plano concreto privado congelado/verificado.
+Aceitação mínima precede ranking; abstenção é avaliada por mismatch com o esperado.
+Nenhum benchmark real, vencedor, passe A/B ou label real. OQ-002 PARTIALLY RESOLVED.
+Adapter atual aceita somente preflight; integração do driver real permanece futura.
+S24 PENDING/Ready=NO, guia NOT FROZEN, ciência não executada, P4 parcial/P5 futuro,
+S19 UNRESOLVED. Sem commit/push/CI S27.
+[Evidências e comandos](docs/development.md#provisionamento-prospectivo-de-candidatos--s27).

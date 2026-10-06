@@ -357,3 +357,13 @@ licença/rede/isolamento e plano concreto congelado antes do benchmark prospecti
 Depois: benchmark → decisão determinística → novo ADR vencedor → passes A/B dos 60
 → labels provisórios → estabilidade. Não fixa todos esses passos no mesmo incremento.
 P5 NOT STARTED; trilha humana exige liberação S24/formalização própria, sem atalhos.
+
+## Continuidade S27 — candidatos concretos antes dos resultados
+
+[Provisionamento/preflight/plano](machine-executor-candidate-provisioning-v1.md)
+VERIFIED LOCALLY: dois candidatos CPU, licenças/digests, isolamento e aceitação
+mínima. Plano privado FROZEN BEFORE RESULTS; benchmark e vencedor pendentes.
+Próximo: integrar driver de benchmark, manter a pré-especificação e ancorar qualquer
+revisão de software antes de executar os 20 fixtures. Gates e mínimos precedem
+ranking; aceitar NO_ELIGIBLE_WINNER sem tuning pós-resultados. Decisão/ADR vencedor
+precede autorização dos passes A/B. P4 parcial; nenhuma liberação humana/ciência/P5.

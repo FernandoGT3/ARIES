@@ -3122,3 +3122,204 @@ NOT CREATED. S24 permanece PENDING, Ready for Human Annotation=NO, Guide NOT
 FROZEN, P4-01 PARTIALLY IMPLEMENTED, P5-01 NOT STARTED e S19
 ECDC_CAPACITY_UNRESOLVED. O commit documental desta atualização e seu CI serão
 verificados separadamente, sem embutir o próprio SHA no conteúdo.
+
+## Provisionamento prospectivo de candidatos — S27
+
+**Escopo:** [ADR-035/contrato](machine-executor-candidate-provisioning-v1.md), P4-01
+parcial. Auditoria inicial main limpa; HEAD=origin/main=
+`643ce6ac0f44b52b0e14990b694a6c23f762520e`, divergência 0/0 após fetch.
+S26 implementation `77f46143d8cc170284726732c6531a4351abb55b`; Quality 37316630724
+success conforme registro local. CI documental 37317430180 success informado na
+solicitação, sem nova consulta remota nesta tarefa. Nenhum CI S27 disparado.
+
+### Método antes do host
+
+Cenário A confirmado: review_errors S26 é mismatch, não frequência de abstenção.
+Envelope v2 usa needs_review_mismatch_count. Gates/proveniência antes de aceitação
+mínima; zero erros críticos, malformed/falhas e nas quatro dimensões semânticas
+sobre todos os canários. Nenhum elegível → NO_ELIGIBLE_WINNER, winner=null.
+Política foi fixada antes de inventário, download ou inferência, com hash
+`4a19060e515024830698b318a068a02caa54590a89d9435e5d9a943f243217ec` em
+`data/s27-method-anchor-v1.json`. Não é uma meta científica populacional.
+
+### Host e candidatos
+
+Inventário privado `data/s27-host-v1.json`, obtido por:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/inventory_s27_host.py data/s27-host-v1.json
+```
+
+Ubuntu 24.04.5 LTS, kernel 7.0.0-38-generic, x86_64; Intel Core Ultra 9 185H,
+16 cores/22 CPUs lógicas, afinidade 22. RAM total 16.090.456.064 bytes, disponível
+6.880.559.104; swap total 4.294.963.200, livre 4.294.930.432. Disco ext4 livre
+54.013.939.712 bytes. Python 3.12.3, GCC/G++ 13.3.0, make 4.3, util-linux 2.39.3,
+bubblewrap 0.9.0. cmake/ninja, ollama/llama-cli/llama-server e ferramentas de GPU
+consultadas não estavam instalados. GPU Intel 8086:7d55/i915; VRAM e aceleração
+utilizável UNKNOWN. Limites cgroup de memória/CPU não expostos nos caminhos lidos.
+Nenhum hostname, serial, usuário, MAC ou IP pessoal foi coletado.
+
+Dois candidatos prospectivos, sem ranking semântico: SmolLM2-1.7B-Instruct e
+Qwen2.5-1.5B-Instruct Q4_K_M de repositórios oficiais, ambos Apache-2.0. Pesos de
+1.055.609.536 e 1.117.320.736 bytes. Runtime llama.cpp b11429 CPU/MIT,
+commit d81235049384534c167caea52b85a694f6103d14. Revisions, URLs, licenças e digests
+no contrato canônico e em `data/s27-sources-v1/`, com intenção prospectiva em
+`data/s27-provisioning-intent-v1.json` antes do download. Metadados oficiais foram
+consultados por APIs Hugging Face/GitHub e HTTPS, sem envio de documentos.
+Downloads por urllib em arquivos exclusivos 0600, tamanho/SHA-256 conferidos antes
+de extração segura do runtime. Nenhum peso convertido, treinado ou ajustado.
+Arquivos em `data/s27-provisioned-v1/`; nenhuma dependência Python nova.
+
+### Preflight real, exclusivamente técnico
+
+Adapter `LocalCPUPreflightExecutor` implementa o port S26 e aceita somente o probe
+fixo S27. Nenhum documento ou caso do benchmark é passado ao modelo. Perfil comum
+pré-especificado em profile.py e contrato canônico. Comando final executado:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/run_s27_preflight.py \
+  --output data/s27-preflight-v2 --confirm-preflight
+```
+
+Este comando precisou de permissão da ferramenta para criar o namespace bubblewrap;
+a revisão automática expirou uma vez antes de iniciar o processo, e a repetição
+única foi aprovada. A inferência permaneceu sem rede e sem filesystem do corpus.
+O bloqueio de NETLINK no sandbox externo não foi apresentado como falha do modelo.
+
+Seis probes v1 iniciais PASS foram preservados. Na revisão faltava vínculo ao
+software nesses recibos; seis probes v2 repetiram exatamente os mesmos parâmetros,
+prompt e pesos, acrescentando snapshot antes da execução. Nenhum ajuste por outputs.
+V2 ocorreu entre 2026-10-05T23:25:41Z e 23:26:05Z:
+
+| Candidato | Probes v2 | Pico RSS observado | Duração do processo por probe |
+|---|---:|---:|---:|
+| SmolLM2 | 3 PASS | 3.484.491.776 bytes | 2.613–2.907 ms |
+| Qwen2.5 | 3 PASS | 2.070.372.352 bytes | 2.530–2.754 ms |
+
+Seeds/repetições: (11,0), (11,1), (29,0), processos distintos. Igualdade de outputs
+nos três probes de cada candidato; sem promessa de estabilidade geral, replay entre
+hosts ou qualidade. Parâmetros/seed aceitos nos logs, n_ctx=8192, JSON válido, EOG,
+exit=0, unload/reload pelo encerramento dos processos. GPU não utilizada. Isolamento:
+somente lo, conexão externa ENETUNREACH, corpus ausente, sem fallback. OOM/crash
+reais e contexto cheio não foram deliberadamente testados; falhas são cobertas por mocks.
+
+### Freeze e verificação independente
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/freeze_s27_plan.py \
+  --preflight data/s27-preflight-v2 --output data/s27-candidate-plan-v1 --confirm-freeze
+PYTHONPATH=src .venv/bin/python scripts/freeze_s27_plan.py \
+  --preflight data/s27-preflight-v2 --output data/s27-candidate-plan-replay-v1 \
+  --reverse-candidates --confirm-freeze
+```
+
+Uma invocação antecipada de freeze foi recusada por recibos ainda ausentes, antes
+de criar bundle. Após conclusão dos seis probes, ambos os freezes/reaberturas
+passaram. Nenhum artefato congelado foi sobrescrito.
+
+Plano concreto: `machine-model-selection-plan-v2`, `s27-concrete-candidates-v1`.
+Âncora externa `data/s27-freeze-anchor-v1.json`, hash lógico
+`c49402154b91508771eb0117d5d8c2c3081ce14ffc37b6549831ec914ee68c19`.
+Snapshot dos 101 arquivos src/config:
+`baed9846e360d625f41357893cb2a1b1d9247be1dd0c62adaad9756bc08d58ea`.
+HEAD ainda baseline S26; dirty=true esperado porque S27 não foi publicado.
+
+Reabertura verifica descriptors, config, artefatos/digests, licenças, hardware,
+preflights, proveniência, método/benchmark, membership e âncora. Replay invertendo
+entrada preservou objetos JSON, membership, ordem e hash lógico; recibos/timestamps
+mudaram. Bytes serializados do plano diferem apenas na ordem de chaves dos mapas.
+O primeiro auditor detectou a diferença ao exigir igualdade de bytes; foi corrigido
+para o contrato canônico de igualdade lógica, com teste específico e diagnóstico
+`serialized_plan_bytes_equal=false`. Ambos os bundles originais foram preservados.
+
+Reprodução local reusa o dossiê privado fixado; os scripts não redescobrem candidatos
+nem baixam automaticamente modelos. Outro host exige novo inventário, preflight e
+plano/âncora antes de resultados. Mudanças no software congelado também exigem nova
+versão/âncora, sem editar o plano existente. O driver real ainda precisa integração
+em tarefa própria; o adapter S27 não aceita benchmark ou passes.
+
+### Checks e preservação
+
+Inventário antes das escritas: `data/s27-history-before-v1.json`, 1.927 arquivos
+históricos, hash `cba0492fb8b23135eed96e04f87e1c6f703fda6fd9ee535902f69fd6639e2eea`.
+Comando de auditoria final:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/verify_s27_history.py data/s27-final-audit-v1.json
+```
+
+O auditor invoca o verificador histórico S26 sem editar seu arquivo, adaptando
+somente a expectativa de HEAD publicada e a exclusão dos novos arquivos S27.
+S26 reaberto também em snapshot exato próprio. SQLite em mode=ro/immutable=1;
+integrity_check e foreign_key_check; scan privado agregado, sem mostrar textos/IDs.
+Resultados finais e suíte canônica são registrados abaixo após sua conclusão.
+
+### Estado científico e próxima etapa
+
+OQ-002 PARTIALLY RESOLVED — CANDIDATE SET AND PLAN FROZEN / WINNER PENDING BENCHMARK.
+Candidate Provisioning/Preflight/Concrete Plan VERIFIED LOCALLY. Nenhum benchmark
+real, vencedor, passe A/B ou label real. S24 PENDING, Ready for Human Annotation=NO;
+Reviewer A/B, independência, orientação e governança S25 preservados. Guide READY
+FOR CALIBRATION / NOT FROZEN. Human Annotation NOT PERFORMED, Human Agreement NOT
+CALCULATED, Scientific Evaluation NOT PERFORMED, gold/splits/freeze NOT CREATED,
+relevance-ci-v1 NOT APPLIED; P4 PARTIALLY IMPLEMENTED, P5 NOT STARTED, S19 UNRESOLVED.
+
+Próximo incremento técnico: integração do driver e benchmark prospectivo autorizado,
+pré-especificação mantida, nova âncora se software mudar; NO_ELIGIBLE_WINNER é válido.
+Nenhuma etapa autoriza entrega humana ou passes automaticamente.
+**S27 sem commit, push, tag, merge, release ou CI remoto.**
+
+### Fechamento local S27
+
+Auditoria final `data/s27-final-audit-v1.json`: S27_FINAL_AUDIT_VERIFIED,
+1.927 arquivos históricos inalterados; 95 arquivos src/config S26 inalterados;
+24 bancos SQLite íntegros, zero violações de FK; dois planos S26 e dois S27 reabertos.
+Pool 702 materializados/103 elegíveis, seleção 60/60 componentes, fontes 36/24,
+margens 21/18/15/6 preservadas. Zero achados no scan de conteúdo privado/segredos.
+Somente data/README.md é rastreado; modelos, IDs/documentos, recibos e outputs técnicos
+continuam ignorados. Diretórios S27 0700; arquivos 0600, executáveis do runtime 0700;
+links internos do runtime confinados à árvore provisionada. Diretório data/ legado
+não foi reconfigurado nem artefatos históricos tiveram permissões alteradas.
+
+Reabertura adicional dos dois planos reais passou com create_concrete_plan,
+create_plan S26, select_method e accepts substituídos por funções que lançam erro:
+o caminho de verificação não chamou builder, selector ou aceitação principal.
+
+Suíte final canônica executada:
+
+```bash
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+**Resultados:** Ruff OK; 188 arquivos formatados; mypy OK em 95 fontes;
+**1.063 passed + 82 subtests passed**, 127,05 s; compileall OK;
+**772 links/âncoras locais, zero problemas**; diff --check OK.
+S27 acrescentou 86 testes. Uma falha inicial nos mocks de subprocesso foi corrigida
+isolando também o snapshot Git no teste; timeout/crash/cancelamento então passaram.
+Nenhum download/modelo real foi executado por pytest.
+
+**30 arquivos versionáveis, todos unstaged:**
+
+- 16 modificados: AGENTS.md, ARCHITECTURE.md, CHANGELOG.md, README.md;
+  docs/01-project-overview.md, docs/07-llm-strategy.md, docs/10-evaluation.md,
+  docs/14-roadmap.md, docs/15-decisions.md, docs/development.md,
+  docs/open-questions.md, docs/technology-stack.md, docs/traceability.md;
+  src/README.md, tests/README.md, scripts/README.md.
+- 14 novos: docs/machine-executor-candidate-provisioning-v1.md;
+  scripts/inventory_s27_host.py, scripts/run_s27_preflight.py,
+  scripts/freeze_s27_plan.py, scripts/verify_s27_history.py;
+  src/aries/candidate_provisioning/{__init__,method,local,profile,plan,verification}.py;
+  tests/test_candidate_provisioning.py, tests/test_candidate_local.py,
+  tests/test_candidate_plan.py.
+
+HEAD/origin-main observado permanecem 643ce6a, divergência 0/0; staged=0.
+S27 Candidate Provisioning = COMPLETED / VERIFIED LOCALLY no escopo de candidatos,
+preflight e plano prospectivo. Benchmark driver, decisão de vencedor e passes são
+etapas posteriores; nenhuma garantia de qualidade científica ou determinismo universal.
+**Commit=NO; push=NO; merge/tag/release=NO; CI remoto S27=NOT EXECUTED/NOT VERIFIED.**

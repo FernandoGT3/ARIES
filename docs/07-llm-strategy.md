@@ -73,3 +73,10 @@ RESOLVED. Modelo/runtime/artefato continuam abertos. S25 implementou prompt/cont
 machine-only; S26 acrescenta prompt/schema do benchmark sintético e plano prospectivo,
 sem chamadas reais a modelos. As propostas gerais da tabela inicial e tecnologias
 candidatas não são promovidas a implementadas/confirmadas por esse incremento.
+
+## S27 — candidatos definidos, vencedor ainda aberto
+
+[Dois candidatos locais e plano prospectivo](machine-executor-candidate-provisioning-v1.md),
+preflight técnico CPU e mínimos antes do ranking. SmolLM2/Qwen são candidatos,
+não vencedores ou modelos cientificamente validados. Inferência restrita ao probe
+artificial; nenhum uso dos 60, tuning, benchmark real ou passe A/B.

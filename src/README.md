@@ -102,3 +102,9 @@ em selection.py e verificação independente em verification.py; workflow.py/CLI
 I/O privado. [Contrato](../docs/machine-executor-and-model-selection-v1.md). Nenhum adapter
 real, dependência nova ou caminho para HumanAnnotation. provisional_labeling mantém
 validação/import S25 sem alteração; driver atual rejeita dados e candidatos reais.
+
+## Incremento S27
+
+`aries/candidate_provisioning/`: método de aceitação v2, adapter CPU técnico,
+configuração prospectiva, plano privado e verificador independente. Predecessor
+machine_executor/ intacto. [Contrato e limites](../docs/machine-executor-candidate-provisioning-v1.md).

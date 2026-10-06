@@ -474,3 +474,16 @@ fixa política local sem fallback e procedimento antes dos benchmarks. Apenas fi
 de teste implementa o port; nenhum backend/modelo escolhido. Plano concreto futuro
 exige candidatos/artefatos/hardware/evidências fixados antes de resultados. Sem alteração
 S20–S25, contratos científicos/SQL/dependências. P4 parcial/P5 não iniciado.
+
+## Incremento S27 — adapter técnico e plano concreto
+
+[candidate_provisioning](src/aries/candidate_provisioning/__init__.py) acrescenta
+aceitação mínima v2, adapter CPU por subprocesso, profile fixo, plano concreto e
+verificador independente. Runtime/pesos ficam privados: llama.cpp b11429 e dois
+GGUF oficiais Q4_K_M. Bubblewrap delimita filesystem/processos/rede; somente
+runtime, modelo e probe artificial são montados. Port MachineExecutor e src/config
+S26 intactos. Adapter atual aceita somente preflight, não corpus ou benchmark.
+Driver de benchmark exige tarefa própria; alteração do software congelado exige
+nova versão/âncora antes de resultados, sem editar o plano S27. [ADR-035/contrato](docs/machine-executor-candidate-provisioning-v1.md)
+separa plano congelado, vencedor e autorização de passes. Sem migração SQL,
+mudança de guia, seleção, evaluator, rótulos ou stack de agentes/RAG.

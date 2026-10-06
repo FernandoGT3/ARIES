@@ -1131,3 +1131,47 @@ hardware concretos será fechado antes dos seus benchmarks, nunca preenchido ap�
 resultados. Hashes não autenticam declarações nem garantem determinismo universal.
 Dados reais exigem direitos/gates/isolamento confirmados e tarefa futura explícita.
 Nova decisão de modelo vencedor exigirá ADR e não decorre dos testes S26.
+
+## ADR-035 — Provisionamento local, critérios mínimos e plano concreto de candidatos
+
+**Status: ACCEPTED por instrução explícita S27, 2026-10-05.** Especialização
+prospectiva de ADR-034; não reescreve contratos/resultados históricos.
+
+**Decisão metodológica anterior ao host e inferência:** cenário A confirmado:
+`review_errors` S26 já conta mismatch com o esperado. Projeção v2 usa
+`needs_review_mismatch_count`, sem penalizar frequência bruta de abstenção.
+Gates G1–G12 e proveniência válida precedem aceitação; limites zero para violações
+críticas, malformed, falhas, classificação, mismatch de revisão, evidência e regra
+de rationale nos 20 canários sintéticos. São exigências finitas de engenharia,
+não estimativas de desempenho científico. Só elegíveis entram no ranking histórico;
+nenhum elegível produz `NO_ELIGIBLE_WINNER`, winner=null. Nenhum relaxamento pós-output.
+
+**Candidatos prospectivos:** SmolLM2-1.7B-Instruct e Qwen2.5-1.5B-Instruct, GGUF
+Q4_K_M publicado pelos responsáveis, Apache-2.0, hashes/revisões fixados antes do
+download. Host Intel x86_64/RAM observada favorece CPU e carregamento sequencial de
+pesos de aproximadamente 1,1 GB. Duas famílias, nenhum ranking de qualidade ou
+preferência prévia; busca limitada, não exaustiva. Runtime llama.cpp b11429, MIT,
+binário oficial CPU; adapter próprio stdlib atrás de MachineExecutor.
+
+**Rede/isolamento:** download explícito separado de execução. Bubblewrap com
+namespaces novos, nenhum mount do corpus, ambiente limpo e conectividade externa
+bloqueada, verificada dentro de cada processo. GPU não usada; VRAM desconhecida
+não vira zero. Probes sintéticos próprios, distintos dos 20 e dos 60. Parâmetros
+fixos, sem retries, reparo de JSON, tuning ou cloud. Receitas, stdout/stderr,
+software e artefatos privados; diretórios S27 0700, arquivos 0600, executáveis 0700.
+
+**Congelamento:** plano v2 somente após preflight válido, com âncora externa,
+software snapshot, recibo, licenças, hardware, runtime/model/tokenizer/digests,
+capabilities, configurações, prompt/schema/guia/protocolo, benchmark e aceitação.
+Reabertura independente não chama builder, selector ou aceitação principal.
+Mudanças posteriores exigem nova versão/âncora antes de resultados; hashes não
+autenticam pessoa ou timestamp. Estado efetivamente verificado é registrado em
+[development](development.md#provisionamento-prospectivo-de-candidatos--s27).
+
+**Limites:** adapter S27 é restrito ao probe técnico; a integração do driver de
+benchmark real exige tarefa própria e proveniência correspondente antes de executar.
+O plano congela candidatos/configuração/transporte; não autoriza benchmark ou passes.
+OQ-002 continua PARTIALLY RESOLVED, vencedor pendente de benchmark/novo ADR.
+Sem labels reais, HumanAnnotation, entrega/liberação S24, agreement, avaliação,
+freeze do guia/gold/splits ou P5; S19 UNRESOLVED preservado. Contrato canônico:
+[provisionamento S27](machine-executor-candidate-provisioning-v1.md).

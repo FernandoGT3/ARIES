@@ -91,3 +91,9 @@ Documento canônico: [machine-executor-and-model-selection-v1.md](machine-execut
 Contribui a AO-02/AO-04/AO-05 com interfaces, rastreabilidade e decisão prospectiva,
 sem resultado científico. OQ-002 parcialmente resolvida; modelo/runtime continuam
 abertos até benchmark autorizado, independente dos 60. P4 parcial/P5 não iniciado.
+
+## S27 — provisionamento prospectivo de candidatos
+
+Contrato canônico: [candidatos/preflight/plano](machine-executor-candidate-provisioning-v1.md).
+Evidências, hashes, comandos e limites: [development](development.md#provisionamento-prospectivo-de-candidatos--s27).
+Dois candidatos, nenhum vencedor/benchmark/passe real; ciência e governança humana preservadas.

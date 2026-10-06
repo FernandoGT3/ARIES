@@ -165,3 +165,10 @@ plano/âncora externa e corrupção rehasheada, 20 casos canônicos, ranking lex
 proveniência/isolamento, replay, privacidade e criação exclusiva. FixtureExecutor existe
 somente nesta suíte e não processa S21. Não mede desempenho científico/agreement.
 [Resultados canônicos](../docs/development.md#executor-local-e-seleção-prospectiva--s26).
+
+## Incremento S27
+
+`test_candidate_provisioning.py`, `test_candidate_local.py`, `test_candidate_plan.py`:
+86 testes sintéticos de mismatch/aceitação/ranking, gates, hashes/replay,
+privacidade, isolamento, timeout/cancelamento e preflight. Não baixam nem executam
+modelos. Probes reais opt-in e separados em [development](../docs/development.md#provisionamento-prospectivo-de-candidatos--s27).
