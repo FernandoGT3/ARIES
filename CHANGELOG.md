@@ -8,7 +8,9 @@
   passaram. NO_ELIGIBLE_WINNER; nenhuma segunda fase maior executada.
 - Violações de contrato/qualidade e VRAM UNKNOWN mantidas; OQ-002 parcialmente
   resolvida / ESCALATION REQUIRED. 2046 arquivos históricos e 24 bancos preservados.
-- Nenhum passe A/B, label real, alteração humana/científica ou P5; sem commit/push/CI S28.
+- Nenhum passe A/B, label real, alteração humana/científica ou P5; no fechamento local,
+  sem commit/push/CI. Publicação posterior 39884b6, Quality 37618773561 success,
+  registrada em development.
 
 ## 2026-10-05 — S27: candidatos locais e plano prospectivo
 

@@ -168,7 +168,8 @@ capacidade para gpt-oss-20b não demonstrada; artefato/preflight/plano maior aus
 OQ-002 PARTIALLY RESOLVED / ESCALATION REQUIRED. Context gate dos 60 PENDING.
 2046 arquivos históricos preservados, 24 bancos íntegros. Sem passes A/B/labels reais,
 humanos, evaluator, Wilson ou P5; S24 PENDING/Ready=NO, guia NOT FROZEN, S19 UNRESOLVED.
-Fechamento local sem commit/push/CI; evidências em development.
+Publicação posterior S28: implementation 39884b6, Quality 37618773561 success;
+registro factual completo em development. gpt-oss-20b permanece NOT SELECTED em S28.
 
 ## Context Precedence
 

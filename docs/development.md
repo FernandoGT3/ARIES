@@ -3347,7 +3347,8 @@ o próprio SHA no conteúdo.
 ## Benchmark local prospectivo — S28
 
 Método: [ADR-036/contrato](machine-model-benchmark-and-selection-v1.md).
-Sessão local 2026-10-06; nenhum commit/push/tag/merge/release/CI remoto autorizado.
+Sessão local 2026-10-06; no fechamento local não havia commit/push/tag/merge/release/
+CI remoto autorizado.
 
 ### Auditoria e sequência anterior aos casos
 
@@ -3530,7 +3531,8 @@ Evaluation NOT PERFORMED; Human Agreement NOT CALCULATED. Guide READY FOR CALIBR
 NOT FROZEN; gold/splits/freeze NOT CREATED; relevance-ci-v1 DECIDED/PRE-SPECIFIED/NOT
 APPLIED. Machine Pass A/B NOT EXECUTED, Real Provisional Labels NOT CREATED.
 P4-01 PARTIALLY IMPLEMENTED, P5-01 NOT STARTED, S19 ECDC_CAPACITY_UNRESOLVED.
-Nenhum commit, push, tag, merge, release ou CI remoto S28; working tree local unstaged.
+No fechamento local, nenhum commit, push, tag, merge, release ou CI remoto S28;
+working tree local unstaged.
 
 ### Checks finais efetivamente executados
 
@@ -3563,5 +3565,23 @@ Documentação existente sincronizada: `AGENTS.md`, `ARCHITECTURE.md`, `README.m
 `CHANGELOG.md`; `docs/{01-project-overview,03-requirements,06-data-pipeline,07-llm-strategy,
 09-data-model,10-evaluation,14-roadmap,15-decisions,open-questions,technology-stack,
 traceability,development}.md`; `src/README.md`, `tests/README.md`, `scripts/README.md`.
-29 arquivos de trabalho no total (19 existentes modificados + 10 novos), todos
-unstaged. Dependências, configurações, módulos históricos e fixtures não alterados.
+No fechamento local, 29 arquivos de trabalho no total (19 existentes modificados +
+10 novos), todos unstaged. Dependências, configurações, módulos históricos e fixtures
+não alterados.
+
+### Publicação posterior S28 — implementation VERIFIED
+
+Após o fechamento local, a implementação S28 foi publicada normalmente em
+origin/main como `39884b69ca78a93e1393904c4c42ccf5378f063d`, com a mensagem
+`feat(benchmark): add S28 prospective local model benchmark`, criada em
+2026-10-07T12:07:13Z. O workflow **Quality** [run 37618773561](https://github.com/FernandoGT3/ARIES/actions/runs/37618773561)
+foi consultado no SHA exato, branch `main`, status **completed**, conclusion
+**success**, criado em 2026-10-07T12:07:23Z e atualizado em 2026-10-07T12:11:03Z.
+
+O commit e o CI verificam somente o resultado já preservado do benchmark local
+prospectivo: **NO_ELIGIBLE_WINNER**, `winner=null`, conjunto elegível vazio. O
+benchmark não foi repetido durante o versionamento. gpt-oss-20b permanece NOT
+EVALUATED / NOT SELECTED em S28; nenhuma execução dos 60, Machine Pass A/B, label
+real, anotação humana ou avaliação científica foi iniciada. O commit documental
+desta atualização e seu CI serão verificados separadamente, sem embutir o próprio
+SHA no conteúdo.
