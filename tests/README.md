@@ -172,3 +172,11 @@ somente nesta suíte e não processa S21. Não mede desempenho científico/agree
 86 testes sintéticos de mismatch/aceitação/ranking, gates, hashes/replay,
 privacidade, isolamento, timeout/cancelamento e preflight. Não baixam nem executam
 modelos. Probes reais opt-in e separados em [development](../docs/development.md#provisionamento-prospectivo-de-candidatos--s27).
+
+## S28 — processo e decisão verificáveis offline
+
+[test_model_benchmark.py](test_model_benchmark.py) usa processos mockados e respostas
+sintéticas: framing, timeout/crash, isolamento, proveniência, parsing independente,
+planos rehasheados, replay canônico, tentativas ausentes/duplicadas, UNKNOWN de custo
+e gatilho de escalada. Os testes S27 de aceitação/ranking/desempate continuam válidos.
+Nenhum modelo/rede/corpus real na suíte. [Resultados](../docs/development.md#benchmark-local-prospectivo--s28).

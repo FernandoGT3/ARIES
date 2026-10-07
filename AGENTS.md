@@ -140,7 +140,7 @@ Ready=NO, guia NOT FROZEN, ciência não executada, P4 parcial/P5 não iniciado,
 No fechamento local S26 não havia commit/push/CI. Publicação posterior
 77f4614/643ce6a e Quality 37316630724 success registrados em development.
 
-**Estado corrente S27/ADR-035:** [candidatos/preflight/plano](docs/machine-executor-candidate-provisioning-v1.md).
+**Baseline histórico S27/ADR-035:** [candidatos/preflight/plano](docs/machine-executor-candidate-provisioning-v1.md).
 SmolLM2-1.7B-Instruct e Qwen2.5-1.5B-Instruct Q4_K_M oficiais provisionados;
 llama.cpp b11429 CPU, adapter stdlib e probes técnicos isolados da rede/corpus.
 Plano concreto privado FROZEN BEFORE RESULTS / VERIFIED LOCALLY, dois candidatos,
@@ -154,6 +154,21 @@ Benchmark real/passes A/B NOT EXECUTED, labels NOT CREATED; S24 PENDING/Ready=NO
 guia NOT FROZEN, ciência não executada, P4 parcial/P5 não iniciado, S19 UNRESOLVED.
 Publicação posterior S27: implementation e7a6171, Quality 37466845935 success;
 registro factual completo em development. OQ-002 continua pendente do benchmark.
+
+**Estado corrente S28/ADR-036:** [driver/benchmark](docs/machine-model-benchmark-and-selection-v1.md).
+Módulo separado, mesmo método/candidatos S27, nova âncora canônica antes das respostas.
+Dois probes técnicos e 240 tentativas sintéticas reais VERIFIED LOCALLY, com
+verificador independente/replay canônico. NO_ELIGIBLE_WINNER, winner=null; Qwen
+44/120 respostas válidas, SmolLM2 0/120. Zero erro semântico em resposta inválida não
+é acerto. VRAM UNKNOWN permanece null, exclusão por custo ausente preservada.
+Não editar software congelado nem repetir tentativas.
+Escalada somente após NO_ELIGIBLE_WINNER, com nova fase/plano/âncora prospectivos e
+capacidade local; não forçar vencedor. Gatilho satisfeito, segunda fase NOT EXECUTED:
+capacidade para gpt-oss-20b não demonstrada; artefato/preflight/plano maior ausentes.
+OQ-002 PARTIALLY RESOLVED / ESCALATION REQUIRED. Context gate dos 60 PENDING.
+2046 arquivos históricos preservados, 24 bancos íntegros. Sem passes A/B/labels reais,
+humanos, evaluator, Wilson ou P5; S24 PENDING/Ready=NO, guia NOT FROZEN, S19 UNRESOLVED.
+Fechamento local sem commit/push/CI; evidências em development.
 
 ## Context Precedence
 

@@ -3343,3 +3343,225 @@ permanece PENDING, Ready for Human Annotation=NO, Guide NOT FROZEN, P4-01
 PARTIALLY IMPLEMENTED, P5-01 NOT STARTED e S19 ECDC_CAPACITY_UNRESOLVED. O commit
 documental desta atualização e seu CI serão verificados separadamente, sem embutir
 o próprio SHA no conteúdo.
+
+## Benchmark local prospectivo — S28
+
+Método: [ADR-036/contrato](machine-model-benchmark-and-selection-v1.md).
+Sessão local 2026-10-06; nenhum commit/push/tag/merge/release/CI remoto autorizado.
+
+### Auditoria e sequência anterior aos casos
+
+- `main` inicialmente limpa, HEAD/origin/main
+  `68485602343ed2f275d23966f6d4590b680c75fd`; `git fetch origin main` executado,
+  divergência `0 0`. Implementation S27 `e7a6171e7d4c3b1e407154ba3505d9b30cea8a33`.
+- Quality 37466845935 success consta no registro S27 local. Quality documental
+  37468231584 success foi informado pela tarefa; não houve consulta/verificação
+  remota nova de CI nesta sessão. Isso não é CI S28.
+- Inventário prévio exclusivo `data/s28-history-before-v1.json`: 2046 arquivos,
+  fingerprint `7f3a3a433f06e757f3efcab954f790e33a32ece982e2855e4b8311dce2d73caf`.
+  Todos os 101 arquivos source/config S27, evidências, 15 arquivos de sistema e
+  60 entradas de runtime conferidos antes dos novos probes.
+- Dois bundles S27 reabertos pelo verificador original, com software exato em
+  cópia temporária, builders/selector/accepts e rede bloqueados:
+  CONCRETE_PLAN_VERIFIED, dois candidatos, nenhum benchmark S27. Original preservado.
+- 173 testes focados passaram antes dos probes; ruff/format passaram,
+  mypy: 100 arquivos. Probes CPU técnicos distintos dos 20/60 passaram nos dois
+  modelos. Nenhuma biblioteca Python adicionada.
+- Inventário S28: RAM total 16.090.456.064 bytes, disponível 7.270.035.456;
+  swap livre 2.823.892.992; disco livre 47.496.552.448. Intel integrado i915,
+  VRAM UNKNOWN. Disponibilidade é observação temporal, não reserva de recursos.
+
+### Binding e serialização anteriores às respostas
+
+- S27 logical plan: `c49402154b91508771eb0117d5d8c2c3081ce14ffc37b6549831ec914ee68c19`.
+- S28 binding: `7e69ea243a4322b77788a6bdb58ed1005669ce12c38a7331f3edff6a69eb9c01`.
+- S28 arquivo canônico: `883fda5a55452604631ccd55b2541adfdb4b188c535dffb145dc3f75f93d7750`.
+- Método interno S28: `f177914cc3f5a2a8bc6808e1aa982a02cf8635158166f76401275e2a0e390ab5`.
+- Source/config S28: 106 arquivos,
+  `7b4b313b617be7850249cc49017cc6c61225d8dc329d7861cc4e826bf77227a6`;
+  três scripts S28 vinculados separadamente no manifesto.
+- Âncora externa criada `2026-10-06T18:44:56.813262+00:00`, antes do diretório de
+  resultados. Reabertura com build_binding/driver/selector/rede bloqueados passou.
+- `data/s28-execution-binding-v1` e `data/s28-execution-binding-replay-v1` produziram
+  bytes idênticos; mapas de probes em ordem inversa. Recibos/instantes/pastas diferem
+  fora do manifesto. Não houve reserialização de S27.
+
+### Comandos operacionais
+
+Executados na raiz; modelos/pesos e todos os artefatos de execução permanecem
+ignorados no Git. `run` é irrepetível no mesmo destino e exige confirmação opt-in.
+No ambiente da sessão, probes/run precisaram da permissão do executor externo para
+criar namespaces bubblewrap; o modelo continuou sem rede e sem corpus montado.
+
+```sh
+PYTHONPATH=src .venv/bin/python scripts/inventory_s27_host.py data/s28-host-v1.json
+PYTHONPATH=src .venv/bin/python scripts/run_s28_benchmark.py probes --confirm-local-synthetic-only
+PYTHONPATH=src .venv/bin/python scripts/run_s28_benchmark.py freeze --confirm-local-synthetic-only
+PYTHONPATH=src .venv/bin/python scripts/run_s28_benchmark.py run --confirm-local-synthetic-only
+```
+
+A reabertura original S27 foi inicialmente executada por script temporário, agora
+preservado em `scripts/reopen_s28_predecessor.py`. Não gera inferência, não modifica
+originais e remove sua cópia temporária. Verificação final/replay e auditoria:
+
+```sh
+PYTHONPATH=src .venv/bin/python scripts/run_s28_benchmark.py verify --confirm-local-synthetic-only
+PYTHONPATH=src .venv/bin/python scripts/reopen_s28_predecessor.py
+PYTHONPATH=src .venv/bin/python scripts/verify_s28_history.py
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+Os comandos de verificação/replay e preservação acima passaram após a execução.
+Raw outputs por tentativa em `data/s28-benchmark-v1/attempts/`; manifesto e recibo
+foram gravados após as 240 tentativas e a verificação inicial. Reabertura posterior
+independente também passou, com selector/aceitação principal/driver bloqueados.
+
+
+### Resultados observados e decisão
+
+Execução de `2026-10-06T18:45:28.862710+00:00` a
+`2026-10-06T19:28:46.786478+00:00`; Qwen primeiro, depois SmolLM2, conforme ordem
+canônica S27. 20 casos × 3 seeds × 2 repetições em cada candidato. Nenhum retry,
+reparo, tuning, aquisição ou inferência sobre os 60. Todos os 240 processos
+completaram, com evidência local de isolamento e sem timeout/crash.
+
+| Contador canônico | Qwen2.5-1.5B Q4_K_M | SmolLM2-1.7B Q4_K_M |
+| --- | ---: | ---: |
+| Tentativas | 120 | 120 |
+| Respostas válidas no contrato | 44 | 0 |
+| critical | 76 | 120 |
+| malformed | 76 | 120 |
+| classification_errors | 32 | 0 |
+| needs_review_mismatch_count | 4 | 0 |
+| evidence_errors | 44 | 0 |
+| rationale_errors | 32 | 0 |
+| same_seed_divergences | 0 | 0 |
+| cross_seed_divergences | 40 | 38 |
+| failures (evidência de custo ausente) | 120 | 120 |
+| Falhas de processo / timeout | 0 | 0 |
+| Elegível | NO | NO |
+| Rank | null | null |
+
+**Interpretação obrigatória:** `malformed` S26 inclui violações do contrato, não
+apenas JSON sintaticamente inválido. Diagnóstico posterior, sem alteração das
+respostas/método: Qwen teve 46 violações de acoplamento label/needs_review e 30 de
+evidência; SmolLM2 teve 100 e 20, respectivamente. Nenhuma resposta Smol passou a
+validação: seus zeros em erros semânticos não significam acerto ou vantagem. Nos
+44 outputs Qwen válidos, 40 tinham expected=false/predicted=false e quatro
+expected=true/predicted=false; a frequência bruta needs_review=true (46 Qwen,
+zero Smol) **não** entrou no ranking. Os testes verificam também abstenção correta.
+
+`failures=120` em ambos deriva de VRAM ausente em cada tentativa. Não representa
+120 crashes. As violações critical/malformed já bastariam para reprovação mesmo
+sem esse bloqueio de custo. Agregados canônicos RAM/VRAM/latência/throughput são
+null conforme regra de custos completos S26. Observações individuais preservadas:
+
+| Diagnóstico operacional, fora do ranking | Qwen | SmolLM2 |
+| --- | ---: | ---: |
+| Maior peak RSS observado, bytes | 2.143.432.704 | 3.550.334.976 |
+| Média wall time por processo, ms | 8.736,173 | 10.936,357 |
+| Soma CPU user, s | 5.182,267 | 6.763,252 |
+| Soma CPU system, s | 183,051 | 207,653 |
+| VRAM medida | UNKNOWN | UNKNOWN |
+
+Custos dependem do host não exclusivo e incluem inicialização do processo; não são
+benchmarks universais das famílias. Tamanho dos artefatos: 1.117.320.736 bytes Qwen,
+1.055.609.536 Smol. Modelos/runtime/digests/configurações continuam os do plano S27.
+
+Resultado lógico:
+`571bb3b7034d80453673526ce44fed131051e6c4d055eb72a2c39119d2783f44`.
+**NO_ELIGIBLE_WINNER**, eligible set=[], ordered_candidates=[], winner=null.
+Não existe ranking entre reprovados. `real_pass_authorized=false`.
+
+### Reabertura, replay e preservação
+
+- Verificador S28 recompôs todos os 240 registros desde stdout/stderr, checou
+  identidade, input/prompt/schema, proveniência, métricas, aceitação e decisão.
+  Driver, builders, selector, accepts, cálculo principal e rede bloqueados no
+  comando de verificação; nenhuma inferência durante replay.
+- Ordem inversa dos registros produziu a mesma decisão; recomposição do resultado
+  gerou os mesmos bytes do manifesto. Os recibos temporais continuam externos.
+- Âncora adicional externa do resultado em `data/s28-final-result-anchor-v1.json`
+  retém hashes do resultado e recibo; não substitui a âncora prévia da execução.
+- Reabertura dos dois planos S27 pelo verificador/software original passou novamente,
+  sem regeneração ou alteração do plano/âncora histórica.
+- Auditoria histórica: 2046 arquivos prévios intactos; auditor S20–S25 recomposto
+  conferiu 1915 arquivos e 85 source/config históricos, 24 bancos SQLite íntegros,
+  pool 702/103, seleção 60/60 componentes, margens 36/24 e 21/18/15/6, requests A/B
+  preservados, S24 PENDING, zero labels reais e zero vazamentos privados detectados.
+- Somente README permanece versionado sob `data/`; novos resultados/modelos/IDs
+  selecionados continuam fora do Git. Nada staged; baseline permanece `6848560`.
+
+### Escalada e questões abertas
+
+A regra ancorada acionou `ESCALATION_REQUIRED_NEW_PROSPECTIVE_PLAN`; estado operacional
+registrado: **ESCALATION_REQUIRED_NOT_EXECUTED_NO_FORCED_WINNER**.
+Pesquisa pública de viabilidade, sem download/execução de modelo maior, em
+`data/s28-larger-model-research-v1.json`; decisão em
+`data/s28-escalation-decision-v1.json`.
+
+OpenAI Docs recomenda ≥16 GB de VRAM/memória unificada para gpt-oss-20b e menciona
+CPU mais lenta ([guia local](https://developers.openai.com/cookbook/articles/gpt-oss/run-locally-ollama)).
+O caminho Transformers MXFP4 descreve ~16 GB VRAM em hardware compatível, com
+BF16 ~48 GB ([guia Transformers](https://developers.openai.com/cookbook/articles/gpt-oss/run-transformers));
+isso não mede o runtime llama.cpp deste host. A página do modelo declara Apache-2.0
+([modelo](https://developers.openai.com/api/docs/models/gpt-oss-20b)). Com 7,27 GB de
+RAM disponível e VRAM desconhecida, capacidade suficiente **não foi demonstrada**.
+Não se afirma impossibilidade em outro host/configuração. Sem artefato exato
+provisionado, preflight ou segundo plano/âncora: gpt-oss-20b NOT EVALUATED / NOT SELECTED.
+Llama não incluído. O bloqueio de instrumentação também exige tratamento prospectivo.
+
+OQ-002 = PARTIALLY RESOLVED / ESCALATION REQUIRED. Próximo incremento: demonstrar
+capacidade/instrumentação e definir eventual segunda fase com novo plano/âncora,
+sem reescrever esta reprovação nem ajustar casos/limiares a posteriori. O context
+gate dos 60 continua PENDING e exige tokenizer real/contexto efetivo sem truncamento.
+Nenhum passe real deve decorrer automaticamente da decisão deste benchmark.
+
+### Estado humano/científico e versionamento
+
+S24 PENDING; Ready for Human Annotation=NO; Human Annotation/Consensus/Scientific
+Evaluation NOT PERFORMED; Human Agreement NOT CALCULATED. Guide READY FOR CALIBRATION /
+NOT FROZEN; gold/splits/freeze NOT CREATED; relevance-ci-v1 DECIDED/PRE-SPECIFIED/NOT
+APPLIED. Machine Pass A/B NOT EXECUTED, Real Provisional Labels NOT CREATED.
+P4-01 PARTIALLY IMPLEMENTED, P5-01 NOT STARTED, S19 ECDC_CAPACITY_UNRESOLVED.
+Nenhum commit, push, tag, merge, release ou CI remoto S28; working tree local unstaged.
+
+### Checks finais efetivamente executados
+
+| Comando | Resultado observado |
+| --- | --- |
+| `.venv/bin/ruff check` | PASS |
+| `.venv/bin/ruff format --check` | PASS; 198 arquivos |
+| `.venv/bin/mypy` | PASS; 100 arquivos de source |
+| `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q` | **1160 passed, 82 subtests passed**, 125,37 s |
+| `.venv/bin/python -m compileall -q src tests scripts` | PASS |
+| `.venv/bin/python scripts/check_links.py` | 808 links/âncoras locais, 0 problemas |
+| `git diff --check` | PASS |
+
+97 testes novos S28, além da suíte histórica preservada. 173 testes focados foram
+executados antes dos probes/âncora; os testes adicionais finais reforçam as mesmas
+regras congeladas, sem mudança do driver, fixtures ou critérios após respostas.
+Sucesso, timeout, malformed, crash/cancelamento, candidate/model/runtime/config
+incorretos, rede/mount proibido, proveniência, prompt/schema/benchmark/plano alterados,
+âncora obsoleta, serialização/replay, mismatch de revisão, zero/um/dois elegíveis,
+ordem/desempate, mínimo antes do ranking, corrupção rehasheada, independência e
+escalada estão cobertos com fixtures/processos mockados. Nenhum modelo na suíte.
+
+### Arquivos alterados
+
+Novos: `src/aries/model_benchmark/{__init__,control,driver,transport,verification}.py`,
+`scripts/{run_s28_benchmark,reopen_s28_predecessor,verify_s28_history}.py`,
+`tests/test_model_benchmark.py`, `docs/machine-model-benchmark-and-selection-v1.md`.
+
+Documentação existente sincronizada: `AGENTS.md`, `ARCHITECTURE.md`, `README.md`,
+`CHANGELOG.md`; `docs/{01-project-overview,03-requirements,06-data-pipeline,07-llm-strategy,
+09-data-model,10-evaluation,14-roadmap,15-decisions,open-questions,technology-stack,
+traceability,development}.md`; `src/README.md`, `tests/README.md`, `scripts/README.md`.
+29 arquivos de trabalho no total (19 existentes modificados + 10 novos), todos
+unstaged. Dependências, configurações, módulos históricos e fixtures não alterados.

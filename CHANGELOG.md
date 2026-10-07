@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-06 — S28: driver de benchmark prospectivo
+
+- Driver CPU isolado, binding/âncora S28, serialização canônica e verificador independente.
+- Método/candidatos S27 preservados; política de escalada registrada antes das respostas.
+- Dois probes e 240 tentativas concluídos; reabertura independente e replay canônico
+  passaram. NO_ELIGIBLE_WINNER; nenhuma segunda fase maior executada.
+- Violações de contrato/qualidade e VRAM UNKNOWN mantidas; OQ-002 parcialmente
+  resolvida / ESCALATION REQUIRED. 2046 arquivos históricos e 24 bancos preservados.
+- Nenhum passe A/B, label real, alteração humana/científica ou P5; sem commit/push/CI S28.
+
 ## 2026-10-05 — S27: candidatos locais e plano prospectivo
 
 - ADR-035: mismatch de needs_review explicitado; critérios mínimos antes do ranking,

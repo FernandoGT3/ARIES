@@ -367,3 +367,14 @@ Próximo: integrar driver de benchmark, manter a pré-especificação e ancorar 
 revisão de software antes de executar os 20 fixtures. Gates e mínimos precedem
 ranking; aceitar NO_ELIGIBLE_WINNER sem tuning pós-resultados. Decisão/ADR vencedor
 precede autorização dos passes A/B. P4 parcial; nenhuma liberação humana/ciência/P5.
+
+## Continuidade S28 — driver e decisão prospectiva
+
+P4-01B recebe driver real para benchmark sintético, binding/âncora próprios e
+verificação independente, conforme [ADR-036](machine-model-benchmark-and-selection-v1.md).
+P4-01 permanece PARTIALLY IMPLEMENTED; P5-01 NOT STARTED. 240 tentativas contabilizadas e reabertas: NO_ELIGIBLE_WINNER, nenhuma segunda fase
+executada. Estado factual em
+[development](development.md#benchmark-local-prospectivo--s28).
+Próximo passo condicionado à decisão: com vencedor, planejar gate de contexto dos
+60 em tarefa própria; sem elegível, resolver bloqueios de instrumentação/capacidade
+e ancorar eventual segunda fase antes de novas respostas. Nenhum passe A/B automático.

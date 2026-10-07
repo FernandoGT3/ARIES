@@ -80,3 +80,12 @@ candidatas não são promovidas a implementadas/confirmadas por esse incremento.
 preflight técnico CPU e mínimos antes do ranking. SmolLM2/Qwen são candidatos,
 não vencedores ou modelos cientificamente validados. Inferência restrita ao probe
 artificial; nenhum uso dos 60, tuning, benchmark real ou passe A/B.
+
+## S28 — execução prospectiva dos candidatos S27
+
+[ADR-036/benchmark](machine-model-benchmark-and-selection-v1.md) implementa o
+driver real CPU sem mudar prompt, schema, parâmetros, seeds ou aceitação mínima.
+Métricas são de engenharia sobre 20 casos finitos; não estimam desempenho AMR
+populacional. UNKNOWN de recursos não vira zero. Ausência de elegível não permite
+promover o melhor entre os reprovados. Escalada exige viabilidade local e outro
+plano/âncora prospectivos; os 60 permanecem fora da seleção de modelo.

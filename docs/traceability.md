@@ -273,3 +273,14 @@ Nenhum resultado de classificação, anotação humana, freeze, gold, split ou P
 | NFR-001/010, OR-007; AO-02 | [Adapter](../src/aries/candidate_provisioning/local.py) | CPU/GGUF, port próprio, nenhum SDK Python novo |
 | NFR-002/004/005; AO-05 | [Verificador](../src/aries/candidate_provisioning/verification.py), [testes](../tests/test_candidate_plan.py) | Digests, hardware, licenças, plano/âncora/replay privados |
 | NFR-006/008; AO-02/AO-04 | [Probes](../scripts/run_s27_preflight.py), [execução](development.md#provisionamento-prospectivo-de-candidatos--s27) | Rede/corpus isolados, apenas texto artificial |
+
+## Evidência técnica S28 — benchmark prospectivo real
+
+| Requisitos / objetivo | Implementação | Verificação / limite |
+| --- | --- | --- |
+| NFR-001/010, OR-007 / AO-02 | [Driver](../src/aries/model_benchmark/driver.py) | CPU stdlib, dois modelos S27, sem SDK novo |
+| NFR-002/004/005 / AO-05 | [Controles](../src/aries/model_benchmark/control.py), [verificador](../src/aries/model_benchmark/verification.py) | Binding externo, replay canônico, raw outputs; não autentica pessoa |
+| NFR-006/008 / AO-02/AO-04 | [Transporte](../src/aries/model_benchmark/transport.py) | Namespaces, rede/corpus inacessíveis, sem retries |
+| FR-003 parcial, RR-002/006 / AO-04/AO-05 | [Método/ADR-036](machine-model-benchmark-and-selection-v1.md) | Mínimos antes do ranking; não encerra RR-003 científico |
+
+[Testes](../tests/test_model_benchmark.py), [execução](development.md#benchmark-local-prospectivo--s28).

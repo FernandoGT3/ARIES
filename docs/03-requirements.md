@@ -264,3 +264,12 @@ RR-003 científico, não mede relevância real nem autoriza FR-008 operacional.
 NFR-001/002/004/005/006/008/010 e OR-007: port agnóstico, provenance, gates locais,
 falhas explícitas e verificação offline. Prepara FR-003/RR-006 sem executar modelo
 real, RR-003 ou alterar rótulos. Testes sintéticos não encerram requisitos científicos.
+
+## Evidência técnica S28 — execução controlada
+
+FR-003/RR-006 permanecem parciais; NFR-001/002/004/005/006/008/010 e OR-007
+são exercitados por driver stdlib, isolamento, proveniência, âncora e verificador
+independente. [Método/ADR-036](machine-model-benchmark-and-selection-v1.md),
+[testes offline](../tests/test_model_benchmark.py) e
+[evidências](development.md#benchmark-local-prospectivo--s28).
+Nenhum resultado do benchmark sintético satisfaz RR-003 científico ou libera FR-008.

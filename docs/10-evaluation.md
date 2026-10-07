@@ -426,3 +426,14 @@ sintéticos podem resultar em NO_ELIGIBLE_WINNER; não são metas de acurácia
 populacional. Preflight usa probe distinto dos 20 e dos 60; sucesso de
 JSON/carregamento não demonstra qualidade AMR. Benchmark real e avaliação científica
 NOT EXECUTED / NOT PERFORMED. Evaluator v2 e relevance-ci-v1 inalterados/não aplicados.
+
+## S28 — benchmark de engenharia sem avaliação científica
+
+O [benchmark prospectivo S28](machine-model-benchmark-and-selection-v1.md) executa
+a coleção sintética S26 com dois candidatos oficiais S27. Aceitação mínima precede
+ranking; needs_review é mismatch, nunca taxa bruta de abstenção. Verificador reabre
+stdout e recalcula parsing, métricas e elegibilidade. Erros de resposta são separados
+da ausência de medição VRAM, que também impede aceitação sob o contrato preservado.
+Não há HumanAnnotation, agreement humano, evaluator científico, IC Wilson, holdout,
+gold ou ajuste do guia. Resultados limitados à configuração e casos registrados em
+[development](development.md#benchmark-local-prospectivo--s28).

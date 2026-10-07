@@ -16,3 +16,10 @@ preservação). Inputs privados e comandos exatos em
 Nenhum script S27 baixa modelos automaticamente, executa benchmark ou lê os 60
 para escolher candidato. O preflight exige ambiente capaz de criar namespaces;
 falha de isolamento bloqueia execução, sem fallback.
+
+S28: `run_s28_benchmark.py` separa probes/freeze/run/verify com opt-in explícito.
+`reopen_s28_predecessor.py` reabre S27 no software histórico em cópia temporária;
+`verify_s28_history.py` verifica fingerprints anteriores, bancos e proteção dos
+artefatos privados. O inventário Linux S27 é reutilizado com saída nova S28.
+[Comandos S28](../docs/development.md#benchmark-local-prospectivo--s28). A execução
+recusa sobrescrever resultados; verificação/replay não executam inferência.

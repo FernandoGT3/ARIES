@@ -97,3 +97,11 @@ abertos até benchmark autorizado, independente dos 60. P4 parcial/P5 não inici
 Contrato canônico: [candidatos/preflight/plano](machine-executor-candidate-provisioning-v1.md).
 Evidências, hashes, comandos e limites: [development](development.md#provisionamento-prospectivo-de-candidatos--s27).
 Dois candidatos, nenhum vencedor/benchmark/passe real; ciência e governança humana preservadas.
+
+## S28 — benchmark real de engenharia
+
+Documento canônico: [benchmark e seleção](machine-model-benchmark-and-selection-v1.md).
+Driver local sobre o mesmo plano de candidatos S27, com novo binding de software,
+âncora externa, serialização canônica e reabertura independente. Estado observado
+e resultados em [development](development.md#benchmark-local-prospectivo--s28).
+AO-02/AO-04/AO-05 no alcance técnico; não encerra avaliação científica.

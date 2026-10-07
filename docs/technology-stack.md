@@ -1,7 +1,7 @@
 # Stack tecnológica — implementação local e arquitetura-alvo
 
 Base tecnológica: **S8**, conclusão de P1-01 em 2026-09-28; especializações
-posteriores S9–S27 identificadas abaixo.
+posteriores S9–S28 identificadas abaixo.
 Histórico acadêmico: S1 e ADR-001–014. Não atribuir decisões de S8 ao TCC I.
 A escolha tecnológica e o estado de implementação são eixos separados.
 
@@ -38,7 +38,7 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 | Local structured persistence | SQLite / sqlite3 | LOCAL/DEV | Sim: DocumentRepository (ARIE/1) e PreparedDocumentRepository (ARIP/1), arquivos locais separados. |
 | Target structured persistence | PostgreSQL | TARGET | Não. |
 | Executor machine-only | Port Python próprio local/self-hosted, sem fallback | CONFIRMED por S26/ADR-034 | Contratos S26 e adapter CPU técnico S27; plano concreto e preflight local. |
-| Runtime local de inferência técnica | llama.cpp b11429 CPU / bubblewrap 0.9.0 | LOCAL/DEV por S27 | Sim, preflight isolado; driver real de benchmark futuro. |
+| Runtime local de inferência técnica | llama.cpp b11429 CPU / bubblewrap 0.9.0 | LOCAL/DEV por S27 | Sim, preflight S27 e driver de benchmark S28 isolados. |
 | Modelo LLM/provider vencedor | A decidir por benchmark; SmolLM2-1.7B/Qwen2.5-1.5B candidatos | OPEN / candidatos LOCAL/DEV | Dois GGUF Q4_K_M provisionados; nenhum vencedor ou passe real. |
 | Modelo NLP/NER | A decidir; BioBERT/SciBERT/spaCy/scispaCy no histórico | OPEN | Não. |
 | Modelo de embeddings | A decidir; Sentence Transformers/Transformers no histórico | OPEN | Não. |
@@ -93,3 +93,10 @@ PREFLIGHTED**, nunca vencedor confirmado. Sem dependência Python nova: core std
 e requirements-dev intactos. Pesos/runtime/evidências privados e ignorados.
 [Versões e limites](machine-executor-candidate-provisioning-v1.md). LangChain/LangGraph,
 bancos, embeddings e demais tecnologias mantêm seus estados.
+
+## S28 — driver de benchmark
+
+[ADR-036](machine-model-benchmark-and-selection-v1.md): mesmo runtime/quantização
+LOCAL/DEV S27, driver Python stdlib próprio e verificador independente. Nenhuma
+dependência nova, provider remoto, framework de agentes ou modelo principal confirmado
+pela mera execução. Hardware/VRAM/custos incompletos permanecem explícitos.

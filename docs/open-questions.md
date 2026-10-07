@@ -23,13 +23,16 @@ ou acesso real foi implementado em P1-01.
 
 **Informações necessárias:** Corpus, tarefas, idiomas, licença, recursos e resultados de comparação.
 
-**Status:** PARTIALLY RESOLVED em S27/ADR-035 — CANDIDATE SET AND PLAN FROZEN /
-WINNER PENDING BENCHMARK. Política S26 preservada: local/self-hosted, model-agnostic,
-sem fallback remoto, proveniência obrigatória. Dois candidatos oficiais Q4_K_M
-(SmolLM2-1.7B-Instruct, Qwen2.5-1.5B-Instruct), runtime CPU llama.cpp b11429 e
-preflight técnico verificados. Modelo vencedor continua OPEN; benchmark real e
-passes não executados. ID/significado histórico preservados, sem fechamento integral.
-[Plano/candidatos S27](machine-executor-candidate-provisioning-v1.md).
+**Status:** PARTIALLY RESOLVED / ESCALATION REQUIRED em S28/ADR-036.
+S27 congelou candidatos/plano; S28 executou e verificou 240 tentativas sintéticas:
+NO_ELIGIBLE_WINNER, nenhum modelo escolhido. Qwen 44/120 respostas válidas,
+SmolLM2 0/120; ambos violaram mínimos, além de custos incompletos por VRAM UNKNOWN.
+Política local/self-hosted e requisitos S26/S27 preservados. Segunda fase maior
+NOT EXECUTED: capacidade do host para gpt-oss-20b não demonstrada; artefato exato,
+preflight e novo plano/âncora permanecem pendentes. Não fechar OQ-002 por preferência
+ou escolher o menos reprovado. [Resultado e limites S28](machine-model-benchmark-and-selection-v1.md).
+Context gate dos 60 PENDING; nenhum passe A/B ou label real. Não implica liberação
+humana nem avaliação científica.
 
 ## OQ-003 — Qual será a persistência principal e o armazenamento bruto?
 

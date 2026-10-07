@@ -619,3 +619,12 @@ model-selection-benchmark-v1, machine-run-provenance-v1 e machine-model-selectio
 Fingerprint de descriptor/configuração identifica candidato; binding liga plano,
 artefatos e runs. Recibos de execução separados do plano lógico; âncora externa
 exigida na verificação. JSON privado, nenhum schema SQL ou contrato científico alterado.
+
+## S28 — binding e evidências de processo
+
+`machine-model-selection-execution-binding-v1`, `s28-external-execution-anchor-v1`
+e `s28-process-evidence-v1` são envelopes privados novos; mantêm internamente os
+contratos S26/S27. Resultados permanecem `machine-method-result-v2`, sem mudar
+HumanAnnotation ou bancos. [Contrato](machine-model-benchmark-and-selection-v1.md).
+Novos manifestos canônicos excluem recibos/timestamps de execução; respostas e
+proveniência conservam seus próprios instantes. Artefatos antigos não são reserializados.

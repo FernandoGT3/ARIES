@@ -1175,3 +1175,43 @@ OQ-002 continua PARTIALLY RESOLVED, vencedor pendente de benchmark/novo ADR.
 Sem labels reais, HumanAnnotation, entrega/liberação S24, agreement, avaliação,
 freeze do guia/gold/splits ou P5; S19 UNRESOLVED preservado. Contrato canônico:
 [provisionamento S27](machine-executor-candidate-provisioning-v1.md).
+
+## ADR-036 — S28: execução real prospectiva separada do plano S27
+
+**Status:** ACCEPTED para método/driver antes das respostas; resultado posterior
+VERIFIED LOCALLY: NO_ELIGIBLE_WINNER, nenhum vencedor. **Origem:** tarefa explícita S28 de
+2026-10-06, não decisão atribuída ao TCC original.
+
+**Decisão:** preservar ADR-034/035, candidatos/configurações/transporte e plano S27;
+criar software/binding S28 próprio com âncora externa posterior a testes/probes e
+anterior aos 20 casos. JSON canônico prospectivo com replay byte a byte; recibos
+fora do manifesto lógico. Verificador independente reabre as saídas privadas e
+recalcula métricas, aceitação e ranking sem executar modelo/selector.
+
+**Recursos:** rusage mede CPU/RAM. VRAM não mensurável é UNKNOWN/null. A exclusão S26
+por custo ausente permanece válida; distinguir explicitamente esse bloqueio da
+qualidade semântica observada. Não inventar zero nem modificar ranking para produzir
+vencedor. Nenhum candidato abaixo da aceitação mínima pode vencer.
+
+**Escalada:** somente NO_ELIGIBLE_WINNER aciona avaliação prospectiva de segunda fase;
+vencedor elegível não aciona. Preferência gpt-oss-20b condicionada a artefato/licença
+oficiais, capacidade local e preflight, novo plano/âncora antes de qualquer resultado.
+Sem condições, preservar ausência de vencedor e registrar escalada não executada.
+Não há critério alternativo de insuficiência pós-hoc. Detalhes e limites no
+[contrato S28](machine-model-benchmark-and-selection-v1.md).
+
+**Consequências:** 20 casos sintéticos × 3 seeds × 2 repetições por candidato;
+nenhum uso dos 60, passes A/B, HumanAnnotation, evaluator, Wilson, entrega/checkpoint
+humano ou P5. OQ-002 não é resolvida apenas pela implementação do driver. Resultados
+observados registrados em [development](development.md#benchmark-local-prospectivo--s28),
+sem reescrever os estados históricos S20–S27.
+
+**Resultado observado S28:** 120 tentativas por candidato. Qwen: 76 malformed/critical,
+32 erros de classificação, 4 mismatches de revisão, 44 erros de evidência e 32 de
+rationale entre respostas válidas. SmolLM2: 120 malformed/critical; contadores
+semânticos zero porque nenhuma resposta passou a validação, não por desempenho
+perfeito. Ambos também têm 120 falhas de evidência de custo (VRAM UNKNOWN), com
+zero falhas de processo. Conjunto elegível vazio; ranking/winner ausentes.
+Escalada acionada pela regra já ancorada, porém segunda fase não executada: capacidade
+local não demonstrada e medição de custo ainda pendente. OQ-002 continua parcialmente
+resolvida / ESCALATION REQUIRED. Não houve relaxamento de mínimos ou ajuste dos casos.

@@ -487,3 +487,12 @@ Driver de benchmark exige tarefa própria; alteração do software congelado exi
 nova versão/âncora antes de resultados, sem editar o plano S27. [ADR-035/contrato](docs/machine-executor-candidate-provisioning-v1.md)
 separa plano congelado, vencedor e autorização de passes. Sem migração SQL,
 mudança de guia, seleção, evaluator, rótulos ou stack de agentes/RAG.
+
+## S28 — driver prospectivo de benchmark local
+
+O ramo [S28/ADR-036](docs/machine-model-benchmark-and-selection-v1.md) acrescenta
+`model_benchmark/`: controles/âncora, transporte CPU isolado, driver para os 20 casos
+sintéticos e verificador independente. Candidatos/configurações S27 preservados;
+nenhuma alteração de Raw/Prepared, SQLite, HumanAnnotation, baseline ou evaluator.
+O software novo recebe binding antes de resultados. Sem aresta automática do
+benchmark para os 60, passes A/B, liberação humana ou P5.

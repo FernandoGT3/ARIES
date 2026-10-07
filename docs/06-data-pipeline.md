@@ -298,3 +298,11 @@ Nesta execução o fluxo terminou em requests verificados, sem inferência/label
 O fluxo executável atual limita-se às fixtures de engenharia; não lê os 60 para
 selecionar modelo, não chama evaluator e não altera aquisição/preparação/SQLite.
 Direitos S22/S25 e autorização futura precedem inferência; nenhum fallback remoto.
+
+## S28 — ramo de benchmark separado do corpus
+
+Plano S27 preservado → testes/probes S28 → binding/âncora/replay → casos sintéticos
+fixos → subprocessos locais isolados → stdout/stderr/proveniência privados →
+aceitação e ranking → verificação independente. Sem coleta ou transformação dos
+60; sem importação S25 ou fluxo para anotação/evaluator.
+[Método e limites](machine-model-benchmark-and-selection-v1.md).

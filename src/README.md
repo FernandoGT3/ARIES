@@ -108,3 +108,10 @@ validação/import S25 sem alteração; driver atual rejeita dados e candidatos 
 `aries/candidate_provisioning/`: método de aceitação v2, adapter CPU técnico,
 configuração prospectiva, plano privado e verificador independente. Predecessor
 machine_executor/ intacto. [Contrato e limites](../docs/machine-executor-candidate-provisioning-v1.md).
+
+## S28 — benchmark local
+
+`aries/model_benchmark/`: control (binding/âncora/serialização), transport (processo
+CPU isolado), driver (somente fixtures congeladas) e verification (reabre raw outputs
+sem seletor). Preserva módulos S26/S27 e não importa corpus humano para inferência.
+[Contrato e limites](../docs/machine-model-benchmark-and-selection-v1.md).
