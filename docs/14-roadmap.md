@@ -378,3 +378,8 @@ executada. Estado factual em
 Próximo passo condicionado à decisão: com vencedor, planejar gate de contexto dos
 60 em tarefa própria; sem elegível, resolver bloqueios de instrumentação/capacidade
 e ancorar eventual segunda fase antes de novas respostas. Nenhum passe A/B automático.
+
+## S29 — decisão do modelo e gates de prontidão
+
+P4-01 continua PARTIALLY IMPLEMENTED; OQ-002 RESOLVED com gpt-oss-20b, ambiente PENDING. Próximo gate: VM/referência controlada, pesos íntegros, preflight artificial, contexto exato dos 60 e binding/âncora. Somente depois, tarefa específica de passes. S30 ainda não pode ser dedicado apenas a A/B. P5-01 NOT STARTED.
+[Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).

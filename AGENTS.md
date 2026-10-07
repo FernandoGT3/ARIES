@@ -155,7 +155,7 @@ guia NOT FROZEN, ciência não executada, P4 parcial/P5 não iniciado, S19 UNRES
 Publicação posterior S27: implementation e7a6171, Quality 37466845935 success;
 registro factual completo em development. OQ-002 continua pendente do benchmark.
 
-**Estado corrente S28/ADR-036:** [driver/benchmark](docs/machine-model-benchmark-and-selection-v1.md).
+**Baseline histórico S28/ADR-036:** [driver/benchmark](docs/machine-model-benchmark-and-selection-v1.md).
 Módulo separado, mesmo método/candidatos S27, nova âncora canônica antes das respostas.
 Dois probes técnicos e 240 tentativas sintéticas reais VERIFIED LOCALLY, com
 verificador independente/replay canônico. NO_ELIGIBLE_WINNER, winner=null; Qwen
@@ -170,6 +170,17 @@ OQ-002 PARTIALLY RESOLVED / ESCALATION REQUIRED. Context gate dos 60 PENDING.
 humanos, evaluator, Wilson ou P5; S24 PENDING/Ready=NO, guia NOT FROZEN, S19 UNRESOLVED.
 Publicação posterior S28: implementation 39884b6, Quality 37618773561 success;
 registro factual completo em development. gpt-oss-20b permanece NOT SELECTED em S28.
+
+**Estado corrente S29/ADR-037:** [modelo/prontidão](docs/gpt-oss-20b-execution-and-readiness-v1.md).
+gpt-oss-20b SELECTED BY PROJECT DECISION; OQ-002 RESOLVED/DECIDED, sem competição
+ou vencedor S28. Identidade GGUF esperada fixada; pesos completos NOT PROVISIONED /
+NOT VERIFIED. Runtime b11429 CPU reutilizado; adapter/probe/context gate testados
+com fixtures, geração gpt-oss NOT EXECUTED. Gate local BLOCKED_CAPACITY; VM privada
+permitida prospectivamente, mas referência/provider/região pendentes. EXECUTION
+ENVIRONMENT PENDING; context gate real dos 60 NOT EXECUTED; binding NOT CREATED.
+Não avançar a A/B antes de pesos/ambiente/preflight/context/âncora verificados.
+Nenhum label real/humano/evaluator/Wilson/P5. S24 PENDING/Ready=NO, guia NOT FROZEN,
+S19 UNRESOLVED; S28 NO_ELIGIBLE_WINNER preservado. S29 local e unstaged, sem commit/push/CI.
 
 ## Context Precedence
 
@@ -292,7 +303,8 @@ Não inventar implementação; resultados científicos; endpoints/autenticaçõe
 
 Consulte docs/open-questions.md. OQ-007/008/011/012/014 CLOSED para o estudo S15;
 OQ-021 CLOSED como política, direitos individuais ainda pendentes. Não reabrir
-essas escolhas por inércia. Modelo concreto/OQ-002 (política parcialmente resolvida em S26), ontologia, tecnologias candidatas,
+essas escolhas por inércia. OQ-002 RESOLVED/DECIDED em S29 (gpt-oss-20b por decisão do projeto); prontidão
+de execução pendente não reabre a escolha. Ontologia, tecnologias candidatas,
 operação, licença do código e demais decisões não afetadas permanecem abertas.
 Próximo humano: formalização aplicável e checkpoint sobre os pacotes S24, revisão de pistas contextuais,
 autorização de entrega e primeira rodada em tarefa própria; infraestrutura de

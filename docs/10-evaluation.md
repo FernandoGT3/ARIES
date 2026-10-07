@@ -437,3 +437,8 @@ da ausência de medição VRAM, que também impede aceitação sob o contrato pr
 Não há HumanAnnotation, agreement humano, evaluator científico, IC Wilson, holdout,
 gold ou ajuste do guia. Resultados limitados à configuração e casos registrados em
 [development](development.md#benchmark-local-prospectivo--s28).
+
+## S29 — decisão do modelo e gates de prontidão
+
+A escolha do gpt-oss-20b é prospectiva por decisão do projeto. Não é benchmark winner, comparação numérica nem avaliação científica. Gate de capacidade bloqueado não é preflight de geração; mocks não validam contexto real dos 60. S28 preservado; Wilson/ci-v1 NOT APPLIED, passes/humanos/evaluator ausentes.
+[Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).

@@ -1,7 +1,7 @@
 # Stack tecnológica — implementação local e arquitetura-alvo
 
 Base tecnológica: **S8**, conclusão de P1-01 em 2026-09-28; especializações
-posteriores S9–S28 identificadas abaixo.
+posteriores S9–S29 identificadas abaixo.
 Histórico acadêmico: S1 e ADR-001–014. Não atribuir decisões de S8 ao TCC I.
 A escolha tecnológica e o estado de implementação são eixos separados.
 
@@ -100,3 +100,8 @@ bancos, embeddings e demais tecnologias mantêm seus estados.
 LOCAL/DEV S27, driver Python stdlib próprio e verificador independente. Nenhuma
 dependência nova, provider remoto, framework de agentes ou modelo principal confirmado
 pela mera execução. Hardware/VRAM/custos incompletos permanecem explícitos.
+
+## S29 — decisão do modelo e gates de prontidão
+
+gpt-oss-20b CONFIRMED como modelo inicial por decisão do coordenador; operacionalização ainda PENDING. llama.cpp b11429 CPU LOCAL/DEV reutilizado, compatibilidade documentada; geração gpt-oss não validada. GGUF ggml-org MXFP4 é conversão, não artefato OpenAI oficial. VM privada permitida, provider/região OPEN. Runtime Python continua stdlib.
+[Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).

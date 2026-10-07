@@ -105,3 +105,8 @@ Driver local sobre o mesmo plano de candidatos S27, com novo binding de software
 âncora externa, serialização canônica e reabertura independente. Estado observado
 e resultados em [development](development.md#benchmark-local-prospectivo--s28).
 AO-02/AO-04/AO-05 no alcance técnico; não encerra avaliação científica.
+
+## S29 — decisão do modelo e gates de prontidão
+
+Modelo inicial decidido pelo projeto: gpt-oss-20b. OQ-002 RESOLVED, execução PENDING. S28 sem vencedor preservado. Adapter e controles novos; pesos completos, VM, preflight e gate real pendentes.
+[Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).

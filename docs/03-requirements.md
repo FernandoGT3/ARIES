@@ -59,7 +59,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 | OR-004 | Definir responsáveis, acesso, retenção, uso e licença dos dados/código. | Estabelecer governança do protótipo. | P0 | Revisores/política do estudo CLOSED S15/OQ-012/021; direitos individuais/operacionais e licença código OPEN/OQ-017 | Lacuna S1/S2; AO-02 |
 | OR-005 | Escolher ambiente, deployment e canais de apresentação/notificação. | Tornar operação executável. | P1 | Open — OQ-015/OQ-016 | Lacuna S1; AO-02 |
 | OR-006 | Definir ontologia e regras de normalização, eventos e evidência. | Evitar equivalências incorretas. | P0 | Ontologia/eventos OPEN/OQ-010; OQ-008 fecha apenas relevância S15 | Lacuna S1/S4; AO-04 |
-| OR-007 | Escolher stack mínima e contratos de persistência/orquestração/modelos. | Permitir primeiro incremento verificável. | P0 | Foundation CLOSED; modelos e confirmação de candidatos OPEN | Alternativas S1; AO-02 |
+| OR-007 | Escolher stack mínima e contratos de persistência/orquestração/modelos. | Permitir primeiro incremento verificável. | P0 | Foundation CLOSED; modelo inicial DECIDED S29; demais tecnologias candidatas OPEN | Alternativas S1; AO-02 |
 
 ## Alterações
 
@@ -273,3 +273,8 @@ independente. [Método/ADR-036](machine-model-benchmark-and-selection-v1.md),
 [testes offline](../tests/test_model_benchmark.py) e
 [evidências](development.md#benchmark-local-prospectivo--s28).
 Nenhum resultado do benchmark sintético satisfaz RR-003 científico ou libera FR-008.
+
+## S29 — decisão do modelo e gates de prontidão
+
+NFR-001/010 e OR-007: adapter e modelo inicial; NFR-002/004/005/006: proveniência, falhas explícitas e privacidade. FR-003 permanece parcial; testes de engenharia não satisfazem RR-003 científico. Gates sem PASS real permanecem bloqueados. OQ-002 resolvida somente quanto ao modelo inicial; P4 parcial.
+[Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).

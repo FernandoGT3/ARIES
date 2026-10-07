@@ -496,3 +496,14 @@ sintéticos e verificador independente. Candidatos/configurações S27 preservad
 nenhuma alteração de Raw/Prepared, SQLite, HumanAnnotation, baseline ou evaluator.
 O software novo recebe binding antes de resultados. Sem aresta automática do
 benchmark para os 60, passes A/B, liberação humana ou P5.
+
+## S29 — modelo decidido e prontidão separada
+
+[ADR-037/contrato](docs/gpt-oss-20b-execution-and-readiness-v1.md) seleciona gpt-oss-20b por decisão do projeto após
+NO_ELIGIBLE_WINNER; não por ranking S28. `initial_model/` implementa adapter no port
+MachineExecutor, descriptor S29, renderer Harmony, parser final, transporte isolado
+e context gate sem inferência. Não altera Raw/Prepared, S25/S26 ou software congelado.
+A/B reais permanecem bloqueados. Política prospectiva permite VM privada controlada,
+com IaaS declarado, sem SaaS/fallback. Capacidade local insuficiente no gate;
+pesos/preflight/context/binding e ambiente seguem pendentes. OQ-002 resolvida quanto
+à escolha. Estado humano/científico e P4/P5 preservados.

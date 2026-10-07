@@ -306,3 +306,8 @@ fixos → subprocessos locais isolados → stdout/stderr/proveniência privados 
 aceitação e ranking → verificação independente. Sem coleta ou transformação dos
 60; sem importação S25 ou fluxo para anotação/evaluator.
 [Método e limites](machine-model-benchmark-and-selection-v1.md).
+
+## S29 — decisão do modelo e gates de prontidão
+
+Decisão S29 → identidade esperada do artefato → capacidade local BLOCKED → ambiente privado PENDING → futuro provisionamento/preflight → tokenização exata dos inputs S25 → binding/âncora. Nenhum passe A/B nesta sequência foi executado. Dados S21/S24 intactos; nenhuma nova aquisição.
+[Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).

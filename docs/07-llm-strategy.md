@@ -4,7 +4,7 @@
 
 S1, pp.3–8, considera LLMs para classificação, extração, sumarização e apoio à priorização; S1 p.10 exige atenção a erros e validação humana. Llama 3 ou equivalente é candidato. BioBERT/SciBERT são candidatos especializados para representação/extração, não geradores conversacionais intercambiáveis. Modelo, variante, provedor, idioma e hardware são **TBD**.
 
-A tabela abaixo é uma especificação **Proposed**. Na consolidação não existiam prompts/schemas LLM; S25/S26 implementam contratos/prompt machine-only, ainda sem chamadas a modelos reais; o contrato independente de classificação experimental está em S12/ADR-021. “Estruturada” descreve necessidade do contrato futuro, não suporte garantido de qualquer modelo.
+A tabela abaixo é uma especificação **Proposed**. Na consolidação não existiam prompts/schemas LLM; S25/S26 implementaram contratos/prompt machine-only, naqueles incrementos sem chamadas a modelos reais; o contrato independente de classificação experimental está em S12/ADR-021. “Estruturada” descreve necessidade do contrato futuro, não suporte garantido de qualquer modelo.
 
 ## Tarefas candidatas
 
@@ -89,3 +89,8 @@ Métricas são de engenharia sobre 20 casos finitos; não estimam desempenho AMR
 populacional. UNKNOWN de recursos não vira zero. Ausência de elegível não permite
 promover o melhor entre os reprovados. Escalada exige viabilidade local e outro
 plano/âncora prospectivos; os 60 permanecem fora da seleção de modelo.
+
+## S29 — decisão do modelo e gates de prontidão
+
+Modelo inicial gpt-oss-20b por decisão explícita, não vencedor S28. OQ-002 RESOLVED. Runtime b11429 CPU; perfil prospectivo VALIDATED_JSON final, analysis descartado, sem native grammar neste adapter. VM privada permitida sem API de modelo. Preflight real/context gate/binding pendentes; nenhuma evidência de qualidade nova.
+[Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).

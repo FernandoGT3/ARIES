@@ -293,14 +293,26 @@ S24 PENDING/Ready=NO, guia NOT FROZEN, ciência não executada, P4 parcial/P5 fu
 S19 UNRESOLVED. O fechamento local S27 foi posteriormente publicado, conforme development.
 [Evidências e comandos](docs/development.md#provisionamento-prospectivo-de-candidatos--s27).
 
-## Estado atual — S28: benchmark verificado, nenhum vencedor
+## Baseline histórico — S28: benchmark verificado, nenhum vencedor
 
 [Driver/ADR-036](docs/machine-model-benchmark-and-selection-v1.md) implementado;
 dois probes passaram e o novo binding foi congelado antes dos casos, com replay
 byte a byte. As 240 tentativas foram executadas e reabertas independentemente:
 **NO_ELIGIBLE_WINNER**, winner=null. Qwen: 44/120 respostas válidas; SmolLM2: 0/120.
 Além das violações de contrato/qualidade, VRAM UNKNOWN impede aceitação sob S26.
-Nenhum passe A/B, label real, anotação ou avaliação científica. OQ-002 permanece
+Nenhum passe A/B, label real, anotação ou avaliação científica. OQ-002 permaneceu naquele fechamento
 parcialmente resolvida / ESCALATION REQUIRED. Segunda fase não executada: capacidade
 local não demonstrada e instrumentação de custos pendente. S24 PENDING/Ready=NO, guia NOT FROZEN, P4 parcial/P5 não iniciado.
 [Comandos/resultados](docs/development.md#benchmark-local-prospectivo--s28).
+
+## Estado atual — S29: modelo decidido, ambiente pendente
+
+**gpt-oss-20b selecionado por decisão do projeto; OQ-002 RESOLVED / DECIDED.**
+Não participou nem venceu S28: NO_ELIGIBLE_WINNER permanece válido.
+[ADR-037 e contrato](docs/gpt-oss-20b-execution-and-readiness-v1.md): adapter atrás de MachineExecutor, perfil
+prospectivo, Harmony/final JSON sem persistir analysis, gates e auditoria offline.
+Identidade GGUF fixada; pesos integrais/preflight/context gate real ainda pendentes.
+Host local sem margem; VM privada permitida, mas ainda sem referência disponível.
+**EXECUTION ENVIRONMENT PENDING; binding A/B NOT CREATED.** Nenhum passe/label real,
+liberação S24, anotação, agreement ou avaliação; guia NOT FROZEN, P4 parcial/P5 futuro.
+[Verificações e próximo passo](docs/development.md#modelo-inicial-e-prontidão--s29).

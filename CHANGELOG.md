@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-07 — S29: modelo inicial decidido, ambiente pendente
+
+- Complementação cirúrgica: Resource Semantics v2 (VRAM N/A para CPU), categorias de falhas syntax/schema/contract e seleção/readiness explícitas; evidências anteriores preservadas.
+
+- ADR-037 seleciona gpt-oss-20b por decisão do projeto; OQ-002 RESOLVED, S28 sem vencedor preservado.
+- Adapter isolado, Harmony/final JSON sem CoT persistido, perfil prospectivo e gates de capacidade/contexto.
+- Identidade GGUF esperada fixada; pesos completos não provisionados/verificados. Capacidade local bloqueada; VM sem referência, geração/contexto/binding pendentes.
+- Controles canônicos, replay e auditoria histórica; sem passes/labels reais, humanos, ciência ou P5.
+- Fechamento local/unstaged; nenhum commit, push ou CI remoto.
+
 ## 2026-10-06 — S28: driver de benchmark prospectivo
 
 - Driver CPU isolado, binding/âncora S28, serialização canônica e verificador independente.

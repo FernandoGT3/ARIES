@@ -3585,3 +3585,163 @@ EVALUATED / NOT SELECTED em S28; nenhuma execução dos 60, Machine Pass A/B, la
 real, anotação humana ou avaliação científica foi iniciada. O commit documental
 desta atualização e seu CI serão verificados separadamente, sem embutir o próprio
 SHA no conteúdo.
+
+## Modelo inicial e prontidão — S29
+
+Contrato: [gpt-oss-20b-execution-and-readiness-v1.md](gpt-oss-20b-execution-and-readiness-v1.md).
+Execução local de 2026-10-07, posterior à publicação S28.
+
+### Repository Audit e baseline
+
+Auditoria inicial: main limpa, HEAD/origin/main
+`1f19270dad835ca606d35d5a0f0714f212277739`; `git fetch origin main` executado,
+divergência **0/0**. `git status --short --branch`, `git log -12 --oneline --decorate`,
+`git diff --stat`, `git diff --name-status`, `git rev-parse HEAD`,
+`git rev-parse origin/main` e `git rev-list --left-right --count HEAD...origin/main`
+confirmaram o ponto de partida. Sem merge/rebase/reset.
+
+Implementation S28 `39884b69ca78a93e1393904c4c42ccf5378f063d`; publicação documental
+`1f19270`. Quality **37618773561 completed/success**, conforme registro factual
+local ao final da seção S28; não houve nova consulta/disparo de CI remoto S29.
+O registro liga a run ao implementation commit, não ao commit documental posterior.
+
+### Reabertura antes da implementação
+
+Verificadores originais reabriram S20–S25, S26 (dois planos), S27 (plano/replay)
+e S28 (240 registros/replay reverso) em snapshots temporários das fontes exatas.
+Não houve regeneração de seleção/pacotes, aquisição ou inferência. Confirmações:
+702 materializados / 103 elegíveis; 60 selecionados / 60 componentes;
+36 PubMed / 24 ECDC; margens 21/18/15/6; apresentações A/B distintas;
+requests S25/replays intactos; S24 PENDING; nenhum passe ou label real.
+S28 **NO_ELIGIBLE_WINNER / winner=null**; resultado lógico preservado
+`571bb3b7034d80453673526ce44fed131051e6c4d055eb72a2c39119d2783f44`.
+Reaplicação dos verificadores não executou as 240 inferências.
+
+Inventário anterior a qualquer alteração S29: **2294 arquivos + 10 symlinks**
+privados/históricos; `data/s29-readiness-v1/history-before.json`. O auditor também
+preserva os 2046 fingerprints anteriores ao S28 e confere **24 bancos SQLite**
+com `mode=ro&immutable=1`, integrity_check e foreign_key_check.
+
+### Pesquisa, capacidade e resultado efetivo
+
+Fontes primárias e artefato concreto no contrato canônico. Consultados metadados
+HF, licença, template e código fixado b11429; baixado apenas range de 32 MiB do
+GGUF. SHA esperado publicado não é digest de pesos completos verificados.
+Conversão ggml-org tem ferramenta indicada mas versão/source revision UNKNOWN.
+Não houve download integral nem tentativa de carregamento.
+
+Inventário às 18:45:06.777743 UTC: RAM total 16.090.456.064, disponível
+8.108.929.024 bytes; disco livre 49.005.391.872 bytes. Pesos esperados
+12.109.566.624 bytes; piso conservador pesos + 8 GiB = 20.699.501.216 bytes.
+**BLOCKED_CAPACITY**, sem contar swap/VRAM desconhecida. Geração técnica
+NOT EXECUTED. VM privada permitida pela tarefa, porém nenhuma referência/conta,
+provider ou região foi disponibilizada. Nenhum provider foi escolhido por suposição.
+**MODEL DECIDED / EXECUTION ENVIRONMENT PENDING.**
+
+Context gate real dos 60 **NOT EXECUTED** (artefato completo ausente);
+contagens máximas/over-limit reais desconhecidas. Nenhum truncamento.
+Binding/âncora/replay A/B **NOT CREATED / NOT APPLICABLE**. Perfil de execução
+prospectivo definido, não validado por geração. Nenhum teste mockado promove esse estado.
+
+### Comandos locais S29
+
+Novos arquivos privados têm escrita exclusiva; não executar prepare/inventory
+sobre o mesmo destino existente. Reabrir com verify. Para uma nova observação,
+criar versão/diretório privado novo e preservar a anterior.
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/inventory_s29_host.py data/s29-readiness-v1/host.json
+PYTHONPATH=src .venv/bin/python scripts/prepare_s29_readiness.py --confirm-capacity-only
+PYTHONPATH=src .venv/bin/python scripts/verify_s29_readiness.py
+PYTHONPATH=src .venv/bin/python scripts/reopen_s29_predecessors.py
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q
+.venv/bin/python -m compileall -q src tests scripts
+.venv/bin/python scripts/check_links.py
+git diff --check
+git ls-files data
+```
+
+O primeiro comando requer diretório 0700 previamente criado. Runtime reaproveitado
+em `data/s27-provisioned-v1/runtime/llama-b11429`; não está no PATH global.
+O probe real futuro tem CLI `scripts/preflight_s29_model.py --help`: exige caminhos
+privados model/runtime/host/environment/output e `--confirm-artificial-only`.
+Executar dentro do ambiente efetivo inventariado; a CLI não provisiona VM nem
+faz inferência remota. Não executado contra modelo gpt-oss neste fechamento.
+
+### Verificação e limites
+
+Primeiro conjunto dedicado: **50 testes S29 passaram**, sem modelo real.
+Dossiê `readiness.json` e replay têm bytes idênticos; reabertura independente
+confere estados, artefato esperado/runtime, capacidade, ambiente e preservação.
+Replay em processo separado inverte mapas inclusive aninhados. Não é replay de
+binding A/B, que não existe. Resultados finais da suíte canônica registrados abaixo.
+
+Nenhum commit/push/tag/merge/CI remoto S29. Working tree local e unstaged;
+apenas documentação, configuração, módulo/testes e scripts S29 novos.
+Dados/modelos ignorados, somente `data/README.md` rastreado. Nenhum passe A/B,
+response/generation-receipt dos 60, label humano, agreement, evaluator, Wilson,
+freeze/gold/split ou P5. S24 PENDING/Ready=NO, guia READY FOR CALIBRATION/NOT FROZEN,
+P4 parcial, S19 ECDC_CAPACITY_UNRESOLVED.
+
+### Fechamento dos checks locais S29
+
+Primeira suíte completa: 1210 testes e 82 subtestes passaram (120,42 s).
+Testes adicionais do verificador impedem promoção indevida de estados após rehash;
+conjunto S29 final: **63 passed**. Auditoria final: 2294 arquivos e 10 symlinks
+históricos intactos; **115 arquivos de código/config/scripts anteriores preservados**;
+24 bancos íntegros; scan legado **0 vazamentos**; S26/S27/S28 reabertos sem inferência.
+Dossiê pendente: `S29_PENDING_READINESS_VERIFIED`, não prontidão de execução.
+Manifesto de readiness/replay SHA-256
+`39f0f5abf9bb43fd64c57e30d819c2a833511bbc54cadb2c507f941848ffbd0e`.
+Fingerprint do inventário histórico
+`a9aa7ebf70bce4333636c9eb24d097dd79972c7d9bee7c32a1cd9b4d8c9667bc`.
+
+Diff: 19 arquivos documentais existentes modificados; 16 arquivos novos:
+config/initial-model-v1.json, documento canônico S29, oito arquivos em
+src/aries/initial_model/, cinco scripts S29 e tests/test_initial_model.py.
+Nenhum arquivo anterior de runtime/config/scripts foi modificado. Dependências
+e pyproject permanecem intactos; toda alteração segue unstaged.
+
+Suíte canônica final após os testes adicionais: **1223 passed, 82 subtests passed**
+em 116,28 s. Ruff check PASS; format --check **213 arquivos** PASS; mypy
+**108 source files** PASS; compileall PASS; check_links **830 links/âncoras,
+0 problemas**; git diff --check PASS. Nenhuma suíte dependeu do modelo/rede.
+HEAD/origin/main ainda iguais, divergência 0/0; índice vazio. Estado final local:
+19 arquivos existentes modificados + 16 novos, todos unstaged. Nenhuma publicação S29.
+
+### Complementação cirúrgica S29 — Resource Semantics v2
+
+Continuação no mesmo working tree; não S30. Baseline focado antes de editar:
+63 testes S29 aprovados. Alterações limitadas a semantics.py, harmony.py,
+transport.py, executor.py, testes e documentos diretamente afetados.
+Descriptor/proveniência futuros v2; readiness privado v1 preservado, sem promoção.
+Nenhuma execução de modelo/tokenização real/benchmark/aquisição; sem repetir
+reabertura histórica custosa. Verificação dirigida usa fingerprints prévios do
+S29 v1, código model_benchmark e result.json S28; o código histórico também é
+comparado ao Git. Complemento privado versionado referencia o fechamento v1,
+com novo snapshot de software, sem continuidade fictícia de fingerprint.
+
+Resource gate PASS em fixture CPU com VRAM N/A não é EXECUTION_READINESS PASS.
+Ausência de RAM/tempo aplicáveis bloqueia por evidência incompleta; execution
+failure e limite excedido são dimensões separadas. Contadores de saída distinguem
+syntax malformed, schema invalid e contract invalid; S28 não é recategorizado.
+
+Verificação focada final da complementação: **75 testes S29 passaram**.
+O novo `data/s29-semantics-v2/complement.json` é somente um complemento de contrato:
+referencia os **29 arquivos privados S29 v1** preservados e registra snapshot de
+software novo. Não substitui readiness.json/replay, não cria binding/âncora nem
+alega inferência entre versões. Comparação dirigida confirmou bytes do resultado
+S28 contra o fingerprint anterior ao S29 e os cinco fontes model_benchmark contra
+HEAD; sem recálculo das métricas. A/B e context gate real continuam não executados.
+
+Checks finais da complementação: **1235 passed, 82 subtests passed** em 129,59 s;
+Ruff check PASS; format --check **214 arquivos** PASS; mypy **109 source files**
+PASS; compileall PASS; check_links **830 links/âncoras, 0 problemas**;
+git diff --check PASS. Evidência complementar: `s29-semantics-v2/verification.json`.
+Total do working tree S29: 19 arquivos existentes modificados + 17 novos, unstaged.
+Nesta complementação, somente semantics.py (novo), executor.py, harmony.py,
+transport.py, test_initial_model.py, contrato S29, ADR-037, development.md,
+09-data-model.md e CHANGELOG.md foram alterados. Nenhum commit/push/CI remoto.

@@ -23,7 +23,11 @@ ou acesso real foi implementado em P1-01.
 
 **Informações necessárias:** Corpus, tarefas, idiomas, licença, recursos e resultados de comparação.
 
-**Status:** PARTIALLY RESOLVED / ESCALATION REQUIRED em S28/ADR-036.
+**Status atual: RESOLVED / DECIDED em S29/ADR-037.** Modelo inicial: **gpt-oss-20b**,
+por decisão explícita do projeto; não vencedor S28. Prontidão do ambiente PENDING,
+sem reabrir a escolha. [Contrato S29](gpt-oss-20b-execution-and-readiness-v1.md).
+
+**Histórico S28:** PARTIALLY RESOLVED / ESCALATION REQUIRED em S28/ADR-036.
 S27 congelou candidatos/plano; S28 executou e verificou 240 tentativas sintéticas:
 NO_ELIGIBLE_WINNER, nenhum modelo escolhido. Qwen 44/120 respostas válidas,
 SmolLM2 0/120; ambos violaram mínimos, além de custos incompletos por VRAM UNKNOWN.

@@ -628,3 +628,13 @@ contratos S26/S27. Resultados permanecem `machine-method-result-v2`, sem mudar
 HumanAnnotation ou bancos. [Contrato](machine-model-benchmark-and-selection-v1.md).
 Novos manifestos canônicos excluem recibos/timestamps de execução; respostas e
 proveniência conservam seus próprios instantes. Artefatos antigos não são reserializados.
+
+## S29 — decisão do modelo e gates de prontidão
+
+Schemas próprios s29-initial-model-descriptor-v1, s29-model-readiness-v1 e s29-context-capacity-v1; último implementado/testado, não materializado para os 60 reais. Campos de estado distinguem pin esperado de arquivo verificado. Nenhum schema Raw/Prepared/HumanAnnotation/S25/S26 alterado. Binding real ausente; nenhum CoT persistido.
+[Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).
+
+Complementação S29: descriptor e proveniência de probe prospectivos v2 acrescentam
+estados separados seleção/readiness e Resource Semantics v2; evidências v1 intactas.
+Falhas futuras usam syntax_malformed_count/schema_validation_failure_count/contract_invalid_count,
+sem migrar ou recalcular malformed S28. Ver contrato canônico S29.

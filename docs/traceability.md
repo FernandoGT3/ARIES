@@ -284,3 +284,8 @@ Nenhum resultado de classificação, anotação humana, freeze, gold, split ou P
 | FR-003 parcial, RR-002/006 / AO-04/AO-05 | [Método/ADR-036](machine-model-benchmark-and-selection-v1.md) | Mínimos antes do ranking; não encerra RR-003 científico |
 
 [Testes](../tests/test_model_benchmark.py), [execução](development.md#benchmark-local-prospectivo--s28).
+
+## S29 — decisão do modelo e gates de prontidão
+
+FR-003 parcial, NFR-001/002/004/005/006/010 e OR-007 / AO-02/AO-04/AO-05 → P4-01/ADR-037 → initial_model/, config/initial-model-v1.json, scripts S29 → tests/test_initial_model.py. Verificação cobre contratos, privacidade e gates com fixtures; não demonstra qualidade do modelo. Reabertura histórica e gate real de capacidade em development.
+[Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).

@@ -180,3 +180,8 @@ sintéticas: framing, timeout/crash, isolamento, proveniência, parsing independ
 planos rehasheados, replay canônico, tentativas ausentes/duplicadas, UNKNOWN de custo
 e gatilho de escalada. Os testes S27 de aceitação/ranking/desempate continuam válidos.
 Nenhum modelo/rede/corpus real na suíte. [Resultados](../docs/development.md#benchmark-local-prospectivo--s28).
+
+## S29 — decisão do modelo e gates de prontidão
+
+test_initial_model.py: fixtures/mocks para pin/configuração, política local/VM, capacidade, Harmony final/CoT, timeout/rede, canonical bytes em processo separado e context gate 60 com tokenizer simulado. Não baixa modelo, não usa os 60 reais e não valida prontidão do runtime gpt-oss.
+[Contrato e limites S29](../docs/gpt-oss-20b-execution-and-readiness-v1.md).

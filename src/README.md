@@ -115,3 +115,8 @@ machine_executor/ intacto. [Contrato e limites](../docs/machine-executor-candida
 CPU isolado), driver (somente fixtures congeladas) e verification (reabre raw outputs
 sem seletor). Preserva módulos S26/S27 e não importa corpus humano para inferência.
 [Contrato e limites](../docs/machine-model-benchmark-and-selection-v1.md).
+
+## S29 — decisão do modelo e gates de prontidão
+
+`aries/initial_model/`: decisão/perfil, Harmony, parser final, transporte isolado, adapter MachineExecutor, context gate e verificador S29. Infer aceita somente probe artificial opt-in. Geração A/B e integração de envelope S25 continuam bloqueadas; contratos antigos preservados.
+[Contrato e limites S29](../docs/gpt-oss-20b-execution-and-readiness-v1.md).

@@ -1215,3 +1215,40 @@ zero falhas de processo. Conjunto elegível vazio; ranking/winner ausentes.
 Escalada acionada pela regra já ancorada, porém segunda fase não executada: capacidade
 local não demonstrada e medição de custo ainda pendente. OQ-002 continua parcialmente
 resolvida / ESCALATION REQUIRED. Não houve relaxamento de mínimos ou ajuste dos casos.
+
+## ADR-037 — Seleção do gpt-oss-20b como modelo inicial e política de execução
+
+**Status: ACCEPTED BY COORDINATOR DECISION — S29, 2026-10-07.**
+**selected_model = gpt-oss-20b. OQ-002 = RESOLVED / DECIDED.**
+
+Após NO_ELIGIBLE_WINNER S28, o coordenador escolhe prospectivamente o modelo inicial
+por decisão do projeto, sem nova competição. Open-weight, Apache-2.0, execução
+controlada e capacidade pretendida para continuar o protótipo motivam a escolha.
+gpt-oss não participou nem venceu S28; não existe superioridade demonstrada no
+benchmark ARIES. Qwen/SmolLM2 e seus resultados permanecem intactos.
+
+Especialização prospectiva de ADR-034/036: local primeiro; VM privada controlada
+pelo projeto permitida quando faltar capacidade. Nenhuma API de modelo/SaaS ou
+fallback automático. IaaS é processamento em infraestrutura de terceiro: registrar
+provider/região e controles de transporte cifrado, storage privado, ausência de
+endpoint público, egress bloqueado e retenção. Não editar ADRs anteriores.
+
+Reutilizar llama.cpp b11429 CPU e port MachineExecutor; descriptor/política S29
+próprios. Distribuição GGUF MXFP4 ggml-org com revisão/digest esperado fixados,
+conversão não oficial OpenAI e versão da ferramenta desconhecida explicitamente.
+Parâmetros prospectivos, Harmony compatível com tokens do artefato, JSON final
+validado sem reparo e descarte de analysis; nunca persistir raciocínio interno.
+Manifestos novos usam diretamente bytes JSON canônicos; históricos não reserializados.
+
+**Readiness separada da decisão:** host observado sem margem, VM não fornecida.
+Pesos completos/preflight/context dos 60/binding A/B pendentes; não inventar PASS,
+não reabrir OQ-002. Nenhum passe/label real, mudança humana/científica ou P5.
+[Contrato, evidências e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).
+
+**Complementação prospectiva S29, sem nova decisão de modelo:** Resource Semantics
+v2 distingue execução, limite observado, completude e aplicabilidade de métricas.
+CPU/offload=0 torna necessidade de VRAM NOT_APPLICABLE, sem mudar UNKNOWN físico;
+RAM permanece aplicável. Falhas de saída futuras separam syntax/schema/contract;
+`malformed` e ausência de VRAM históricos S28 não são recalculados. Descriptor e
+proveniência S29 v2 preservam evidências v1; MODEL_SELECTION RESOLVED e
+EXECUTION_READINESS PENDING independentes. Detalhes no contrato canônico S29.
