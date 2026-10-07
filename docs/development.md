@@ -3709,8 +3709,9 @@ Suíte canônica final após os testes adicionais: **1223 passed, 82 subtests pa
 em 116,28 s. Ruff check PASS; format --check **213 arquivos** PASS; mypy
 **108 source files** PASS; compileall PASS; check_links **830 links/âncoras,
 0 problemas**; git diff --check PASS. Nenhuma suíte dependeu do modelo/rede.
-HEAD/origin/main ainda iguais, divergência 0/0; índice vazio. Estado final local:
-19 arquivos existentes modificados + 16 novos, todos unstaged. Nenhuma publicação S29.
+HEAD/origin/main ainda iguais, divergência 0/0; índice vazio. No fechamento local:
+19 arquivos existentes modificados + 16 novos, todos unstaged; nenhuma publicação
+S29 havia ocorrido naquele momento.
 
 ### Complementação cirúrgica S29 — Resource Semantics v2
 
@@ -3744,4 +3745,24 @@ git diff --check PASS. Evidência complementar: `s29-semantics-v2/verification.j
 Total do working tree S29: 19 arquivos existentes modificados + 17 novos, unstaged.
 Nesta complementação, somente semantics.py (novo), executor.py, harmony.py,
 transport.py, test_initial_model.py, contrato S29, ADR-037, development.md,
-09-data-model.md e CHANGELOG.md foram alterados. Nenhum commit/push/CI remoto.
+09-data-model.md e CHANGELOG.md foram alterados. No fechamento local, nenhum
+commit/push/CI remoto havia sido realizado.
+
+### Publicação posterior S29 — implementation VERIFIED
+
+Após o fechamento local e a complementação prospectiva, a implementação S29 foi
+publicada normalmente em origin/main como
+`98a7ff9e025d028adb9d1d5a6432edf0296df694`, com a mensagem
+`feat: select initial gpt-oss model and define readiness gates`, criada em
+2026-10-07T20:46:56-03:00. O workflow **Quality** [run 37704203287](https://github.com/FernandoGT3/ARIES/actions/runs/37704203287)
+foi consultado no SHA exato, branch `main`, status **completed**, conclusion
+**success**, criado em 2026-10-07T23:47:06Z e atualizado em 2026-10-07T23:49:47Z.
+
+O commit e o CI registram a decisão de projeto de selecionar gpt-oss-20b, sem
+alterar S28: `NO_ELIGIBLE_WINNER` e `winner=null` permanecem preservados. OQ-002
+é RESOLVED / DECIDED, mas EXECUTION_READINESS continua PENDING: pesos completos,
+preflight técnico real, context gate dos 60, binding e passes A/B permanecem não
+executados/criados. Nenhum label real, anotação humana ou avaliação científica foi
+iniciado. S24 continua PENDING / Ready for Human Annotation=NO, guia NOT FROZEN,
+P4 parcial, P5 NOT STARTED e S19 ECDC_CAPACITY_UNRESOLVED. O commit documental
+desta atualização e seu CI serão verificados separadamente.

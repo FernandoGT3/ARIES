@@ -8,7 +8,8 @@
 - Adapter isolado, Harmony/final JSON sem CoT persistido, perfil prospectivo e gates de capacidade/contexto.
 - Identidade GGUF esperada fixada; pesos completos não provisionados/verificados. Capacidade local bloqueada; VM sem referência, geração/contexto/binding pendentes.
 - Controles canônicos, replay e auditoria histórica; sem passes/labels reais, humanos, ciência ou P5.
-- Fechamento local/unstaged; nenhum commit, push ou CI remoto.
+- No fechamento local, sem commit/push/CI. Publicação posterior 98a7ff9, Quality
+  37704203287 completed/success, registrada em development.
 
 ## 2026-10-06 — S28: driver de benchmark prospectivo
 
