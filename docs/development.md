@@ -3910,3 +3910,20 @@ Relatórios privados finais em data/s30-local-v1; pesos em data/s30-weights-v1,
 contagens em data/s30-context-v1. Esses caminhos não são artefatos publicáveis.
 O código atual verifica v1/v2/v3 sem reinterpretar suas medições e mantém snapshots
 por tentativa. Não houve commit, push ou CI remoto.
+
+### Publicação posterior S30 — implementation e9970ca e CI VERIFIED
+
+Após o fechamento local acima, o incremento S30 foi preparado por allowlist explícita
+e publicado na branch `main` como `e9970ca4b464dde4a462bcf669c5d43345e0ac3b`,
+com a mensagem `feat: add protected local gpt-oss provisioning and readiness checks (S30)`.
+O commit contém somente os 28 arquivos de código, testes e documentação do S30;
+pesos GGUF, dados privados, apresentações A/B, logs e credenciais permaneceram fora
+do Git. O working tree estava limpo após o push.
+
+O workflow Quality foi associado ao SHA exato no run
+[37824018383](https://github.com/FernandoGT3/ARIES/actions/runs/37824018383),
+concluído com `success` em 3m43s. Ruff, formatação, mypy, pytest, compileall,
+check_links e git diff --check passaram no CI. A publicação não alterou os
+experimentos nem promoveu prontidão: preflight operacional continua `NOT PASSED`,
+token fit permanece `PASS`, binding `NOT CREATED`, `READY_FOR_MACHINE_PASSES=NO`,
+S24 `PENDING`, guia `NOT FROZEN`, P5 não iniciado e S19 `UNRESOLVED`.
