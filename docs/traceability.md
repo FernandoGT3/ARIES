@@ -300,3 +300,12 @@ FR-003 parcial, NFR-001/002/004/005/006/010 e OR-007 / AO-02/AO-04/AO-05 → P4-
 | NFR-002/004, RR-002 | [Verificação](../src/aries/local_readiness/verification.py), [testes](../tests/test_local_readiness.py) | Históricos preservados, sem avaliação científica |
 
 [Comandos/resultados S30](development.md#provisionamento-local-protegido--s30).
+
+## S31-P — integração funcional offline / AO-02, AO-03, AO-04, AO-05
+
+| Requisitos | Implementação / evidência | Limite |
+| --- | --- | --- |
+| FR-001/002/003/010; NFR-001/010 | [Integração](../src/aries/functional_classification.py), serviços S11/S12 e Classifier existentes | Baseline funcional; P4 permanece parcial |
+| NFR-002/003/004/005/008/009 | Recibos, snapshots, EvidenceSpan, JSON por execução; [testes](../tests/test_functional_classification.py) | Sem métricas científicas, promessas de produção ou novas tabelas |
+| NFR-006/007; RR-007 | [Aquisição](../src/aries/functional_acquisition.py), direitos existentes, exclusão histórica e workspace privado | Amostra externa pequena; identidade exata não é deduplicação semântica |
+| RR-002; AO-05 | [CLI](../src/aries/functional_cli.py), [demonstração e checks](development.md#classificação-funcional-offline--s31-p) | Não classifica os 60, não executa LLM/evaluator; S31/GCP separado |

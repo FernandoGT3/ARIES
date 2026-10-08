@@ -57,7 +57,10 @@ S27/S28 usam runtime externo CPU isolado para preflight/benchmark, sem bibliotec
 PubMed e RSS são as duas categorias implementadas; feed oficial ECDC verificado em P2-02.
 Comandos, limites e evidências ficam em [development.md](docs/development.md#rss-manual--p2-02).
 ARIES permanece multi-fonte; S27 provisionou dois modelos candidatos somente para
-preflight técnico local; S28 executou o benchmark sintético. Documentos reais não foram classificados.
+preflight técnico local; S28 executou o benchmark sintético. Esses incrementos não
+classificaram documentos reais. S31-P acrescenta uma [demonstração funcional offline](docs/development.md#classificação-funcional-offline--s31-p)
+com baseline existente e amostra externa permitida de dois documentos (PubMed/ECDC),
+em armazenamento experimental separado. Não é avaliação científica nem conclusão de S31/GCP.
 
 ## Organização
 

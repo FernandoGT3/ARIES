@@ -392,3 +392,13 @@ precedem binding; nenhum passe A/B nesta tarefa. Se houver bloqueio, próximo pa
 é validar VM privada concreta pela receita, sem exigir definição de provider agora.
 [Fechamento factual e próximos gates](development.md#provisionamento-local-protegido--s30).
 P4-01 PARTIALLY IMPLEMENTED; P5-01 NOT STARTED; S24 PENDING.
+
+## S31-P — trilha funcional paralela ao S31 de infraestrutura
+
+Integração offline de preparação/classificação e persistência experimental IMPLEMENTED,
+com demonstração real permitida de dois documentos (PubMed/ECDC), abaixo do tamanho
+ideal de 8–12. [Evidência e limitações](development.md#classificação-funcional-offline--s31-p).
+Próximo passo funcional recomendado: ampliar a amostra independente com direitos
+verificáveis, mantendo o fluxo e a baseline estáveis; avaliação científica depende
+do corpus humano e dos gates próprios. S31/GCP e prontidão operacional S30 não foram
+concluídos. P4-01 PARTIALLY IMPLEMENTED; P5-01 NOT STARTED; S24 PENDING.

@@ -3927,3 +3927,215 @@ check_links e git diff --check passaram no CI. A publicação não alterou os
 experimentos nem promoveu prontidão: preflight operacional continua `NOT PASSED`,
 token fit permanece `PASS`, binding `NOT CREATED`, `READY_FOR_MACHINE_PASSES=NO`,
 S24 `PENDING`, guia `NOT FROZEN`, P5 não iniciado e S19 `UNRESOLVED`.
+
+## Classificação funcional offline — S31-P
+
+**IMPLEMENTED / demonstração real local verificada**, trilha funcional paralela ao
+S31 de infraestrutura. Amostra efetiva **N=2**, inferior aos 8–12 desejáveis; não
+representa validação científica. Baseline de entrada `0e3045e668c7a7ce8ed2a97f15d99f9c0df94ff6`,
+`main` inicialmente limpa e igual à referência local `origin/main`; implementação
+S30 `e9970ca`, publicação/CI registrados acima. Nenhum novo acesso ao CI necessário.
+
+### Integração e contrato operacional
+
+O serviço/CLI unitário de classificação já existia desde S12. S31-P acrescenta
+somente composição em lote, aquisição governada, armazenamento experimental e resumo:
+
+```text
+PubMedCollector / RSSCollector
+  → exclusão histórica + direitos por artefato
+  → RawDocument / SQLiteDocumentRepository
+  → PreparationService / Preprocessor / SQLitePreparedDocumentRepository
+  → ClassificationService / Classifier / RuleBaselineClassifier
+  → ClassificationAttempt + ClassificationResult em JSON privado
+```
+
+Implementação: [aquisição](../src/aries/functional_acquisition.py),
+[integração](../src/aries/functional_classification.py),
+[CLI](../src/aries/functional_cli.py). Sem novas dependências, ADR, tabela ou
+alteração dos contratos científicos. O consumidor real do port `Classifier` é
+`run_offline(..., classifier=...)` via ClassificationService; permite futuro adapter
+compatível, sem implementar HTTP/GCP, prompts ou LLM neste incremento.
+
+Workspace exclusivo com marcador `functional-classification-v1`; criação recusa
+diretório existente, reutilização exige marcador e rejeita symlinks. Bancos
+`raw.sqlite3` e `prepared.sqlite3` continuam ARIE/1 e ARIP/1. `items/*.json` liga
+ID/versão/fingerprint aos contratos ContentPermission e artifact-rights-v2 existentes.
+`acquisition-<UUID>.json` conserva consulta, limites, contagens, falhas e recibos de
+rede sem contato/chaves. Conteúdo sem direitos confirmados não é persistido.
+
+`runs/<UUID>/results.json` contém `run_id` e lista `items`, cada um com:
+
+- `source`: source_id/source_name, external_id, original_url, collected_at,
+  published_at_raw e content_scope (summary/abstract, nunca full text implícito);
+- `preparation`: recibo PreparationResult existente com ID/versão, hashes e erro;
+- `classification`: ClassificationAttempt existente, incluindo ExecutionRecord e
+  ClassificationResult, ou null se a preparação falhou;
+- `rights_reference`: caminho relativo ao workspace para a decisão por artefato.
+
+O resultado conserva método `rule-baseline` / `rule-baseline-v1` / `rules-pt-en-v1`,
+PreparedReference exata, reason_code e EvidenceSpan com offsets de caracteres do
+texto preparado. O serviço verifica origem, método, schema e limites. Falha esperada
+do classifier produz erro sem resultado; abstenção válida mantém label=null.
+Não há justificativa fabricada, score ou conversão de ausência lexical em fato.
+
+`summary.json` conserva tempos, contagens, método e SHA-256 dos arquivos Python do
+pacote usados. A CLI imprime só agregados; IDs/URLs e resultados individuais ficam
+privados. Arquivos são 0600 e diretórios 0700 na demonstração; devem ficar fora do
+Git. Não colocar o workspace em diretório público/versionado. Não há política de
+retenção de produção, atomicidade entre todos os arquivos ou recuperação automática
+de uma execução interrompida: diretório incompleto permanece para inspeção.
+
+Idempotência documental reutiliza o repository existente: fonte/ID externo conserva
+identidade, replay conserva versão/preparado. Manifesto por ID/versão evita duplicar
+entrada. Cada reexecução cria outro UUID/recibo e não sobrescreve resultados;
+result_id/result_sha256 permanecem iguais para snapshot/método iguais, apesar dos
+novos timestamps. O limite offline considera a ordem dos nomes dos manifestos,
+sem seleção por resultado. Isso não é amostragem científica.
+
+### Operação reproduzível
+
+Da raiz, com venv existente, `NCBI_EMAIL` no ambiente (sem carregar `.env`):
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.functional_cli acquire \
+  --workspace data/s31p-new-example --history-root data \
+  --query '("2026/09/01"[Date - Publication] : "2026/10/08"[Date - Publication]) AND "pubmed pmc"[sb] AND public health' \
+  --per-source 6 --limit 12 --allow-network
+
+PYTHONPATH=src .venv/bin/python -m aries.functional_cli offline \
+  --workspace data/s31p-functional-live-v1 --history-root data --limit 12
+```
+
+O primeiro é exemplo para **novo** workspace e dispara rede apenas com opt-in;
+não é necessário repeti-lo para verificar a demonstração já existente. `--source`
+aceita `both` (default), `pubmed` ou `ecdc_news`; `--append-acquisition` admite um
+novo lote no workspace S31-P existente, preservando recibos anteriores. Limites:
+1–20 candidatos por fonte, 1–100 snapshots por execução. Erros de aquisição ou
+classificação retornam exit 1; exclusões de direitos/identidade são contadas à parte.
+Uma falha de fonte não impede processar documentos já admitidos da outra.
+
+Consulta dos resultados: abra `summary.json` e `results.json` no diretório privado
+identificado pelo run_id impresso. Preserve bancos e manifestos para recuperar o
+texto da evidência. A repetição offline não depende de NCBI_EMAIL, GCP ou rede.
+
+`--history-root data` examina bancos ARIE em modo somente leitura; compara ID
+interno, fonte/ID externo, URL e hash de corpo não vazio. O workspace atual é excluído
+desse inventário. A demonstração examinou **13 bancos brutos históricos** antes da
+admissão e novamente offline. Raiz ausente/sem banco bruto é recusada; o operador
+deve apontar a raiz histórica completa. Não há detecção semântica ou garantia contra
+republicações desconhecidas. Os 60 selecionados e todo o pool histórico permaneceram
+fora da classificação funcional.
+
+### Aquisição real e resultado em 2026-10-08
+
+- Primeira tentativa no sandbox: NETWORK_ERROR nas duas fontes, nenhum documento;
+  recibo preservado em `data/s31p-functional-v1`.
+- Aquisição externa autorizada em `data/s31p-functional-live-v1`: PubMed retornou
+  SOURCE_ERROR para `pmc[sb]`. Uma consulta diagnóstica confirmou ErrorList=pmc.
+  RSS ECDC retornou seis itens: três sobreposições históricas, duas divergências
+  entre summary RSS e metadata editorial e **um admitido**, CC-BY-4.0.
+- Consulta PubMed sem aquele filtro: 12 observações, nenhuma com direitos
+  confirmados. Não foram armazenados título/abstract desses itens.
+- Última aquisição, somente PubMed: mesmo recorte e tema, com `"pubmed pmc"[sb]`,
+  conforme [guia oficial PubMed](https://pubmed.ncbi.nlm.nih.gov/help/#pubmed-central-subset).
+  Dos 12 candidatos, **um admitido**, CC-BY-NC-4.0, e 11 excluídos por direitos.
+  Presença em PMC não é licença: código confere licença estruturada e correspondência
+  de título/abstract via JATS. RSS não foi reconsultado. Não se alterou query por label.
+- Totais de aquisição: **30 observações** (24 PubMed + 6 RSS), não afirmadas como
+  30 identidades únicas; 23 exclusões PubMed por direitos, duas por correspondência
+  RSS e três por histórico. **Dois documentos únicos admitidos/preparados**.
+
+Resumo da execução offline final observada (campos selecionados, não um novo schema):
+
+```json
+{
+  "schema_version": "functional-classification-v1",
+  "purpose": "engineering_functional_demonstration",
+  "requested_count": 2,
+  "prepared_count": 2,
+  "classified_count": 2,
+  "abstained_count": 0,
+  "error_count": 0,
+  "distribution": {"relevant": 1, "irrelevant": 1},
+  "source_counts": {"ecdc_news": 1, "pubmed": 1},
+  "evidence_span_count": 2,
+  "scientific_evaluation": "NOT_PERFORMED"
+}
+```
+
+Execução `cbf483a5-a436-4ec6-a73e-f69f91a42ca0`, 2026-10-08T18:42:13Z,
+0,00386 s para preparação/classificação local (não inclui rede ou inventário histórico).
+Exemplos sem texto/IDs: um item acionou EXPLICIT_AMR_PHRASE; o outro NO_RULE_MATCH,
+cuja evidência é o intervalo examinado, não prova de irrelevância científica.
+Reabertura dos resultados pelo serializador canônico validou fingerprints e offsets;
+duas execuções com N=2 conservaram ordem, result_id e result_sha256.
+
+### Limitações e preservação
+
+Amostra de conveniência muito pequena, limitada pelas permissões e pela conferência
+conservadora de conteúdo; não atingiu os 8–12 desejáveis. A demonstração real existe,
+mas não sustenta cobertura de fontes, generalização ou desempenho científico.
+Nenhuma precision/recall/F1/agreement/Wilson foi calculada e o evaluator não foi
+executado. Não houve ajuste da baseline, calibração ou uso dos 60.
+
+Auditoria somente leitura: **2419 fingerprints** de JSON/JSONL/SQLite existentes
+antes do S31-P preservados; inventário S30 **2326 arquivos + 10 symlinks** também
+preservado; **24 bancos históricos** íntegros; **144 arquivos Python/JSON** já
+versionados em src/config/scripts byte-identical ao HEAD inicial. Workspace real
+com modos privados, dados rastreados continuam somente `data/README.md`.
+O verificador S30 de prontidão é executado em modo leitura; o script histórico
+`verify_s30_history.py` exige HEAD antigo por desenho e não foi alterado para esta
+publicação posterior: seus fingerprints e integridade foram conferidos diretamente.
+
+O comando direto `scripts/verify_s30_readiness.py` revalidou pesos/runtime/probes,
+contexto e readiness, mas falhou ao comparar `closure-evidence.json`: sua identidade
+de software inclui HEAD e **todos** os arquivos src/config. O HEAD publicado S30 e
+os três módulos novos S31-P diferem do fechamento histórico, como esperado. Não se
+reescreveu o recibo, o verificador ou o software antigo para esconder essa falha.
+Para reabrir **a evidência histórica**, os 124 hashes do manifesto de software S30
+foram conferidos byte a byte, e a única adição ao conjunto foram os três módulos
+S31-P. Uma invocação via runpy fornece em memória esse manifesto histórico já
+conferido a software_snapshot; todas as outras verificações usam os artefatos reais.
+Essa reabertura não afirma igualdade entre o software S31-P e a identidade S30.
+**Resultado da reabertura histórica: PASS**, mantendo RUNTIME_COMPATIBLE=False,
+preflight/contexto operacional/ambiente=False, binding=False e
+READY_FOR_MACHINE_PASSES=False. Sem inferência ou tokenização nova.
+
+Comando da reabertura contextual (somente leitura, pode demorar pelo hash dos pesos):
+
+```sh
+PYTHONPATH=src .venv/bin/python - <<'PY'
+import hashlib, json, runpy
+from pathlib import Path
+import aries.historical_cli as historical
+old = json.loads(Path('data/s30-local-v1/closure-evidence.json').read_text())['software']
+current = historical.software_snapshot()
+assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest() == h for p, h in old['files'].items())
+assert sorted(set(current['files']) - set(old['files'])) == [
+    'src/aries/functional_acquisition.py',
+    'src/aries/functional_classification.py',
+    'src/aries/functional_cli.py',
+]
+historical.software_snapshot = lambda: old
+runpy.run_path('scripts/verify_s30_readiness.py', run_name='__main__')
+PY
+```
+
+### Checks locais S31-P
+
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q`: **1286 passed,
+  82 subtests passed**, 120,22 s; inclui nove testes S31-P sem rede/LLM.
+- `.venv/bin/ruff check`: PASS; `.venv/bin/ruff format --check`: 235 arquivos.
+- `.venv/bin/mypy`: PASS, 120 arquivos de fonte.
+- `.venv/bin/python -m compileall -q src tests scripts`: PASS.
+- `.venv/bin/python scripts/check_links.py`: 871 links/âncoras, zero problemas.
+- `git diff --check`: PASS. Baseline, contratos, dependências, config e scripts
+  anteriores intactos. Testes cobrem integração/replay/serialização/evidência,
+  abstenção/erro, direitos antes da escrita, permissões corrompidas, symlink,
+  opt-in de rede, limite, exclusão histórica e correspondência RSS editorial.
+
+S19 UNRESOLVED, S24 PENDING/Ready=NO, guia NOT FROZEN, OQ-002 RESOLVED,
+READY_FOR_MACHINE_PASSES=NO, binding NOT CREATED. Passes A/B, anotação humana,
+agreement, avaliação, gold/splits/freeze e P5 permanecem não executados/não criados.
+Sem commit, push ou CI remoto no S31-P.

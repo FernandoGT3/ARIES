@@ -83,7 +83,7 @@ muda comportamento implementado: classificação experimental é local e não ac
 | Collection | `Collector[RequestT].collect(request) -> Iterator[RawDocument]`, implementado | PubMed e RSS usam requisições próprias; aplicação única conhece apenas metadata pública da execução (ADR-019). |
 | Preparation | Preprocessor: RawDocument → PreparedDocument; PreparationService coordena leitura/save | Implemented, source-agnostic, in-process; sem NLP/LLM. |
 | Persistence | DocumentRepository e PreparedDocumentRepository implementados | Dois arquivos SQLite LOCAL/DEV, raw e derivado separados; PostgreSQL TARGET, adapter futuro. |
-| Classification | Classifier → ClassificationResult; PreparedReference/EvidenceSpan | RuleBaselineClassifier de engenharia; avaliação/corpus independentes, sem SDK ou persistência analítica. |
+| Classification | Classifier → ClassificationResult; PreparedReference/EvidenceSpan | RuleBaselineClassifier de engenharia; avaliação/corpus independentes, sem SDK; S31-P persiste JSON experimental por execução. |
 | AI / LLM | Adapter técnico isolado; classificação real ainda futura | gpt-oss-20b DECIDED em S29, prontidão em S30; LangChain TARGET-CANDIDATE. |
 | Embeddings / Retrieval | EmbeddingProvider e VectorStore conceituais | FAISS TARGET-PROTOTYPE; nenhuma interface Python sem consumidor. |
 | Orchestration | Workflow da aplicação | In-process local; LangGraph TARGET-CANDIDATE; CrewAI ALTERNATIVE. |
@@ -168,7 +168,7 @@ Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e con
 | Serviço transversal | Responsabilidade | Dependências e falhas esperadas | Estado |
 |---|---|---|---|
 | Orquestrador | Agendamento, dependências e controle de tarefas | Configuração, estado; atraso, tarefa duplicada ou interrompida | Planned; LangGraph TARGET-CANDIDATE; scheduler OPEN |
-| Persistência | Identidade, versões, análises e auditoria | Acesso e contrato; escrita parcial, conflito e indisponibilidade | Documentos brutos/preparados locais Implemented em SQLite; PostgreSQL TARGET; resultados analíticos Planned |
+| Persistência | Identidade, versões, análises e auditoria | Acesso e contrato; escrita parcial, conflito e indisponibilidade | Documentos brutos/preparados locais e JSON experimental S31-P Implemented; PostgreSQL TARGET; persistência analítica de produção Planned |
 | Recuperação/RAG | Encontrar contexto rastreável para análise | Corpus permitido, embeddings e metadados; ausência, evidência obsoleta ou irrelevante | Planned; FAISS TARGET-PROTOTYPE |
 | Avaliação | Comparar resultados com referência humana e baselines | Corpus/rotulagem/método; vazamento, cobertura insuficiente | Harness de engenharia Implemented em S12/S13; infraestrutura de anotação S14; avaliação científica pendente |
 
@@ -221,8 +221,21 @@ relacional. S8 resolve a direção em ADR-005/015: SQLite LOCAL/DEV e PostgreSQL
 - **Vetores:** FAISS TARGET-PROTOTYPE é índice derivado para retrieval; não substitui
   documentos, identidades, histórico ou PostgreSQL.
 
-Não existe persistência analítica, schema PostgreSQL, backend vetorial ou auditoria
-completa do pipeline. Histórico de ExecutionRecord é emitido pela CLI, não persistido.
+S31-P persiste resultados e ExecutionRecord em JSON experimental por execução,
+reutilizando os contratos S11/S12; não existe schema analítico de produção,
+schema PostgreSQL, backend vetorial ou auditoria completa do pipeline.
+As CLIs históricas continuam emitindo seus registros sem essa persistência adicional.
+
+### Integração funcional S31-P
+
+`functional_acquisition` conecta collectors existentes a direitos por artefato e
+exclusão de identidades históricas antes de gravar texto. `functional_classification`
+encadeia PreparationService → ClassificationService → Classifier, com dois SQLite
+locais e JSON por execução no workspace privado. `functional_cli` é a composition
+root explícita (aquisição opt-in ou repetição offline). Não modifica os contratos,
+schemas, regras ou software congelado S20–S30. O port Classifier já consumido pelo
+serviço é o ponto de extensão para um adapter futuro; nenhum adapter LLM novo.
+[Operação, formato e limites](docs/development.md#classificação-funcional-offline--s31-p).
 
 ## Orchestration
 

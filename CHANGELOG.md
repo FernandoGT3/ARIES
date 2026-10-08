@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-08 — S31-P: classificação funcional offline
+
+- Encadeamento dos collectors, direitos, preparação e baseline existentes, sem nova dependência.
+- CLI opt-in de aquisição e repetição offline, SQLite privado e JSON por execução.
+- Exclusão por identidade/URL/hash contra bancos históricos, direitos antes de persistir texto.
+- Demonstração com dois documentos reais permitidos (PubMed/ECDC); amostra inferior aos 8–12 desejáveis devido às exclusões documentadas.
+- Baseline, contratos e S20–S30 preservados; nenhuma inferência LLM ou avaliação científica, commit/push/CI remoto.
+
 ## 2026-10-08 — S30: provisionamento e tentativa local protegida
 
 - ADR-038 separa a tentativa empírica S30 do gate conservador histórico S29.

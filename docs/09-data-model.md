@@ -376,6 +376,15 @@ lidos e continuam intactos. Exportar cada execução em arquivo separado permite
 conservar recibos, mas não constitui histórico durável gerenciado pelo ARIES.
 Persistência analítica e retenção continuam em P6-01/OQ-021.
 
+**Extensão operacional S31-P:** o envelope privado `functional-classification-v1`
+conserva ClassificationAttempt/ClassificationResult sem alterações, acrescentando
+fonte/URL/ID externo/datas, recibo de preparação e referência aos direitos. Resultados
+ficam em `runs/<run_id>/results.json`; `summary.json` contém contadores e hashes de
+software. Dois bancos locais mantêm os schemas ARIE/1 e ARIP/1. Reexecução cria novo
+recibo, conserva snapshots e produz o mesmo result_id/result_sha256 quando entrada e
+método não mudam. Não é tabela analítica, corpus humano ou novo schema científico.
+[Operação](development.md#classificação-funcional-offline--s31-p).
+
 ### Corpus e LabeledExample
 
 Corpus schema 1 contém corpus_id/version, task_version, label_guide_version,

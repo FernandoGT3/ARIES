@@ -163,6 +163,12 @@ Translation = PLANNED / FUTURE**, sempre como transformação derivada rastreáv
 
 ## Classificação experimental — P4-01 / S12
 
+Extensão funcional S31-P: collectors existentes → conferência de direitos e exclusão
+histórica → raw experimental → PreparationService → ClassificationService/baseline
+→ JSON por execução. Modo offline reabre o mesmo workspace e revalida origem,
+direitos e exclusão; não acessa rede. [Comandos e resultados](development.md#classificação-funcional-offline--s31-p).
+Não alimenta anotação, evaluator, seleção S21 ou passes A/B.
+
 PreparedDocument exato → Classifier → ClassificationResult. Serviço valida também
 a origem RawDocument; corpus/guia e avaliação ficam separados do classificador.
 Rótulos binários com fronteira metodológica definida em S15, abstenção sem label, erros sem resultado; [guia](classification-task-v1.md).

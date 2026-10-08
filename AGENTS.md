@@ -195,6 +195,13 @@ provider escolhido/transmissão. OQ-002 RESOLVED; Resource Semantics v2 e S20–
 preservados. Sem passes A/B/labels/ciência/P5, S24 PENDING/Ready=NO, guia NOT FROZEN.
 Sem commit/push/CI remoto neste fechamento local.
 
+**Trilha funcional S31-P:** integração experimental em `functional_classification.py`,
+`functional_acquisition.py` e `functional_cli.py`, reutilizando S11/S12. Demonstração
+real em workspace privado separado: dois documentos permitidos, um PubMed e um ECDC,
+sem sobreposição com bancos históricos. Baseline de engenharia, sem LLM/avaliação
+científica; não promove S31/GCP, prontidão S30, P4 ou governança humana.
+Guia/estados S20–S30 preservados. [Operação e evidência](docs/development.md#classificação-funcional-offline--s31-p).
+
 ## Context Precedence
 
 Dentro do contexto do repositório, use esta ordem:
