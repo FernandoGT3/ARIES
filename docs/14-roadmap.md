@@ -383,3 +383,12 @@ e ancorar eventual segunda fase antes de novas respostas. Nenhum passe A/B autom
 
 P4-01 continua PARTIALLY IMPLEMENTED; OQ-002 RESOLVED com gpt-oss-20b, ambiente PENDING. Próximo gate: VM/referência controlada, pesos íntegros, preflight artificial, contexto exato dos 60 e binding/âncora. Somente depois, tarefa específica de passes. S30 ainda não pode ser dedicado apenas a A/B. P5-01 NOT STARTED.
 [Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).
+
+## S30 — provisionamento e prontidão operacional protegida
+
+[ADR-038/S30](gpt-oss-local-provisioning-v1.md) reavalia o host local sob limites
+reais sem reabrir OQ-002. Aquisição integral, perfis artificiais e tokenização exata
+precedem binding; nenhum passe A/B nesta tarefa. Se houver bloqueio, próximo passo
+é validar VM privada concreta pela receita, sem exigir definição de provider agora.
+[Fechamento factual e próximos gates](development.md#provisionamento-local-protegido--s30).
+P4-01 PARTIALLY IMPLEMENTED; P5-01 NOT STARTED; S24 PENDING.

@@ -289,3 +289,14 @@ Nenhum resultado de classificação, anotação humana, freeze, gold, split ou P
 
 FR-003 parcial, NFR-001/002/004/005/006/010 e OR-007 / AO-02/AO-04/AO-05 → P4-01/ADR-037 → initial_model/, config/initial-model-v1.json, scripts S29 → tests/test_initial_model.py. Verificação cobre contratos, privacidade e gates com fixtures; não demonstra qualidade do modelo. Reabertura histórica e gate real de capacidade em development.
 [Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).
+
+## S30 — prontidão local protegida / AO-02, AO-04, AO-05
+
+| Requisitos | Artefato | Evidência/limite |
+| --- | --- | --- |
+| NFR-002/004/007 | [Aquisição](../src/aries/local_readiness/artifact.py) | Revisão/tamanho/digest S29, pesos privados; sem nova seleção |
+| NFR-005/006/009 | [Transporte](../src/aries/local_readiness/transport.py) | cgroup + namespaces, OOM/timeout/cancelamento, sem reasoning persistido |
+| NFR-008/010, FR-003 parcial | [Contexto](../src/aries/local_readiness/context.py), [readiness](../src/aries/local_readiness/readiness.py) | Tokenizer separado de inferência; perfil reduzido não promove prontidão |
+| NFR-002/004, RR-002 | [Verificação](../src/aries/local_readiness/verification.py), [testes](../tests/test_local_readiness.py) | Históricos preservados, sem avaliação científica |
+
+[Comandos/resultados S30](development.md#provisionamento-local-protegido--s30).

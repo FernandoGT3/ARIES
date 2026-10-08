@@ -1252,3 +1252,23 @@ RAM permanece aplicável. Falhas de saída futuras separam syntax/schema/contrac
 `malformed` e ausência de VRAM históricos S28 não são recalculados. Descriptor e
 proveniência S29 v2 preservam evidências v1; MODEL_SELECTION RESOLVED e
 EXECUTION_READINESS PENDING independentes. Detalhes no contrato canônico S29.
+
+## ADR-038 — Tentativa local protegida e prontidão operacional S30
+
+**Status: ACCEPTED prospectivamente por instrução S30, 2026-10-08.**
+A tarefa autoriza reavaliar empiricamente o notebook sem alterar o BLOCKED_CAPACITY
+histórico S29. Mesmo gpt-oss-20b/revisão/digest e runtime b11429 CPU; nenhum novo
+ranking ou modelo. `local_readiness/` separa aquisição integral, perfis técnicos
+reduzidos versionados, cgroup/systemd + bubblewrap e contagem exata dos inputs.
+
+Memória limitada com reserva operacional, swap zero, timeout/cancelamento por unidade,
+concurrency=1 e mmap; escalada 2k/8k/32k condicionada à segurança observada. Resultado
+reduzido não promove prontidão de 32k. Resource Semantics v2 preservada; Intel Arc
+compartilhada não é RAM adicional. Probes somente artificiais; os 60 só podem ser
+processados pelo tokenizer com direitos reabertos. Nenhum stdout/analysis persistido.
+
+Gates de pesos/runtime/preflight/contexto/ambiente antecedem binding e âncora; não
+criar binding fictício. VM privada parametrizável sem fornecedor escolhido nem
+transmissão antes de autorização/controles concretos. Sem SDK, SaaS, fallback,
+passes A/B, ciência, P5 ou alteração dos contratos científicos/históricos.
+[Método](gpt-oss-local-provisioning-v1.md), [receita VM](s30-private-vm-recipe.md).

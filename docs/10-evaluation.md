@@ -442,3 +442,11 @@ gold ou ajuste do guia. Resultados limitados à configuração e casos registrad
 
 A escolha do gpt-oss-20b é prospectiva por decisão do projeto. Não é benchmark winner, comparação numérica nem avaliação científica. Gate de capacidade bloqueado não é preflight de geração; mocks não validam contexto real dos 60. S28 preservado; Wilson/ci-v1 NOT APPLIED, passes/humanos/evaluator ausentes.
 [Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).
+
+## S30 — preflight e contexto não são avaliação científica
+
+Probes artificiais de transporte/recursos e contagem dos 60 pelo tokenizer medem
+prontidão operacional. Não produzem labels, accuracy, agreement, Wilson ou avaliação
+AMR. Não alteram o NO_ELIGIBLE_WINNER S28 nem seus denominadores/métricas.
+Resultados reduzidos não demonstram o perfil operacional; gates independentes no
+[contrato S30](gpt-oss-local-provisioning-v1.md). P4 parcial; P5 não iniciado.

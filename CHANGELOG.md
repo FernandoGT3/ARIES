@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-08 — S30: provisionamento e tentativa local protegida
+
+- ADR-038 separa a tentativa empírica S30 do gate conservador histórico S29.
+- Aquisição fixa/retomável, perfis artificiais, cgroup + bubblewrap, tokenização e gates de prontidão.
+- Verificadores privados, Resource Semantics v2 preservada e receita parametrizável de VM.
+- Pesos integrais verificados; tentativa protegida resultou em OOM. Tokenização real dos 60 passou quanto ao encaixe; prontidão operacional bloqueada, binding não criado.
+- Resultados em development; nenhum passe A/B, label real, ciência ou P5.
+- Sem commit/push/CI remoto neste incremento.
+
 ## 2026-10-07 — S29: modelo inicial decidido, ambiente pendente
 
 - Complementação cirúrgica: Resource Semantics v2 (VRAM N/A para CPU), categorias de falhas syntax/schema/contract e seleção/readiness explícitas; evidências anteriores preservadas.

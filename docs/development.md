@@ -3766,3 +3766,147 @@ executados/criados. Nenhum label real, anotação humana ou avaliação científ
 iniciado. S24 continua PENDING / Ready for Human Annotation=NO, guia NOT FROZEN,
 P4 parcial, P5 NOT STARTED e S19 ECDC_CAPACITY_UNRESOLVED. O commit documental
 desta atualização e seu CI serão verificados separadamente.
+
+## Provisionamento local protegido — S30
+
+Iniciado sobre main/HEAD e referência local origin/main
+`5debb16a94ff03f1568007c95ae2d0c8ac76168e`, working tree limpo.
+Implementation S29 `98a7ff9` e Quality `37704203287` success foram conferidos no
+registro publicado acima; nenhuma consulta/disparo de CI remoto nesta tarefa.
+Resource Semantics v2 presente e preservada. Inventário pré-alterações:
+2326 arquivos privados/históricos e 10 symlinks, incluindo complementação S29.
+Reabertura S20–S29 inicial passou, 24 bancos íntegros, pool 702/103, seleção 60
+inalterada. Método prospectivo em [S30](gpt-oss-local-provisioning-v1.md).
+
+### Aquisição integral e tentativas reais
+
+GGUF completo VERIFIED: 12.109.566.624 bytes, SHA-256
+`27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901`,
+revisão `ef9b12f2ff56c69cf32153a02784e7a3c88bf524`. Fonte/licença/limitação de
+conversão preservadas do S29. Primeiro acesso bloqueado por DNS do sandbox;
+acesso autorizado fora do sandbox sofreu read timeout próximo ao fim. Retomada
+validou Range e digest integral, sem substituição ou nova aquisição do corpus.
+Pesos privados em `data/s30-weights-v1`, ignorados pelo Git.
+
+Runtime CPU b11429/tree histórico conferido. Todos os probes usaram somente texto
+artificial S29, ctx=2048, output=256, batch/ubatch=64, mmap, seed=11, 8/8 threads,
+medium, temperature=0.2, top_p=0.9, top_k=40, KV=f16, GPU=0, concurrency=1,
+timeout=1800 s, sem retries/repair. Demais flags no contrato S30.
+
+| Tentativa | Transporte/proteção | Teto de memória (bytes) | Tempo observado | Resultado |
+| --- | --- | --- | --- | --- |
+| exploratory-2k-1 | service v1; high=90% | 9009225728 | 0,127 s | BACKEND_FAILURE antes do runtime; loopback bubblewrap negado |
+| exploratory-2k-2 | scope v2; high=90% | 9166667776 | 146,756 s | CANCELLED por pressão sustentada de reclaim; sem OOM |
+| exploratory-2k-3 | scope v3; high=max | 9517969408 | 16,364 s | OOM_KILLED; evento oom_kill=1 no cgroup |
+
+A falha v1 foi reproduzida sem modelo com `/usr/bin/true`; scope resolveu esse
+problema de infraestrutura. Não se atribui a falha a incompatibilidade do GGUF.
+V2 registrou memory.peak=8362385408 na coleta periódica; observação suplementar
+imediatamente anterior ao cancelamento=8362426368, 201858 eventos high. CPU do
+cgroup nessa observação: 5,844694 s user + 27,996768 s system. Não é RSS/rusage do
+processo. V3 atingiu memory.peak=9517969408, 41334 eventos max, oom=1/oom_kill=1;
+sem timeout ou swap. RSS/CPU finais por rusage ausentes devido ao encerramento:
+**INCOMPLETE**, nunca preenchidos por zero ou substituídos por memória do cgroup.
+VRAM física UNKNOWN; requisito NOT_APPLICABLE em CPU, Arc não somada à RAM.
+
+Host continuou responsivo e MemAvailable recuperou cerca de 12,4 GB após OOM.
+Não houve geração final validada, preflight PASS ou repetibilidade de inferência.
+8k/32k não executados: o perfil mínimo já excedeu a capacidade protegida observada.
+Isso demonstra limite deste host/perfil/proteção; não impossibilidade universal de
+executar o modelo em qualquer notebook de 16 GB. VM privada é o próximo caminho
+preparado; não se reabre OQ-002 nem se relaxa a reserva para obter PASS.
+
+Controles reais sem modelo: service v1 e scope v2 verificaram OOM restrito a 64 MiB,
+timeout de 2 s e cancelamento. Em scope, cancelamento apresenta Result=success da
+unidade, mas processo -9 e ActiveState=inactive; esses campos não são confundidos
+com sucesso da execução. `process-controls-v2.json` preserva os valores observados.
+Ajuste de transporte/proteção versionado antes de cada tentativa, planos e snapshots
+anteriores intactos. Nenhum stream bruto/analysis salvo.
+
+### Gate real de contexto
+
+Tokenização `vocab_only` integral com o mesmo GGUF/runtime, 60 documentos únicos,
+120 apresentações A/B, direitos e lineage reabertos. Contagens individuais privadas
+em `data/s30-context-v1`; inputs e ordens não alterados, nenhuma inferência nos 60.
+**TOKEN_FIT=PASS**: mínimo 9583, máximo 10033 tokens de entrada; reserva 4096,
+máximo total 14129 ≤ contexto configurado 32768; over_limit=0. Contagem idêntica
+por documento entre A/B. Modelo declara janela 131072; capacidade de execução do
+runtime a 32768 **não demonstrada** por um carregamento local concluído.
+Portanto EFFECTIVE_CONTEXT_GATE_PASSED continua false: encaixe textual confirmado,
+perfil operacional ainda não validado. Nenhum truncamento, resumo ou divisão.
+
+### Estado de prontidão
+
+| Gate | Estado S30 |
+| --- | --- |
+| MODEL_SELECTED | YES; OQ-002 RESOLVED/DECIDED |
+| WEIGHTS_VERIFIED | YES; tamanho/SHA integral e revisão fixa |
+| RUNTIME_COMPATIBLE | NOT VERIFIED FOR GENERATION; tokenizer real PASS, carregamento interrompido |
+| LOCAL_TECHNICAL_PREFLIGHT_PASSED | NO; falha anterior ao modelo, cancelamento e OOM preservados |
+| EFFECTIVE_CONTEXT_GATE_PASSED | NO; token fit PASS, capacidade operacional não demonstrada |
+| EXECUTION_ENVIRONMENT_APPROVED | NO para execução operacional; tentativas controladas autorizadas |
+| EXECUTION_BINDING_FROZEN | NO / NOT CREATED |
+| READY_FOR_MACHINE_PASSES | NO; passes expressamente não autorizados |
+
+Repetibilidade de geração não medida: nenhuma resposta final validada. GPU/Vulkan
+não investigada além do inventário existente; opcional, sem benefício seguro
+demonstrado ou soma de memória compartilhada. Receita VM provider-agnostic pronta,
+sem provisionamento/transmissão. Próximo S31: VM privada concreta autorizada,
+inventário/controles, pesos/runtime, probe operacional e repetição, gate efetivo,
+binding/âncora antes de qualquer futura autorização A/B.
+
+### Comandos executados e reprodução
+
+Todos os scripts usam `PYTHONPATH=src .venv/bin/python`; executar a partir da raiz.
+Aquisição/probes/tokenização são opt-in e não fazem parte dos testes comuns.
+
+```sh
+PYTHONPATH=src .venv/bin/python scripts/acquire_s30_model.py --confirm-download
+PYTHONPATH=src .venv/bin/python scripts/check_s30_process_controls.py
+PYTHONPATH=src .venv/bin/python scripts/preflight_s30_model.py --profile exploratory-2k --attempt 1 --confirm-artificial-only
+PYTHONPATH=src .venv/bin/python scripts/preflight_s30_model.py --profile exploratory-2k --attempt 2 --confirm-artificial-only
+PYTHONPATH=src .venv/bin/python scripts/preflight_s30_model.py --profile exploratory-2k --attempt 3 --confirm-artificial-only
+PYTHONPATH=src .venv/bin/python scripts/context_s30_model.py --confirm-tokenization-only
+PYTHONPATH=src .venv/bin/python scripts/verify_s30_readiness.py --close-local
+PYTHONPATH=src .venv/bin/python scripts/verify_s30_readiness.py
+PYTHONPATH=src .venv/bin/python scripts/verify_s30_history.py
+```
+
+A lista registra comandos históricos; **não rerodar criadores sobre diretórios já
+existentes**. Tentativas 1/2 exigem seus snapshots v1/v2 se for necessário inspecionar
+software; a versão atual produz transporte v3, não recria as tentativas antigas.
+Usar verificadores para reabertura. Download retomável somente enquanto `.part`
+existe; arquivo completo usa verify_model sem nova rede. Nenhum script transmite
+inputs para VM ou abre endpoint de inferência.
+
+Estado científico preservado: S24 PENDING/Ready=NO; guia READY FOR CALIBRATION /
+NOT FROZEN; passes/labels reais e anotação NOT EXECUTED/NOT CREATED, agreement
+NOT CALCULATED, avaliação científica NOT PERFORMED, Wilson NOT APPLIED,
+gold/splits/freeze NOT CREATED. P4 parcial/P5 NOT STARTED, S19 UNRESOLVED.
+Sem commit/push/tag/CI remoto; HEAD baseline preservado, alterações locais unstaged.
+
+### Fechamento local e checks S30
+
+- Suíte final do transporte v3: **1277 passed, 82 subtests passed**, 140,91 s.
+  Testes S30: **42**; foco conjunto S29/S30: **117 passed**.
+- Ruff check PASS; format --check **231 arquivos**; mypy **117 fontes** PASS;
+  compileall src/scripts/tests PASS; **857 links/âncoras**, zero problemas;
+  git diff --check PASS.
+- Reabertura S20–S29 e auditoria final: **2326 arquivos + 10 symlinks** preservados,
+  **24 bancos** íntegros (integrity/foreign_key), **130 arquivos Python/JSON**
+  históricos src/config/scripts byte-identical. src/README.md é atualização documental
+  S30 explícita e fica fora desse inventário de código. Dados rastreados: apenas
+  data/README.md; scan de IDs/textos privados e padrões de segredos sem vazamentos.
+- Verificador S30 reabre separadamente os três probes, contagens/lineage e readiness,
+  sem inferência. Repetição em processo separado e inversão de mapas aninhados nos
+  dez controles novos: **BYTE_IDENTICAL**. Não é repetição de geração nem replay
+  de binding inexistente. Históricos não foram reserializados.
+- Alterações: 11 documentos existentes (AGENTS, ARCHITECTURE, CHANGELOG, README,
+  requirements, evaluation, roadmap, decisions, development, traceability,
+  src/README), dois documentos novos, oito arquivos em local_readiness/, seis scripts
+  S30 e tests/test_local_readiness.py. Dependências inalteradas.
+
+Relatórios privados finais em data/s30-local-v1; pesos em data/s30-weights-v1,
+contagens em data/s30-context-v1. Esses caminhos não são artefatos publicáveis.
+O código atual verifica v1/v2/v3 sem reinterpretar suas medições e mantém snapshots
+por tentativa. Não houve commit, push ou CI remoto.

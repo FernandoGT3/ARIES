@@ -2,7 +2,7 @@
 
 ## Architecture Overview
 
-**Estado: Foundation, ingestão PubMed/RSS e P3-01: preparação implementadas; análise científica Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. A05 possui baseline experimental em S12, sem validação científica; A06–A11, LLM, RAG, PostgreSQL e frameworks-alvo não estão implementados. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. S11/ADR-020 acrescenta PreparedDocument/Preprocessor, serviço e persistência derivada, verificados offline. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
+**Estado: Foundation, ingestão PubMed/RSS e P3-01: preparação implementadas; análise científica Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. A05 possui baseline experimental em S12, sem validação científica; A06–A11, classificação LLM dos documentos do estudo, RAG, PostgreSQL e frameworks-alvo permanecem futuros; adapters técnicos de modelo estão descritos nos incrementos S27–S30 abaixo. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. S11/ADR-020 acrescenta PreparedDocument/Preprocessor, serviço e persistência derivada, verificados offline. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
 
 O sistema é composto por agentes lógicos especializados, organizados em coleta, pré-processamento, inteligência/análise, persistência/comunicação, avaliação/feedback e alertas/visualização. Um componente de orquestração agenda coleta, dispara etapas e permite reprocessamentos. A arquitetura considera RAG como apoio à análise textual e à ligação entre respostas e evidências.
 
@@ -84,7 +84,7 @@ muda comportamento implementado: classificação experimental é local e não ac
 | Preparation | Preprocessor: RawDocument → PreparedDocument; PreparationService coordena leitura/save | Implemented, source-agnostic, in-process; sem NLP/LLM. |
 | Persistence | DocumentRepository e PreparedDocumentRepository implementados | Dois arquivos SQLite LOCAL/DEV, raw e derivado separados; PostgreSQL TARGET, adapter futuro. |
 | Classification | Classifier → ClassificationResult; PreparedReference/EvidenceSpan | RuleBaselineClassifier de engenharia; avaliação/corpus independentes, sem SDK ou persistência analítica. |
-| AI / LLM | Integrações futuras por tarefa | Adapter LangChain TARGET-CANDIDATE quando útil; nenhum LLM confirmado. |
+| AI / LLM | Adapter técnico isolado; classificação real ainda futura | gpt-oss-20b DECIDED em S29, prontidão em S30; LangChain TARGET-CANDIDATE. |
 | Embeddings / Retrieval | EmbeddingProvider e VectorStore conceituais | FAISS TARGET-PROTOTYPE; nenhuma interface Python sem consumidor. |
 | Orchestration | Workflow da aplicação | In-process local; LangGraph TARGET-CANDIDATE; CrewAI ALTERNATIVE. |
 | Observability | ExecutionRecord e saída JSON local | LangSmith OPTIONAL / OPEN, sem integração. |
@@ -507,3 +507,14 @@ A/B reais permanecem bloqueados. Política prospectiva permite VM privada contro
 com IaaS declarado, sem SaaS/fallback. Capacidade local insuficiente no gate;
 pesos/preflight/context/binding e ambiente seguem pendentes. OQ-002 resolvida quanto
 à escolha. Estado humano/científico e P4/P5 preservados.
+
+## S30 — execução local protegida
+
+[ADR-038/contrato](docs/gpt-oss-local-provisioning-v1.md) acrescenta
+`local_readiness/`: aquisição integral verificada → probe artificial sob
+systemd/cgroup + bubblewrap → tokenização privada → gates separados → binding
+somente se elegível. Perfis exploratórios não substituem o perfil operacional S29.
+Runtime histórico, Resource Semantics v2 e contratos científicos preservados; sem
+SDK cloud, nova seleção, serviço público ou inferência nos 60. Receita de VM é
+parametrizável, sem transferência antes da autorização do ambiente concreto.
+Resultados e limites efetivos em [development](docs/development.md#provisionamento-local-protegido--s30).

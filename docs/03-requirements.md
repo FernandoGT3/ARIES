@@ -278,3 +278,11 @@ Nenhum resultado do benchmark sintético satisfaz RR-003 científico ou libera F
 
 NFR-001/010 e OR-007: adapter e modelo inicial; NFR-002/004/005/006: proveniência, falhas explícitas e privacidade. FR-003 permanece parcial; testes de engenharia não satisfazem RR-003 científico. Gates sem PASS real permanecem bloqueados. OQ-002 resolvida somente quanto ao modelo inicial; P4 parcial.
 [Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).
+
+## Alcance técnico S30 — prontidão protegida
+
+NFR-002/004/005/006/008/009/010 e OR-007 recebem aquisição verificável, perfis
+prospectivos, limites de recursos, validação final e reabertura privada;
+FR-003 continua parcial, sem classificação dos 60 ou evidência científica RR-003.
+[Contrato S30](gpt-oss-local-provisioning-v1.md),
+[resultados observados](development.md#provisionamento-local-protegido--s30).

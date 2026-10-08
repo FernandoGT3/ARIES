@@ -16,7 +16,7 @@ Consolidação documental: **2026-09-28**. Fonte acadêmica principal: PDF com d
 | Componentes implementados | P1-01, P2-01A, P2-01, P2-02 e P3-01 COMPLETED no alcance técnico: PubMed + RSS → RawDocument → Preprocessor comum → PreparedDocument persistido. Smokes P2 PASSED; preparação verificada offline. P4-01 PARTIALLY IMPLEMENTED: tarefa/guia experimental, baseline de engenharia e avaliação offline; validação científica pendente. |
 | Artefatos existentes aqui | Documentação, pacote `src/aries/`, fixtures sintéticas e suíte `pytest` (inclui unittest); comandos em [development.md](docs/development.md). |
 | Componentes planejados | Coletores adicionais, detecção de idioma/tradução, validação científica da classificação, extração, normalização de entidades, sumarização, priorização, validação e apresentação. |
-| Decisões pendentes | Cobertura histórica suficiente e direitos individuais, modelos LLM/NLP/embeddings, confirmação de frameworks candidatos, dataset/alertas, deploy e operação. Decisões tecnológicas atuais abaixo. |
+| Decisões pendentes | Cobertura histórica suficiente e direitos individuais, prontidão operacional do gpt-oss-20b e demais modelos NLP/embeddings, confirmação de frameworks candidatos, dataset/alertas, deploy e operação. Decisões tecnológicas atuais abaixo. |
 
 Um prazo no cronograma não comprova conclusão. “Consolidado” neste pacote pode significar **decisão conceitual**, nunca implementação implícita. Consulte [fontes e convenções](docs/00-context-sources.md) e [auditoria](docs/context-audit.md).
 
@@ -316,3 +316,13 @@ Host local sem margem; VM privada permitida, mas ainda sem referência disponív
 **EXECUTION ENVIRONMENT PENDING; binding A/B NOT CREATED.** Nenhum passe/label real,
 liberação S24, anotação, agreement ou avaliação; guia NOT FROZEN, P4 parcial/P5 futuro.
 [Verificações e próximo passo](docs/development.md#modelo-inicial-e-prontidão--s29).
+
+## S30 — provisionamento local protegido
+
+O modelo continua gpt-oss-20b, decidido em S29. O S30 acrescenta aquisição integral
+verificável, tentativas artificiais com limites de memória/tempo e tokenização dos
+inputs privados, sem passes A/B. Pesos integrais verificados; tentativa protegida terminou em OOM. Tokenização real
+dos 60 coube no perfil (máximo 14129/32768), mas prontidão operacional continua
+NO e binding não foi criado. Próximo gate: validar VM privada autorizada.
+[Contrato e receita de VM](docs/gpt-oss-local-provisioning-v1.md);
+[resultados efetivamente observados](docs/development.md#provisionamento-local-protegido--s30).

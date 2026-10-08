@@ -171,7 +171,7 @@ humanos, evaluator, Wilson ou P5; S24 PENDING/Ready=NO, guia NOT FROZEN, S19 UNR
 Publicação posterior S28: implementation 39884b6, Quality 37618773561 success;
 registro factual completo em development. gpt-oss-20b permanece NOT SELECTED em S28.
 
-**Estado corrente S29/ADR-037:** [modelo/prontidão](docs/gpt-oss-20b-execution-and-readiness-v1.md).
+**Baseline histórico S29/ADR-037:** [modelo/prontidão](docs/gpt-oss-20b-execution-and-readiness-v1.md).
 gpt-oss-20b SELECTED BY PROJECT DECISION; OQ-002 RESOLVED/DECIDED, sem competição
 ou vencedor S28. Identidade GGUF esperada fixada; pesos completos NOT PROVISIONED /
 NOT VERIFIED. Runtime b11429 CPU reutilizado; adapter/probe/context gate testados
@@ -182,6 +182,18 @@ Não avançar a A/B antes de pesos/ambiente/preflight/context/âncora verificado
 Nenhum label real/humano/evaluator/Wilson/P5. S24 PENDING/Ready=NO, guia NOT FROZEN,
 S19 UNRESOLVED; S28 NO_ELIGIBLE_WINNER preservado. Publicação posterior S29:
 implementation 98a7ff9, Quality 37704203287 success; prontidão continua PENDING.
+
+**Estado corrente S30/ADR-038:** [contrato](docs/gpt-oss-local-provisioning-v1.md),
+[resultados](docs/development.md#provisionamento-local-protegido--s30). Pesos integrais
+VERIFIED (mesmo GGUF/revisão/digest S29). Tentativas locais protegidas: service v1
+falhou antes do runtime, scope v2 cancelado por pressão, scope v3 OOM_KILLED sob
+MemoryMax=9517969408. Nenhum preflight de geração PASS. Tokenizer real: 60 documentos,
+120 apresentações, input 9583–10033 + 4096, máximo 14129 ≤ 32768; token fit PASS,
+gate operacional NOT PASSED. Runtime de geração/ambiente operacional não aprovados,
+binding NOT CREATED, READY_FOR_MACHINE_PASSES=NO. Receita VM parametrizável, sem
+provider escolhido/transmissão. OQ-002 RESOLVED; Resource Semantics v2 e S20–S29
+preservados. Sem passes A/B/labels/ciência/P5, S24 PENDING/Ready=NO, guia NOT FROZEN.
+Sem commit/push/CI remoto neste fechamento local.
 
 ## Context Precedence
 

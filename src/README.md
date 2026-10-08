@@ -120,3 +120,10 @@ sem seletor). Preserva módulos S26/S27 e não importa corpus humano para infer�
 
 `aries/initial_model/`: decisão/perfil, Harmony, parser final, transporte isolado, adapter MachineExecutor, context gate e verificador S29. Infer aceita somente probe artificial opt-in. Geração A/B e integração de envelope S25 continuam bloqueadas; contratos antigos preservados.
 [Contrato e limites S29](../docs/gpt-oss-20b-execution-and-readiness-v1.md).
+
+## S30 — prontidão protegida
+
+`aries/local_readiness/` contém aquisição integral, perfis prospectivos, transporte
+cgroup/bubblewrap, tokenização, gates e reabertura independente. CLI operacional em
+scripts S30 opt-in; nenhum novo adapter de passes reais, SDK ou mudança de contratos
+S25/S29. [Contrato](../docs/gpt-oss-local-provisioning-v1.md).
