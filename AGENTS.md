@@ -202,6 +202,12 @@ sem sobreposição com bancos históricos. Baseline de engenharia, sem LLM/avali
 científica; não promove S31/GCP, prontidão S30, P4 ou governança humana.
 Guia/estados S20–S30 preservados. [Operação e evidência](docs/development.md#classificação-funcional-offline--s31-p).
 
+**Complemento S31-P.1:** [ampliação prospectiva](docs/development.md#ampliação-prospectiva-funcional--s31-p1)
+VERIFIED LOCALLY: seis documentos adicionais, oito acumulados (7 PubMed/1 ECDC),
+mesmo pipeline/baseline; históricos preservados e replay offline estável. Nenhuma
+avaliação científica ou promoção dos gates. Backlog S30 de verificação sob software
+histórico registrado no roadmap, não implementado. Sem commit/push/CI neste fechamento.
+
 ## Context Precedence
 
 Dentro do contexto do repositório, use esta ordem:

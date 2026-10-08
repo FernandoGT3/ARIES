@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-08 — S31-P.1: ampliação prospectiva funcional
+
+- Quatro lotes limitados: 35 observações, seis admissões adicionais e oito documentos acumulados (7 PubMed/1 ECDC).
+- Pipeline/baseline existentes preservados; replay offline, direitos, lineage e evidências verificados, sem mudança de código ou dependências.
+- Históricos preservados, 26 bancos íntegros; resultados privados e documentação agregada, sem avaliação científica.
+- Backlog para verificação histórica S30 sob software original, sem alterar prontidão ou artefatos congelados.
+- Sem commit, push ou CI remoto; estados científicos e governança inalterados.
+
 ## 2026-10-08 — S31-P: classificação funcional offline
 
 - Encadeamento dos collectors, direitos, preparação e baseline existentes, sem nova dependência.

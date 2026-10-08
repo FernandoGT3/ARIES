@@ -402,3 +402,25 @@ Próximo passo funcional recomendado: ampliar a amostra independente com direito
 verificáveis, mantendo o fluxo e a baseline estáveis; avaliação científica depende
 do corpus humano e dos gates próprios. S31/GCP e prontidão operacional S30 não foram
 concluídos. P4-01 PARTIALLY IMPLEMENTED; P5-01 NOT STARTED; S24 PENDING.
+
+## S31-P.1 — ampliação funcional limitada
+
+Plano prospectivo em [development](development.md#ampliação-prospectiva-funcional--s31-p1):
+reutilizar pipeline e workspace S31-P, preservar os dois documentos e buscar 8–12
+acumulados em até quatro lotes. Direitos/exclusão prevalecem sobre a meta numérica.
+Execução COMPLETED / VERIFIED LOCALLY: seis novos, oito acumulados (7 PubMed/1 ECDC),
+replay offline e históricos preservados. Próximo: revisar a demonstração ampliada
+e definir o próximo incremento funcional sem confundir baseline com validação
+científica. P4 permanece parcial; nenhuma liberação humana ou início de P5.
+
+### Backlog técnico — verificação histórica S30
+
+PLANNED: permitir reabertura sob a identidade original do software, por checkout
+isolado ou leitura explícita de snapshot compatível com o verificador. Hoje
+`verify_s30_readiness.py` compara closure-evidence com `software_snapshot()` do
+checkout corrente; alterações posteriores legítimas invalidam essa igualdade.
+Critérios futuros: verificar os hashes históricos antes de executar, distinguir
+software corrente do histórico, reproduzir os gates originais sem monkeypatch em
+memória, sem reescrever recibos/âncoras e rejeitar adulterações. A reabertura
+contextual S31-P permanece registro histórico, não interface operacional aprovada.
+Nenhuma implementação desse backlog em S31-P.1; prontidão S30 continua NO.

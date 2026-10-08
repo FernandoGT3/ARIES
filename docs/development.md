@@ -4157,3 +4157,173 @@ implementação `3d891264`; o registro documental posterior tem execução próp
 Os estados científicos continuam os mesmos: baseline de engenharia, dois documentos
 reais permitidos, nenhuma inferência LLM, anotação humana, evaluator, P5 ou uso dos
 60; S30 `READY_FOR_MACHINE_PASSES=NO`, S24 PENDING, guia NOT FROZEN e S19 UNRESOLVED.
+
+## Ampliação prospectiva funcional — S31-P.1
+
+### Plano registrado antes da aquisição
+
+Baseline local: `0f845ed3ce2fd4e8f78ab157a90f00a7af6dca6f`, main igual a
+origin/main local, working tree inicialmente limpo. Publicação/CI S31-P lidos do
+registro anterior, sem nova consulta remota. Workspace privado existente
+`data/s31p-functional-live-v1`: dois documentos, três recibos de aquisição e quatro
+execuções offline preservados. Auditoria privada `data/s31p1-audit-v1/before.json`
+ancora 2628 arquivos e dez symlinks, incluindo históricos e software; linhas dos
+dois bancos incrementais também foram capturadas para verificar preservação.
+
+Orçamento prospectivo: até quatro lotes sequenciais, parando ao atingir pelo menos
+oito documentos acumulados, sem consultar labels para decidir continuidade:
+
+1. Uma leitura do RSS oficial ECDC já implementado, dez primeiros itens na ordem
+   do feed corrente em 2026-10-08. Sem filtro temporal inventado para RSS; as datas
+   de publicação disponíveis serão preservadas. Query CLI `ecdc-current-feed`
+   é identificador operacional, não filtro aplicado pelo feed.
+2. PubMed janeiro de 2026: `("2026/01/01"[Date - Publication] : "2026/01/31"[Date - Publication]) AND "pubmed pmc"[sb] AND public health`.
+3. PubMed fevereiro de 2026: `("2026/02/01"[Date - Publication] : "2026/02/28"[Date - Publication]) AND "pubmed pmc"[sb] AND public health`.
+4. PubMed março de 2026: `("2026/03/01"[Date - Publication] : "2026/03/31"[Date - Publication]) AND "pubmed pmc"[sb] AND public health`.
+
+Cada lote PubMed usa `per-source=min(10,12-N)` com N igual ao número de manifests
+admitidos antes do lote; ordem pub_date do coletor existente, uma página por lote.
+Máximo de 40 observações (dez RSS e trinta PubMed), não necessariamente distintas.
+E-utilities e RSS: uma tentativa HTTP por chamada; PubMed até dois pedidos de
+coleta mais um PMC por item. ECDC OfficialClient mantém orçamento até 26 chamadas
+e seu limite existente de duas tentativas; nenhum contorno de robots/429/bloqueios.
+Falha de acesso/bloqueio interrompe novos lotes daquela fonte nesta tarefa;
+outra fonte independente pode continuar. Não haverá consultas substitutas ou
+novas janelas após esgotar este orçamento. Meta 8–12 não relaxa direitos.
+
+Execução pela CLI existente, `--append-acquisition --allow-network --limit 12`,
+fonte explícita por lote; identificação NCBI somente no ambiente. Inclusão exige
+direitos de armazenamento/exibição e correspondência efetiva PubMed–PMC JATS ou
+RSS–resumo editorial ECDC. PMC isoladamente não basta. Exclusão histórica por
+ID/URL/identidade externa/hash nos bancos Raw anteriores; as janelas podem
+intersectar o período do estudo, portanto independência documental depende dessa
+exclusão, não de distância temporal. Deduplicação/idempotência existentes, sem
+deduplicação semântica nova, sem mudança de normalização/contratos/baseline.
+Recibos e resultados são novos arquivos privados; reexecuções acumuladas não
+reescrevem resultados anteriores. Replay offline e preservação serão verificados
+após o último lote. Nenhum LLM, humano, evaluator, S31/GCP, commit/push/CI.
+
+Antes de obter qualquer documento novo, a tentativa RSS no sandbox retornou
+NETWORK_ERROR sem status HTTP (duas tentativas de robots). Recibo preservado.
+Correção operacional registrada antes da repetição: permitir uma repetição do
+mesmo lote sob acesso de rede autorizado, sem alterar feed, limites ou direitos.
+Isso acrescenta uma invocação de infraestrutura ao teto de quatro lotes; não
+autoriza contornar resposta HTTP de bloqueio nem novas consultas.
+
+Comandos operacionais (NCBI_EMAIL exportado somente no ambiente):
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.functional_cli acquire \
+  --workspace data/s31p-functional-live-v1 --history-root data \
+  --query ecdc-current-feed --per-source 10 --source ecdc_news \
+  --limit 12 --append-acquisition --allow-network
+PYTHONPATH=src .venv/bin/python -m aries.functional_cli acquire \
+  --workspace data/s31p-functional-live-v1 --history-root data \
+  --query '("2026/01/01"[Date - Publication] : "2026/01/31"[Date - Publication]) AND "pubmed pmc"[sb] AND public health' \
+  --per-source 10 --source pubmed --limit 12 --append-acquisition --allow-network
+PYTHONPATH=src .venv/bin/python -m aries.functional_cli acquire \
+  --workspace data/s31p-functional-live-v1 --history-root data \
+  --query '("2026/02/01"[Date - Publication] : "2026/02/28"[Date - Publication]) AND "pubmed pmc"[sb] AND public health' \
+  --per-source 8 --source pubmed --limit 12 --append-acquisition --allow-network
+PYTHONPATH=src .venv/bin/python -m aries.functional_cli acquire \
+  --workspace data/s31p-functional-live-v1 --history-root data \
+  --query '("2026/03/01"[Date - Publication] : "2026/03/31"[Date - Publication]) AND "pubmed pmc"[sb] AND public health' \
+  --per-source 7 --source pubmed --limit 12 --append-acquisition --allow-network
+```
+
+Não repetir esses comandos como teste rotineiro: adquirem dados reais. Para replay
+sem aquisição, usar `offline --workspace data/s31p-functional-live-v1
+--history-root data --limit 12` na mesma CLI; o workspace privado é pré-requisito.
+
+### Resultado e limites S31-P.1
+
+**COMPLETED / VERIFIED LOCALLY** no alcance da demonstração funcional: dois
+documentos anteriores + seis novos = **oito documentos**, sete PubMed e um ECDC.
+Nenhum ajuste de código, dependência, baseline, guia, contrato ou arquitetura.
+Os quatro lotes prospectivos foram encerrados; cinco invocações contando a falha
+inicial de infraestrutura. Recibos privados registram 40 tentativas HTTP, incluindo
+as duas sem resposta do sandbox. Nenhuma falha operacional nos quatro lotes com
+acesso autorizado; nenhum bloqueio da fonte foi contornado.
+
+| Lote | Observações | Novos | Direitos não concedidos | Sobreposição histórica | RSS divergente | Já admitido |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| RSS corrente | 10 | 0 | 2 | 5 | 2 | 1 |
+| PubMed janeiro | 10 | 2 | 7 | 1 | 0 | 0 |
+| PubMed fevereiro | 8 | 1 | 7 | 0 | 0 | 0 |
+| PubMed março | 7 | 3 | 4 | 0 | 0 | 0 |
+| Total S31-P.1 | **35** | **6** | **20** | **6** | **2** | **1** |
+
+São 28 observações excluídas, uma repetição idempotente e seis admissões novas.
+Não somar observações como se fossem documentos distintos. Com as 30 observações
+S31-P anteriores, são 65 observações históricas de aquisição; a amostra única
+acumulada continua N=8. RIGHTS_NOT_GRANTED é o motivo agregado disponível: não
+inferir que cada recusa corresponde a determinada licença ou falha textual sem
+evidência individual conservada. Textos recusados não entram no workspace bruto.
+Licenças dos oito admitidos revalidadas: cinco CC-BY-4.0 e três CC-BY-NC-4.0,
+limitadas ao artefato/escopo registrado e ao uso interno acadêmico permitido.
+
+Os oito documentos foram preparados/classificados: **1 relevant / 7 irrelevant**,
+zero abstenções, zero erros, oito EvidenceSpan válidos (um em cada resultado).
+Motivos: EXPLICIT_AMR_PHRASE=1, NO_RULE_MATCH=7. NO_RULE_MATCH não prova irrelevância
+científica; ausência de falha operacional não demonstra acurácia. Esta distribuição
+não é precision/recall/F1. Amostra de conveniência, condicionada às queries, ordem
+das fontes, direitos e exclusões, não representativa da população. Nenhum label
+foi usado para alterar amostragem, regras ou limiares; não houve evaluator.
+
+### Replay, rastreabilidade e preservação
+
+Verificação privada pontual em `data/s31p1-audit-v1/verify-v2.py`, resultado em
+`verification.json`; sem criar infraestrutura genérica. Duas execuções finais com
+DNS/conexões bloqueados em processo, sem rede: `be324e0b-ec49-4ffc-989e-3bba00f1ceb4`
+e `ef2d1895-a5f1-43b1-a093-241ce8c3b0b2`. Cada uma processou os oito; referências,
+ordem, origem e result_sha256 idênticos. UUIDs/timestamps de execução são novos.
+Os bancos bruto/preparado permaneceram byte-idênticos durante o replay; resultados
+dos dois documentos anteriores também mantêm os hashes lógicos nas novas execuções.
+
+Reabertura dos oito valida Raw → Prepared → ClassificationResult, matches_source,
+fingerprints, serialização canônica, permissão ligada ao conteúdo, URLs/IDs/datas
+preservados e offsets não vazios dentro dos campos preparados. Nenhuma duplicação
+pelas identidades exatas ID/URL/identidade externa/hash; nenhuma interseção com os
+13 bancos Raw históricos. Não se afirma independência semântica/epidemiológica.
+
+Dos 2628 arquivos ancorados, **2626 byte-idênticos e dez symlinks preservados**;
+os únicos dois arquivos que crescem são os bancos funcionais bruto/preparado.
+Todas as oito linhas históricas de dados desses bancos foram preservadas; bruto
+contém oito documentos/oito versões/nove observações de coleta e preparado oito
+documentos. **26 bancos** passam integrity_check e foreign_key_check, incluindo
+os 24 históricos. Recibos, manifests e resultados S31-P anteriores intactos,
+assim como os arquivos históricos S20–S30 fingerprintados e o software anterior.
+O inventário não recalcula pesos GGUF; nenhuma operação desta tarefa os utiliza.
+
+A primeira versão da auditoria pontual falhou ao exigir igualdade da linha interna
+sqlite_sequence: o contador passou de 2 para 8 com as inserções legítimas. A causa
+foi conferida nas tabelas: nenhuma linha de dados anterior desapareceu. A versão
+v2 verifica monotonicidade do alocador e preservação exata das linhas de dados;
+script v1 e seus dois replays permanecem privados. Não houve regeneração de dados
+para ocultar a falha nem mudança de verificador/recibo congelado S30.
+
+### Checks e estado final local
+
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q`: **1286 passed,
+  82 subtests passed**, 115,04 s; suíte padrão bloqueia rede.
+- `.venv/bin/ruff check` e `.venv/bin/ruff format --check`: PASS, 235 arquivos.
+- `.venv/bin/mypy`: PASS, 120 arquivos de fonte.
+- `.venv/bin/python -m compileall -q src tests scripts`: PASS.
+- `.venv/bin/python scripts/check_links.py`: **875 links/âncoras, zero problemas**.
+- `git diff --check`: PASS. Identidades dos oito documentos e contato NCBI ausentes
+  do diff; nenhum banco, resultado, modelo ou `.env` rastreado. Dados em `data/`
+  seguem ignorados, exceto o README já versionado.
+- Nenhum teste novo necessário: não houve mudança de código.
+
+Working tree final: somente AGENTS.md, CHANGELOG.md, README.md, docs/14-roadmap.md
+e docs/development.md modificados, sem staging; HEAD continua `0f845ed3`.
+
+Backlog de verificação histórica S30 registrado no [roadmap](14-roadmap.md#backlog-técnico--verificação-histórica-s30),
+sem executá-lo ou fornecer software_snapshot em memória nesta tarefa. Prontidão
+S30 continua NO; S24 PENDING/Ready=NO; guia NOT FROZEN; S19 UNRESOLVED;
+OQ-002 RESOLVED, P4 parcial, P5 NOT STARTED. Nenhum uso dos 60, LLM/GCP, passes A/B,
+anotação humana, agreement, evaluator, gold/splits/freeze ou avaliação científica.
+Próximo passo funcional: revisar a demonstração ampliada e decidir explicitamente
+o próximo incremento de classificação, mantendo a validação científica dependente
+dos gates e referências humanas; nova aquisição não é automática.
+Sem commit, push ou CI remoto; fechamento local para revisão e versionamento posterior.

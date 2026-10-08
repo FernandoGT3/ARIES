@@ -61,6 +61,9 @@ preflight técnico local; S28 executou o benchmark sintético. Esses incrementos
 classificaram documentos reais. S31-P acrescenta uma [demonstração funcional offline](docs/development.md#classificação-funcional-offline--s31-p)
 com baseline existente e amostra externa permitida de dois documentos (PubMed/ECDC),
 em armazenamento experimental separado. Não é avaliação científica nem conclusão de S31/GCP.
+O [complemento S31-P.1](docs/development.md#ampliação-prospectiva-funcional--s31-p1)
+ampliou prospectivamente essa amostra para oito documentos (7 PubMed/1 ECDC), com
+direitos, replay offline e preservação dos históricos verificados localmente.
 
 ## Organização
 
