@@ -4139,3 +4139,21 @@ S19 UNRESOLVED, S24 PENDING/Ready=NO, guia NOT FROZEN, OQ-002 RESOLVED,
 READY_FOR_MACHINE_PASSES=NO, binding NOT CREATED. Passes A/B, anotação humana,
 agreement, avaliação, gold/splits/freeze e P5 permanecem não executados/não criados.
 Sem commit, push ou CI remoto no S31-P.
+
+### Publicação posterior S31-P — implementação e CI VERIFIED
+
+Após o fechamento local, os 14 arquivos da implementação e documentação S31-P foram
+selecionados por allowlist e publicados na branch `main` como
+`3d8912642f890a97a524c4a32ffb11fd2a997471`, com a mensagem
+`feat: integrate offline functional classification pipeline (S31-P)`. Nenhum
+workspace privado, banco experimental, peso GGUF, `.env`, credencial ou resultado
+individual foi incluído. O working tree estava limpo após o push.
+
+O workflow Quality foi executado para o SHA exato no
+[run 37830871611](https://github.com/FernandoGT3/ARIES/actions/runs/37830871611),
+com conclusão `success` em 3m05s. Checkout, instalação, Ruff, formatação, mypy,
+pytest, compileall, links e `git diff --check` passaram. Esse CI verifica a
+implementação `3d891264`; o registro documental posterior tem execução própria.
+Os estados científicos continuam os mesmos: baseline de engenharia, dois documentos
+reais permitidos, nenhuma inferência LLM, anotação humana, evaluator, P5 ou uso dos
+60; S30 `READY_FOR_MACHINE_PASSES=NO`, S24 PENDING, guia NOT FROZEN e S19 UNRESOLVED.
