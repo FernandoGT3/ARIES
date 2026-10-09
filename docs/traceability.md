@@ -1,5 +1,12 @@
 # Matriz de rastreabilidade
 
+## S36-P — apresentação local consultiva / AO-04, AO-05
+
+| Requisito / objetivo | Implementação | Verificação e limite |
+| --- | --- | --- |
+| FR-009 (somente apresentação); NFR-001/002/004; AO-04/AO-05 | [Interface local](functional-demo-ui-v1.md), `demo/s36/`, consultas S35 | [Demonstração real](development.md#interface-local-de-demonstração--s36-p): agregados, filtros, documentos, fila e spans; sem A11 operacional/notificação |
+| NFR-005/006/007; RR-007 | Revalidação S35, Host/origem, renderização textual e erros explícitos | [Testes](../tests/test_demo_ui.py), direitos/adulteração/Unicode, nenhum método analítico chamado durante consulta; históricos preservados |
+
 ## S35-P — integração funcional / AO-04, AO-05
 
 | Requisito / objetivo | Implementação | Verificação e limite |

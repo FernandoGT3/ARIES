@@ -79,6 +79,11 @@ execução efetiva sobre snapshots autorizados ou consolidação de resultados
 anteriores, com evidências e fila privada. Oito documentos demonstrados, sem
 nova aquisição, LLM, avaliação científica ou autorização de alertas.
 
+S36-P acrescenta uma [interface web local de demonstração](docs/functional-demo-ui-v1.md),
+com dashboard, filtros, detalhes, exploração de evidências e fila experimental.
+Inicie explicitamente `demo/s36/server.py` com o bundle S35 privado compatível;
+acesso exclusivo em 127.0.0.1, somente leitura e sem inferência durante a navegação.
+
 ## Organização
 
 | Local | Uso |

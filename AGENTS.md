@@ -238,6 +238,14 @@ Oito documentos, replay/consolidação com mesmo hash lógico, scores 7/1/0, zer
 alertas. Preparação reproduz snapshot histórico; tempos da nova execução separados.
 Não amplia corpus ou gates científicos; A07/OQ-009 seguem pendentes.
 
+**Trilha funcional S36-P — IMPLEMENTED / VERIFIED LOCALLY:** interface consultiva em `demo/s36/`, HTTP stdlib
+exclusivo em 127.0.0.1, assets locais e chamadas diretas a inspect/show S35.
+Fora do fingerprint histórico src/aries por definição original, sem alteração
+de verificadores/recibos. [Contrato](docs/functional-demo-ui-v1.md),
+[demonstração](docs/development.md#interface-local-de-demonstração--s36-p).
+Dashboard, filtros, detalhes, spans literais e fila somente leitura; direitos
+revalidados a cada consulta. Não concede autorização humana ou operacional.
+
 ## Context Precedence
 
 Dentro do contexto do repositório, use esta ordem:

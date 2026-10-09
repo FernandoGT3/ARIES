@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARIES · Exploração de evidências</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Ir para o conteúdo</a>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">A</span><div>ARIES<small>AMR &amp; Saúde Única</small></div></div>
+    <p class="sidebar-label">EXPLORAÇÃO DO PROTÓTIPO</p>
+    <nav aria-label="Navegação principal">
+      <button type="button" data-view="overview" aria-current="page"><span aria-hidden="true">◫</span> Visão geral</button>
+      <button type="button" data-view="documents"><span aria-hidden="true">▤</span> Documentos</button>
+      <button type="button" data-view="queue"><span aria-hidden="true">≡</span> Fila experimental</button>
+    </nav>
+    <div class="sidebar-foot"><span class="dot"></span> Ambiente local privado<br><small>Somente consulta · S36-P</small></div>
+  </aside>
+  <main id="content">
+    <header class="topbar"><span>Pesquisa / Resultados experimentais</span><span class="badge">DEMONSTRAÇÃO LOCAL</span></header>
+    <div class="page-heading"><div><p class="eyebrow">DO DOCUMENTO À EVIDÊNCIA</p><h1 id="page-title">Visão geral</h1><p id="page-description">Explore as análises e os trechos que sustentam os resultados.</p></div><button type="button" id="reload" class="outline">Atualizar consulta</button></div>
+    <p class="notice">Resultados experimentais. Classificação e prioridade não confirmam risco sanitário. Nenhum alerta é autorizado por esta interface.</p>
+    <p id="status" role="status" aria-live="polite">Carregando e validando resultados…</p>
+    <div id="error" class="error" role="alert" hidden></div>
+    <section id="overview" aria-label="Indicadores consolidados" hidden>
+      <div id="metrics" class="metrics"></div>
+      <div id="distributions" class="distributions"></div>
+    </section>
+    <section id="documents" class="panel" hidden>
+      <div class="section-heading"><div><p class="eyebrow">CONSULTA DOS RESULTADOS</p><h2>Documentos analisados <span id="document-count" class="count"></span></h2></div></div>
+      <div class="filters">
+        <label>Fonte<select id="source-filter"><option value="">Todas as fontes</option></select></label>
+        <label>Classificação<select id="label-filter"><option value="">Todas as classificações</option></select></label>
+        <label>Prioridade<select id="priority-filter"><option value="">Todos os scores</option><option value="0">Score 0</option><option value="1">Score 1</option><option value="2">Score 2</option><option value="absent">Sem resultado</option></select></label>
+      </div>
+      <div class="table-scroll"><table><caption class="sr-only">Documentos consultados; selecione para explorar as evidências.</caption><thead><tr><th>Documento / trecho do resumo</th><th>Fonte / data</th><th>Classificação</th><th>Extração / resumo</th><th>Prioridade</th><th>Consulta</th></tr></thead><tbody id="document-rows"></tbody></table></div>
+      <p class="footnote">irrelevant e score 0 não demonstram ausência científica de AMR. Datas não disponíveis permanecem desconhecidas.</p>
+    </section>
+    <section id="queue" class="panel" hidden>
+      <div class="section-heading"><div><p class="eyebrow">TRIAGEM CONSULTIVA</p><h2>Fila experimental de revisão</h2></div><span class="badge">REVISÃO HUMANA PENDENTE</span></div>
+      <p>Prioridade experimental não equivale a risco sanitário confirmado.</p><p>Candidato à revisão não equivale a alerta autorizado.</p>
+      <div id="queue-items"></div>
+    </section>
+    <section id="detail" hidden aria-label="Documento selecionado">
+      <div class="section-heading"><div><p class="eyebrow">DOCUMENTO SELECIONADO</p><h2 id="detail-title" tabindex="-1"></h2></div><button type="button" id="close-detail" class="outline">Fechar detalhes</button></div>
+      <div class="detail-grid"><div id="analysis"></div><aside class="evidence-panel panel" aria-label="Explorador de evidências"><p class="eyebrow">RASTREABILIDADE TEXTUAL</p><h2>Explorar evidência</h2><div id="evidence"><p>Selecione uma evidência em uma das etapas para conferir o trecho literal e sua origem.</p></div></aside></div>
+    </section>
+    <footer>ARIES · Protótipo acadêmico de vigilância digital de AMR e Saúde Única.<br>Consulta local de resultados existentes. Sem anotação humana, inferência ou notificações.</footer>
+  </main>
+</body>
+</html>

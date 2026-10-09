@@ -4741,3 +4741,130 @@ Próximo incremento recomendado: apresentação local da consulta já integrada,
 em tarefa específica, mantendo proteção dos dados e evidências. Interfaces de
 usuário futuras não liberam governança humana ou notificações automaticamente.
 Sem commit, push, tag ou CI remoto em S35-P; alterações locais para revisão.
+
+## Interface local de demonstração — S36-P
+
+### Baseline e compatibilidade histórica
+
+Branch main e referência local origin/main iguais a
+`d4513f97085f5120992513c102cbcdde7d8f2fad`; working tree e índice inicialmente
+limpos. Esse commit publicou S35-P com Quality **37951338785 completed/success**,
+verificado na tarefa anterior. A presente sessão leu o estado local; não consultou
+nem executou CI remoto. O fechamento local S35 acima continua como registro histórico.
+
+Inspecionados governança, arquitetura/ADRs, contratos S31–S35, query/workflow S35 e
+consumidores. `workflow.software()` cobre todos os .py recursivos de src/aries,
+incluindo caminhos absolutos. Antes da implementação, o bundle real reabriu
+compatível. A apresentação ficou em **demo/s36/**, fora desse universo por definição
+original; nenhum verificador ou recibo foi relaxado, atualizado ou regenerado.
+S35 permaneceu idêntico durante e após a demonstração.
+
+### Implementação e uso
+
+Servidor HTTP stdlib, HTML/CSS/JS locais, sem dependência de runtime nova, banco,
+framework ou ADR material. Chama diretamente inspect/show S35; nenhuma leitura
+alternativa de JSON privado. [Contrato e operação](functional-demo-ui-v1.md).
+Dashboard de agregados, filtros por fonte/label/score, detalhes das cinco etapas,
+proveniência, aliases/qualificadores disponíveis, resumos, explorador de spans e
+fila consultiva. Falhas/abstenções/ausências permanecem explícitas. Nenhuma etapa
+analítica é executada durante as consultas.
+
+```sh
+PYTHONPATH=src .venv/bin/python demo/s36/server.py \
+  --bundle "$ARIES_S35_OUTPUT" --host 127.0.0.1 --port 8765
+```
+
+Abra o endereço local impresso, filtre documentos, escolha Explorar e depois Ver
+evidência. A fila abre o mesmo detalhe com motivo/referências. Ctrl+C encerra o
+processo. O bundle e todas as referências do recibo precisam continuar disponíveis
+no ambiente histórico. Não há fallback que invente caminhos ou contorne direitos.
+
+### Demonstração real observada
+
+**IMPLEMENTED / VERIFIED LOCALLY**. Servidor iniciado explicitamente em
+127.0.0.1:8765, usando o bundle original S35. As ferramentas de navegação conectada
+não tinham Chrome/IAB disponíveis. Verificação executada com o Chrome instalado
+em modo headless, perfil temporário, DNS externo bloqueado e sem recursos remotos
+na interface. Nenhum pacote/browser foi baixado. Capturas reais e relatório foram
+mantidos exclusivamente no diretório privado ignorado pelo Git.
+
+Navegação efetiva: dashboard → filtro relevant → documento ECDC → menção AMR →
+sentença do resumo → prioridade 1/revisão futura; documento PubMed com
+NO_SUPPORTED_EXTRACTION; resumo e referências; fila de um candidato sem alerta.
+O trecho AMR foi recuperado e visualizado em **prepared_text[166,190)**, destacado
+na sentença autorizada, com categoria resistance e motivo RESISTANCE_MENTION_ONLY.
+Não são offsets calculados pelo navegador ou relativos ao XML/HTML bruto.
+
+| Indicador carregado via S35 | Resultado |
+| --- | --- |
+| Documentos / PubMed / ECDC | 8 / 7 / 1 |
+| relevant / irrelevant | 1 / 7 |
+| Menções / documentos com extração | 3 / 2 |
+| Eventos candidatos | 0 |
+| Resumos / spans | 8 / 22 |
+| Scores 0/1/2 | 7/1/0 |
+| Candidatos à revisão / alertas autorizados | 1 / 0 |
+| Erros operacionais | 0 |
+
+Hash lógico preservado:
+`61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b`.
+Desktop 1440×1050 e viewport móvel 390×844 inspecionados; sem overflow global móvel.
+Seis capturas reais privadas: visão geral, evidência AMR, resumo, ausência de
+extração, fila e móvel. Zero exceção JavaScript observada. Cenário sintético XSS
+separado das capturas: strings img/onerror e script foram renderizadas literalmente,
+sem elementos executáveis ou execução. Origin externo recebeu HTTP 403.
+
+Servidor encerrado por Ctrl+C com saída 0; conexão posterior à porta 8765 recusada,
+confirmando que não ficou listener ativo. Nenhuma inferência, aquisição, notificação
+ou mutação de resultados reais foi executada.
+
+### Checks e preservação
+
+36 testes novos em test_demo_ui.py: ciclo de servidor, consultas por socketpair,
+contratos existentes, identidade, evidência, origem/Host, métodos de escrita,
+direitos, adulteração, software incompatível, ausência versus falha, assets,
+URLs seguras e contexto Unicode (incluindo caractere fora do BMP). Os métodos
+analíticos são substituídos por funções que falham se chamados durante as consultas.
+Fixtures sintéticas; nenhum acesso aos 60 documentos científicos.
+
+A primeira execução sob sandbox recusou operações de socket com PermissionError
+(29 falhas ambientais, 7 testes passaram). Reexecução autorizada fora desse limite:
+**36 passed**, 2,70 s. Não houve alteração dos critérios ou desativação do bloqueio
+de conexões externas da suíte; somente sockets locais foram necessários.
+
+| Check atual | Resultado |
+| --- | --- |
+| `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q` | **1426 passed, 82 subtests passed**, 117,71 s |
+| `.venv/bin/ruff check` | PASS |
+| `.venv/bin/ruff format --check` | PASS, 266 arquivos |
+| `.venv/bin/mypy` | PASS, 141 fontes |
+| `.venv/bin/mypy src demo/s36/server.py` | PASS, 142 fontes |
+| `.venv/bin/python -m compileall -q src tests scripts` | PASS |
+| `.venv/bin/python -m compileall -q demo/s36` | PASS |
+| `node --check demo/s36/static/app.js` | PASS |
+| `.venv/bin/python scripts/check_links.py` | PASS, 952 links/âncoras, nenhum problema |
+| `git diff --check` | PASS |
+
+Âncoras S32 (3130 arquivos) e S33 (3084 arquivos), seus dez symlinks e 59 arquivos
+funcionais do inventário S35 conferidos e preservados. Conjuntos sobrepostos,
+não somar como arquivos distintos. Os três bundles S35 reabriram com identidade
+de software e hash lógico intactos. Todos os **26 bancos** passaram integrity_check
+e foreign_key_check em modo somente leitura. Nenhuma correção do backlog S30 ou
+regeneração de artefato histórico. Links e diff conferidos no fechamento.
+
+### Limites e próximo incremento
+
+Ambiente privado confiável: localhost não autentica usuários nem isola processos
+locais. Sem capacidade multiusuário, TLS, exportação ou acesso institucional. O
+frontend contém somente código e estrutura; textos reais não foram incorporados
+a assets públicos. Permissões são revalidadas por S35 antes de cada resposta com
+conteúdo. Capturas privadas não concedem direito de redistribuição.
+
+S19 UNRESOLVED, S24 PENDING/Ready=NO, guia NOT FROZEN, S28 NO_ELIGIBLE_WINNER,
+S29 gpt-oss-20b decidido, S30 READY_FOR_MACHINE_PASSES=NO, A07 pendente, OQ-009
+aberta, P4 parcial e P5 científico NOT STARTED. Ciência/LLM/humanos/RAG/GCP e
+alertas não executados. Sem commit, push, tag, merge ou CI remoto nesta sessão.
+
+Próximo incremento sugerido: seleção prospectiva de documentos já admitidos sem
+dependência de classificação S31 prévia, mantendo os bundles históricos íntegros.
+É recomendação para tarefa própria; nenhuma implementação iniciada.

@@ -475,3 +475,19 @@ integrada para demonstração, preservando acesso privado, evidências e bloquei
 alertas. Não confundir interface futura com autorização de revisão humana ou
 notificação. A07, OQ-009, backlog S30 e avaliação independente seguem pendentes;
 P4 parcial, P5 científico NOT STARTED e demais gates históricos preservados.
+
+## S36-P — interface local de demonstração
+
+**IMPLEMENTED / VERIFIED LOCALLY** no alcance da demonstração consultiva.
+Apresentação consultiva dos bundles S35 em `demo/s36/`: visão geral, filtros,
+documentos, classificação/extração/resumo/prioridade, evidências e fila. HTTP
+exclusivo em 127.0.0.1, sem dependências novas ou mudança nos contratos S31–S35.
+[Contrato e operação](functional-demo-ui-v1.md), [evidência local](development.md#interface-local-de-demonstração--s36-p).
+Fatia de apresentação de FR-009; entrega/notificação operacional e validação
+de utilidade/usabilidade permanecem futuras. Não promove ciência ou governança.
+
+Próximo incremento recomendado, em tarefa própria: ampliar a integração offline
+para selecionar documentos admitidos sem depender de execução S31 prévia, com
+contrato prospectivo e preservação dos bundles atuais. Nenhuma nova aquisição ou
+inferência é autorizada apenas por essa recomendação. A07, OQ-009, backlog S30,
+formalização humana e avaliação independente continuam pendentes.

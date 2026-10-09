@@ -261,6 +261,18 @@ autorização desta demonstração. Sem tabela analítica, ontologia definitiva 
 
 ## Orchestration
 
+### Apresentação consultiva S36-P
+
+Navegador → `demo/s36/server.py` (HTTP stdlib em 127.0.0.1) → inspect/show S35 →
+bundles e origens privadas validados. HTML/CSS/JS locais apresentam documentos,
+agregados, fila e evidências sem executar análises. [Contrato](docs/functional-demo-ui-v1.md).
+O adaptador fica fora de src/aries, preservando o universo de fingerprint S35
+original. Sem acesso direto aos JSON privados, alteração de método ou novo banco.
+Esta apresentação experimental não implementa o A11 operacional de notificação,
+nem A10/revisão humana. Nenhuma nova ADR de stack ou de governança é necessária.
+
+### Execução e arquitetura-alvo
+
 S35-P implementa uma orquestração serial experimental em
 `aries.functional_pipeline`: reprodução controlada do bruto/preparado → baseline
 S12 → extrator S32 → resumo S33 → prioridade S34 → read model/fila privados.
@@ -290,7 +302,7 @@ Uma organização citada não equivale a API disponível. RSS é mecanismo de ac
 
 ## Deployment
 
-Ambiente local, containers e cloud são alternativas a decidir, detalhadas em [13-deployment.md](docs/13-deployment.md). Nenhum provedor, GPU, sistema operacional, API web ou canal de notificação foi escolhido. Experiência profissional do autor em GCP não é evidência de escolha para este projeto.
+Ambiente local, containers e cloud são alternativas descritas em [13-deployment.md](docs/13-deployment.md). S36-P acrescenta HTTP local stdlib somente para demonstração privada. Isso não escolhe provedor, GPU, infraestrutura de produção, API pública ou canal de notificação. Experiência profissional do autor em GCP não é evidência de escolha para este projeto.
 
 ## Future Architecture
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-09 — S36-P: interface local de demonstração
+
+- Servidor HTTP stdlib e HTML/CSS/JS em `demo/s36/`, fora do fingerprint histórico
+  S35: dashboard, filtros, detalhes, evidências literais e fila consultiva.
+- Reuso direto de inspect/show, direitos/hashes revalidados; bind em 127.0.0.1,
+  Host/origem restritos, no-store, texto seguro e nenhuma operação de escrita.
+- [Demonstração real e checks](docs/development.md#interface-local-de-demonstração--s36-p)
+  sobre os oito documentos S35, com capturas privadas; [contrato](docs/functional-demo-ui-v1.md).
+  Sem novos métodos, dependências, ciência, alertas, commit/push/tag/CI remoto.
+
 ## 2026-10-09 — S35-P: integração funcional e consulta consolidada
 
 - `aries.functional_pipeline`: execução offline dos componentes reais, consolidação
