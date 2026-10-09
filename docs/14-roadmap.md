@@ -434,3 +434,15 @@ da tarefa; P4 permanece parcial e avaliação humana/ontologia continuam pendent
 Próximo incremento funcional recomendado: revisão explícita do contrato/cobertura
 e planejamento de validação independente de entidades/relações, antes de ampliar
 regras ou ligar menções a conceitos canônicos. Sem aquisição/LLM automático.
+
+## S33-P — sumarização funcional extrativa
+
+A08/FR-006 PARTIALLY IMPLEMENTED na trilha experimental: [baseline literal](functional-summarization-v1.md)
+e contratos próprios sobre Prepared/classificação/extração existentes. Oito documentos,
+22 trechos e replay idêntico; sem modelo, nova aquisição ou rerun das etapas anteriores.
+Esta antecipação técnica de baseline não conclui P7-01/P7-01c nem sua avaliação
+científica/RAG; P5-01 científico NOT STARTED, A07 pendente e P4 parcial preservados.
+Próximo incremento funcional recomendado: definir priorização conservadora A09,
+com critérios explícitos e distinção entre sinal candidato e alerta autorizado,
+em tarefa separada. Melhorias futuras de resumo: contexto entre sentenças, cobertura
+das conclusões e avaliação independente, sem tuning retrospectivo desta versão.

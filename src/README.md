@@ -1,5 +1,8 @@
 # Código-fonte
 
+S33-P acrescenta `aries/summarization/`: Summarizer/SummaryResult, baseline extrativa,
+reabertura S31/S32 e CLI offline. [Método/limites](../docs/functional-summarization-v1.md).
+
 S32-P acrescenta `aries/extraction/`: contratos, port Extractor, regras limitadas,
 workflow somente leitura e CLI offline própria. [Método/limites](../docs/functional-extraction-v1.md).
 

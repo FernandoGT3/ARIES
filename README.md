@@ -67,6 +67,9 @@ direitos, replay offline e preservação dos históricos verificados localmente.
 S32-P acrescenta [extração funcional por regras](docs/functional-extraction-v1.md)
 nos mesmos oito documentos: menções com evidência literal e eventos candidatos
 conservadores, sem confirmar fatos epidemiológicos ou iniciar avaliação científica.
+S33-P acrescenta [sumarização extrativa offline](docs/functional-summarization-v1.md)
+dos mesmos oito documentos: trechos completos com offsets e referências verificáveis
+às análises anteriores, sem LLM ou avaliação científica de qualidade.
 
 ## Organização
 

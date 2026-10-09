@@ -2,7 +2,7 @@
 
 ## Architecture Overview
 
-**Estado: Foundation, ingestão PubMed/RSS e P3-01: preparação implementadas; análise científica Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. A05 possui baseline experimental em S12, sem validação científica; A06 recebe extração funcional limitada em S32-P; A07–A11, classificação LLM dos documentos do estudo, RAG, PostgreSQL e frameworks-alvo permanecem futuros; adapters técnicos de modelo estão descritos nos incrementos S27–S30 abaixo. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. S11/ADR-020 acrescenta PreparedDocument/Preprocessor, serviço e persistência derivada, verificados offline. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
+**Estado: Foundation, ingestão PubMed/RSS e P3-01: preparação implementadas; análise científica Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. A05 possui baseline experimental em S12, sem validação científica; A06 recebe extração funcional limitada em S32-P e A08 sumarização extrativa parcial em S33-P. A07/A09–A11, classificação LLM dos documentos do estudo, RAG, PostgreSQL e frameworks-alvo permanecem futuros; adapters técnicos de modelo estão descritos nos incrementos S27–S30 abaixo. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. S11/ADR-020 acrescenta PreparedDocument/Preprocessor, serviço e persistência derivada, verificados offline. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
 
 O sistema é composto por agentes lógicos especializados, organizados em coleta, pré-processamento, inteligência/análise, persistência/comunicação, avaliação/feedback e alertas/visualização. Um componente de orquestração agenda coleta, dispara etapas e permite reprocessamentos. A arquitetura considera RAG como apoio à análise textual e à ligação entre respostas e evidências.
 
@@ -149,7 +149,12 @@ flowchart TD
 
 ## Components
 
-Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **A01/A02/A03/A04 estão parcialmente implementados**: RSS/PubMed e preparação determinística; A05 tem baseline experimental parcial em S12; A06 tem extração experimental S32-P; detecção/tradução e A07–A11 estão Planned. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
+Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **A01/A02/A03/A04 estão parcialmente implementados**: RSS/PubMed e preparação determinística; A05 tem baseline experimental parcial em S12; A06 tem extração experimental S32-P e A08 tem sumarização extrativa S33-P; detecção/tradução e A07/A09–A11 estão Planned. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
+
+S33-P acrescenta `aries.summarization`: port Summarizer → SummaryResult com spans
+literais e referências verificáveis a Prepared/classificação/extração. O workflow
+reabre S31-P.1/S32-P somente leitura, valida direitos e grava JSON privado separado;
+não depende de A07, modelo ou RAG nem aciona A09. [Contrato](docs/functional-summarization-v1.md).
 
 | ID / componente | Responsabilidade | Entrada → saída | Relação principal |
 |---|---|---|---|

@@ -2,7 +2,7 @@
 
 ## Contrato comum proposto
 
-S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; A01/A03 têm aquisição RSS de notícias oficiais parcialmente **Implemented** em S10. A04 tem preparação determinística parcialmente **Implemented** em S11; A05 possui baseline experimental parcial em S12; A06 recebe baseline limitada em S32-P; detecção/tradução e A07–A11 permanecem **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação; não são APIs existentes.
+S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; A01/A03 têm aquisição RSS de notícias oficiais parcialmente **Implemented** em S10. A04 tem preparação determinística parcialmente **Implemented** em S11; A05 possui baseline experimental parcial em S12; A06 recebe baseline limitada em S32-P e A08 baseline extrativa em S33-P; detecção/tradução e A07/A09–A11 permanecem **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação, salvo contratos implementados explicitamente indicados.
 
 Proposta de envelope lógico para qualquer resultado: `document_id`, `document_version`, `source_id`, `execution_id`, etapa, versão do componente/prompt/modelo/configuração, tempos de início/fim, status, referência ao payload, evidências e erro/abstenção quando aplicável. Nomes são conceituais; o subconjunto local de tentativa finalizada está formalizado em ExecutionRecord v1 (S7/ADR-014), conforme [modelo de dados](09-data-model.md#contratos-v1-da-fundação-local). O envelope analítico completo permanece proposto. Segredos e raciocínio interno oculto não pertencem ao envelope.
 
@@ -380,7 +380,9 @@ Selecionar informação pertinente; produzir síntese; validar citações/númer
 
 ### Dependencies
 
-A06/A07 e documento original. Llama 3/equivalente candidato; resumo extrativo/template proposto como baseline.
+A06 e documento preparado na fatia S33-P; A07 permanece futuro e não bloqueia
+a baseline extrativa. Modelo do projeto decidido em S29; uso generativo nesta
+etapa não implementado nem necessário.
 
 ### Failure Modes
 
@@ -396,7 +398,10 @@ Afirmações com/sem suporte, extensão, revisões, latência e custo.
 
 ### Current Status
 
-Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+PARTIALLY IMPLEMENTED em S33-P: `Summarizer`, `SummaryResult`, baseline extrativa
+determinística e CLI em `aries.summarization`. [Contrato e limites](functional-summarization-v1.md).
+Oito documentos anteriores reabertos, sem filtro por label/menção. Qualidade
+científica e integração com A09 continuam pendentes; nenhum alerta liberado.
 
 ### Future Improvements
 

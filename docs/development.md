@@ -4432,3 +4432,106 @@ PENDING/Ready for Human Annotation=NO, guia NOT FROZEN, P4 parcial, P5 NOT START
 S19 UNRESOLVED; nenhum passe A/B. Backlog histórico S30 não implementado.
 Próximo: planejar validação independente de entidades/relações e revisar limites
 antes de ampliar cobertura ou ligar conceitos canônicos. Sem commit, push ou CI remoto.
+
+## Sumarização funcional extrativa — S33-P
+
+Baseline main `48058b50a49d5946956913a785d2163959bcc733`, working tree inicialmente
+limpa, referência local origin/main igual. S32-P publicado conforme histórico local
+e verificação remota da sessão anterior: Quality 37929940868 success para esse SHA.
+Nenhuma nova consulta remota ou CI neste incremento. Preservados contratos S11/S12,
+baseline de classificação e todo o módulo S32. Sem dependências novas/ADR de stack.
+
+`aries.summarization` implementa port, resultado próprio, baseline extrativa e CLI
+sobre resultados anteriores, vinculados por PreparedReference e hashes. FR-006/A08
+PARTIALLY IMPLEMENTED; o incremento técnico é IMPLEMENTED / VERIFIED LOCALLY após
+os checks abaixo. [Contrato/método prospectivo](functional-summarization-v1.md).
+Critérios fixados e testados com fixtures antes da primeira demonstração, com hash
+do software/método em `data/s33p-audit-v1/method-before.json`. Sem ajustes de seleção
+após inspeção real. Classificação só contextualiza; menções são lexicais e eventos
+candidatos, nunca entidades clínicas normalizadas ou fatos confirmados.
+
+### Execução e resultado
+
+Executado `PYTHONPATH=src .venv/bin/python data/s33p-audit-v1/verify.py`, com bloqueio
+de socket/DNS, invocando apenas o workflow novo para demonstração e replay em
+`data/s33p-functional-v1` e `data/s33p-replay-v1`. O script privado não deve ser
+reexecutado sobre as mesmas saídas exclusivas. CLI reproduzível equivalente,
+usando uma pasta nova a cada execução:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.summarization --help
+PYTHONPATH=src .venv/bin/python -m aries.summarization \
+  --workspace data/s31p-functional-live-v1 \
+  --classification-run ef2d1895-a5f1-43b1-a093-241ce8c3b0b2 \
+  --extraction-directory data/s32p-final-v1 \
+  --history-root data --output data/s33p-functional-v1
+```
+
+Os oito documentos anteriores (7 PubMed/1 ECDC) foram examinados; nenhuma aquisição,
+preparação, classificação ou extração reexecutada. Permissões e exclusões históricas
+revalidadas pelo loader existente; extrações reabertas e validadas com seus hashes,
+classificação, prepared e contexto. JSON de resultados/recibo privado, sem inclusão
+de documentos ou identidades reais no Git.
+
+| Ordinal privado | Fonte | Menções anteriores | Trechos | Caracteres agregados | Estado |
+| --- | --- | ---: | ---: | ---: | --- |
+| 1 | ECDC | 2 | 1 | 212 | SUMMARIZED |
+| 2 | PubMed | 0 | 3 | 537 | SUMMARIZED |
+| 3 | PubMed | 0 | 3 | 589 | SUMMARIZED |
+| 4 | PubMed | 0 | 3 | 421 | SUMMARIZED |
+| 5 | PubMed | 0 | 3 | 521 | SUMMARIZED |
+| 6 | PubMed | 0 | 3 | 445 | SUMMARIZED |
+| 7 | PubMed | 0 | 3 | 389 | SUMMARIZED |
+| 8 | PubMed | 1 | 3 | 614 | SUMMARIZED |
+
+Cobertura técnica 8/8; 22/22 spans idênticos aos slices preparados e todos no corpo,
+sem fallback de título nesta amostra. Zero PROCESSING_ERROR ou estados de ausência.
+Seis resumos com NO_SUPPORTED_EXTRACTION anterior, sete com label irrelevant; isso
+não reinterpreta labels nem mede desempenho científico. Dois resumos referenciam
+uma menção lexical cada; nenhum evento candidato. A menção no título do ordinal 1
+não é copiada como se pertencesse à evidência do corpo.
+
+Inspeção qualitativa privada dos ordinais 1, 2 e 8: o primeiro preserva a natureza
+prospectiva da ação descrita; o segundo preserva limitação de conhecimento e desenho
+do estudo; o oitavo preserva hipótese e ressalva. Exemplos anonimizados de evidência:
+ordinal 1, prepared_text[0:212], inclui a expressão literal `will identify`;
+ordinal 2, prepared_text[0:200], preserva `have not been adequately investigated`;
+ordinal 8, prepared_text[0:245], preserva `may shape`. São exemplos abreviados para
+documentação, não substitutos dos trechos integrais armazenados privadamente.
+Limitação observada: preferência por posição pode omitir resultados/conclusões em
+favor de introdução/método. Nenhuma regra foi ampliada para alterar esses resultados.
+
+### Replay, integridade e validação
+
+results.json byte-idêntico e summary.json idêntico entre pastas, com recibos separados.
+Hash lógico `d6f456f13a8cfc50160b38d2e01a057899688fc63e8357359cd87ad9ab663a3f`.
+Reabertura dos oito SummaryResult validou referências, texto literal, direitos e
+IDs lexicais/eventos contra inputs históricos; fontes/URLs/datas e classificações
+anteriores foram mantidas integralmente no contexto. Não há timestamp no resultado
+lógico. Relatório privado `data/s33p-audit-v1/verification.json`.
+
+Preservados **3084 arquivos** da âncora S33 (data/src/config, extensões Python/JSON/
+JSONL/SQLite, excluindo módulo novo), mais verificação da âncora S32 inteira de
+**3130 arquivos**, e dez symlinks. Universos distintos, não somar contagens.
+**26 bancos** com integrity_check/foreign_key_check PASS, abertos mode=ro, hashes
+conferidos novamente após leitura. GGUF não recalculados/executados nesta tarefa.
+
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q`: **1338 passed, 82 subtests
+  passed**, 119,50 s. Inclui 23 casos S33-P com fixtures sintéticas; suíte bloqueia rede.
+- `.venv/bin/ruff check` e `.venv/bin/ruff format --check`: PASS, 249 arquivos.
+- `.venv/bin/mypy`: PASS, 130 arquivos de src.
+- `.venv/bin/python -m compileall -q src tests scripts`: PASS.
+- `.venv/bin/python scripts/check_links.py`: 908 links/âncoras, zero problemas.
+- `git diff --check`: PASS; CLI `--help` executada com sucesso.
+- Conferência final: hashes do método/software prospectivo intactos após inspeção,
+  IDs externos/URLs dos oito ausentes dos arquivos publicáveis; saídas privadas
+  ignoradas pelo Git. Código anterior, dependências e configurações não modificados.
+
+Limites: inglês declarado, segmentação heurística e contexto entre sentenças não
+resolvido; extratividade é propriedade estrutural, não validação de fidelidade ou
+cobertura científica. Sem ROUGE/precision/recall ou referência humana. A07 pendente,
+P4 parcial, P5-01 científico NOT STARTED; S24 PENDING/Ready=NO, guia NOT FROZEN;
+S19 UNRESOLVED, S28 NO_ELIGIBLE_WINNER, S29 gpt-oss-20b decidido, S30 bloqueado.
+Sem passes A/B, anotação, agreement, evaluator, Wilson, alertas ou freeze.
+Próximo recomendado: contrato/regras conservadoras de priorização A09, em tarefa
+separada. Não iniciado S34-P. Sem commit, push ou CI remoto no fechamento S33-P.

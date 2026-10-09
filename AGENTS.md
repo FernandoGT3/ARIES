@@ -216,6 +216,14 @@ permanece NOT STARTED por limite explícito S32-P. Não usar ausência lexical c
 negativo científico, nem candidate event como confirmação. Oito documentos da
 amostra funcional, nenhuma aquisição ou uso dos 60 para extração; demais gates intactos.
 
+**Trilha funcional S33-P:** `aries.summarization` acrescenta A08/FR-006 parcialmente
+implementado: até três trechos literais/1200 caracteres, contratos e CLI offline
+sobre os resultados S31-P.1/S32-P. [Método](docs/functional-summarization-v1.md),
+[execução](docs/development.md#sumarização-funcional-extrativa--s33-p).
+Oito resumos/22 evidências, replay idêntico, sem nova aquisição ou reexecução das
+etapas anteriores. A07 pendente, P4 parcial, P5-01 científico NOT STARTED e demais
+gates históricos intactos; cobertura técnica não é avaliação científica.
+
 ## Context Precedence
 
 Dentro do contexto do repositório, use esta ordem:

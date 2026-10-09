@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-09 — S33-P: sumarização estruturada extrativa
+
+- Port Summarizer/SummaryResult, baseline determinística en/eng com até três trechos
+  literais/1200 caracteres, evidências e referências verificáveis a S31-P.1/S32-P.
+- CLI offline, leitura e validação dos inputs existentes, JSON privado independente,
+  estados explícitos e replay; sem nova aquisição, classificação ou extração real.
+- Oito documentos sumarizados, 22 evidências, zero erros, sem avaliação científica.
+  A08/FR-006 parcial; A07 pendente e gates históricos preservados.
+- Testes de segmentação, qualificadores, contratos, direitos, falhas e determinismo;
+  [método](docs/functional-summarization-v1.md) e [execução](docs/development.md#sumarização-funcional-extrativa--s33-p).
+
 ## 2026-10-08 — S32-P: extração funcional de entidades e eventos
 
 - Port Extractor, menções literais, candidatos por gramática e validação de spans/lineage; regras inglesas limitadas, sem dependências novas.

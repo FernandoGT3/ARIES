@@ -1,5 +1,12 @@
 # Matriz de rastreabilidade
 
+## S33-P — sumarização funcional
+
+| Requisito / objetivo | Implementação | Verificação e limite |
+| --- | --- | --- |
+| FR-006; NFR-001; AO-04/AO-05 | [Contratos e baseline](functional-summarization-v1.md), `aries.summarization` | [Testes](../tests/test_summarization.py): spans literais, qualificadores, estados, referências e replay |
+| FR-010; NFR-006/007; RR-007 | Reabertura S31/S32 somente leitura, direitos por artefato, JSON privado | [Oito documentos/22 evidências](development.md#sumarização-funcional-extrativa--s33-p); sem avaliação científica ou alertas |
+
 ## S32-P — extração funcional / AO-04, AO-05
 
 | Requisitos | Implementação e verificação | Limite |
