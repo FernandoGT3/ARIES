@@ -4534,4 +4534,10 @@ P4 parcial, P5-01 científico NOT STARTED; S24 PENDING/Ready=NO, guia NOT FROZEN
 S19 UNRESOLVED, S28 NO_ELIGIBLE_WINNER, S29 gpt-oss-20b decidido, S30 bloqueado.
 Sem passes A/B, anotação, agreement, evaluator, Wilson, alertas ou freeze.
 Próximo recomendado: contrato/regras conservadoras de priorização A09, em tarefa
-separada. Não iniciado S34-P. Sem commit, push ou CI remoto no fechamento S33-P.
+separada. S33-P foi publicado no commit `37f94360cfe148f890c561c7e1d50ef7b449c9ee`
+(`feat(summarization): add evidence-grounded extractive summarization (S33-P)`).
+O push para `origin/main` foi confirmado sem divergência. O workflow remoto
+**Quality / run 37936159719** concluiu com sucesso para esse SHA; os mesmos checks
+canônicos passaram, incluindo 1338 testes e 82 subtestes no fechamento local.
+S34-P não iniciado; não houve publicação de dados privados nem alteração dos gates
+científicos. Este registro documental posterior é separado do commit de implementação.
