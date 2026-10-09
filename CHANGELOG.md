@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-08 — S32-P: extração funcional de entidades e eventos
+
+- Port Extractor, menções literais, candidatos por gramática e validação de spans/lineage; regras inglesas limitadas, sem dependências novas.
+- CLI offline reabre classificação S31-P.1 e direitos, produz JSON privado independente, preserva erros separados de ausência de extração.
+- Oito documentos processados, três menções em dois documentos, zero eventos, seis sem extração suportada; replay idêntico e históricos intactos.
+- ADR-039 delimita FR-004/A06 experimental, sem iniciar P5 científico, alterar gates ou executar LLM/avaliação humana.
+- Fechamento local; sem commit, push ou CI remoto.
+
 ## 2026-10-08 — S31-P.1: ampliação prospectiva funcional
 
 - Quatro lotes limitados: 35 observações, seis admissões adicionais e oito documentos acumulados (7 PubMed/1 ECDC).

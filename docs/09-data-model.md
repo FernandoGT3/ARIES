@@ -1,5 +1,11 @@
 # Modelo de dados conceitual inicial
 
+Atualização S32-P: ExtractionResult/Mention/CandidateEvent Implemented experimentalmente
+em [extraction/contracts.py](../src/aries/extraction/contracts.py), com referência
+preparada e classificação contextual, offsets e texto exato, método/regra e IDs
+determinísticos. [Contrato](functional-extraction-v1.md). JSON privado, sem migração
+das tabelas existentes; o modelo amplo abaixo permanece proposto.
+
 **Status: modelo amplo Proposed; RawDocument/ExecutionRecord v1/v2 e PreparedDocument Implemented (S7–S11); ClassificationResult e contratos de corpus Implemented experimentalmente em S12, sem persistência analítica.** S1 descreve documentos, metadados, entidades, eventos, vetores e histórico, mas não fornece schema. Entidades e atributos desta seção são proposta desta consolidação a partir de S1/S2. O schema SQLite bruto ARIE/1 de S8 e o derivado ARIP/1 de S11 estão implementados em arquivos separados; não são schemas aprovados de produção ou dos demais modelos conceituais.
 
 ## Entidades

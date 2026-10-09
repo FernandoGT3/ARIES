@@ -208,6 +208,14 @@ mesmo pipeline/baseline; históricos preservados e replay offline estável. Nenh
 avaliação científica ou promoção dos gates. Backlog S30 de verificação sob software
 histórico registrado no roadmap, não implementado. Sem commit/push/CI neste fechamento.
 
+**Trilha funcional S32-P/ADR-039:** `aries.extraction` implementa extração lexical e
+eventos candidatos por gramática, com contratos próprios, leitura dos resultados
+S31-P.1 e JSON privado. [Contrato](docs/functional-extraction-v1.md).
+FR-004/A06 parcialmente implementado na trilha experimental; P5-01 científico
+permanece NOT STARTED por limite explícito S32-P. Não usar ausência lexical como
+negativo científico, nem candidate event como confirmação. Oito documentos da
+amostra funcional, nenhuma aquisição ou uso dos 60 para extração; demais gates intactos.
+
 ## Context Precedence
 
 Dentro do contexto do repositório, use esta ordem:

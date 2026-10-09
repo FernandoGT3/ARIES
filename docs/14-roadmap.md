@@ -424,3 +424,13 @@ software corrente do histórico, reproduzir os gates originais sem monkeypatch e
 memória, sem reescrever recibos/âncoras e rejeitar adulterações. A reabertura
 contextual S31-P permanece registro histórico, não interface operacional aprovada.
 Nenhuma implementação desse backlog em S31-P.1; prontidão S30 continua NO.
+
+## S32-P — demonstração funcional de extração
+
+FR-004/A06 recebe contratos próprios, baseline lexical/eventos por gramática e
+CLI offline reutilizando os oito S31-P.1, sem filtrar por label. [Contrato e limites](functional-extraction-v1.md).
+Implementação técnica experimental, sem iniciar P5-01 científico por limite explícito
+da tarefa; P4 permanece parcial e avaliação humana/ontologia continuam pendentes.
+Próximo incremento funcional recomendado: revisão explícita do contrato/cobertura
+e planejamento de validação independente de entidades/relações, antes de ampliar
+regras ou ligar menções a conceitos canônicos. Sem aquisição/LLM automático.

@@ -64,6 +64,9 @@ em armazenamento experimental separado. Não é avaliação científica nem conc
 O [complemento S31-P.1](docs/development.md#ampliação-prospectiva-funcional--s31-p1)
 ampliou prospectivamente essa amostra para oito documentos (7 PubMed/1 ECDC), com
 direitos, replay offline e preservação dos históricos verificados localmente.
+S32-P acrescenta [extração funcional por regras](docs/functional-extraction-v1.md)
+nos mesmos oito documentos: menções com evidência literal e eventos candidatos
+conservadores, sem confirmar fatos epidemiológicos ou iniciar avaliação científica.
 
 ## Organização
 

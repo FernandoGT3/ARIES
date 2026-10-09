@@ -1272,3 +1272,15 @@ criar binding fictício. VM privada parametrizável sem fornecedor escolhido nem
 transmissão antes de autorização/controles concretos. Sem SDK, SaaS, fallback,
 passes A/B, ciência, P5 ou alteração dos contratos científicos/históricos.
 [Método](gpt-oss-local-provisioning-v1.md), [receita VM](s30-private-vm-recipe.md).
+
+## ADR-039 — Extração funcional paralela com evidência literal
+
+**Status: ACCEPTED por instrução S32-P, 2026-10-08.**
+Adicionar contratos próprios e port Extractor sobre PreparedDocument e classificação
+existente, sem modificar S11/S12. Baseline lexical pequena, eventos por gramática
+conservadora, resultados JSON privados independentes; reabertura dos bancos somente
+leitura. Nenhum filtro por relevância para a demonstração dos oito S31-P.1.
+FR-004/A06 recebe uma fatia técnica experimental; P5-01 científico permanece NOT
+STARTED conforme limite explícito da tarefa. Não resolve OQ-010, não cria ontologia,
+alertas, normalização clínica, LLM ou infraestrutura de produção. Alternativa futura:
+adapter substituível após decisão/avaliação própria. [Contrato e regras](functional-extraction-v1.md).

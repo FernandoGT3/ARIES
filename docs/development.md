@@ -4327,3 +4327,108 @@ Próximo passo funcional: revisar a demonstração ampliada e decidir explicitam
 o próximo incremento de classificação, mantendo a validação científica dependente
 dos gates e referências humanas; nova aquisição não é automática.
 Sem commit, push ou CI remoto; fechamento local para revisão e versionamento posterior.
+
+## Extração funcional de entidades e eventos — S32-P
+
+Baseline de entrada `4abb3e2f99e1a8b7a06a1e54250e9ccf1eb2ccdb`, branch main,
+working tree inicialmente limpa, origin/main local idêntico. Publicação S31-P.1
+confirmada pelo histórico local e pela verificação remota registrada na sessão
+anterior: Quality 37837831262 success para esse SHA. Sem nova consulta remota/CI.
+
+**IMPLEMENTED / VERIFIED LOCALLY**, somente trilha funcional de FR-004/A06.
+Port Extractor e contratos próprios em `src/aries/extraction/`, regras pequenas
+`rule-extractor / limited-en-v1`, reabertura somente leitura de S31-P.1 e resultados
+JSON independentes. [ADR-039](15-decisions.md#adr-039--extração-funcional-paralela-com-evidência-literal)
+explicita a distinção entre demonstração de engenharia e milestone científico
+P5-01, que permanece NOT STARTED por instrução da tarefa. Sem nova dependência ou
+alteração dos contratos S11/S12, classificadores, dados/âncoras S20–S30.
+[Regras, estados, contratos e limitações](functional-extraction-v1.md).
+
+Comandos reais (não fazem aquisição/classificação nova; exigem workspace privado):
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.extraction \
+  --workspace data/s31p-functional-live-v1 \
+  --classification-run ef2d1895-a5f1-43b1-a093-241ce8c3b0b2 \
+  --history-root data --output data/s32p-functional-v1
+```
+
+Replay executado pela mesma função run, com rede bloqueada via socket/DNS, em
+`data/s32p-replay-v1`. Para repetir pela CLI, usar o comando acima com **outra pasta
+de saída ainda inexistente**; não apagar/sobrescrever saídas anteriores. Auditoria
+pontual privada `data/s32p-audit-v1/verify.py`, relatório `verification.json`.
+results.json contém ClassificationAttempt anterior intacto como contexto, junto
+das extrações; receipt.json registra hashes dos inputs, software e resultados.
+
+### Demonstração e inspeção
+
+Regras foram fixadas/testadas em fixtures sintéticas antes da primeira execução
+real, sem seleção/tuning pelos labels. Oito documentos (7 PubMed/1 ECDC) reabertos,
+incluindo os sete NO_RULE_MATCH/irrelevant. Nenhuma nova aquisição ou extração sobre
+os 60 da trilha científica. Direitos de armazenamento/exibição, snapshots,
+classificação e exclusões históricas revalidados individualmente antes da extração.
+
+| Resultado de engenharia | Contagem |
+| --- | ---: |
+| Documentos processados / com menções | 8 / 2 |
+| Menções resistance | 2 |
+| Menções one_health (contexto lexical ambiental) | 1 |
+| Menções microorganism / antimicrobial / location / date | 0 / 0 / 0 / 0 |
+| Eventos candidatos | 0 |
+| NO_SUPPORTED_EXTRACTION | 6 |
+| PROCESSING_ERROR | 0 |
+| Resultados com offsets e proveniência válidos | 8/8 (100%) |
+
+Duas menções resistance no mesmo documento ECDC, em campos diferentes; uma menção
+one_health em PubMed previamente classificado irrelevant. Não são três entidades
+canônicas distintas. Exemplo real anonimizado: `text="antimicrobial resistance"`,
+`category="resistance"`, `field="prepared_text"`, `start=166`, `end=190`.
+O trecho é idêntico ao slice preparado e liga-se ao PreparedReference privado;
+IDs/URL/manifest de direitos e classificação permanecem nos artefatos privados.
+
+Inspeção individual: ordinal privado 1 tem duas menções, ordinais 2–7 nenhuma,
+ordinal 8 uma. Todos os spans reabertos e confrontados com o texto, nenhuma relação
+de evento produzida. Inspeção qualitativa do contexto confirma expressão literal
+AMR e a palavra environmental; esta última **não estabelece relação material com
+AMR nem caracteriza sozinha estudo One Health**. Ausência de entidade reconhecida
+não prova ausência do conceito. Vocabulário limitado não inclui todos os lugares,
+organismos ou datas dos textos; não ampliado para melhorar contagens após inspeção.
+Eventos positivos, negados e incertos são demonstrados apenas por testes sintéticos.
+
+### Replay, integridade e checks
+
+Primeira saída e replay: **results.json byte-idêntico**, summary idêntico, recibos
+de execução separados. Hash lógico:
+`f827f5479fb42d32620c8c82b36c3b393be344f962c2e27d85db2a0b6c142fd9`.
+As classificações originais são preservadas integralmente, sem reinvocar baseline.
+Na revisão final, o tratamento de erro de serialização foi reforçado: um adapter
+com saída inválida deixa extraction=null, nunca resultado parcial. Teste sintético
+adicionado; nenhuma regra lexical alterada. Nova execução em `data/s32p-final-v1`
+sob bloqueio de rede confirmou o mesmo hash lógico e results.json byte-idêntico,
+com recibo próprio do software final; todas as saídas anteriores preservadas.
+Todos os **3130 arquivos históricos** ancorados e **dez symlinks** intactos;
+**26 bancos** com integrity_check/foreign_key_check PASS, incluindo ambos funcionais
+byte-idênticos. Inventário cobre Python/JSON/JSONL/SQLite existentes; não recalcula
+GGUF nesta tarefa e não executa modelo. Software anterior não alterado.
+
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q`: suíte final **1315 passed,
+  82 subtests passed**, 111,90 s; 29 testes/casos S32-P. Rede bloqueada na suíte.
+  Execução anterior: 1314 passed/82 subtests, antes do caso adicional de serialização.
+- Ruff check/format PASS, 242 arquivos; mypy PASS, 125 fontes; compileall src/tests/scripts PASS.
+- Casos incluem categorias, aliases/maiúsculas, limites, repetição/sobreposição,
+  offsets Unicode, negação/incerteza, eventos sem relação suficiente, datas inválidas,
+  ausência, serialização, replay, direitos, origem, classificação adulterada,
+  duplicação histórica, saída existente/symlink e erro operacional distinto de vazio.
+- Links: 893 links/âncoras, zero problemas; git diff --check PASS. Identidades dos
+  documentos/contato NCBI ausentes das mudanças publicáveis; resultados, bancos e
+  workspaces de auditoria seguem ignorados. Nenhum dado privado foi versionado.
+
+Limites: inglês declarado, vocabulário/gramática muito restritos, aliases sem
+ontologia, nenhuma interpretação clínica/epidemiológica, amostra de conveniência
+não representativa. Os 100% medem validação estrutural de oito resultados, não
+precision/recall/F1/acurácia. Sem avaliação científica ou referência humana.
+gpt-oss-20b permanece decidido, S30 bloqueado/READY=NO, GCP independente, S24
+PENDING/Ready for Human Annotation=NO, guia NOT FROZEN, P4 parcial, P5 NOT STARTED,
+S19 UNRESOLVED; nenhum passe A/B. Backlog histórico S30 não implementado.
+Próximo: planejar validação independente de entidades/relações e revisar limites
+antes de ampliar cobertura ou ligar conceitos canônicos. Sem commit, push ou CI remoto.

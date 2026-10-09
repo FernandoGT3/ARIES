@@ -2,7 +2,7 @@
 
 ## Architecture Overview
 
-**Estado: Foundation, ingestão PubMed/RSS e P3-01: preparação implementadas; análise científica Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. A05 possui baseline experimental em S12, sem validação científica; A06–A11, classificação LLM dos documentos do estudo, RAG, PostgreSQL e frameworks-alvo permanecem futuros; adapters técnicos de modelo estão descritos nos incrementos S27–S30 abaixo. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. S11/ADR-020 acrescenta PreparedDocument/Preprocessor, serviço e persistência derivada, verificados offline. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
+**Estado: Foundation, ingestão PubMed/RSS e P3-01: preparação implementadas; análise científica Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. A05 possui baseline experimental em S12, sem validação científica; A06 recebe extração funcional limitada em S32-P; A07–A11, classificação LLM dos documentos do estudo, RAG, PostgreSQL e frameworks-alvo permanecem futuros; adapters técnicos de modelo estão descritos nos incrementos S27–S30 abaixo. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. S11/ADR-020 acrescenta PreparedDocument/Preprocessor, serviço e persistência derivada, verificados offline. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
 
 O sistema é composto por agentes lógicos especializados, organizados em coleta, pré-processamento, inteligência/análise, persistência/comunicação, avaliação/feedback e alertas/visualização. Um componente de orquestração agenda coleta, dispara etapas e permite reprocessamentos. A arquitetura considera RAG como apoio à análise textual e à ligação entre respostas e evidências.
 
@@ -149,7 +149,7 @@ flowchart TD
 
 ## Components
 
-Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **A01/A02/A03/A04 estão parcialmente implementados**: RSS/PubMed e preparação determinística; A05 tem baseline experimental parcial em S12; detecção/tradução e A06–A11 estão Planned. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
+Os agentes A01–A11 estão presentes conceitualmente em S1, pp.7–8. IDs e contratos são organização proposta nesta base. **A01/A02/A03/A04 estão parcialmente implementados**: RSS/PubMed e preparação determinística; A05 tem baseline experimental parcial em S12; A06 tem extração experimental S32-P; detecção/tradução e A07–A11 estão Planned. A especificação individual completa, incluindo dependências, falhas, validação e tecnologias possíveis, está em [05-agent-system.md](docs/05-agent-system.md).
 
 | ID / componente | Responsabilidade | Entrada → saída | Relação principal |
 |---|---|---|---|
@@ -236,6 +236,17 @@ root explícita (aquisição opt-in ou repetição offline). Não modifica os co
 schemas, regras ou software congelado S20–S30. O port Classifier já consumido pelo
 serviço é o ponto de extensão para um adapter futuro; nenhum adapter LLM novo.
 [Operação, formato e limites](docs/development.md#classificação-funcional-offline--s31-p).
+
+### Extração funcional S32-P
+
+PreparedDocument + ClassificationResult existente → Extractor → ExtractionResult.
+`aries/extraction/contracts.py` define menções/eventos com EvidenceSpan e referência
+preparada; `rules.py` implementa vocabulário e gramática limitados; `workflow.py`
+reabre bancos em modo somente leitura e valida direitos/lineage antes da extração.
+CLI `python -m aries.extraction`, resultados/recibo JSON próprios, sem alterar
+classificação ou acionar coleta. Todos os labels são aceitos como contexto, por
+autorização desta demonstração. Sem tabela analítica, ontologia definitiva ou LLM.
+[ADR-039 e contrato](docs/functional-extraction-v1.md); P5-01 científico não iniciado.
 
 ## Orchestration
 

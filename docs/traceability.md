@@ -1,5 +1,13 @@
 # Matriz de rastreabilidade
 
+## S32-P — extração funcional / AO-04, AO-05
+
+| Requisitos | Implementação e verificação | Limite |
+| --- | --- | --- |
+| FR-004, NFR-002/004 | [Contratos](../src/aries/extraction/contracts.py), [regras](../src/aries/extraction/rules.py), [testes](../tests/test_extraction.py) | Menções literais e candidatos; não confirmação epidemiológica |
+| FR-010, NFR-006/007, RR-007 | [Workflow somente leitura](../src/aries/extraction/workflow.py), direitos, exclusão histórica, JSON privado | Oito documentos S31-P.1; sem dados dos 60 na extração |
+| RR-002 | [Método](functional-extraction-v1.md), replay e hashes em development | Engenharia, sem métricas científicas; P5 formal não iniciado |
+
 ## Convenções
 
 Cada linha relaciona requisito → componente → fonte → agente → armazenamento → avaliação → objetivo acadêmico. **A matriz conceitual abaixo mantém relações planejadas/propostas; o subconjunto implementado está registrado na seção final.** O armazenamento é lógico, não tabela física. Fonte de documento e fonte de decisão acadêmica são explicitadas conforme o requisito.
