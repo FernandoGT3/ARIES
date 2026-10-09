@@ -261,6 +261,15 @@ autorização desta demonstração. Sem tabela analítica, ontologia definitiva 
 
 ## Orchestration
 
+S35-P implementa uma orquestração serial experimental em
+`aries.functional_pipeline`: reprodução controlada do bruto/preparado → baseline
+S12 → extrator S32 → resumo S33 → prioridade S34 → read model/fila privados.
+O modo separado de consolidação reabre resultados anteriores, associando por
+identidade. Consultas revalidam direitos/evidências e não executam análises.
+Sem alterar os ports, métodos, bancos ou contratos anteriores; timestamps/recibo
+separados do resultado lógico. [Contrato e limites](docs/functional-integration-v1.md).
+Não implementa agendamento, coleta automática, A07, serviço distribuído ou alertas.
+
 O scheduler é parte conceitual de S1. LangGraph é TARGET-CANDIDATE para workflow stateful; CrewAI é ALTERNATIVE. LangChain tem função complementar de integração LLM/RAG. Essas escolhas não implementam scheduler de coleta, fila durável ou transporte entre processos (ADR-008).
 
 Workers, comunicação assíncrona, retries, controle de dependências e reprocessamento são necessidades a projetar. A Figura 1 inclui uma fila de mensagens; a discussão p.11 admite filas distribuídas como evolução. **Não há exigência consolidada de broker distribuído no primeiro piloto.**

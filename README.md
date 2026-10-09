@@ -74,6 +74,11 @@ S34-P acrescenta [priorização conservadora](docs/functional-prioritization-v1.
 uma fila experimental de revisão com score ordinal, motivos e referências às
 evidências anteriores. Nenhum score autoriza alerta ou representa risco sanitário.
 
+S35-P integra os componentes em uma [CLI offline consultável](docs/functional-integration-v1.md):
+execução efetiva sobre snapshots autorizados ou consolidação de resultados
+anteriores, com evidências e fila privada. Oito documentos demonstrados, sem
+nova aquisição, LLM, avaliação científica ou autorização de alertas.
+
 ## Organização
 
 | Local | Uso |

@@ -1,5 +1,12 @@
 # Matriz de rastreabilidade
 
+## S35-P — integração funcional / AO-04, AO-05
+
+| Requisito / objetivo | Implementação | Verificação e limite |
+| --- | --- | --- |
+| FR-003/004/006/007/010; NFR-001/002/004/005 | [Read model e workflow](functional-integration-v1.md), `aries.functional_pipeline` | [Testes](../tests/test_functional_pipeline.py): execução das cinco etapas, consolidação por identidade, erros distintos de ausência, replay |
+| NFR-006/007; RR-007; AO-04/AO-05 | CLI offline com direitos, hashes e evidências | [Oito documentos](development.md#integração-funcional-end-to-end--s35-p), 24 consultas verificadas, históricos preservados; nenhum alerta ou avaliação científica |
+
 ## S34-P — priorização conservadora / AO-04, AO-05
 
 | Requisito / objetivo | Implementação | Verificação e limite |

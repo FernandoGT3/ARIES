@@ -231,6 +231,13 @@ nenhum alerta autorizado. [Método](docs/functional-prioritization-v1.md),
 [execução](docs/development.md#priorização-conservadora-de-sinais--s34-p).
 OQ-009 operacional permanece aberta, A07 pendente e gates científicos preservados.
 
+**Trilha funcional S35-P — IMPLEMENTED / VERIFIED LOCALLY:** `aries.functional_pipeline` integra execução offline
+real dos componentes S11–S34 e consolidação somente leitura, com CLI de consulta,
+direitos revalidados e read model privado. [Contrato](docs/functional-integration-v1.md).
+Oito documentos, replay/consolidação com mesmo hash lógico, scores 7/1/0, zero
+alertas. Preparação reproduz snapshot histórico; tempos da nova execução separados.
+Não amplia corpus ou gates científicos; A07/OQ-009 seguem pendentes.
+
 ## Context Precedence
 
 Dentro do contexto do repositório, use esta ordem:

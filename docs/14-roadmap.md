@@ -460,3 +460,18 @@ Próximo incremento recomendado, em tarefa própria: consulta/persistência inte
 das análises experimentais e fila, com acesso às evidências e separação explícita
 entre sinal candidato e alerta autorizado. Não iniciar interface ou entrega humana
 sem decisão específica. Backlog histórico S30 permanece fora deste incremento.
+
+## S35-P — integração funcional end-to-end e consulta
+
+Fatia de integração IMPLEMENTED / VERIFIED LOCALLY, com [execução e evidência local](development.md#integração-funcional-end-to-end--s35-p).
+Execução offline efetiva e consolidação separada sobre oito documentos, CLI de
+listagem/detalhe/evidências/fila, direitos e hashes revalidados. Mesmos resultados
+S31–S34 e hash lógico entre execução/replay/consolidação; nenhuma aquisição.
+[Contrato e limitações](functional-integration-v1.md). O seletor ainda depende de
+execução S31 válida; não é pipeline operacional de ingestão contínua.
+
+Próximo incremento sugerido em tarefa própria: apresentação local da consulta
+integrada para demonstração, preservando acesso privado, evidências e bloqueio de
+alertas. Não confundir interface futura com autorização de revisão humana ou
+notificação. A07, OQ-009, backlog S30 e avaliação independente seguem pendentes;
+P4 parcial, P5 científico NOT STARTED e demais gates históricos preservados.

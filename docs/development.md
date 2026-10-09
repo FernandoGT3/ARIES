@@ -4639,3 +4639,105 @@ decidido; S30 READY_FOR_MACHINE_PASSES=NO. Nenhuma avaliação científica, infe
 LLM, passe A/B, revisão humana, notificação ou implementação do backlog S30.
 Próximo recomendado: consulta/persistência integrada da fila e análises experimentais
 com acesso às evidências, em tarefa própria. Sem commit, push ou CI remoto em S34-P.
+
+## Integração funcional end-to-end — S35-P
+
+### Repository Audit e desenho
+
+Baseline local `main`, HEAD/origin/main
+`c55be4832a089a6b9916ce0246e8047ac046e643`, working tree/índice inicialmente limpos.
+Esse commit publicou S34-P; Quality **37944958969**, success, havia sido verificado
+na tarefa de publicação anterior. Nenhuma nova execução ou consulta de CI remoto
+neste incremento. Os registros antigos de fechamento local sem publicação continuam
+históricos; não foram apagados ou reinterpretados.
+
+Leitura de AGENTS/ARCHITECTURE/decisões e contratos S31–S34; reuso das APIs reais,
+sem mudar módulos anteriores, métodos, dependências, configurações ou schema dos
+bancos. Nova camada `aries.functional_pipeline` com contracts, workflow, query e
+CLI; [método e comandos completos](functional-integration-v1.md). Não houve nova
+decisão de stack ou ADR: read model privado e composição serial na arquitetura
+local existente. A incompatibilidade prática — workflows anteriores escrevem
+nos respectivos destinos, e S31 escreve no workspace — foi contornada chamando
+diretamente as APIs de transformação sobre snapshots reabertos somente leitura.
+
+### Demonstração real e replay
+
+Execução pontual com sockets/DNS bloqueados, sem aquisição. Direitos por artefato,
+armazenamento/exibição e exclusões históricas revalidados. Execução integrada
+recalculou preparação, classificação, extração, resumo e prioridade. Consolidação
+somente leitura validou os resultados S31–S34. Replay em diretório novo independente.
+Todos os arquivos reais/IDs/recibos e detalhes de consulta ficaram em `data/`,
+ignorados pelo Git, sem corpo bruto duplicado ou alteração dos bancos originais.
+
+| Indicador | Execução / replay / consolidação |
+| --- | --- |
+| Documentos / fontes | 8 / 7 PubMed + 1 ECDC |
+| Classificação experimental | 1 relevant / 7 irrelevant |
+| Extração | 3 menções em 2 documentos; 6 sem extração suportada |
+| Eventos candidatos | 0 |
+| Resumos / evidências | 8 / 22 spans |
+| Scores 0/1/2 | 7/1/0 |
+| Fila experimental / alertas autorizados | 1 / 0 |
+| Falhas de processamento | 0 |
+
+Hash lógico compartilhado pelos três resultados:
+`61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b`.
+Durações totais observadas: execução **0,242 s**, replay **0,229 s**, consolidação
+**0,187 s**; são observações locais, não benchmark comparativo ou SLA. Timestamps,
+UUIDs e caminhos distintos não alteraram a projeção lógica. O timestamp novo da
+classificação permanece no artefato/recibo, fora do hash lógico conforme S12.
+
+Os oito documentos foram consultados individualmente nos três bundles (**24
+consultas verificadas**), além de inspect/fila/agregados. Nenhuma consulta executa
+os componentes de análise. Demonstração adicional da CLI inspect passou, com
+saída detalhada mantida privada. Exemplos públicos anonimizados:
+
+| Caso | Consulta consolidada | Evidência verificada no preparado |
+| --- | --- | --- |
+| Documento ECDC com sinal lexical AMR | relevant; extração suportada; score 1; requer revisão futura; alerta false | normalized_title[70:94], trecho literal e ID privado ligados à menção |
+| Documento PubMed sem extração suportada | irrelevant; score 0; fora da fila | prepared_text[0:117], sentença selecionada no resumo, sem criar evidência AMR |
+| Documento PubMed com contexto ambiental | irrelevant; menção one_health; score 0; fora da fila | prepared_text[137:150], literal verificado; não demonstra relação material AMR |
+
+Os textos/IDs reais não constam desta documentação. Offsets são Unicode [start,end)
+no preparado, não coordenadas do XML/HTML bruto. show permite detalhes, métodos,
+justificativas e qualificadores; o seletor de evidência aceita somente spans
+presentes nos contratos. Nenhum resultado representa confirmação epidemiológica.
+
+### Preservação e validação
+
+Âncoras S32 (**3130 arquivos**) e S33 (**3084 arquivos**), com seus dez symlinks,
+conferidas antes/depois e preservadas; conjuntos sobrepostos, não devem ser somados.
+Também preservados **59 arquivos** dos workspaces funcionais S31–S34. Todos os
+**26 bancos** passaram integrity_check e foreign_key_check em modo somente leitura.
+Não houve novos bancos, mudanças nos 60 documentos do estudo ou uso deles em análise.
+
+Fechamento **IMPLEMENTED / VERIFIED LOCALLY**. Checks canônicos executados:
+
+| Comando | Resultado |
+| --- | --- |
+| `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q` | **1390 passed, 82 subtests passed**, 198,68 s |
+| `.venv/bin/ruff check` | PASS |
+| `.venv/bin/ruff format --check` | PASS, 264 arquivos |
+| `.venv/bin/mypy` | PASS, 141 fontes |
+| `.venv/bin/python -m compileall -q src tests scripts` | PASS |
+| `.venv/bin/python scripts/check_links.py` | 937 links/âncoras, zero problemas |
+| `git diff --check` | PASS |
+
+Os 15 novos testes sintéticos cobrem execução das cinco APIs, consolidação por
+identidade com arrays em ordem diferente, ausência versus falha em cada etapa,
+replay, consulta sem análise, direitos insuficientes, adulteração, duplicação,
+symlinks, evidências e impossibilidade de sobrescrever/usar workspace como saída.
+
+### Estado e próximo passo
+
+Integração técnica não mede accuracy/precision/recall/F1/generalização. S19
+UNRESOLVED, S24 PENDING / Ready for Human Annotation=NO, guia NOT FROZEN,
+P4 parcialmente implementado e P5 científico NOT STARTED. S28 NO_ELIGIBLE_WINNER,
+S29 gpt-oss-20b decidido, S30 READY_FOR_MACHINE_PASSES=NO; A07 pendente e OQ-009
+operacional aberta. Sem passes A/B, LLM, avaliação/anotação humana, evaluator,
+agreement, freeze/gold/splits, RAG, GCP, alertas ou implementação do backlog S30.
+
+Próximo incremento recomendado: apresentação local da consulta já integrada,
+em tarefa específica, mantendo proteção dos dados e evidências. Interfaces de
+usuário futuras não liberam governança humana ou notificações automaticamente.
+Sem commit, push, tag ou CI remoto em S35-P; alterações locais para revisão.

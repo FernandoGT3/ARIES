@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-09 — S35-P: integração funcional e consulta consolidada
+
+- `aries.functional_pipeline`: execução offline dos componentes reais, consolidação
+  por identidade e consultas de detalhe/evidência/fila com direitos revalidados.
+- Read model privado, falhas explícitas, tempos/recibo separados do hash lógico;
+  oito documentos reproduzem S31–S34, sem alterar métodos ou artefatos anteriores.
+- Testes sintéticos de encadeamento, replay, leitura sem análise, falhas, direitos,
+  adulteração, duplicação e preservação. [Método](docs/functional-integration-v1.md),
+  [evidência](docs/development.md#integração-funcional-end-to-end--s35-p).
+- Nenhuma avaliação científica, aquisição, LLM, alerta, commit/push/tag/CI remoto.
+
 ## 2026-10-09 — S34-P: priorização conservadora de sinais
 
 - Prioritizer/PriorityAssessment e política ordinal versionada de revisão, com
