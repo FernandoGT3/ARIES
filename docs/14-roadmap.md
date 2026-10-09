@@ -37,7 +37,7 @@ O histórico recuperado contém uma versão com revisão em março–abril. Pres
 | Phase 7 — P7-01a: embeddings / vector search | Busca semântica do protótipo | EmbeddingProvider, VectorStore e adapter FAISS TARGET-PROTOTYPE | P5-01/P6-01; embedding/corpus definidos | Proveniência de chunks e recuperação offline verificável | Planned |
 | Phase 7 — P7-01b: RAG | Recuperar contexto rastreável | Retrieval/contexto, adapter LangChain se validado/útil | P7-01a; tarefa/avaliação definidas | Comparação com baseline, citações e ausência de contexto tratadas | Planned |
 | Phase 7 — P7-01c: sumarização | Síntese qualificada | Baseline de resumo, rubrica e integração de contexto quando pertinente | P5-01/P6-01; P7-01b para experimento com RAG | Suporte, cobertura, custo e limites avaliados | Planned |
-| Phase 8 — P8-01: prioridade candidata | Ordenar itens úteis | Política explícita, critérios/fatores e justificativas | P7-01; OQ-009 | Casos de teste e revisão do significado de prioridade, sem equiparar prioridade a confirmação | Planned |
+| Phase 8 — P8-01: prioridade candidata | Ordenar itens úteis | Política explícita, critérios/fatores e justificativas | P7-01; OQ-009 | Casos de teste e revisão do significado de prioridade, sem equiparar prioridade a confirmação | Baseline funcional parcial S34-P; política operacional/avaliação Planned |
 | Phase 9 — P9-01: revisão humana operacional | Integrar decisão e feedback | Interface/fluxo mínimo de revisão, histórico e tratamento de correções | P6-01/P8-01; OQ-009/OQ-012 | Decisão vinculada à versão; reanálise não reutiliza aprovação silenciosa | Planned |
 | Phase 10 — P10-01: dashboard/notificação | Apresentar resultados elegíveis | Visão de evidência/status e canal escolhido quando autorizado | P9-01; OQ-015/OQ-016 | Fontes/qualificadores visíveis; falha/duplicação de envio tratadas e testadas | Planned |
 | Phase 11 — P11-01: avaliação integrada | Medir utilidade do protótipo | Experimento final, métricas, análise de erros e limitações | Protocolo RR-007; componentes em escopo; corpus separado | Relatório reproduzível com resultados reais e feedback quando obtido | Planned |
@@ -446,3 +446,17 @@ Próximo incremento funcional recomendado: definir priorização conservadora A0
 com critérios explícitos e distinção entre sinal candidato e alerta autorizado,
 em tarefa separada. Melhorias futuras de resumo: contexto entre sentenças, cobertura
 das conclusões e avaliação independente, sem tuning retrospectivo desta versão.
+
+## S34-P — priorização conservadora de sinais
+
+Fatia funcional A09/FR-007 IMPLEMENTED / VERIFIED LOCALLY; P8-01 permanece parcial
+quanto ao alcance completo e à validação de utilidade. [Método/contrato](functional-prioritization-v1.md):
+scores ordinais 0/1/2 com referências/justificativas, fila privada estável e alerta
+sempre não autorizado. Reutiliza oito documentos S31–S33; resultados reais 7/1/0,
+um candidato para revisão futura e zero erros, replay idêntico.
+OQ-009 operacional aberta; A07 pendente; P4 parcial/P5 científico NOT STARTED;
+S24 PENDING/Ready=NO. Sem notificação/revisão humana, modelo ou avaliação científica.
+Próximo incremento recomendado, em tarefa própria: consulta/persistência integrada
+das análises experimentais e fila, com acesso às evidências e separação explícita
+entre sinal candidato e alerta autorizado. Não iniciar interface ou entrega humana
+sem decisão específica. Backlog histórico S30 permanece fora deste incremento.

@@ -1,5 +1,10 @@
 # Modelo de dados conceitual inicial
 
+S34-P acrescenta [PriorityAssessment](functional-prioritization-v1.md): referência
+preparada, hashes S31/S32/S33, decisão ordinal com IDs de evidência/qualificadores,
+motivo, revisão futura e `alert_authorized=false`. Persistência JSON privada; não
+implementa a entidade Alert operacional nem migração de banco.
+
 Atualização S32-P: ExtractionResult/Mention/CandidateEvent Implemented experimentalmente
 em [extraction/contracts.py](../src/aries/extraction/contracts.py), com referência
 preparada e classificação contextual, offsets e texto exato, método/regra e IDs

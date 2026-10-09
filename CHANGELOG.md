@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-09 — S34-P: priorização conservadora de sinais
+
+- Prioritizer/PriorityAssessment e política ordinal versionada de revisão, com
+  referências S31–S33, motivos/qualificadores e `alert_authorized=false` invariável.
+- Workflow/CLI offline e fila privada ordenada por prioridade/ID estável; valida
+  direitos, inputs e evidências sem reexecutar etapas anteriores.
+- Oito documentos: scores 0/1/2 = 7/1/0, um candidato para revisão futura, zero
+  falhas; replay idêntico. Testes sintéticos cobrem também eventos afirmativos,
+  negação/hipótese, adulterações e falhas. Nenhuma avaliação científica/alerta.
+- [Método](docs/functional-prioritization-v1.md) e [evidência](docs/development.md#priorização-conservadora-de-sinais--s34-p).
+  A09/FR-007 parcial; demais gates preservados. Sem commit/push/CI neste fechamento.
+
 ## 2026-10-09 — S33-P: sumarização estruturada extrativa
 
 - Port Summarizer/SummaryResult, baseline determinística en/eng com até três trechos

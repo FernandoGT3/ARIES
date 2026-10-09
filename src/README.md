@@ -1,5 +1,8 @@
 # Código-fonte
 
+S34-P acrescenta `aries/prioritization/`: port/contrato, política de triagem,
+reabertura S31–S33, fila JSON privada e CLI. [Método](../docs/functional-prioritization-v1.md).
+
 S33-P acrescenta `aries/summarization/`: Summarizer/SummaryResult, baseline extrativa,
 reabertura S31/S32 e CLI offline. [Método/limites](../docs/functional-summarization-v1.md).
 
@@ -18,7 +21,7 @@ S11/ADR-020 acrescenta preprocessing/ (PreparedDocument/Preprocessor/serviço/po
 | `src/aries/extraction/` | A06 | FR-004; modelo conceitual |
 | `src/aries/normalization/` | A07 | FR-005; ontologia TBD |
 | `src/aries/summarization/` | A08 | FR-006; avaliação de resumos |
-| `src/aries/prioritization/` | A09 | FR-007; política TBD |
+| `src/aries/prioritization/` | A09 experimental parcial, S34-P | FR-007; política operacional Open |
 | `src/aries/validation/` | A10 | FR-008; revisão humana |
 | `src/aries/presentation/` | A11 | FR-009; canais TBD |
 | `src/aries/retrieval/` | Corpus, chunks e recuperação | FR-011; RAG |

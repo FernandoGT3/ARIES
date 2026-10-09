@@ -4541,3 +4541,101 @@ O push para `origin/main` foi confirmado sem divergência. O workflow remoto
 canônicos passaram, incluindo 1338 testes e 82 subtestes no fechamento local.
 S34-P não iniciado; não houve publicação de dados privados nem alteração dos gates
 científicos. Este registro documental posterior é separado do commit de implementação.
+
+## Priorização conservadora de sinais — S34-P
+
+Baseline main `c942c76bd842041042abd76ee8409c8388ad493a`, working tree inicialmente
+limpa e referência local origin/main idêntica. Publicação S33-P registrada no
+histórico local; sucessos Quality 37936159719 (implementação) e 37936474306
+(documentação) verificados na sessão anterior, sem nova consulta remota aqui.
+
+**IMPLEMENTED / VERIFIED LOCALLY** no alcance experimental A09/FR-007.
+`aries.prioritization` acrescenta Prioritizer/PriorityAssessment, política
+`conservative-review / amr-evidence-v1`, reabertura S31–S33, fila JSON e CLI.
+[Contrato, critérios prospectivos e limitações](functional-prioritization-v1.md).
+Critérios definidos antes da execução real; nenhum ajuste após observar a distribuição.
+Não altera módulos S31–S33, dependências, contratos históricos ou decisões científicas.
+
+### Execução e resultados
+
+Executado um verificador privado com sockets/DNS bloqueados, somente priorização e
+replay. As saídas e o relatório permanecem no ambiente privado e não são publicados.
+O verificador usa diretórios exclusivos: não reexecutar sobre saídas existentes.
+CLI equivalente (exige diretório de saída novo):
+
+```sh
+PYTHONPATH=src .venv/bin/python -m aries.prioritization --help
+PYTHONPATH=src .venv/bin/python -m aries.prioritization run \
+  --workspace "$ARIES_S31_WORKSPACE" \
+  --classification-run "$ARIES_CLASSIFICATION_RUN" \
+  --extraction-directory "$ARIES_S32_OUTPUT" \
+  --summary-directory "$ARIES_S33_OUTPUT" \
+  --history-root "$ARIES_HISTORY_ROOT" --output "$ARIES_S34_OUTPUT"
+PYTHONPATH=src .venv/bin/python -m aries.prioritization inspect "$ARIES_S34_OUTPUT"
+```
+
+As variáveis representam caminhos e identificador fornecidos pelo ambiente privado;
+não registrar seus valores em logs ou documentação pública. `inspect` apresenta
+agregado/fila com IDs privados; manter a saída no ambiente privado.
+Sua inspeção estrutural não substitui reabertura das entradas para validar evidências.
+Nenhuma aquisição, preparação, classificação, extração ou sumarização reexecutada.
+Direitos de armazenamento/exibição e exclusões revalidados pelo loader S32; recibos,
+contexto, hashes e contratos S32/S33 confrontados com os snapshots preparados.
+
+| Resultado real | Contagem |
+| --- | ---: |
+| Documentos analisados | 8 (7 PubMed / 1 ECDC) |
+| Score 0 / NO_SUPPORTED_SIGNAL | 7 |
+| Score 1 / AMR_MENTION_REVIEW | 1 |
+| Score 2 / AMR_EVENT_CANDIDATE_REVIEW | 0 |
+| Sinais candidatos / itens na fila de revisão futura | 1 / 1 |
+| Falhas operacionais | 0 |
+| Avaliações com vínculos válidos | 8/8 |
+| Evidências de menção sustentando o sinal | 2 |
+| Alertas autorizados ou emitidos | 0 |
+
+Exemplo anonimizado: documento ECDC, score 1, reason_code=RESISTANCE_MENTION_ONLY.
+Expressão literal `antimicrobial resistance` em normalized_title[70:94] e
+prepared_text[166:190], vinculada aos IDs S32 e ao PreparedReference privado.
+As duas ocorrências são do mesmo documento, não confirmações independentes.
+Sem evento candidato; requires_human_review=true e alert_authorized=false.
+Sete PubMed ficam consultáveis com score 0; o termo ambiental isolado de um deles
+não estabelece relação material AMR. Ausência lexical não é ausência científica.
+Score 2, negação e incerteza foram demonstrados apenas por fixtures sintéticas.
+
+Fila ordenada por score decrescente e prepared_id crescente; resultados completos
+por prepared_id. Não há peso por fonte, label anterior ou status SUMMARIZED.
+Tempos observados, incluindo reabertura e gravação até o recibo: aproximadamente
+0,102 s na execução e 0,102 s no replay; não são benchmark de desempenho.
+
+### Reprodutibilidade, preservação e checks
+
+results.json, queue.json e summary.json byte-idênticos entre as duas pastas;
+recibos próprios, sem tempo/pasta no manifesto lógico. Hash:
+`a9f3d44ff62fbee1519d52f111ba28ecdb4d8f7839c8337530839e02e061073f`.
+Oito assessments reabertos e validados contra S31–S33; as duas evidências literais
+conferidas diretamente no preparado. Nenhuma regra ajustada depois dos resultados.
+
+Âncoras históricas S32 (3130 arquivos) e S33 (3084 arquivos), dez symlinks e quinze
+arquivos adicionais de software/saídas S32/S33 conferidos antes/depois e intactos.
+São conjuntos sobrepostos, não somar contagens. **26 bancos** abertos mode=ro com
+integrity_check e foreign_key_check PASS. Pesos GGUF não executados/recalculados.
+
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q`: **1375 passed, 82 subtests
+  passed**, 118,61 s. Inclui 37 casos S34-P, todos sintéticos e offline.
+- Ruff check e format --check PASS, 257 arquivos; mypy PASS, 136 fontes.
+- compileall src/tests/scripts PASS; check_links.py: 925 links/âncoras, zero problemas;
+  git diff --check PASS; CLI --help executada com sucesso.
+- Conferência final dos hashes dos inputs/software e âncoras históricas PASS.
+  IDs preparados, IDs externos e URLs dos oito ausentes dos arquivos publicáveis;
+  resultados/fila/recibos/auditoria privados ignorados pelo Git. Índice vazio.
+- Testes cobrem scores, direitos, hashes, qualificadores, surto sem AMR, repetição,
+  resumo omitindo evidência, label irrelevant, idioma/ausência, fila/desempate,
+  identidade duplicada, replay, symlink/saída existente, falhas e inspeção adulterada.
+
+A07 pendente, P4 parcial, P5 científico NOT STARTED; S19 UNRESOLVED; S24 PENDING e
+Ready for Human Annotation=NO; guia NOT FROZEN; S28 NO_ELIGIBLE_WINNER; S29 modelo
+decidido; S30 READY_FOR_MACHINE_PASSES=NO. Nenhuma avaliação científica, inferência
+LLM, passe A/B, revisão humana, notificação ou implementação do backlog S30.
+Próximo recomendado: consulta/persistência integrada da fila e análises experimentais
+com acesso às evidências, em tarefa própria. Sem commit, push ou CI remoto em S34-P.

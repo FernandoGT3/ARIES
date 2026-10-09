@@ -224,6 +224,13 @@ Oito resumos/22 evidências, replay idêntico, sem nova aquisição ou reexecuç
 etapas anteriores. A07 pendente, P4 parcial, P5-01 científico NOT STARTED e demais
 gates históricos intactos; cobertura técnica não é avaliação científica.
 
+**Trilha funcional S34-P:** `aries.prioritization` acrescenta A09/FR-007 parcialmente
+implementado, com prioridade ordinal experimental 0/1/2, evidências e fila privada.
+Oito documentos S31–S33 reabertos: sete scores 0, um score 1, nenhum score 2;
+nenhum alerta autorizado. [Método](docs/functional-prioritization-v1.md),
+[execução](docs/development.md#priorização-conservadora-de-sinais--s34-p).
+OQ-009 operacional permanece aberta, A07 pendente e gates científicos preservados.
+
 ## Context Precedence
 
 Dentro do contexto do repositório, use esta ordem:

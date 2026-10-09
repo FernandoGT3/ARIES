@@ -70,6 +70,9 @@ conservadores, sem confirmar fatos epidemiológicos ou iniciar avaliação cient
 S33-P acrescenta [sumarização extrativa offline](docs/functional-summarization-v1.md)
 dos mesmos oito documentos: trechos completos com offsets e referências verificáveis
 às análises anteriores, sem LLM ou avaliação científica de qualidade.
+S34-P acrescenta [priorização conservadora](docs/functional-prioritization-v1.md):
+uma fila experimental de revisão com score ordinal, motivos e referências às
+evidências anteriores. Nenhum score autoriza alerta ou representa risco sanitário.
 
 ## Organização
 

@@ -24,7 +24,7 @@ Base: S1, pp.7–11. Responsabilidades e fluxo geral são conceituais; os contra
 | Event extraction | A06 | Afirmações → eventos candidatos | Não inferir confirmação nem agrupar por semelhança apenas. |
 | Entity normalization / enrichment | A07 + recuperação opcional | Menções/contexto → conceitos/vínculos candidatos | Vocabulário e enriquecimentos devem indicar origem. |
 | Summarization | A08 | Documento/análises → resumo | Citações, qualificadores e dados ausentes preservados. |
-| Prioritization | A09 | Evidências/resumo → prioridade candidata | Critérios de S1, p.5; fórmula/threshold TBD. |
+| Prioritization | A09 | Evidências/resumo → prioridade candidata | [S34-P](functional-prioritization-v1.md): triagem experimental 0/1/2 implementada; política/threshold operacional TBD. |
 | Validation | A10 | Resultado/evidências → decisão/feedback | Segue prioridade candidata, como na Figura 1. |
 | Persistence da decisão | Persistência | Decisão versionada → estado recuperável | Persistência também ocorre nas etapas anteriores. |
 | Alerting / visualization | A11 | Resultado elegível → apresentação/registro de entrega | Canal e elegibilidade são decisões abertas. |

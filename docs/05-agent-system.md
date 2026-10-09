@@ -2,7 +2,7 @@
 
 ## Contrato comum proposto
 
-S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; A01/A03 têm aquisição RSS de notícias oficiais parcialmente **Implemented** em S10. A04 tem preparação determinística parcialmente **Implemented** em S11; A05 possui baseline experimental parcial em S12; A06 recebe baseline limitada em S32-P e A08 baseline extrativa em S33-P; detecção/tradução e A07/A09–A11 permanecem **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação, salvo contratos implementados explicitamente indicados.
+S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; A01/A03 têm aquisição RSS de notícias oficiais parcialmente **Implemented** em S10. A04 tem preparação determinística parcialmente **Implemented** em S11; A05 possui baseline experimental parcial em S12; A06 recebe baseline limitada em S32-P, A08 baseline extrativa em S33-P e A09 triagem conservadora em S34-P; detecção/tradução e A07/A10–A11 permanecem **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação, salvo contratos implementados explicitamente indicados.
 
 Proposta de envelope lógico para qualquer resultado: `document_id`, `document_version`, `source_id`, `execution_id`, etapa, versão do componente/prompt/modelo/configuração, tempos de início/fim, status, referência ao payload, evidências e erro/abstenção quando aplicável. Nomes são conceituais; o subconjunto local de tentativa finalizada está formalizado em ExecutionRecord v1 (S7/ADR-014), conforme [modelo de dados](09-data-model.md#contratos-v1-da-fundação-local). O envelope analítico completo permanece proposto. Segredos e raciocínio interno oculto não pertencem ao envelope.
 
@@ -418,6 +418,8 @@ Ordenar candidatos para atenção humana.
 ### Responsibilities
 
 Considerar fonte, geografia, patógeno e impacto One Health conforme política futura; explicar contribuições.
+Na fatia S34-P, ordenar apenas por suporte lexical/evento AMR na gramática limitada,
+com score operacional e motivos; reputação da fonte e coocorrência não elevam score.
 
 ### Inputs
 
@@ -433,7 +435,9 @@ Verificar campos necessários; aplicar política; manter desconhecidos; registra
 
 ### Dependencies
 
-A08, evidências e política OQ-009. Regras explícitas propostas; IA/PLN podem apoiar conforme S1.
+A08 e evidências originais A06/Prepared, com classificação contextual S31.
+S34-P implementa [regras de triagem experimental](functional-prioritization-v1.md);
+OQ-009 continua aberta para revisão/liberação de alertas em operação.
 
 ### Failure Modes
 
@@ -446,10 +450,13 @@ Revisão por especialistas quando disponível; métricas de utilidade/carga de a
 ### Observability
 
 Distribuição de prioridade, razões, candidatos pendentes, divergência com revisão e duplicações.
+S34-P registra contagens, duração e falhas; revisão humana não foi executada.
 
 ### Current Status
 
-Planned. Responsabilidade conceitual estabelecida; contrato técnico proposto; implementação inexistente neste pacote.
+PARTIALLY IMPLEMENTED em S34-P: Prioritizer/PriorityAssessment, baseline ordinal,
+fila privada e CLI offline. Oito documentos demonstrados, sem envio/liberação de
+alertas, sem avaliação científica e sem concluir a política operacional A09.
 
 ### Future Improvements
 

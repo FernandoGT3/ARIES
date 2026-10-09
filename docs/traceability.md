@@ -1,5 +1,12 @@
 # Matriz de rastreabilidade
 
+## S34-P — priorização conservadora / AO-04, AO-05
+
+| Requisito / objetivo | Implementação | Verificação e limite |
+| --- | --- | --- |
+| FR-007; NFR-001/002/004/008; AO-04/AO-05 | [Política/contratos](functional-prioritization-v1.md), `aries.prioritization` | [Testes](../tests/test_prioritization.py): scores 0/1/2, negação/incerteza, literalidade, fila estável; sem risco sanitário validado |
+| FR-010; NFR-005/006/007; RR-007 | Reabertura somente leitura S31–S33, direitos e JSON privado | [Oito documentos](development.md#priorização-conservadora-de-sinais--s34-p), erros separados de ausência, replay; nenhum alerta emitido |
+
 ## S33-P — sumarização funcional
 
 | Requisito / objetivo | Implementação | Verificação e limite |
