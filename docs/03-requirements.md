@@ -286,3 +286,13 @@ prospectivos, limites de recursos, validação final e reabertura privada;
 FR-003 continua parcial, sem classificação dos 60 ou evidência científica RR-003.
 [Contrato S30](gpt-oss-local-provisioning-v1.md),
 [resultados observados](development.md#provisionamento-local-protegido--s30).
+
+## Alcance técnico S37-GCP — Classifier experimental
+
+FR-003/A05 e NFR-001/002/004/005/006/007/008/009/010 recebem adaptador isolado,
+transporte privado, prompt/parser e evidência literal versionados, sem substituir
+baseline S12 ou promover RR-003 científico. [Contrato](experimental-gcp-classifier-v1.md)
+e [testes](../tests/test_s37_gcp.py): v1 VERIFIED OFFLINE, live com três rejeições.
+[S37-GCP.1/v2](experimental-gcp-classifier-v2.md) acrescenta formato field/quote e
+localização literal única: VERIFIED OFFLINE / LIVE REVALIDATION PENDING; somente inputs
+sintéticos autorizados, sem corpus, anotação, avaliação, alertas ou P5.

@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-10-13 — S37-GCP.1: correção prospectiva do protocolo
+
+- Sessão v1 preservada: três HTTP 200/JSON finais, três rejeições de contrato por
+  field ausente; caso 2 também com offsets incorretos. VM desligada após a sessão.
+- Pacote experimental v2 separado, prompt com exemplos completos e evidência
+  field/quote; offsets derivados somente de ocorrência literal única no campo.
+- Mesmo port, modelo/runtime, parâmetros e três snapshots; nenhum reparo implícito,
+  mudança de contrato científico, dado real, boot ou geração nesta continuação.
+- Plano prospectivo obrigatório com hashes dos dois pacotes e comparação v1;
+  [método](docs/experimental-gcp-classifier-v2.md), testes e
+  [evidências](docs/development.md#correção-prospectiva-do-protocolo--s37-gcp1).
+- Infraestrutura experimental reproduzível incluída com template genérico, scripts
+  manuais e cliente sintético protegido contra I/O no import; segredos/pesos excluídos.
+- IMPLEMENTED / VERIFIED OFFLINE; LIVE REVALIDATION PENDING.
+
+## 2026-10-09 — S37-GCP: adaptador experimental de inferência
+
+- Classifier isolado em experimental/s37_gcp, transporte HTTP stdlib loopback,
+  prompt/parser versionados, contratos e evidências validados, erros separados
+  de abstenção; somente três snapshots sintéticos admitidos.
+- Plano/CLI opt-in e recibos privados; nenhum retry de geração, reasoning ou segredo
+  persistido. Testes offline e [operação](docs/experimental-gcp-classifier-v1.md).
+- ADR-040 especializa VM privada experimental sem modificar src/aries, baseline,
+  bundles ou S36. VERIFIED OFFLINE / LIVE PENDING, VM não iniciada nesta etapa.
+- Sem dados reais, avaliação científica, P5, commit/push/tag/CI remoto.
+
 ## 2026-10-09 — S36-P: interface local de demonstração
 
 - Servidor HTTP stdlib e HTML/CSS/JS em `demo/s36/`, fora do fingerprint histórico

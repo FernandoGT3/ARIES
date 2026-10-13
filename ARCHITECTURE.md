@@ -296,6 +296,25 @@ Separe adaptador de modelo, prompt versionado, schema de saída, validação e l
 
 ## External Integrations
 
+### Adaptador experimental S37-GCP
+
+`experimental/s37_gcp/` implementa Classifier sem alterar o port S12: PreparedDocument
+sintético autorizado → prompt → HTTP loopback por SSH/IAP → validação JSON/identidade/
+evidência → ClassificationResult ou ClassificationError. Não é conectado ao pipeline
+S35/UI S36. Localização externa a src/aries preserva fingerprints históricos.
+GCP em VM privada é escopo experimental específico de ADR-040; nenhuma mudança no
+alvo de produção. [Contrato v1](docs/experimental-gcp-classifier-v1.md) preservado:
+três respostas live rejeitadas por schema, nenhum resultado válido.
+[S37-GCP.1/v2](docs/experimental-gcp-classifier-v2.md) separa seleção de field/quote
+pelo modelo e localização literal única pelo adaptador; mantém EvidenceSpan S12
+e adiciona plano prospectivo obrigatório. VERIFIED OFFLINE / LIVE REVALIDATION
+PENDING; nenhum dado real transmitido, baseline/gates científicos preservados.
+`aries-gcp-endpoint/` contém apenas a receita operacional versionada dessa VM de
+desenvolvimento: template genérico, scripts manuais, loopback/IAP e cliente sintético
+com execução explícita. Não integra o runtime de `src/aries` nem define produção.
+
+### Fontes de dados
+
 S1 prioriza RSS, NewsAPI, PubMed API, Europe PMC e scraping controlado quando necessário, e lista outras fontes relevantes. [04-data-sources.md](docs/04-data-sources.md) é o catálogo canônico. PubMed foi escolhido por S8 e implementado em S9 com verificação oficial de acesso e testes offline; smoke live PASSED. Endpoint fixo, condições e limites estão no catálogo. S10 valida RSS/ECDC com endpoint configurável, conforme catálogo. Outras integrações, permissões gerais de retenção (OQ-021) e periodicidade continuam TBD.
 
 Uma organização citada não equivale a API disponível. RSS é mecanismo de acesso, não origem editorial. Informações de uma mesma publicação em múltiplos agregadores conservam uma ligação de procedência, sem multiplicar evidência independente.

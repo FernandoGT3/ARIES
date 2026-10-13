@@ -250,6 +250,13 @@ Distribuição de rótulos, abstenções, saída inválida, latência e custo qu
 
 PARTIALLY IMPLEMENTED em S12/ADR-021: Classifier/ClassificationResult, serviço, baseline de engenharia PT/EN e harness independente. [Tarefa/guia experimental](classification-task-v1.md). Sem corpus humano/validação científica; o serviço S12 não aciona A06. S32-P reabre seus resultados em CLI própria. Incerteza=abstained/label=None; erro operacional=result=None.
 
+[S37-GCP](experimental-gcp-classifier-v1.md) acrescenta implementação experimental
+do mesmo Classifier em pasta isolada: v1 live com três contratos rejeitados.
+[S37-GCP.1/v2](experimental-gcp-classifier-v2.md) deriva offsets de citações
+literais únicas: VERIFIED OFFLINE / LIVE REVALIDATION PENDING, apenas
+três snapshots sintéticos autorizados. HTTP/JSON inválido é falha operacional;
+abstenção exige resposta válida. Sem integrar S35/S36, substituir S12 ou promover A05.
+
 ### Future Improvements
 
 Few-shot e calibração são propostas; RAG deve ser comparado, não presumido necessário.

@@ -345,3 +345,14 @@ FR-003 parcial, NFR-001/002/004/005/006/010 e OR-007 / AO-02/AO-04/AO-05 → P4-
 | NFR-002/003/004/005/008/009 | Recibos, snapshots, EvidenceSpan, JSON por execução; [testes](../tests/test_functional_classification.py) | Sem métricas científicas, promessas de produção ou novas tabelas |
 | NFR-006/007; RR-007 | [Aquisição](../src/aries/functional_acquisition.py), direitos existentes, exclusão histórica e workspace privado | Amostra externa pequena; identidade exata não é deduplicação semântica |
 | RR-002; AO-05 | [CLI](../src/aries/functional_cli.py), [demonstração e checks](development.md#classificação-funcional-offline--s31-p) | Não classifica os 60, não executa LLM/evaluator; S31/GCP separado |
+
+## S37-GCP — adaptador técnico isolado / AO-04, AO-05
+
+| Requisitos | Implementação / evidência | Limite |
+| --- | --- | --- |
+| FR-003; NFR-001/008/010 | [Classifier](../experimental/s37_gcp/adapter.py), [ADR-040](experimental-gcp-classifier-v1.md) | Port S12 preservado; P4 parcial |
+| NFR-002/004/005/009 | [Prompt/parser](../experimental/s37_gcp/protocol.py), [CLI](../experimental/s37_gcp/smoke.py) | Identidade/spans/motivos, erros sem label, recibos; não é avaliação |
+| NFR-006/007 | [Transporte](../experimental/s37_gcp/transport.py), allowlist de snapshots sintéticos | Loopback/chave privada, sem corpus/segredos/reasoning persistido |
+| RR-002; NFR-004 | [Testes offline v1](../tests/test_s37_gcp.py), [execução](development.md#adaptador-experimental-gcp--s37-gcp) | V1 live: três contratos rejeitados; software/bundles S31–S36 preservados |
+| FR-003; NFR-002/004/005/008/009; AO-04/05 | [Protocolo/localizador v2](../experimental/s37_gcp_v2/protocol.py), [runner](../experimental/s37_gcp_v2/smoke.py), [testes](../tests/test_s37_gcp_v2.py) | S37-GCP.1 offline; mesmos inputs/contratos, zero reparo; live revalidation pending |
+| NFR-005/006/007/009; AO-04 | [Receita da VM](../aries-gcp-endpoint/README.md), [operações](../aries-gcp-endpoint/gcp.sh), [guest](../aries-gcp-endpoint/guest/setup_vm.sh), [teste](../tests/test_gcp_endpoint.py) | Desenvolvimento manual; loopback/IAP, segredos/pesos privados, nenhuma produção ou execução automática |

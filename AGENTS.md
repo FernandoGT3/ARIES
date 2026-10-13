@@ -246,6 +246,24 @@ de verificadores/recibos. [Contrato](docs/functional-demo-ui-v1.md),
 Dashboard, filtros, detalhes, spans literais e fila somente leitura; direitos
 revalidados a cada consulta. Não concede autorização humana ou operacional.
 
+**S37-GCP v1 — IMPLEMENTED / VERIFIED OFFLINE; LIVE CONTRACT VALIDATION FAILED:** adaptador Classifier
+em `experimental/s37_gcp/`, fora do fingerprint histórico src/aries, com HTTP
+loopback sobre SSH/IAP e apenas três snapshots sintéticos autorais autorizados.
+[ADR-040/contrato](docs/experimental-gcp-classifier-v1.md). Não integra S35/S36,
+não usa os oito/60, não promove S30, P4/P5 ou gates humanos. Ligar a VM requer
+autorização específica; nenhum recurso novo. A receita `aries-gcp-endpoint/` é
+infraestrutura experimental de desenvolvimento, separada do runtime ARIES.
+
+**S37-GCP.1 — IMPLEMENTED / VERIFIED OFFLINE; LIVE REVALIDATION PENDING:** protocolo
+prospectivo em `experimental/s37_gcp_v2/`; modelo escolhe field/quote, localizador
+exige ocorrência literal única no campo antes de gerar offsets S12. Exemplos
+completos, plano prévio obrigatório, mesmos três snapshots. Código/recibos v1
+preservados: três respostas live rejeitadas, nenhum resultado válido; VM desligada
+ao final da sessão anterior. [Contrato v2](docs/experimental-gcp-classifier-v2.md).
+Nenhuma nova execução live/boot neste incremento; exige nova autorização específica.
+Receita segura `aries-gcp-endpoint/` versionada como infraestrutura experimental
+de desenvolvimento; `.env`, `.secrets`, pesos, binários e recibos permanecem privados.
+
 ## Context Precedence
 
 Dentro do contexto do repositório, use esta ordem:

@@ -491,3 +491,20 @@ para selecionar documentos admitidos sem depender de execução S31 prévia, com
 contrato prospectivo e preservação dos bundles atuais. Nenhuma nova aquisição ou
 inferência é autorizada apenas por essa recomendação. A07, OQ-009, backlog S30,
 formalização humana e avaliação independente continuam pendentes.
+
+## S37-GCP — adaptador experimental paralelo
+
+**V1 IMPLEMENTED / VERIFIED OFFLINE; LIVE CONTRACT VALIDATION FAILED.** Port Classifier S12 implementado
+em experimental/s37_gcp, fora de src/aries; HTTP loopback via SSH/IAP, prompt/parser
+versionados, resultados/evidências validados e erros separados de abstenção.
+[Contrato/ADR-040](experimental-gcp-classifier-v1.md). Somente três entradas artificiais
+prospectivas; nenhum uso dos oito/60, integração S35/S36 ou mudança da baseline.
+Sessão live de 2026-10-13 recebeu três respostas, todas rejeitadas pelo contrato;
+VM TERMINATED ao final, histórico preservado. S37-GCP.1 implementa
+[protocolo v2](experimental-gcp-classifier-v2.md): field/quote explícitos, offsets
+por ocorrência literal única e plano prospectivo obrigatório. **IMPLEMENTED /
+VERIFIED OFFLINE; LIVE REVALIDATION PENDING.** Próximo passo desta trilha: revisão
+e nova autorização para os mesmos três inputs com v2, incluindo verificação de
+identidade, orçamento, limite global e desligamento. Nenhum boot nesta correção.
+O seletor funcional S37-P continua separado;
+P4 parcial, P5 científico NOT STARTED, S30 READY=NO e demais gates preservados.

@@ -84,6 +84,19 @@ com dashboard, filtros, detalhes, exploração de evidências e fila experimenta
 Inicie explicitamente `demo/s36/server.py` com o bundle S35 privado compatível;
 acesso exclusivo em 127.0.0.1, somente leitura e sem inferência durante a navegação.
 
+S37-GCP implementa um [adaptador experimental Classifier](docs/experimental-gcp-classifier-v1.md)
+isolado em `experimental/s37_gcp/`: v1 live executada, três contratos rejeitados.
+[S37-GCP.1/v2](docs/experimental-gcp-classifier-v2.md), em `experimental/s37_gcp_v2/`,
+usa citações literais com offsets determinísticos: VERIFIED OFFLINE /
+LIVE REVALIDATION PENDING. Plano prospectivo obrigatório com os mesmos três
+inputs sintéticos, sem usar corpus real ou integrar automaticamente a S35/S36.
+Iniciar a VM para novo teste real exige autorização específica; estados científicos intactos.
+
+Os [scripts experimentais da VM GCP](aries-gcp-endpoint/README.md) versionam o
+template sem segredo, provisionamento manual, runtime fixado, túnel IAP e cliente
+sintético explícito. Não constituem deploy de produção e nenhum comando de cloud
+é executado por testes ou importação.
+
 ## Organização
 
 | Local | Uso |

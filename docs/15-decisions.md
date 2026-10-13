@@ -1284,3 +1284,25 @@ FR-004/A06 recebe uma fatia técnica experimental; P5-01 científico permanece N
 STARTED conforme limite explícito da tarefa. Não resolve OQ-010, não cria ontologia,
 alertas, normalização clínica, LLM ou infraestrutura de produção. Alternativa futura:
 adapter substituível após decisão/avaliação própria. [Contrato e regras](functional-extraction-v1.md).
+
+## ADR-040 — Adaptador Classifier experimental em VM privada
+
+**Status: ACCEPTED por instrução explícita S37-GCP, 2026-10-09.** Especialização
+prospectiva da VM privada permitida por ADR-037; não reinterpreta S27–S30.
+
+`experimental/s37_gcp/` implementa Classifier S12 com HTTP stdlib, prompt e parser
+próprios, fora do fingerprint recursivo src/aries S35. Apenas três snapshots
+artificiais pré-especificados são admitidos. Sem mudança em PreparedDocument,
+ClassificationResult, baselines, pipelines, UI ou verificadores históricos.
+
+GCP/us-central1-a é o ambiente experimental fornecido nesta tarefa; não escolha
+de deploy de produção ou fallback SaaS. VM existente CPU-only, SSH/IAP/loopback,
+chave privada, nenhuma nova infraestrutura. Start exige autorização específica,
+checks de custo e desligamento confirmado no final. Endpoint alias não atesta GGUF
+ou build: verificação operacional separada continua necessária.
+
+JSON final validado com identidade, labels, motivos e spans literais; falhas são
+ClassificationError, não abstenção/negativo. Zero retries de geração, sem reasoning
+persistido. Plano e resultados privados próprios não são bindings A/B históricos.
+Modelo permanece decidido em S29, nenhum novo ranking/ciência/P5. Contratos,
+operação e limites em [experimental-gcp-classifier-v1.md](experimental-gcp-classifier-v1.md).

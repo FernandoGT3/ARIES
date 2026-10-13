@@ -94,3 +94,16 @@ plano/âncora prospectivos; os 60 permanecem fora da seleção de modelo.
 
 Modelo inicial gpt-oss-20b por decisão explícita, não vencedor S28. OQ-002 RESOLVED. Runtime b11429 CPU; perfil prospectivo VALIDATED_JSON final, analysis descartado, sem native grammar neste adapter. VM privada permitida sem API de modelo. Preflight real/context gate/binding pendentes; nenhuma evidência de qualidade nova.
 [Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).
+
+## S37-GCP — integração técnica separada
+
+[Adaptador Classifier](experimental-gcp-classifier-v1.md) com prompt/parsing próprios
+e HTTP stdlib para o runtime fixado em VM privada GCP. Especializa ADR-037 pela
+tarefa explícita, não altera S27–S30 nem cria binding/passes do estudo.
+Modelo continua gpt-oss-20b decidido; v1 live com três rejeições de contrato.
+[Protocolo prospectivo v2](experimental-gcp-classifier-v2.md) reforça o formato
+com exemplos e deriva offsets de field/quote literal único, sem reparo heurístico.
+VERIFIED OFFLINE / LIVE REVALIDATION PENDING; nenhuma alteração do guia científico.
+Domínio do guia S15, evidência literal e identidade verificadas; estrutura válida
+não é acerto científico. Somente três inputs artificiais, zero tuning/corpus real,
+sem raciocínio persistido, retries/fallback de geração ou confiança calibrada.

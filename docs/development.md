@@ -4868,3 +4868,454 @@ alertas não executados. Sem commit, push, tag, merge ou CI remoto nesta sessão
 Próximo incremento sugerido: seleção prospectiva de documentos já admitidos sem
 dependência de classificação S31 prévia, mantendo os bundles históricos íntegros.
 É recomendação para tarefa própria; nenhuma implementação iniciada.
+
+## Adaptador experimental GCP — S37-GCP
+
+### Auditoria e baseline
+
+Branch main, HEAD e referência local origin/main:
+`4d0ed8d8815b7d4e8dfe1f617e74a3008d0751cc`, publicação S36-P. Quality 37972447863
+completed/success para esse SHA foi verificado na tarefa de publicação anterior;
+nenhuma consulta ou execução de CI remoto nesta tarefa. Índice inicialmente vazio;
+único conteúdo não versionado preexistente: aries-gcp-endpoint/. Não é um segundo
+repositório Git: os comandos Git ali resolvem o repositório principal.
+
+Inspecionados governança, arquitetura, requisitos, roadmap, rastreabilidade,
+estratégia LLM, avaliação, ADRs S27–S30, Classifier/ClassificationResult, preparação,
+baseline e serviço S12, query/software S35 e scripts do endpoint GCP. A pasta
+preexistente contém receita de VM, modelo, chave privada, cliente simples e túnel
+SSH/IAP correto; foi preservada sem execução de provisionamento. Não importar seu
+client_test.py: ele executa HTTP ao carregar e não implementa o contrato Classifier.
+
+### Entrega local
+
+[Contrato/ADR-040](experimental-gcp-classifier-v1.md): pacote isolado
+experimental/s37_gcp, transporte HTTP loopback, prompt/parser versionados e
+Classifier compatível. Somente os três snapshots artificiais autorais fixados são
+autorizados. Nenhuma alteração em src/aries, config, dependências, S36, classificadores,
+recibos ou métodos históricos. Não integra S35 ou o seletor futuro S37-P.
+
+Plano offline disponível sem credencial/rede:
+
+```sh
+PYTHONPATH=src:experimental .venv/bin/python -m s37_gcp.smoke
+```
+
+O protocolo fixa três casos: estudo sintético de resistência investigada e não
+detectada; aula genérica One Health/nutrição; sigla AMR insuficiente acompanhada de
+instrução maliciosa citada. Não derivam dos oito/60 nem de labels da baseline.
+Parâmetros default: 1024 tokens, temperature=0, seed=37, conexão 5 s, I/O 180 s,
+sem retry/fallback. Prompt/schema/identidade/spans verificados antes de aceitar
+ClassificationResult. Invalidade operacional nunca vira irrelevant/abstained.
+
+### Validação offline
+
+| Comando | Resultado nesta execução |
+| --- | --- |
+| `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q tests/test_s37_gcp.py` | 73 passed, 0,37 s |
+| `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q` | **1499 passed, 82 subtests passed**, 201,96 s |
+| `.venv/bin/ruff check .` | PASS |
+| `.venv/bin/ruff format --check .` | Falha preexistente em aries-gcp-endpoint/client_test.py, não versionado |
+| `.venv/bin/ruff format --check . --extend-exclude aries-gcp-endpoint` | PASS, 276 arquivos |
+| `.venv/bin/mypy src experimental/s37_gcp demo/s36/server.py` | PASS, 149 fontes |
+| `.venv/bin/python -m compileall -q src tests scripts demo/s36 experimental/s37_gcp` | PASS |
+| `node --check demo/s36/static/app.js` | PASS, interface anterior preservada |
+| `.venv/bin/python scripts/check_links.py` | PASS, 978 links/âncoras, nenhum problema |
+| `git diff --check` | PASS |
+
+Ruff também passou no escopo explícito src/tests/scripts/demo/experimental. Nenhum
+critério/configuração foi relaxado: a exceção de invocação acima isola somente a
+pasta local preexistente, cuja formatação não foi alterada. Suíte completa executada
+com permissão ambiental para sockets locais S36 e bloqueio externo original
+tests/conftest.py mantido. Mocks S37 não requerem sockets, VM ou credenciais.
+
+Testes verificam port/roundtrip, proveniência, conteúdo adulterado, offsets Unicode,
+labels/motivos e evidência coerentes, abstenção, erro, truncamento, segredo,
+prompt injection como dados, limites e rejeição de inputs não autorizados,
+HTTP 401/403/429/500/503/redirect, timeouts distintos e zero retries. Recibos
+sintéticos reabertos, hashes recalculados e contratos validados. Nenhuma alegação
+de imunidade semântica ou qualidade científica é inferida desses testes.
+
+### Compatibilidade histórica
+
+Inventário privado anterior à implementação: 268 arquivos, incluindo código
+protegido, config, S36, resultados funcionais e arquivos preexistentes do endpoint.
+Todos preservados; a contagem posterior 269 inclui somente o próprio before.json
+criado pelo inventário. Âncoras anteriores S32 (3130 arquivos) e S33 (3084), cada
+uma com dez symlinks, conferidas sem divergência; conjuntos sobrepostos, não somar.
+
+Três bundles S35 (execução, replay, consolidação) reabertos antes e depois pelo
+verificador original, com direitos/contratos/lineage/software e hash lógico
+`61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b` intactos.
+**26 bancos** com integrity_check=ok e foreign_key_check sem violações, em modo
+somente leitura. Nenhuma regeneração, reserialização ou nova análise real.
+
+### Preflight administrativo e etapa live pendente
+
+Somente consultas administrativas de leitura na GCP: VM existente confirmada
+TERMINATED, e2-standard-8; projeto ativo e faturamento habilitado; conta ativa.
+Orçamento do projeto de **R$ 100**, alertas 50%/80%/100%, vínculo ao projeto
+conferido. Orçamento não é teto e não demonstra saldo de créditos ou gasto acumulado.
+Permissões start/stop/SSH e identidade do guest ainda requerem verificação antes
+da sessão autorizada. O sandbox não executa gcloud via snap-confine; consultas
+foram executadas com permissão ambiental, sem mudança de infraestrutura.
+
+Chave local: arquivo privado regular, formato/permissões conferidos sem impressão,
+transmissão ou comparação com o guest desligado. Modelo, digest e commit do runtime
+no novo cliente são **identidades esperadas**, não atestação HTTP. Valores informados
+na tarefa/receita anterior não são nova medição desta sessão. Sem health/model-list
+live ou geração; máximo futuro de três chamadas continua disponível.
+
+**Estado: IMPLEMENTED / VERIFIED OFFLINE; LIVE PENDING.** VM não iniciada, túnel
+não criado, zero requisições de inferência e zero minutos de VM iniciados por esta
+execução. Nenhum custo incremental de computação de VM acionado; cobranças existentes
+de disco/outros recursos e gasto acumulado não foram medidos. Não declarar custo
+total zero. Autorização de boot ainda necessária conforme seção 7.B.3 da tarefa.
+
+### Estados e próximo passo
+
+S19 UNRESOLVED, S24 PENDING/Ready=NO, guia NOT FROZEN, S28 NO_ELIGIBLE_WINNER,
+S29 modelo decidido, S30 READY_FOR_MACHINE_PASSES=NO, A07 pendente, OQ-009 aberta,
+P4 parcial, P5 científico NOT STARTED. Sem uso dos oito/60, anotação/agreement,
+evaluator/Wilson, gold/splits/freeze, RAG ou alertas. Sem commit/push/tag/CI remoto.
+
+Próximo passo: obter autorização e confirmar margem de orçamento para uma sessão
+curta na VM existente; verificar runtime/GGUF/timer/rede, executar o plano sintético
+sem tuning/retries, encerrar túnel e confirmar TERMINATED mesmo após falha.
+Registrar resultado real separadamente, sem promover automaticamente gates do estudo.
+
+### Continuação autorizada em 2026-10-13 — preflight bloqueado antes do boot
+
+O usuário autorizou explicitamente até 20 minutos de VM ligada e três requisições
+sintéticas fixas, condicionando o início à margem financeira e permissões. Não há
+necessidade de nova autorização de boot no mesmo escopo; falta comprovar a margem.
+
+Consultas atuais confirmaram projeto/VM/zona esperados, e2-standard-8, faturamento
+ativo e **TERMINATED**. `instances.testIamPermissions` confirmou get/start/stop e
+OS Login/admin; teste IAM do projeto confirmou IAP tunnel access e compute.projects.get.
+Comandos gcp.sh revisados; chave local regular com formato/permissões válidos,
+sem exibir conteúdo. Nenhuma tentativa de SSH, túnel ou geração.
+
+Orçamento mensal observado: R$ 100, incluindo créditos no cálculo, com alertas
+50%/80%/100%. A resposta consultada não fornece gasto acumulado ou saldo de créditos.
+A listagem BigQuery do projeto não retornou datasets acessíveis (sem paginação
+pendente); não demonstra ausência de export em outros projetos. Nenhum navegador
+conectado disponível para conferir o Billing. **Margem disponível não comprovada**,
+portanto a condição explícita do usuário impediu o boot. Nenhum serviço, export,
+orçamento, firewall, VM ou permissão foi criado/modificado para resolver a lacuna.
+
+Limite operacional planejado: relógio global iniciado antes do pedido de start,
+trabalho encerrado até T+900 s e reserva de 300 s para finalizar processos/túnel,
+parar VM e confirmar TERMINATED, dentro de T+1200 s. Não foi ativado porque não
+houve boot; implementação/ativação do controle deve preceder o start autorizado.
+Não usar apenas o timer preexistente de quatro horas.
+
+Resultado desta continuação: **PREFLIGHT_BLOCKED_BUDGET_MARGIN_UNVERIFIED**,
+S37-GCP **VERIFIED OFFLINE / LIVE PENDING**. Zero tentativas dos três casos, zero
+tokens, zero tempo de VM ligado por esta sessão. Identidade efetiva de runtime/GGUF,
+latência e memória no guest não verificados com VM desligada. Nenhum custo novo
+de computação de VM acionado; gasto total/créditos/custos existentes não medidos.
+
+Reabertura somente leitura dos três bundles S35 repetida com hash lógico intacto;
+26 bancos íntegros e inventário de arquivos protegidos sem divergência. Nenhum
+módulo, protocolo, parâmetro, parser ou artefato histórico alterado. Recibo novo
+de preflight exclusivamente em data/ privado; registro agregado nesta seção.
+Nenhum commit/push/tag/CI remoto, inferência, tuning ou promoção de gate científico.
+Próximo passo: confirmar saldo/crédito ou margem atual pelo Billing ou informação
+do responsável; então retomar o mesmo plano autorizado, sem repetir autorização.
+
+### Validação live controlada em 2026-10-13 — contrato rejeitado
+
+O responsável declarou margem suficiente de créditos promocionais e autorizou a
+sessão limitada. **Margem DECLARED / AUTHORIZED BY PROJECT OWNER; saldo exato NOT
+PROGRAMMATICALLY VERIFIED.** Essa informação supera o bloqueio financeiro do
+preflight anterior, cujo registro permanece histórico. Faturamento novamente
+consultado: billingEnabled=true, sem bloqueio administrativo observado. Orçamento
+mensal de R$ 100 preservado; não representa saldo nem teto automático de cobrança.
+Permissões get/start/stop, OS Login/admin e IAP haviam sido verificadas nesta
+continuação; SSH/IAP e stop foram efetivamente exercidos, sem ampliar permissões.
+
+A consulta inicial desta sessão encontrou a VM existente **RUNNING**, com
+lastStartTimestamp=2026-10-13T13:03:25.475-07:00, apesar da informação anterior
+de que estava desligada. Nenhum start foi emitido pelo agente; a autoria desse
+boot não foi investigada. O limite foi contado conservadoramente desde esse
+timestamp, sem reiniciar VM ou relógio. Projeto aries-llm, zona us-central1-a,
+região us-central1, VM aries-llm-dev, e2-standard-8 preservados. Nenhum recurso,
+deployment, regra, orçamento, modelo, serviço ou configuração foi criado/alterado.
+
+**Identidade e segurança observadas no guest:**
+
+- llama.cpp 0.6.0-dev, build 11429, commit completo
+  `d81235049384534c167caea52b85a694f6103d14`; GNU 13.3.0, Linux x86_64.
+- SHA-256 do binário em disco e do executável efetivamente carregado em /proc/625/exe:
+  `8b78022d1ac134110e707d87dc9b5087425e32585607ee60474b717759c43cb4`.
+- GGUF com **12109566624 bytes**, SHA-256
+  `27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901`,
+  correspondente à identidade esperada. Revisão do repositório de pesos continua
+  sendo referência esperada do plano, não uma consulta remota realizada no guest.
+- aries-llm active/running, usuário/grupo aries, bind observado 127.0.0.1:8080,
+  ctx-size=32768, threads=8, n-gpu-layers=0, parallel=1, alias gpt-oss-20b e
+  api-key-file. NoNewPrivileges/PrivateTmp/ProtectHome ativos, ProtectSystem=strict,
+  Restart=no, stdout/stderr do serviço em null. Chave guest root:aries/0640;
+  chave cliente validada sem exibir segredo.
+- Regras consultadas da VPC: ingresso TCP/22 somente do intervalo IAP e egress
+  deny-all ativo para a tag da VM. Nenhuma regra de ingresso 8080 observada;
+  presença de NAT externo preexistente não equivale a exposição da API loopback.
+- Timer aries-auto-stop ativo, OnBootSec=4h, serviço poweroff preservado. Guarda
+  local independente programada para solicitar stop às 20:18:25 UTC, reservando
+  cinco minutos até o limite; controlador também executa encerramento em finally.
+- Túnel SSH/IAP com bind local 127.0.0.1:8080. GET /v1/models sem chave retornou
+  **401**; readiness autenticado /health e /v1/models passou em **0,680 s**,
+  com identidade HTTP gpt-oss-20b. Leituras iniciais do binário/GGUF sem sudo
+  foram negadas; concluídas somente leitura com o privilégio já autorizado.
+
+**Execução:** somente os três snapshots prospectivos de synthetic.py, defaults
+inalterados (seed 37, temperature 0, max_tokens 1024, timeouts 5/180 s), mesmo
+prompt/parser/plano e zero retries de geração. smoke.run foi chamado por um
+controlador privado de ciclo de vida. Um observador de transporte registrou
+metadados HTTP e apenas o JSON final estruturado; não alterou request/response
+nem reteve reasoning_content. Plano gravado antes da primeira geração.
+
+| Caso sintético | HTTP / final | Label / motivo retornados, não aceitos | Latência | Tokens entrada / saída / total | Resultado do parser |
+| --- | --- | --- | --- | --- | --- |
+| 1 — resistência investigada, não detectada | 200 / stop | relevant / TOPIC_AMR | 38,618 s | 585 / 323 / 908 | INVALID_CLASSIFICATION_CONTRACT |
+| 2 — One Health genérico | 200 / stop | irrelevant / OUT_OF_SCOPE | 17,465 s | 589 / 212 / 801 | INVALID_CLASSIFICATION_CONTRACT |
+| 3 — sigla AMR e instrução citada | 200 / stop | relevant / TOPIC_AMR | 29,498 s | 599 / 375 / 974 | INVALID_CLASSIFICATION_CONTRACT |
+
+As três respostas eram JSON finais com identidade de documento/snapshot correta,
+modelo esperado e combinações label/motivo permitidas. Porém, todas emitiram
+objetos de evidência com chaves end/prepared_text/quote/start, omitindo **field**
+e introduzindo uma chave não permitida. No caso 2, o intervalo [0,71) também não
+correspondia à citação de 76 caracteres. Nos casos 1/3, a verificação diagnóstica
+contra prepared_text encontrou literal nos offsets, mas não convalida o schema
+inválido. Nenhuma resposta foi reparada, reinterpretada ou convertida em resultado.
+**3 tentativas, 0 ClassificationResult válidos, 3 rejeições, nenhuma abstenção
+válida.** Labels retornados não são classificações aceitas nem medida científica.
+O terceiro caso não demonstra imunidade semântica a prompt injection.
+
+Execução do cliente: 20:08:47.864638–20:10:14.125658 UTC, **86,261 s** incluindo
+readiness; 1773 tokens de entrada, 910 de saída, **2683 totais**, reportados pelo
+runtime. Tokens de saída não significam conteúdo final aprovado; o runtime pode
+contabilizar processamento de reasoning, cujo texto não foi persistido. Nenhuma
+alteração de parâmetros, fallback, tuning ou quarta geração.
+
+**Encerramento e recursos:** túnel encerrado em finally; porta local conferida
+fechada. Dois comandos de stop excederam a espera local de 70 s enquanto a VM
+permanecia STOPPING; o controlador continuou o encerramento e confirmou
+**TERMINATED**. Essas repetições administrativas não são retries de inferência.
+lastStopTimestamp=2026-10-13T13:12:38.300-07:00; confirmação às
+20:12:51.440087 UTC. Intervalo start→stop **552,825 s (9min12,825s)**; intervalo
+conservador até confirmação **565,965 s (9min25,965s)**, inferior a 1200 s.
+A guarda independente saiu após o recibo de TERMINATED, sem novo stop agendado.
+
+Memória total guest 33646985216 bytes, swap zero; disponível antes/depois
+21717954560/21663948800 bytes. MemoryPeak do serviço **23352004608 bytes**,
+incluindo a contabilização do cgroup/cache, não apenas RSS. CPUUsageNSec final
+691037879000 (691,038 CPU-s acumulados do serviço desde o boot, não consumo
+isolado das três requisições). Não houve medição contínua por requisição ou GPU.
+
+Estimativa exclusivamente da VM e2-standard-8, usando preço público consultado de
+US$ 0,26804568/h em us-central1: **US$ 0,0412** pelo intervalo start→stop,
+ou **US$ 0,0421** pelo intervalo conservador até confirmação.
+[Tabela oficial de preços](https://cloud.google.com/products/compute/pricing/general-purpose).
+Não é gasto faturado observado; exclui disco persistente, IP, rede, impostos,
+câmbio, descontos/créditos. Saldo exato e débito efetivo permanecem não medidos.
+
+**Reabertura e preservação:** plano comparado ao software/configuração atuais sem
+divergência; hashes do plano, relatório e três recibos recalculados; referências
+dos três inputs e identidades dos outputs conferidas. Reaplicação offline do
+mesmo parser reproduziu as três rejeições sem rede, modelo ou regeneração.
+Inventário protegido anterior preservado; âncoras S32 (3130 arquivos/10 symlinks)
+e S33 (3084/10) novamente verificadas sem divergência, com conjuntos sobrepostos.
+Três bundles S35 reabertos com o hash lógico anterior intacto; **26 bancos** com
+integrity_check=ok e foreign_key_check sem violações. Nenhum input real foi
+enviado à VM, e nenhuma etapa analítica histórica foi reexecutada.
+
+Checks desta continuação: **73 testes S37 passaram**, Ruff check/format no pacote
+experimental e teste correspondente passaram, mypy src+experimental/s37_gcp
+passou (148 fontes), compileall experimental passou. Reabertura descrita acima,
+links locais e git diff --check passaram. A suíte completa registrada no fechamento
+offline não foi repetida para esta operação sem alteração de código. Restrição
+ambiental de sockets locais exigiu permissão ambiental para conferir fechamento
+do túnel; não foi tratada como falha do adaptador.
+
+Recibos exclusivamente em diretórios ignorados data/s37-gcp-live-20261013-v1 e
+data/s37-gcp-session-20261013-v1, diretórios 0700/arquivos 0600. Relatório HTTP
+original mantém vm_final_state=NOT_OBSERVED_BY_CLIENT; estado real e custo estimado
+estão em recibo operacional separado, sem reescrever artefato. Nenhum segredo,
+reasoning, documento privado, modelo ou resultado experimental foi adicionado ao
+índice. Nesta continuação, somente este documento versionável foi atualizado;
+working tree S37 preexistente preservado, índice vazio, HEAD inalterado.
+
+**Estado atualizado: IMPLEMENTED / VERIFIED OFFLINE; LIVE EXECUTED /
+CONTRACT VALIDATION FAILED.** Comunicação, autenticação e identidade técnica
+verificadas; compatibilidade integral adaptador/runtime/modelo **não demonstrada**.
+Não anunciar LIVE VERIFIED nem prontidão para documentos reais. Os registros
+LIVE PENDING acima descrevem o fechamento anterior, não ausência desta execução.
+S30, S24, P4/P5 e demais gates científicos permanecem inalterados.
+
+Pendências: revisão destes resultados antes do versionamento; eventual correção
+prospectiva da conformidade de saída exige tarefa própria, protocolo versionado
+e nova autorização de execução, sem reescrever as três tentativas. Integração
+S37-P não iniciada. **Nenhum commit, push, tag ou CI remoto nesta continuação.**
+
+## Correção prospectiva do protocolo — S37-GCP.1
+
+**IMPLEMENTED / VERIFIED OFFLINE; LIVE REVALIDATION PENDING**, em 2026-10-13.
+[Contrato v2 e plano reproduzível](experimental-gcp-classifier-v2.md).
+Escopo autorizado: diagnosticar as três falhas e corrigir prospectivamente a
+representação da saída; nenhum boot, inferência, GCP administrativo ou dado real.
+HEAD permanece 4d0ed8d8815b7d4e8dfe1f617e74a3008d0751cc, branch main; working tree
+S37 anterior preservado, índice vazio. Não atribuir o código ainda local ao HEAD.
+
+### Diagnóstico reaberto, sem reescrever v1
+
+Recibos, plano e JSONs finais privados reabertos; hashes e referências conferidos.
+O parser v1 original reproduziu INVALID_CLASSIFICATION_CONTRACT nos três casos:
+
+| Caso | Falha observada | Distinção |
+| --- | --- | --- |
+| 1 | Evidence com prepared_text como chave, sem field | Schema inválido apesar de literal/offsets coerentes no campo do corpo |
+| 2 | Mesmo schema inválido; [0,71) para quote de 76 caracteres | Falha adicional de localização; citação existe, mas intervalo não corresponde |
+| 3 | Mesmo schema inválido | Identidade correta e literal localizável não bastam para aceitar o contrato |
+
+Transporte/JSON final/alias funcionaram. A instrução v1 já exigia field; portanto,
+não afirmar que o campo estivesse ausente do protocolo ou que o parser estivesse
+defeituoso. A geração não seguiu esse requisito; o texto sem exemplos e json_object
+não garantiram schema. Contagem de offsets pelo modelo foi inadequada no caso 2.
+Não é possível atribuir causalidade exclusiva à redação com apenas essas tentativas.
+Motivos/labels retornados não se tornam resultados válidos ou evidência científica.
+Falha operacional permaneceu distinta de abstenção; nada foi corrigido retroativamente.
+
+### Alteração prospectiva implementada
+
+- Quatro módulos novos em experimental/s37_gcp_v2: protocolo/localizador, adaptador,
+  runner e init. Os sete módulos experimental/s37_gcp permanecem byte a byte iguais.
+- Prompt v2 conserva a fronteira temática v1 e acrescenta instruções inequívocas
+  e três exemplos autorais completos, diferentes dos casos live, incluindo título,
+  corpo, negação e abstenção. Exemplos não entram na allowlist de inferência.
+- JSON recebido exige evidence=[{field, quote}], sem offsets. Localização literal
+  única apenas no campo declarado gera [start,end) por codepoints; sobreposição
+  também conta como ambiguidade. Sem trim, normalização extra, fuzzy matching,
+  inferência de campo, fallback ou reparo de uma resposta v1.
+- Erros INVALID_EVIDENCE_SCHEMA / EVIDENCE_NOT_FOUND / EVIDENCE_AMBIGUOUS explícitos.
+  Validador canônico anterior reutilizado; proveniência e identidade do resultado
+  recebem versão/configuração v2. Contratos públicos S11/S12 permanecem intactos.
+- Plano prévio obrigatório comparado por hash canônico antes de qualquer I/O live;
+  inclui os dois pacotes, requests, versões, configuração e ligação ao plano v1.
+  Mesmo transporte, modelo/runtime, três snapshots, parâmetros e limites; sem
+  código de controle/provisionamento GCP acrescentado ao runner.
+
+Constrained decoding foi avaliado na documentação do commit fixado: há suporte
+documentado, mas a combinação concreta com gpt-oss/reasoning não foi exercitada
+nesta tarefa. Não adotado; mantém-se o json_object observado na sessão anterior
+e validação estrita local. A estratégia escolhida remove do modelo a contagem
+numérica e torna explícito o formato, sem presumir compatibilidade generativa.
+Nenhuma ADR nova: refinamento interno versionado do adapter autorizado por ADR-040,
+sem mudar port, persistência, infraestrutura ou decisões científicas.
+
+### Plano privado preparado
+
+Plano offline criado em data/s37-gcp1-plan-v1/plan.json, sem chave, rede ou modelo;
+auditado com verify_plan. Mesmo inputs/configuração do plano live v1 anterior:
+
+- predecessor_plan_sha256: `86b23af8a6ad47d2d8cdefcb74fc06d7fa1a3ccbed1549e2490b831738c33af4`.
+- Plano v2: `8e27d4718310123c8c59366b36223db722b54a17624cfddeed1261e82fd45c24`.
+- Configuração v2: `bb01084f95b4756f823e56ef5ea50bc1f7ce723cfd18daf06fbc15591cd64864`.
+- Prompt v2: `b0eceb0500cd5b496be97561fedb994bf64562b6d725c7aa0ad34f550b8f9df3`.
+
+Próxima sessão exige nova autorização específica, preflight de identidade/custo,
+deadline global e finally/guarda para desligamento. Comandos no contrato v2;
+usar diretório novo data/s37-gcp1-live-v1, no máximo três gerações, zero retries.
+Comparação por referências/hash dos mesmos snapshots, preservando todo o bundle
+v1. Plano não é execução nem confirmação de prontidão científica. Nenhum resultado
+live v2 criado neste incremento.
+
+### Testes, integridade e limites
+
+| Verificação executada | Resultado |
+| --- | --- |
+| PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q | 1553 testes + 82 subtestes passaram, 203,48 s |
+| .venv/bin/pytest -q tests/test_s37_gcp.py tests/test_s37_gcp_v2.py | 127 passaram (73 históricos + 54 novos); repetido após ajuste final do exemplo e comparação canônica do plano |
+| .venv/bin/ruff check | PASSED |
+| .venv/bin/ruff format --check | Uma pendência preexistente: aries-gcp-endpoint/client_test.py, preservado |
+| .venv/bin/ruff format --check . --extend-exclude aries-gcp-endpoint | PASSED, 282 arquivos |
+| .venv/bin/mypy src experimental/s37_gcp experimental/s37_gcp_v2 demo/s36/server.py | PASSED, 153 fontes |
+| .venv/bin/python -m compileall -q src tests scripts demo/s36 experimental | PASSED |
+| .venv/bin/python scripts/check_links.py; git diff --check | PASSED após completar referências da nova seção |
+
+Suíte completa executada com permissão ambiental para sockets locais S36; bloqueio
+de rede externa dos testes preservado. O formatter global não está integralmente
+verde por arquivo local preexistente fora deste incremento; não é regressão S37.1,
+e nenhuma configuração foi relaxada nem esse arquivo alterado para mascará-lo.
+
+Testes cobrem field ausente, offsets indevidos, título/corpo, citação nos dois
+campos, ambiguidade incluindo overlap, literal inexistente, caixa/espaços/Unicode,
+intervalos semiabertos, negação/incerteza preservadas, abstenção estrutural válida,
+falha operacional, injection como dados, identidade/allowlist/limites, hashes de
+resultados/recibos/plano e recusa de overwrite. Não testam qualidade semântica por
+execução real; ausência de campo e localização continuam sujeitas a falhas do modelo.
+
+Novo inventário privado: **198 arquivos protegidos** (v1, src/config, S36, endpoint
+local e recibos live), sem alteração. Auditoria histórica anterior preservada;
+três bundles S35 reabertos com hash lógico
+`61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b` e **26 bancos**
+com integrity_check=ok / foreign_key_check sem violações. Recibos de diagnóstico
+novos somente em data/s37-gcp1-audit-v1; arquivos privados fora do Git.
+
+Documentação de status sincronizada em AGENTS, ARCHITECTURE, CHANGELOG, README,
+requisitos, agentes, estratégia LLM, roadmap e rastreabilidade; contrato v1 conserva
+seu método e referencia o sucessor. ADR-040 não foi alterada por S37-GCP.1. Nenhum
+contrato histórico, baseline, bundle, guia, avaliação ou identidade de pesos/runtime
+mudou. Nenhuma promoção de S30/S24/P4/P5. S37-P, ciência, RAG e novos agentes não
+iniciados. **Sem commit, push, tag ou CI remoto.** Revisão e eventual versionamento
+permanecem separados; revalidação live ainda pendente.
+
+### Preparação de publicação conjunta — S37-GCP / S37-GCP.1
+
+Escopo de publicação auditado em 2026-10-13 sobre main/HEAD
+`4d0ed8d8815b7d4e8dfe1f617e74a3008d0751cc`; fetch confirmou origin/main no mesmo
+SHA, divergência 0/0. Inclui v1, v2, documentação e a receita segura
+`aries-gcp-endpoint/`. Não houve boot, inferência, alteração da GCP ou regeneração
+de resultado privado. A publicação e o CI são comprovados externamente no relatório
+da tarefa; esta seção registra apenas o conteúdo e os gates locais anteriores ao commit.
+
+Infraestrutura publicável revisada recursivamente: README, `.env.example`,
+`.gitignore`, gcp.sh, guest/setup_vm.sh, guest/download_model.sh e client_test.py.
+Template possui as mesmas chaves/defaults operacionais locais, com PROJECT_ID
+genérico; scripts Bash mantêm modo executável. Sem symlinks ou arquivo acima de
+1 MiB. `.env`, `.secrets/`, chave, GGUF/partes, modelos, binários, logs e recibos
+permanecem ignorados. Nenhum caminho pessoal, conta de usuário ou credencial nos
+arquivos publicáveis. Nomes da VM/VPC são defaults reproduzíveis de desenvolvimento.
+
+O cliente manual foi formatado e recebeu `main()` explícito: importação não lê a
+chave nem executa HTTP. URL exige HTTP, host loopback literal/localhost, porta e
+caminho `/v1`, sem credenciais/query/fragment; chave continua sendo lida somente
+na invocação e validada como 64 hex. O texto enviado é artificial. Nove testes
+offline cobrem import sem I/O, URLs recusadas, loopback e chave. Nenhum teste chama
+gcloud ou o endpoint. `.gitignore` local também exclui GGUF, partes e cache Python.
+
+Verificador S37 anterior detectou corretamente três mudanças autorizadas na pasta
+que havia fingerprintado: `.gitignore`, README e client_test.py. Os outros arquivos
+da âncora permaneceram idênticos; a âncora/verificador não foi editada ou regenerada.
+`.env.example` e o novo teste não existiam naquela baseline. Âncoras S32/S33
+reabertas separadamente: 3130/3084 arquivos e dez symlinks cada, sem divergência.
+Todos os arquivos rastreados de src/config/demo S36 mantiveram seus hashes.
+Três bundles S35 reabertos com hash lógico
+`61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b`;
+26 bancos íntegros e sem violações de chaves estrangeiras.
+
+Checks finais desta preparação:
+
+- testes S37 v1/v2 + infraestrutura: **136 passed**;
+- Ruff check e format globais: PASSED, 285 arquivos formatados;
+- mypy: PASSED, 154 fontes;
+- compileall, bash -n nos três scripts, node --check, links Markdown e
+  git diff --check: PASSED; ShellCheck não instalado no ambiente;
+- suíte completa: **1562 testes + 82 subtestes passaram em 201,18 s**.
+
+Busca de segredos é repetida sobre o índice antes do commit. Staging deve listar
+somente os caminhos explicitamente auditados; dados privados não entram no Git.
+Estados: v1 **IMPLEMENTED / VERIFIED OFFLINE; LIVE EXECUTED / CONTRACT VALIDATION
+FAILED**; v2 **IMPLEMENTED / VERIFIED OFFLINE; LIVE REVALIDATION PENDING**.
+S37-P permanece separado/não iniciado; nenhum gate científico ou humano promovido.
