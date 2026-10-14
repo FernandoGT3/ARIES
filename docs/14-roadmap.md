@@ -503,8 +503,11 @@ Sessão live de 2026-10-13 recebeu três respostas, todas rejeitadas pelo contra
 VM TERMINATED ao final, histórico preservado. S37-GCP.1 implementa
 [protocolo v2](experimental-gcp-classifier-v2.md): field/quote explícitos, offsets
 por ocorrência literal única e plano prospectivo obrigatório. **IMPLEMENTED /
-VERIFIED OFFLINE; LIVE REVALIDATION PENDING.** Próximo passo desta trilha: revisão
-e nova autorização para os mesmos três inputs com v2, incluindo verificação de
-identidade, orçamento, limite global e desligamento. Nenhum boot nesta correção.
+VERIFIED OFFLINE; LIVE EXECUTED / CONTRACT VALIDATION PASSED.** Revalidação de
+2026-10-14: mesmos três inputs, três resultados aceitos/reabertos, zero retries,
+VM TERMINATED e históricos preservados; [evidência](development.md#revalidação-live-controlada-v2--s37-gcp1).
+Próximo passo desta trilha: revisar e versionar o registro operacional; eventual
+continuidade S37-P ou nova sessão exige escopo/autorização próprios. Aceitação
+estrutural desses casos não constitui avaliação científica.
 O seletor funcional S37-P continua separado;
 P4 parcial, P5 científico NOT STARTED, S30 READY=NO e demais gates preservados.

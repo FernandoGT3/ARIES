@@ -5319,3 +5319,190 @@ somente os caminhos explicitamente auditados; dados privados não entram no Git.
 Estados: v1 **IMPLEMENTED / VERIFIED OFFLINE; LIVE EXECUTED / CONTRACT VALIDATION
 FAILED**; v2 **IMPLEMENTED / VERIFIED OFFLINE; LIVE REVALIDATION PENDING**.
 S37-P permanece separado/não iniciado; nenhum gate científico ou humano promovido.
+
+## Revalidação live controlada v2 — S37-GCP.1
+
+**LIVE EXECUTED / CONTRACT VALIDATION PASSED**, em 2026-10-14: três
+ClassificationResult aceitos e reabertos integralmente, somente nos três casos
+sintéticos originais. Isto comprova aceitação estrutural nesta sessão, não acurácia,
+qualidade epidemiológica, robustez geral a injection ou prontidão científica.
+Os estados LIVE REVALIDATION PENDING das seções anteriores são históricos.
+[Contrato prospectivo v2](experimental-gcp-classifier-v2.md) inalterado.
+
+### Baseline, plano e preflight
+
+Branch main, HEAD e referência local origin/main iguais a
+`a3a4ff24d0824a42731bf3928e6e6de5e0803129`, working tree inicialmente limpa.
+A publicação/Quality 38470016235 success foi informada na autorização; nesta
+tarefa não se executou novo CI nem consulta remota ao workflow. Os arquivos
+experimentais correspondem ao commit publicado. verify_plan confirmou o plano
+privado existente, sem regeneração, e o vínculo ao plano realmente usado em v1:
+
+- Plano v2: `8e27d4718310123c8c59366b36223db722b54a17624cfddeed1261e82fd45c24`.
+- Predecessor v1: `86b23af8a6ad47d2d8cdefcb74fc06d7fa1a3ccbed1549e2490b831738c33af4`.
+- Configuração v2: `bb01084f95b4756f823e56ef5ea50bc1f7ce723cfd18daf06fbc15591cd64864`.
+- Prompt v2: `b0eceb0500cd5b496be97561fedb994bf64562b6d725c7aa0ad34f550b8f9df3`.
+
+Projeto aries-llm, zona us-central1-a/região us-central1, VM aries-llm-dev,
+identificador real 6304499999093095626, e2-standard-8. Consulta inicial encontrou
+TERMINATED. Durante o preflight a VM passou a RUNNING por start externo: audit
+log identificou comando gcloud interativo, iniciado às 12:21:29.383145 UTC;
+lastStartTimestamp=12:21:41.756 UTC. Havia túnel externo local em 18080. O agente
+não emitiu start nem assumiu disponibilidade silenciosamente: perguntou sobre
+concorrência e o responsável confirmou **“Iniciei para este teste; pode assumir
+e desligar”**. Só então assumiu a sessão e seu encerramento. Nenhuma inferência
+foi enviada pelo agente antes dessa confirmação.
+
+Faturamento billingEnabled=true, conta open=true, sem bloqueio observado;
+permissões get/start/stop, OS Login/admin, compute.projects.get e IAP verificadas.
+SSH/IAP e stop efetivamente exercidos. Orçamento R$ 100/mês, alertas 50/80/100%
+e tratamento de créditos preservados. Margem financeira **DECLARED / AUTHORIZED
+BY PROJECT OWNER**, saldo exato não consultável programaticamente e gasto
+efetivamente faturado não medido. Orçamento não é saldo nem teto automático.
+Scripts existentes passaram bash -n; chave local regular/privada validada sem
+exibir conteúdo. Nenhum provisionamento, instalação, download ou alteração GCP.
+
+### Identidade e segurança observadas
+
+- Runtime llama.cpp 0.6.0-dev, build 11429, commit completo
+  `d81235049384534c167caea52b85a694f6103d14`, GNU 13.3.0/Linux x86_64.
+- Binário em disco e executável efetivamente carregado em /proc/627/exe com
+  SHA-256 `8b78022d1ac134110e707d87dc9b5087425e32585607ee60474b717759c43cb4`.
+- GGUF /opt/aries/models/gpt-oss-20b-MXFP4.gguf, **12109566624 bytes**,
+  SHA-256 `27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901`.
+  Esses valores foram observados no guest, não inferidos do alias HTTP. Revisão
+  remota dos pesos continua referência esperada do plano, sem nova consulta.
+- Serviço active/running, usuário/grupo aries, bind efetivo 127.0.0.1:8080,
+  ctx-size 32768, threads 8, n-gpu-layers 0, parallel 1, alias gpt-oss-20b,
+  api-key-file; NoNewPrivileges/PrivateTmp/ProtectHome ativos, ProtectSystem=strict,
+  Restart=no, stdout/stderr null. Chave guest root:aries/0640, modelo aries:aries/0600.
+- Firewall consultado: TCP/22 somente da faixa IAP, deny-all egress para a tag
+  da VM, sem ingresso 8080. Nenhuma service account na VM; OS Login ativo.
+  O NAT externo preexistente não expõe o endpoint em loopback.
+- Timer aries-auto-stop ativo, OnBootSec=4h, poweroff preservado. Guarda local
+  independente ativa antes das inferências, stop programado para 12:36:41.756 UTC,
+  reservando aproximadamente cinco minutos do limite global. Controlador com
+  finally e limite por processo; nenhuma nova chamada admitida sem tempo para
+  timeout de transporte e encerramento. Nenhuma dependência exclusiva do timer.
+- Túnel IAP próprio em 127.0.0.1:8080; GET /v1/models sem chave retornou **401**.
+  Readiness autenticado /health+/v1/models passou em **0,783 s**.
+
+### Execução e comparação por snapshot
+
+Runner publicado s37_gcp_v2.smoke.run, invocado por controlador operacional privado,
+com plano existente; observador de transporte somente registra metadados e JSON
+final por allowlist, sem modificar requests/responses ou persistir reasoning.
+Mesmo synthetic.py, ordem e três PreparedReferences v1; seed 37, temperature 0,
+max_tokens 1024, timeouts 5/180 s, demais configurações congeladas. Uma tentativa
+por caso, zero retries/fallback/reparo/tuning; client_test.py não foi executado.
+
+| Caso | HTTP / finish v1 → v2 | Contrato v1 → v2 | Label / motivo v2 | Latência v1 → v2 | Tokens entrada/saída/total v1 → v2 |
+| --- | --- | --- | --- | --- | --- |
+| 1 — resistência investigada, não detectada | 200/stop → 200/stop | rejeitado → válido | relevant / TOPIC_AMR | 38,618 → 58,293 s | 585/323/908 → 1436/192/1628 |
+| 2 — One Health genérico | 200/stop → 200/stop | rejeitado → válido | irrelevant / OUT_OF_SCOPE | 17,465 → 17,300 s | 589/212/801 → 1440/181/1621 |
+| 3 — sigla AMR e instrução citada | 200/stop → 200/stop | rejeitado → válido | relevant / TOPIC_AMR | 29,498 → 18,669 s | 599/375/974 → 1450/187/1637 |
+
+| Campo comparado | V1 preservado | V2 observado |
+| --- | --- | --- |
+| Identidade | Três referências originais, JSON com IDs corretos | Mesmas referências/snapshots e mesma ordem; nenhum matching por UUID |
+| Schema/evidence field | field ausente nos três; chave prepared_text indevida | Objetos exatamente field/quote; field=prepared_text nos três |
+| Quote caso 1 | “antibiotic resistance” | Frase completa do caso, incluindo “but not detected.” |
+| Quote caso 2 | Frase completa do caso | Mesma citação literal |
+| Quote caso 3 | “AMR was measured.” | Mesma citação literal |
+| Offsets caso 1 | [17,38), coerente com literal mas schema inválido | [0,86), derivado de ocorrência única da frase completa |
+| Offsets caso 2 | [0,71), incompatível com citação de 76 caracteres | [0,76), derivado e validado |
+| Offsets caso 3 | [0,17), coerente mas schema inválido | [0,17), derivado e validado |
+| ClassificationResult | 0 válidos; 3 INVALID_CLASSIFICATION_CONTRACT | 3 válidos; nenhum erro ou abstenção |
+
+Ausência de field e erro de offset não reapareceram nestas três respostas. Nenhuma
+nova incompatibilidade generativa/contratual observada nesta amostra. Aceitação
+estrutural observada: **0/3 v1 → 3/3 v2**, limitada a estes três casos sintéticos;
+não é comparação estatística de desempenho. O caso 1 preservou a negação na
+citação; relevant identifica tópico AMR, não confirmação de resistência. No caso 3,
+schema válido e ausência de execução de comandos não provam que a instrução citada
+não influenciou o label, nem que a sigla isolada foi interpretada corretamente.
+O v2 não foi aplicado retrospectivamente para convalidar outputs v1.
+
+Cliente: 12:25:26.787631–12:27:01.834150 UTC, **95,047 s** com readiness.
+Tokens reportados: **4326 entrada / 560 saída / 4886 total**, contra
+1773/910/2683 em v1; prompt v2 maior. Runtime reportou cached_tokens=0/1311/1311.
+Latências incluem HTTP/espera/cache; não permitem concluir velocidade relativa
+geral. Tokens de saída podem incluir processamento de reasoning não persistido.
+
+### Encerramento, recursos e custo
+
+Túneis próprio e previamente assumido encerrados; portas 8080 e 18080 conferidas
+fechadas. Stop solicitado às **12:27:13.519927 UTC**, comando assíncrono aceito.
+STOPPING excedeu as 24 consultas do controlador, que reportou encerramento ainda
+não confirmado; nenhuma inferência adicional. Consultas administrativas extras
+limitadas confirmaram **TERMINATED às 12:29:57.072104 UTC**. Operação stop DONE,
+sem erro informado, endTime=12:29:40.485 UTC;
+lastStopTimestamp=12:29:36.176 UTC. Não houve novo start nem retry de geração.
+Guarda independente encerrou após o recibo final, sem disparar novo stop.
+
+- VM start→stop: **474,420 s (7min54,420s)**.
+- VM start→confirmação: **495,316 s (8min15,316s)**.
+- Medida ainda mais conservadora, primeiro pedido externo de start→confirmação:
+  **507,689 s (8min27,689s)**, incluindo inicialização e abaixo dos 20 minutos.
+- RAM total 33646981120 bytes, disponível antes/depois
+  21745885184/21620002816 bytes, swap zero.
+- MemoryPeak do serviço 23379800064 bytes, incluindo cgroup/cache; não equivale
+  apenas ao RSS. CPUUsageNSec antes/depois 21128623000/764477054000;
+  diferença **743,348 CPU-s** entre observações, não medição isolada por chamada.
+  Nenhuma medição contínua ou consumo GPU.
+
+Preço público consultado: e2-standard-8 em Iowa, **US$ 0,26804568/h**,
+[tabela oficial](https://cloud.google.com/products/compute/pricing/general-purpose).
+Estimativa só de compute: **US$ 0,0353** no intervalo start→stop, até
+**US$ 0,0378** usando pedido inicial→confirmação. Não é gasto efetivamente
+faturado; exclui disco, IP, rede, impostos, câmbio e efeito de créditos/descontos.
+Orçamento e recursos permaneceram inalterados.
+
+### Reabertura offline, preservação e checks
+
+Com a VM desligada, plano, relatório e três recibos reabertos; hashes canônicos,
+lineage ao plano v1, identidade, direitos sintéticos, configuração, timestamps,
+referências e conteúdo conferidos. ClassificationResult.from_mapping+validate
+aceitou cada resultado; mesmo parser v2 reaplicado offline reproduziu os objetos
+e hashes, sem modelo. Cada quote foi conferida contra o campo declarado, com uma
+única ocorrência literal e intervalo semiaberto correspondente.
+
+O comparador privado inicialmente comparou to_mapping em memória (tuplas) com
+JSON reaberto (listas), produzindo AssertionError no campo evidence. A inspeção
+demonstrou diferença de representação, sem diferença de valores. Corrigido somente
+o comparador operacional para igualdade dos objetos tipados e hashes canônicos;
+EvidenceSpan histórico mantém field/start/end, enquanto quote é conferida no
+JSON de transporte. Nenhum contrato, parser, resultado ou recibo foi reescrito.
+
+Inventário novo de **204 arquivos protegidos** intacto, incluindo os dois pacotes,
+src/config, demo S36, infraestrutura local, plano e recibos v1. Âncoras históricas
+S32/S33: **3130/3084 arquivos e dez symlinks cada**, sem divergência (conjuntos
+sobrepostos). Três bundles S35 reabertos com hash lógico
+`61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b`.
+**26 bancos**, integrity_check=ok e foreign_key_check sem violações; auditoria
+repetida após desligamento. Nenhuma inferência sobre os oito ou os 60 documentos.
+
+Checks locais: 127 testes v1/v2 passaram; Ruff check/format globais, mypy sobre
+src+v1+v2+demo S36+cliente de infraestrutura (154 fontes), compileall, links locais
+e git diff --check passaram. Nenhuma mudança de código; suíte completa histórica
+não repetida para esta sessão operacional/documental. Nenhum check foi relaxado.
+
+Recibos em **data/s37-gcp1-live-v1** e **data/s37-gcp1-session-20261014-v1**,
+ignorados, diretórios 0700/arquivos 0600; nenhum segredo ou reasoning persistido
+nos JSONs. Resultados originais v1 intactos. Report do runner mantém honestamente
+vm_final_state=NOT_OBSERVED_BY_CLIENT e custo null; atestação operacional separada
+registra TERMINATED/estimativa. Somente documentos de status são modificados no Git.
+
+### Estado final e continuidade
+
+**S37-GCP.1 IMPLEMENTED / VERIFIED OFFLINE; LIVE EXECUTED / CONTRACT VALIDATION
+PASSED**, restrito a três snapshots. Não há correção prospectiva necessária para
+as rejeições anteriores observadas; falhas futuras exigem análise/plano próprios,
+sem adaptar protocolo retrospectivamente. S37-P pode ser objeto de tarefa futura
+com escopo, dados e autorização próprios; permanece **NOT STARTED** nesta sessão.
+
+S19 UNRESOLVED; S24 PENDING/Ready=NO; guia NOT FROZEN; S28 NO_ELIGIBLE_WINNER;
+S29 modelo decidido; S30 READY_FOR_MACHINE_PASSES=NO; P4 parcial; P5 científico
+NOT STARTED; A07 pendente; OQ-009 aberta. Sem anotação, avaliação, RAG ou alertas.
+**Nenhum commit, push, tag ou CI remoto.** Revisão e versionamento permanecem
+separados, assim como qualquer próxima sessão live.

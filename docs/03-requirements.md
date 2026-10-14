@@ -294,5 +294,6 @@ transporte privado, prompt/parser e evidência literal versionados, sem substitu
 baseline S12 ou promover RR-003 científico. [Contrato](experimental-gcp-classifier-v1.md)
 e [testes](../tests/test_s37_gcp.py): v1 VERIFIED OFFLINE, live com três rejeições.
 [S37-GCP.1/v2](experimental-gcp-classifier-v2.md) acrescenta formato field/quote e
-localização literal única: VERIFIED OFFLINE / LIVE REVALIDATION PENDING; somente inputs
+localização literal única: VERIFIED OFFLINE / LIVE EXECUTED / CONTRACT VALIDATION
+PASSED nos três casos da [sessão v2](development.md#revalidação-live-controlada-v2--s37-gcp1); somente inputs
 sintéticos autorizados, sem corpus, anotação, avaliação, alertas ou P5.

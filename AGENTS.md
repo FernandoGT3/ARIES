@@ -254,13 +254,16 @@ não usa os oito/60, não promove S30, P4/P5 ou gates humanos. Ligar a VM requer
 autorização específica; nenhum recurso novo. A receita `aries-gcp-endpoint/` é
 infraestrutura experimental de desenvolvimento, separada do runtime ARIES.
 
-**S37-GCP.1 — IMPLEMENTED / VERIFIED OFFLINE; LIVE REVALIDATION PENDING:** protocolo
+**S37-GCP.1 — IMPLEMENTED / VERIFIED OFFLINE; LIVE EXECUTED / CONTRACT VALIDATION PASSED:** protocolo
 prospectivo em `experimental/s37_gcp_v2/`; modelo escolhe field/quote, localizador
 exige ocorrência literal única no campo antes de gerar offsets S12. Exemplos
 completos, plano prévio obrigatório, mesmos três snapshots. Código/recibos v1
-preservados: três respostas live rejeitadas, nenhum resultado válido; VM desligada
-ao final da sessão anterior. [Contrato v2](docs/experimental-gcp-classifier-v2.md).
-Nenhuma nova execução live/boot neste incremento; exige nova autorização específica.
+preservados: três respostas v1 rejeitadas, nenhum resultado válido. Revalidação v2
+de 2026-10-14: três resultados aceitos/reabertos, mesmas entradas sintéticas, zero
+retries; VM TERMINATED. [Contrato v2](docs/experimental-gcp-classifier-v2.md) e
+[evidência](docs/development.md#revalidação-live-controlada-v2--s37-gcp1).
+Aceitação estrutural não é qualidade científica; S37-P não iniciado, gates intactos.
+Qualquer nova sessão live exige autorização específica.
 Receita segura `aries-gcp-endpoint/` versionada como infraestrutura experimental
 de desenvolvimento; `.env`, `.secrets`, pesos, binários e recibos permanecem privados.
 

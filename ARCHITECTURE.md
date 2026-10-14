@@ -307,8 +307,10 @@ alvo de produção. [Contrato v1](docs/experimental-gcp-classifier-v1.md) preser
 três respostas live rejeitadas por schema, nenhum resultado válido.
 [S37-GCP.1/v2](docs/experimental-gcp-classifier-v2.md) separa seleção de field/quote
 pelo modelo e localização literal única pelo adaptador; mantém EvidenceSpan S12
-e adiciona plano prospectivo obrigatório. VERIFIED OFFLINE / LIVE REVALIDATION
-PENDING; nenhum dado real transmitido, baseline/gates científicos preservados.
+e adiciona plano prospectivo obrigatório. VERIFIED OFFLINE / LIVE EXECUTED /
+CONTRACT VALIDATION PASSED nos três casos sintéticos da sessão de 2026-10-14;
+nenhum dado real transmitido, baseline/gates científicos preservados. Evidência
+em [development](docs/development.md#revalidação-live-controlada-v2--s37-gcp1).
 `aries-gcp-endpoint/` contém apenas a receita operacional versionada dessa VM de
 desenvolvimento: template genérico, scripts manuais, loopback/IAP e cliente sintético
 com execução explícita. Não integra o runtime de `src/aries` nem define produção.

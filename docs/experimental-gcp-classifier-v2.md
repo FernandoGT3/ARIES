@@ -1,6 +1,10 @@
 # S37-GCP.1 — protocolo prospectivo de citações literais
 
-**IMPLEMENTED / VERIFIED OFFLINE; LIVE REVALIDATION PENDING.** Evolução técnica
+**IMPLEMENTED / VERIFIED OFFLINE; LIVE EXECUTED / CONTRACT VALIDATION PASSED.**
+Sessão de 2026-10-14: três casos sintéticos originais aceitos e reabertos, sem
+alterar o protocolo abaixo; VM TERMINATED. [Resultados e limites](development.md#revalidação-live-controlada-v2--s37-gcp1).
+O fechamento offline de 2026-10-13 era LIVE REVALIDATION PENDING; não é avaliação
+científica nem autorização para dados reais ou nova sessão. Evolução técnica
 de [ADR-040/v1](experimental-gcp-classifier-v1.md), FR-003/A05,
 NFR-002/004/005/006/007/008/009 e AO-04/AO-05. Sem nova decisão arquitetural:
 mesmo port S12, modelo, runtime, transporte e fronteiras científicas. Não integra
@@ -63,7 +67,12 @@ estrutural usa abstained/null/INSUFFICIENT_EVIDENCE; o parser não consegue prov
 sua adequação semântica. Literal correto também não prova interpretação científica,
 preservação semântica de toda negação ou resistência a prompt injection.
 
-## Plano e próxima sessão, somente após nova autorização
+## Plano e procedimento de sessão, com autorização específica
+
+Procedimento preparado antes dos resultados, aplicado na revalidação autorizada
+de 2026-10-14. O plano privado já existente foi conferido e reutilizado sem mudança;
+os comandos de criação abaixo registram sua preparação original, não instruem
+sobrescrever ou regenerar o plano atual. Nova sessão exige nova autorização.
 
 O [runner v2](../experimental/s37_gcp_v2/smoke.py) mantém as três referências de
 synthetic.py v1, a ordem, direitos autorais sintéticos, limites e parâmetros:
@@ -87,7 +96,8 @@ O runner exige --expected-plan e compara o hash canônico integral antes de I/O.
 Mudança posterior de código/configuração exige novo plano prospectivo, nunca
 reescrever um plano que já tenha resultados associados.
 
-**Não executar o comando live neste incremento.** Na próxima autorização:
+**No incremento offline original não houve execução live.** Procedimento autorizado
+separadamente para a revalidação, sem alterar os parâmetros:
 
 1. Revalidar permissões, faturamento/margem, identidade do guest, serviço, segurança
    e readiness conforme v1; manter orçamento. Iniciar somente a VM existente.

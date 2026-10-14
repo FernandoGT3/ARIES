@@ -88,7 +88,10 @@ S37-GCP implementa um [adaptador experimental Classifier](docs/experimental-gcp-
 isolado em `experimental/s37_gcp/`: v1 live executada, três contratos rejeitados.
 [S37-GCP.1/v2](docs/experimental-gcp-classifier-v2.md), em `experimental/s37_gcp_v2/`,
 usa citações literais com offsets determinísticos: VERIFIED OFFLINE /
-LIVE REVALIDATION PENDING. Plano prospectivo obrigatório com os mesmos três
+LIVE EXECUTED / CONTRACT VALIDATION PASSED, somente nos três casos sintéticos
+da [sessão de 2026-10-14](docs/development.md#revalidação-live-controlada-v2--s37-gcp1).
+VM TERMINATED; aceitação estrutural não é avaliação científica.
+Plano prospectivo obrigatório com os mesmos três
 inputs sintéticos, sem usar corpus real ou integrar automaticamente a S35/S36.
 Iniciar a VM para novo teste real exige autorização específica; estados científicos intactos.
 

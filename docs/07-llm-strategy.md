@@ -103,7 +103,8 @@ tarefa explícita, não altera S27–S30 nem cria binding/passes do estudo.
 Modelo continua gpt-oss-20b decidido; v1 live com três rejeições de contrato.
 [Protocolo prospectivo v2](experimental-gcp-classifier-v2.md) reforça o formato
 com exemplos e deriva offsets de field/quote literal único, sem reparo heurístico.
-VERIFIED OFFLINE / LIVE REVALIDATION PENDING; nenhuma alteração do guia científico.
+VERIFIED OFFLINE / LIVE EXECUTED / CONTRACT VALIDATION PASSED nos três casos da
+[sessão v2](development.md#revalidação-live-controlada-v2--s37-gcp1); nenhuma alteração do guia científico.
 Domínio do guia S15, evidência literal e identidade verificadas; estrutura válida
 não é acerto científico. Somente três inputs artificiais, zero tuning/corpus real,
 sem raciocínio persistido, retries/fallback de geração ou confiança calibrada.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-14 — S37-GCP.1: revalidação live v2
+
+- Três casos sintéticos originais, três HTTP 200/stop e três ClassificationResult
+  aceitos/reabertos; citações literais únicas e offsets determinísticos verificados.
+- Plano/software publicados inalterados, sem retries, tuning, dados reais ou
+  reinterpretação dos três resultados rejeitados v1.
+- VM iniciada externamente e assumida após confirmação do responsável; TERMINATED
+  confirmado em 8min27,689s desde o pedido inicial de start, abaixo de 20 minutos.
+- Históricos, três bundles S35 e 26 bancos íntegros. [Evidências e limites](docs/development.md#revalidação-live-controlada-v2--s37-gcp1).
+- LIVE EXECUTED / CONTRACT VALIDATION PASSED somente no alcance estrutural desses
+  casos; S37-P não iniciado e gates científicos preservados. Sem commit/push/tag/CI.
+
 ## 2026-10-13 — S37-GCP.1: correção prospectiva do protocolo
 
 - Sessão v1 preservada: três HTTP 200/JSON finais, três rejeições de contrato por

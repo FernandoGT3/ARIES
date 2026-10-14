@@ -253,8 +253,9 @@ PARTIALLY IMPLEMENTED em S12/ADR-021: Classifier/ClassificationResult, serviço,
 [S37-GCP](experimental-gcp-classifier-v1.md) acrescenta implementação experimental
 do mesmo Classifier em pasta isolada: v1 live com três contratos rejeitados.
 [S37-GCP.1/v2](experimental-gcp-classifier-v2.md) deriva offsets de citações
-literais únicas: VERIFIED OFFLINE / LIVE REVALIDATION PENDING, apenas
-três snapshots sintéticos autorizados. HTTP/JSON inválido é falha operacional;
+literais únicas: VERIFIED OFFLINE / LIVE EXECUTED / CONTRACT VALIDATION PASSED,
+apenas nos três snapshots da [sessão v2](development.md#revalidação-live-controlada-v2--s37-gcp1).
+HTTP/JSON inválido é falha operacional;
 abstenção exige resposta válida. Sem integrar S35/S36, substituir S12 ou promover A05.
 
 ### Future Improvements
