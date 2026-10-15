@@ -283,6 +283,12 @@ existe; falha de preparação tem envelope próprio com prepared_id=null.
 Bundles prospectivos possuem contrato separado e não alimentam automaticamente
 S36. [Método, segurança e limites](docs/functional-prospective-selection-v1.md).
 
+S38-P adiciona uma camada consultiva separada em `demo/s38/`: browser → adaptador
+explícito HISTORICAL_S35/PROSPECTIVE_S37 → query de origem → bundle autorizado.
+[Projeção versionada](docs/functional-demo-integration-v1.md) preserva IDs/versões,
+falhas e evidências, sem converter S37 em S35. Reutiliza apresentação S36 sem
+editar seus arquivos. Não altera pipelines, persistência, GCP, A10 ou gates.
+
 S35-P implementa uma orquestração serial experimental em
 `aries.functional_pipeline`: reprodução controlada do bruto/preparado → baseline
 S12 → extrator S32 → resumo S33 → prioridade S34 → read model/fila privados.

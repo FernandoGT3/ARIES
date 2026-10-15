@@ -1,5 +1,12 @@
 # Matriz de rastreabilidade
 
+## S38-P — apresentação consultiva / AO-04, AO-05
+
+| Requisitos | Implementação / evidência | Limite |
+| --- | --- | --- |
+| FR-009; NFR-001/002/008 | [Adaptadores](../demo/s38/presentation.py), [contrato](functional-demo-integration-v1.md) | Consulta explícita S35/S37-P, sem converter bundles |
+| NFR-004/006/007; RR-002 | [Servidor](../demo/s38/server.py), [testes](../tests/test_s38_p.py), [demonstração](development.md#integração-consultiva-local--s38-p) | Direitos por consulta, loopback, sem análise, aprovação ou alertas |
+
 ## S36-P — apresentação local consultiva / AO-04, AO-05
 
 | Requisito / objetivo | Implementação | Verificação e limite |

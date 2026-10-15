@@ -1,5 +1,13 @@
 # Requisitos
 
+## Alcance técnico S38-P
+
+FR-009 recebe extensão consultiva local para resultados históricos S35 e
+prospectivos S37-P. NFR-002/004/006/007 cobertos por identidade/versão, testes,
+revalidação de direitos e transporte somente em loopback.
+[Contrato](functional-demo-integration-v1.md). Não implementa entrega operacional,
+autenticação institucional, avaliação científica ou autorização de alertas.
+
 IDs e prioridades foram atribuídos nesta consolidação. As tabelas registram o escopo completo dos requisitos; a entrega documental e o subconjunto de fundação abaixo já têm evidência, sem implicar conclusão integral dos requisitos. P0/P1/P2 estão definidos em [00-context-sources.md](00-context-sources.md). “Established concept” registra suporte no TCC. “Required by current task” registra regra explicitamente solicitada agora. Os objetivos AO-01–AO-05 estão em [01-project-overview.md](01-project-overview.md).
 
 Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à [avaliação](10-evaluation.md). Os targets classificatórios foram decididos em S15; S17 fecha a política de IC prospectiva. Não há SLOs gerais aprovados.

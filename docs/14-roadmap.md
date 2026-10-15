@@ -525,3 +525,18 @@ prospectiva à apresentação local por contrato explícito, preservando o consu
 S35 existente. Não há autorização implícita de aquisição, LLM ou dados reais.
 A07, OQ-009, backlog S30, formalização humana e avaliação científica permanecem
 pendentes; P4 parcial, P5 científico NOT STARTED e gates anteriores intactos.
+
+## S38-P — integração consultiva local
+
+**IMPLEMENTED / VERIFIED LOCALLY.**
+
+Camada `demo/s38/` consulta explicitamente histórico S35 e prospectivo S37-P,
+com identidade/versão, direitos revalidados, filtros, cinco etapas e evidências.
+Reutiliza S36 sem modificar seus arquivos; não executa análise ou alerta.
+[Contrato](functional-demo-integration-v1.md) e
+[verificação](development.md#integração-consultiva-local--s38-p).
+
+Próximo passo: revisão local e publicação em tarefa própria; posteriormente,
+planejar validação de utilidade/usabilidade da apresentação com escopo autorizado.
+Isso não libera anotação, uso operacional, aquisição ou avaliação científica.
+A07, OQ-009, backlog S30 e governança humana permanecem pendentes.

@@ -276,6 +276,17 @@ consulta com revalidação. [ADR-041/método](docs/functional-prospective-select
 Demonstração exclusivamente sintética; bundles S35 e UI S36 conservam contratos
 próprios. Sem aquisição, GCP, uso dos oito/60, alertas ou promoção dos gates.
 
+**S38-P — IMPLEMENTED / VERIFIED LOCALLY:** `demo/s38/` apresenta modos explícitos
+HISTORICAL_S35 e PROSPECTIVE_S37, reutilizando query/validadores e componentes
+visuais S36 sem modificar históricos. Identidade prospectiva é selection_key,
+incluindo versão; prepared_id pode ser null em falha anterior à preparação.
+[Contrato](docs/functional-demo-integration-v1.md),
+[verificação local](docs/development.md#integração-consultiva-local--s38-p).
+Interface somente em 127.0.0.1, sem análise, aquisição, GCP ou alertas.
+S19 UNRESOLVED; S24 PENDING/Ready=NO; guia NOT FROZEN; S28 NO_ELIGIBLE_WINNER;
+S29 modelo decidido; S30 READY_FOR_MACHINE_PASSES=NO; A07 pendente; OQ-009 aberta;
+P4 parcial; P5 científico NOT STARTED.
+
 ## Context Precedence
 
 Dentro do contexto do repositório, use esta ordem:

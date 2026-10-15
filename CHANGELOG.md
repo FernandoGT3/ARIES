@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-15 — S38-P: integração consultiva local
+
+- Nova camada `demo/s38/` para consultas explícitas S35/S37-P, preservando
+  identidades, versões, falhas, direitos e evidências de origem.
+- Reutilização visual S36 sem editar seus arquivos; filtros, detalhes e fila
+  experimental em loopback, sem execução analítica.
+- [Contrato](docs/functional-demo-integration-v1.md), testes próprios,
+  demonstração sintética desktop/móvel e auditoria de preservação.
+- Sem alteração dos pipelines, GCP ou gates científicos; fechamento local.
+
 ## 2026-10-15 — S37-P: seleção prospectiva funcional
 
 - Admissão raw/items existente como entrada independente de execução S31.

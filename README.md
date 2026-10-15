@@ -1,5 +1,9 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+S38-P acrescenta a [consulta local integrada](docs/functional-demo-integration-v1.md)
+com seleção explícita entre histórico S35 e prospectivo S37-P. Reutiliza a
+apresentação S36, sem executar análises ou autorizar alertas.
+
 Base documental e fundação local inicial do **Sistema de Agentes e LLMs para Monitoramento Inteligente de Notícias sobre Resistência Antimicrobiana**, TCC de Luiz Fernando de Cristo Moloni, Bacharelado em Ciência da Computação da UNIFESP, orientado pelo Prof. Marcos Gonçalves Quiles.
 
 O sistema proposto pretende apoiar pesquisadores e gestores do **Instituto ARIES — Antimicrobial Resistance Institute of São Paulo** na triagem de notícias, publicações científicas e fontes oficiais sobre resistência antimicrobiana (AMR), considerando saúde humana, animal e ambiental (One Health / Saúde Única). O problema é o volume e a heterogeneidade de informação, que dificultam acompanhamento manual, identificação de eventos e verificação de evidências.

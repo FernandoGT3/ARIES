@@ -1,0 +1,143 @@
+"""Servidor consultivo S38, local e sem execução de pipeline."""
+
+import argparse
+import re
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from demo.s36 import server as legacy
+from demo.s38.presentation import KINDS, Presentation
+
+STATIC = Path(__file__).parent / "static"
+
+
+def asset(path: str) -> tuple[bytes, str]:
+    if path == "/styles.css":
+        return (legacy.STATIC / "styles.css").read_bytes(), "text/css"
+    if path == "/base.js":
+        text = (legacy.STATIC / "app.js").read_text()
+        anchor = (
+            'document.querySelectorAll("nav button").forEach((button) => button.addEventListener'
+        )
+        if text.count(anchor) != 1:
+            raise ValueError("S36 template changed")
+        return text.split(anchor)[0].encode(), "text/javascript"
+    if path == "/s38.js":
+        return (STATIC / "app.js").read_bytes(), "text/javascript"
+    text = (legacy.STATIC / "index.html").read_text()
+    anchor = '<p id="status"'
+    if text.count(anchor) != 1:
+        raise ValueError("S36 template changed")
+    text = (
+        text.replace('src="/app.js"', 'src="/base.js"')
+        .replace("</head>", '<script src="/s38.js" defer></script></head>')
+        .replace("Somente consulta · S36-P", "Somente consulta · S38-P")
+    )
+    text = text.replace(
+        anchor,
+        '<div class="filters"><label>Origem da consulta<select id="kind">'
+        '<option value="HISTORICAL_S35">Histórico S35</option>'
+        '<option value="PROSPECTIVE_S37">Prospectivo S37-P</option>'
+        "</select></label></div>" + anchor,
+    )
+    return text.encode(), "text/html"
+
+
+class DemoServer(legacy.DemoServer):
+    def __init__(self, bundles: dict[str, Path], port: int = 8766) -> None:
+        self.adapters = {kind: Presentation(kind, path) for kind, path in bundles.items()}
+        ThreadingHTTPServer.__init__(self, ("127.0.0.1", port), Handler)
+
+
+class Handler(legacy.Handler):
+    server: DemoServer
+
+    def fail(self, code: int, state: str, message: str) -> None:
+        # Não revelar mensagens internas ou caminhos de qualquer contrato de origem.
+        if state == "VALIDATION_BLOCKED":
+            message = (
+                "Consulta bloqueada pelo contrato de origem: direitos, integridade ou software."
+            )
+        super().fail(code, state, message)
+
+    def dispatch(self) -> None:
+        authority = f"127.0.0.1:{self.server.server_port}"
+        origin = self.headers.get_all("Origin", [])
+        if (
+            self.headers.get_all("Host", []) != [authority]
+            or (origin and origin != ["http://" + authority])
+            or self.headers.get("Sec-Fetch-Site") not in {None, "same-origin", "none"}
+        ):
+            self.fail(403, "ORIGIN_REJECTED", "Origem local obrigatória.")
+            return
+        url = urlsplit(self.path)
+        if len(self.path) > 2048 or url.scheme or url.netloc or url.fragment:
+            self.fail(400, "INVALID_REQUEST", "Consulta inválida.")
+            return
+        params = parse_qs(url.query, keep_blank_values=True, max_num_fields=6)
+        if url.path in {"/", "/styles.css", "/base.js", "/s38.js"} and not params:
+            content, mime = asset(url.path)
+            self.respond(200, content, mime)
+            return
+        allowed = {
+            "/api/overview": {"kind"},
+            "/api/document": {"kind", "id"},
+            "/api/evidence": {"kind", "id", "stage", "index"},
+        }
+        if url.path not in allowed:
+            self.fail(404, "NOT_FOUND", "Consulta inexistente.")
+            return
+        if set(params) != allowed[url.path] or any(len(v) != 1 for v in params.values()):
+            self.fail(400, "INVALID_REQUEST", "Parâmetros inválidos.")
+            return
+        adapter = self.server.adapters.get(params["kind"][0])
+        if adapter is None:
+            self.fail(400, "BUNDLE_KIND_UNAVAILABLE", "Tipo de bundle não configurado.")
+            return
+        identity = params.get("id", [""])[0]
+        if "id" in params and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,199}", identity) is None:
+            self.fail(400, "INVALID_ID", "Identidade inválida.")
+            return
+        if url.path == "/api/overview":
+            result = adapter.overview()
+        elif url.path == "/api/document":
+            result = adapter.document(identity)
+        else:
+            stage, index = params["stage"][0], params["index"][0]
+            if stage not in legacy.STAGES or re.fullmatch(r"[0-9]{1,6}", index) is None:
+                self.fail(400, "INVALID_EVIDENCE", "Seletor de evidência inválido.")
+                return
+            result = adapter.evidence(identity, stage, int(index))
+        self.json(200, result)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--historical-bundle", type=Path, required=True)
+    parser.add_argument("--prospective-bundle", type=Path, required=True)
+    parser.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8766)
+    args = parser.parse_args()
+    if not 0 <= args.port <= 65535:
+        parser.error("porta inválida")
+    try:
+        with DemoServer(
+            dict(zip(KINDS, (args.historical_bundle, args.prospective_bundle))), args.port
+        ) as server:
+            print(
+                f"ARIES S38 — http://127.0.0.1:{server.server_port} — Ctrl+C para encerrar",
+                flush=True,
+            )
+            try:
+                server.serve_forever(poll_interval=0.2)
+            except KeyboardInterrupt:
+                pass
+    except OSError:
+        print("Servidor local indisponível. Confira porta e permissões.")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

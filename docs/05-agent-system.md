@@ -1,5 +1,12 @@
 # Sistema de agentes
 
+## Apresentação consultiva S38-P
+
+`demo/s38/` consulta resultados existentes S35/S37-P por adaptadores explícitos,
+reutilizando apresentação S36. [Contrato](functional-demo-integration-v1.md).
+Não é novo agente ou execução de A05/A06/A08/A09; A07 continua pendente.
+Não implementa aprovação A10 nem promove A11 a componente operacional.
+
 ## Contrato comum proposto
 
 S1, p.7 e Figura 1, sustenta os onze agentes abaixo, incluindo **normalização de entidades**, ausente da lista inicial abreviada do pedido. A02 tem fatia PubMed **Implemented** em S9; A01/A03 têm aquisição RSS de notícias oficiais parcialmente **Implemented** em S10. A04 tem preparação determinística parcialmente **Implemented** em S11; A05 possui baseline experimental parcial em S12; A06 recebe baseline limitada em S32-P, A08 baseline extrativa em S33-P e A09 triagem conservadora em S34-P; detecção/tradução e A07/A10–A11 permanecem **Planned / conceptual**. A granularidade de implantação não foi escolhida. IDs, entradas/saídas operacionais, validações e métricas aqui descritos são propostas de especificação desta consolidação, salvo contratos implementados explicitamente indicados.

@@ -1,5 +1,114 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Integração consultiva local — S38-P
+
+**IMPLEMENTED / VERIFIED LOCALLY.**
+
+### Auditoria e implementação
+
+Main, HEAD e referência local origin/main iguais a
+`87e202c1b475b4eb95c5ba657d122071d137e7f5`; working tree/índice inicialmente limpos.
+Publicação S37-P confirmada por leitura remota do Quality **38808604148**,
+completed/success, push/main, SHA exato acima. Nenhum workflow disparado.
+Governança, arquitetura, ADR-041 e contratos/consumidores S35/S36/S37 inspecionados.
+Inventário criado antes da implementação: 3393 arquivos e dez symlinks protegidos.
+
+[Camada S38](functional-demo-integration-v1.md): adaptadores explícitos sobre
+inspect/show, representação versionada, identidade/versão, filtros, cinco etapas,
+evidências e fila. HTML/CSS/componentes de detalhes e HTTP S36 reutilizados sem
+editar seus arquivos. Nenhuma alteração em src/aries, extensions/s37_p, demo/s36,
+experimental, config ou GCP; sem dependências novas ou ADR material.
+
+### Demonstração sintética offline
+
+Servidor explícito em 127.0.0.1:8766; Chrome instalado/headless, perfil temporário,
+resolução externa bloqueada. Bundle S35 sintético existente de teste e S37
+`s37p-run-v2` já materializado. Não houve prepare/classify/extract/summarize/assess
+na demonstração ou reabertura histórica; testes constroem fixtures temporárias.
+
+| Indicador | Sintético S35 | Sintético S37-P |
+| --- | --- | --- |
+| Documentos | 3 | 6 |
+| relevant / irrelevant / abstained | 1 / 2 / chave ausente | 2 / 1 / 3 |
+| Menções / eventos candidatos | 4 / 0 | 7 / 2 |
+| Resumos / evidências de resumo | 3 / 3 | 3 / 4 |
+| Scores 0/1/2 | 2/1/0 | 4/2/0 |
+| Candidatos à revisão | 1 | 2 |
+| Erros operacionais | 0 | 0 |
+| alert_authorized | false | false |
+
+Chrome verificou alternância S35→S37→S35, filtros relevant/irrelevant/abstained,
+filtros de score/revisão/estado/identidade/fonte, abertura dos seis documentos,
+cinco etapas, ausência de extração,
+NO_SUITABLE_SENTENCE, TEXT_UNAVAILABLE e UNSUPPORTED_LANGUAGE. Evidência literal
+`Antibiotic resistance` recuperada por show, com offsets/referências. Fila sem
+alerta. Desktop 1440×1050 e móvel 390×844, capturas privadas inspecionadas;
+sem overflow global móvel ou exceção JavaScript. Strings img/onerror/script
+renderizadas como texto sem elementos executáveis. Nenhum conteúdo real no frontend.
+Servidor encerrado por Ctrl+C, processo com saída 0; conexão posterior a
+127.0.0.1:8766 recusada (errno 111), sem listener remanescente.
+
+### Preservação
+
+**3393 arquivos e dez symlinks inalterados** no inventário S38. Verificador
+histórico S37 executado por runpy com apenas a escrita do relatório final capturada
+em memória; script/recibos anteriores intactos. Confirmados 3217 arquivos do
+inventário predecessor, âncoras S32 (3130 arquivos)/S33 (3084), dez symlinks em
+cada âncora, 141 fontes src e integridade de 26 bancos históricos + dois sintéticos.
+Conjuntos se sobrepõem; não somar como total distinto.
+
+Três bundles reais S35 reabertos somente para regressão; hash lógico preservado
+`61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b`.
+S37 bundle/replay reabertos, 16 spans literais, mesmo hash lógico
+`1546d06520255cdc8f4a871c056fbbc866d2446ac95e1d800d5703a7782f9144`.
+204 arquivos predecessores GCP preservados e três resultados v2 reabertos;
+nenhuma VM, inferência, aquisição ou regeneração de recibos.
+
+### Checks locais
+
+Primeira suíte completa: **1627 passed, 82 subtests passed**, 154,85 s, incluindo
+29 testes S38. Acrescentado depois teste Unicode explícito; expectativa manual
+inicial de end=28 corrigida para end=29, intervalo `[8,29)` em pontos de código,
+sem mudança de produção. Suíte final aprovada:
+
+| Check | Resultado final |
+| --- | --- |
+| pytest direcionado S38 | **30 passed**, 9,06 s |
+| pytest completo, incluindo regressão S35/S36/S37 | **1628 passed, 82 subtests passed**, 158,23 s |
+| Ruff check / format --check | PASS / 299 arquivos |
+| mypy canônico / com demo S38 | PASS / 141 e 144 fontes |
+| compileall src/tests/scripts/demo S38 | PASS |
+| node --check | PASS |
+| Links Markdown | PASS, 1058 links/âncoras |
+| git diff --check | PASS |
+| Chrome desktop/móvel e filtros | PASS, zero exceções JS, zero overflow global móvel |
+| Inventário após demonstração final | PASS, 3393 arquivos e dez symlinks intactos |
+
+```sh
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q tests/test_s38_p.py
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+MYPYPATH=src:extensions:. .venv/bin/mypy --explicit-package-bases src demo/s38
+.venv/bin/python -m compileall -q src tests scripts demo/s38
+node --check demo/s38/static/app.js
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+Suítes completas com basetemp dedicado, evitando limpar a fixture existente da
+demonstração. Sockets locais autorizados; bloqueio externo da suíte preservado.
+Mypy usa bases explícitas porque demo é namespace package, sem alterar históricos.
+Recibos/logs/capturas privados em `data/s38p-audit-v1`, ignorado pelo Git.
+
+Nenhum commit/push/tag/merge/CI remoto executado. Próximo passo: revisão e
+versionamento em tarefa própria; validação de utilidade/usabilidade futura exige
+escopo autorizado. Localhost não autentica usuários do SO nem substitui governança.
+S19 UNRESOLVED; S24 PENDING/Ready=NO; guia NOT FROZEN; S28 NO_ELIGIBLE_WINNER;
+S29 modelo decidido; S30 READY_FOR_MACHINE_PASSES=NO; A07 pendente; OQ-009 aberta;
+P4 parcial; P5 científico NOT STARTED.
+
 <a id="desenvolvimento-local--foundation-e-p2-01"></a>
 
 P1-01 COMPLETED. P2-01 **COMPLETED**: baseline de
