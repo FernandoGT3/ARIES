@@ -273,6 +273,16 @@ nem A10/revisão humana. Nenhuma nova ADR de stack ou de governança é necessá
 
 ### Execução e arquitetura-alvo
 
+S37-P/ADR-041 acrescenta composição em `extensions/s37_p/`, preservando o fingerprint
+recursivo src/aries e o verificador S35. Registro real `admit` (raw ARIE/1 + items)
+→ seletor determinístico/plano → Preprocessor → RuleBaselineClassifier → RuleExtractor
+→ ExtractiveBaseline → ConservativePrioritizer → JSON privado/consulta somente leitura.
+Não exige ClassificationRun prévio, não cria artefato S31 fictício e não muda schemas
+históricos. Reutiliza a validação FunctionalAnalysisResult quando a preparação
+existe; falha de preparação tem envelope próprio com prepared_id=null.
+Bundles prospectivos possuem contrato separado e não alimentam automaticamente
+S36. [Método, segurança e limites](docs/functional-prospective-selection-v1.md).
+
 S35-P implementa uma orquestração serial experimental em
 `aries.functional_pipeline`: reprodução controlada do bruto/preparado → baseline
 S12 → extrator S32 → resumo S33 → prioridade S34 → read model/fila privados.

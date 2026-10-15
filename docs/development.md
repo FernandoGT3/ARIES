@@ -5506,3 +5506,140 @@ S29 modelo decidido; S30 READY_FOR_MACHINE_PASSES=NO; P4 parcial; P5 científico
 NOT STARTED; A07 pendente; OQ-009 aberta. Sem anotação, avaliação, RAG ou alertas.
 **Nenhum commit, push, tag ou CI remoto.** Revisão e versionamento permanecem
 separados, assim como qualquer próxima sessão live.
+
+## Seleção prospectiva funcional — S37-P
+
+### Auditoria e decisão prospectiva
+
+2026-10-15. Baseline Git `main`, HEAD `d1b4e8778fd007f40aee99af8fc8b51cf4e8daf0`
+(`docs(gcp): record S37 v2 live contract validation`), working tree e índice limpos
+na entrada. `origin` aponta para FernandoGT3/ARIES; referências locais HEAD/origin/main
+sem divergência (0/0), sem consulta remota nesta tarefa. Predecessor de implementação
+`a3a4ff24d0824a42731bf3928e6e6de5e0803129` preservado. Nenhum commit novo.
+
+Auditoria identificou admissão efetiva em `functional_classification.admit`,
+independente de `run_offline`: ARIE/1 + registro items com resolução de direitos.
+S35 exige execução S31 em load_inputs; a extensão não reutiliza esse seletor nem
+fabrica seus artefatos. ADR-041 foi registrada antes da implementação, adotando
+`extensions/s37_p/` fora do fingerprint recursivo src/aries. Contratos, baseline,
+métodos, dependências, configuração e infraestrutura anteriores não foram alterados.
+[Método/CLI/limites](functional-prospective-selection-v1.md).
+
+Inventário privado antes da implementação: **3.217 arquivos**, 141 Python sob
+src/aries, 26 bancos históricos. Âncoras S32: 3.130 arquivos/10 symlinks;
+S33: 3.084/10. Os três bundles S35 foram reabertos antes das mudanças, com hash
+`61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b`.
+Os caminhos/IDs privados não são publicados; inventário em `data/s37p-audit-v1/before.json`.
+
+### Demonstração executada, exclusivamente sintética
+
+Fixtures autorais pré-definidas em `extensions/s37_p/synthetic.py`, seis documentos
+com autorização explícita por artefato via override existente. Os source_ids
+simulam os dois formatos suportados; não representam publicações externas nem
+direitos observados em PMC/ECDC. Um sentinel sintético forma o histórico de exclusão.
+Nenhum documento dos oito funcionais ou dos 60 reservados foi preparado/classificado.
+
+Comandos efetivamente executados na raiz, com `PYTHONPATH=src:extensions` e
+`.venv/bin/python -m s37_p` como prefixo da CLI:
+
+```bash
+PYTHONPATH=src:extensions .venv/bin/python -m s37_p.synthetic data/s37p-synthetic-v1
+PYTHONPATH=src:extensions .venv/bin/python -m s37_p plan --workspace data/s37p-synthetic-v1/workspace --history data/s37p-synthetic-v1/history --output data/s37p-plan-v2 --limit 6
+PYTHONPATH=src:extensions .venv/bin/python -m s37_p run --plan data/s37p-plan-v2 --output data/s37p-run-v2
+PYTHONPATH=src:extensions .venv/bin/python -m s37_p plan --workspace data/s37p-synthetic-v1/workspace --history data/s37p-synthetic-v1/history --output data/s37p-plan-replay-v2 --limit 6
+PYTHONPATH=src:extensions .venv/bin/python -m s37_p run --plan data/s37p-plan-replay-v2 --output data/s37p-replay-v2
+PYTHONPATH=src:extensions:experimental .venv/bin/python data/s37p-audit-v1/verify_final.py
+```
+
+Sufixo v2 dos diretórios indica segunda execução de desenvolvimento deste contrato
+v1; não uma nova versão de schema ou mudança dos textos. A primeira demonstração
+também passou nos seis casos, mas revisão identificou que conjuntos internos de
+prioridade S34 são ordenados por hashes dependentes de created_at. A extensão passou
+a ordenar os nós simbólicos desses conjuntos na projeção lógica. Teste adicional
+com dois eventos, score 2 e quatro timestamps comprova ordens físicas distintas
+com hash lógico idêntico. Resultados/recibos iniciais v1 foram preservados, assim
+como o código anterior em `data/s37p-audit-v1/pre-replay-fix/`; não são os bundles
+finais reabertos pelo código corrente. Nenhum contrato ou resultado S34 foi editado.
+
+| Observação final | Resultado |
+| --- | --- |
+| Admitidos / selecionados / processados | 6 / 6 / 6 |
+| ClassificationRun S31 criado ou consumido | 0 |
+| Banco preparado criado | 0 |
+| Componentes efetivamente executados | Preprocessor, RuleBaselineClassifier, RuleExtractor, ExtractiveBaseline, ConservativePrioritizer |
+| Classificação | 2 relevant / 1 irrelevant / 3 abstained |
+| Extração | 2 SUPPORTED_EXTRACTION / 4 NO_SUPPORTED_EXTRACTION |
+| Menções / eventos candidatos | 7 / 2 |
+| Sumarização | 3 SUMMARIZED; 1 NO_SUITABLE_SENTENCE; 1 TEXT_UNAVAILABLE; 1 UNSUPPORTED_LANGUAGE |
+| Evidências de resumo | 4 |
+| Scores 0/1/2 | 4 / 2 / 0 |
+| Candidatos a revisão futura / alertas autorizados | 2 / 0 |
+| Erros operacionais no caso principal | 0 |
+| Spans reabertos literalmente, somando etapas | 16 |
+
+Distribuições são resultados de engenharia sintética; não medem desempenho,
+risco sanitário ou confirmação epidemiológica. Todos os cinco componentes foram
+chamados seis vezes em teste instrumentado; runs/ permaneceu vazio antes/depois.
+Falhas, direitos negados e estados alternativos são exercitados em fixtures próprias.
+
+### Replay, consulta e preservação
+
+Resultados finais e replay foram reabertos por query.reopen em processo separado,
+com os cinco métodos de análise bloqueados por spies que falhariam se chamados.
+Contratos, referências, arquivos, software, direitos atuais, exclusões, agregados e
+fila passaram. show conferiu todos os 16 spans disponíveis. Comparação lógica
+idêntica, bytes de results.json distintos pelos timestamps reais:
+`1546d06520255cdc8f4a871c056fbbc866d2446ac95e1d800d5703a7782f9144`.
+Plano e replay usam pastas/recibos distintos. Não há comparação científica.
+
+Auditoria final privada `verification-final.json`: mesmos **3.217 arquivos**,
+mesmo conjunto/fingerprints dos 141 Python em src/aries; âncoras S32/S33 e seus
+symlinks intactos. Três S35 reabertos, mesmo hash acima; **26 bancos históricos**
+com integrity_check=ok e foreign_key_check vazio. Dois bancos novos exclusivamente
+das fixtures também íntegros. Os 204 arquivos do inventário predecessor GCP foram
+conferidos; três resultados GCP v2 anteriores reabertos apenas para verificar
+hashes/contratos, sem transporte, modelo ou reexecução live.
+
+Diretórios/arquivos de saída 0700/0600, ignorados por `data/*`. Git não inclui
+bancos, corpus, manifestos privados, recibos, modelos ou credenciais. S31–S36,
+GCP v1/v2, infra e requirements sem diff; nenhum segredo novo necessário.
+
+### Checks locais
+
+Baseline anterior: 1.562 testes + 82 subtestes passaram. A primeira tentativa
+restrita teve 29 PermissionError nos sockets locais de S36 e 1.533 testes aprovados;
+a repetição autorizada fora desse bloqueio passou integralmente. Não era regressão.
+O conftest manteve a proibição de rede externa nas suítes. Nenhum check foi relaxado.
+
+| Comando | Resultado observado |
+| --- | --- |
+| `.venv/bin/python -m pytest -q tests/test_s37_p.py` | 36 passed |
+| `.venv/bin/python -m pytest -q` | PASS, 1.598 testes + 82 subtestes, 150,13 s; log privado pytest-final-v2.log |
+| `.venv/bin/ruff check` | PASS |
+| `.venv/bin/ruff format --check` | PASS, 294 arquivos |
+| `.venv/bin/mypy src extensions/s37_p experimental/s37_gcp experimental/s37_gcp_v2 demo/s36/server.py aries-gcp-endpoint/client_test.py` | PASS, 161 fontes |
+| `.venv/bin/python -m compileall -q src tests scripts demo/s36 experimental extensions` | PASS |
+| `.venv/bin/python scripts/check_links.py` | PASS, 1.037 links/âncoras locais, zero problemas |
+| `git diff --check` | PASS |
+
+Testes novos cobrem admissão sem S31, irrelevância de runs/ para seleção, versões,
+filtros/limites, ordenação, direitos false/null/ausentes/revogados, não admissão,
+exclusões, ausência/duplicação/identidade/hash inválidos, falhas por etapa e continuidade
+dos demais documentos, corrupção/erro inesperado invalidando lote, abstenção,
+extração ausente, estados de resumo, scores 0/1/2, alert=false, Unicode, negação,
+incerteza, spans, replay com múltiplos eventos, symlinks/traversal/sobrescrita,
+mudança de inventário, consultas sem análise e integridade de outputs/recibos.
+
+### Estado e continuidade
+
+**IMPLEMENTED / VERIFIED LOCALLY** no escopo funcional sintético; critérios e limites em
+[functional-prospective-selection-v1.md](functional-prospective-selection-v1.md).
+Consulta S37-P não é bundle S35 e ainda não está conectada à UI S36. Próximo
+incremento recomendado: adaptação consultiva explícita da apresentação, em tarefa
+própria. Novos dados reais ou LLM exigem autorização e direitos pertinentes.
+
+S19 UNRESOLVED; S24 PENDING/Ready for Human Annotation=NO; guia NOT FROZEN;
+S28 NO_ELIGIBLE_WINNER; S29 gpt-oss-20b decidido; S30 READY_FOR_MACHINE_PASSES=NO;
+A07 pendente; OQ-009 aberta; P4 parcial; P5 científico NOT STARTED. Sem aquisição,
+anotação, passes A/B, avaliação, agreement, RAG, notificações, boot de VM ou inferência.
+**Sem commit, push, tag ou CI remoto.** Working tree mantida para revisão local.

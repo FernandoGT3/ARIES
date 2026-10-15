@@ -1306,3 +1306,24 @@ ClassificationError, não abstenção/negativo. Zero retries de geração, sem r
 persistido. Plano e resultados privados próprios não são bindings A/B históricos.
 Modelo permanece decidido em S29, nenhum novo ranking/ciência/P5. Contratos,
 operação e limites em [experimental-gcp-classifier-v1.md](experimental-gcp-classifier-v1.md).
+
+## ADR-041 — Seleção prospectiva sobre admissão funcional existente
+
+**Status: ACCEPTED por instrução S37-P, 2026-10-15, antes da implementação.**
+`functional_classification.admit` já persiste RawDocument em ARIE/1 e um registro
+por identidade/versão em `items/`, com resolução de direitos verificável. Esse par,
+e não a presença de texto ou de ClassificationRun, será a entrada prospectiva.
+Seleção determinística e execução serial ficam em `extensions/s37_p/`, fora do
+fingerprint recursivo histórico `src/aries`; nenhuma migração ou dependência nova.
+Reutilizar diretamente S11/S12/S32–S34 e a validação do read model S35 quando houver
+PreparedDocument. Falha anterior à preparação tem envelope próprio, sem identidade
+preparada inventada. Bundles prospectivos não são binariamente compatíveis com S35.
+
+Plano privado explícito precede execução. Consulta revalida admissão, direitos,
+exclusões, software e todos os contratos sem reexecutar análise. Falhas esperadas
+de processamento interrompem o documento; corrupção, mudança das entradas ou erro
+inesperado invalidam o lote. Timestamps reais são preservados; comparação lógica
+normaliza referências derivadas do timestamp por nós simbólicos verificáveis, sem
+alterar contratos ou hashes históricos. Demonstração exclusivamente sintética;
+sem aquisição, LLM, alertas ou promoção científica. Contrato detalhado será mantido
+em `docs/functional-prospective-selection-v1.md` nesta alteração.

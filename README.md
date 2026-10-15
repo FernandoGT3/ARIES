@@ -95,6 +95,12 @@ Plano prospectivo obrigatório com os mesmos três
 inputs sintéticos, sem usar corpus real ou integrar automaticamente a S35/S36.
 Iniciar a VM para novo teste real exige autorização específica; estados científicos intactos.
 
+S37-P acrescenta [seleção prospectiva offline](docs/functional-prospective-selection-v1.md)
+em `extensions/s37_p/`: documentos já admitidos podem passar pelo pipeline real
+sem classificação S31 anterior. Plano determinístico, resultados privados, consulta
+com direitos revalidados e replay lógico; demonstração com seis fixtures autorais.
+Não reprocessa o corpus histórico, integra GCP ou altera a UI S36.
+
 Os [scripts experimentais da VM GCP](aries-gcp-endpoint/README.md) versionam o
 template sem segredo, provisionamento manual, runtime fixado, túnel IAP e cliente
 sintético explícito. Não constituem deploy de produção e nenhum comando de cloud

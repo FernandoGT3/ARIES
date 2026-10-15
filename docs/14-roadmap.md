@@ -511,3 +511,17 @@ continuidade S37-P ou nova sessão exige escopo/autorização próprios. Aceita�
 estrutural desses casos não constitui avaliação científica.
 O seletor funcional S37-P continua separado;
 P4 parcial, P5 científico NOT STARTED, S30 READY=NO e demais gates preservados.
+
+## S37-P — seleção prospectiva de documentos admitidos
+
+**IMPLEMENTED / VERIFIED LOCALLY:** [ADR-041/contrato](functional-prospective-selection-v1.md).
+Extensão offline lê admissão raw/items independentemente de execução S31, planeja
+seleção determinística e executa os componentes funcionais reais, preservando
+bundles/contratos S35 e UI S36. Demonstração autoral sintética, direitos revalidados,
+falhas explícitas e consulta sem análise; [evidência](development.md#seleção-prospectiva-funcional--s37-p).
+
+Próximo incremento recomendado, mediante tarefa própria: integrar a consulta
+prospectiva à apresentação local por contrato explícito, preservando o consumidor
+S35 existente. Não há autorização implícita de aquisição, LLM ou dados reais.
+A07, OQ-009, backlog S30, formalização humana e avaliação científica permanecem
+pendentes; P4 parcial, P5 científico NOT STARTED e gates anteriores intactos.

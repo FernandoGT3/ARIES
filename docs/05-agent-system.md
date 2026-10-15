@@ -570,6 +570,13 @@ Filtros por setor/tema, relatórios e outros canais após definição dos usuár
 
 Além dos contratos locais de documento e tentativa finalizada (ADR-014), contratos dos agentes, vocabulário, estados do pipeline, política de erros, limites de execução e versões de modelos são TBD. Ver [open-questions.md](open-questions.md). Os locais propostos para código estão em [src/README.md](../src/README.md); collection/ e preprocessing/ têm implementação; demais caminhos dependem de seus milestones.
 
+## Composição funcional prospectiva S37-P
+
+Composição serial independente de execução S31 prévia em `extensions/s37_p/`,
+reutilizando A04/A05/A06/A08/A09 existentes. A seleção consome admissão verificável
+e direitos; não é novo agente autônomo, modelo, regra de domínio ou liberação A10/A11.
+[Método e limites](functional-prospective-selection-v1.md).
+
 ## Fronteiras implementadas e alvos (S8)
 
 O port DocumentRepository e seu adapter SQLite LOCAL/DEV estão implementados.

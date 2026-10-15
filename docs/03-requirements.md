@@ -287,6 +287,15 @@ FR-003 continua parcial, sem classificação dos 60 ou evidência científica RR
 [Contrato S30](gpt-oss-local-provisioning-v1.md),
 [resultados observados](development.md#provisionamento-local-protegido--s30).
 
+## Alcance técnico S37-P — seleção prospectiva funcional
+
+FR-002/003/004/006/007/010, NFR-001/002/003/004/005/006/007/008/010 e RR-007
+recebem seleção sobre admissão verificável, plano privado, composição serial dos
+componentes existentes, falhas explícitas, lineage, replay e consulta sem análise.
+[Contrato](functional-prospective-selection-v1.md), [testes](../tests/test_s37_p.py).
+Fatia funcional experimental; não conclui requisitos científicos, RR-003, FR-008,
+A07, P4 ou P5. Nenhuma inferência nova, aquisição ou autorização humana.
+
 ## Alcance técnico S37-GCP — Classifier experimental
 
 FR-003/A05 e NFR-001/002/004/005/006/007/008/009/010 recebem adaptador isolado,

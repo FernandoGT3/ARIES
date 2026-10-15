@@ -396,6 +396,14 @@ recibo, conserva snapshots e produz o mesmo result_id/result_sha256 quando entra
 método não mudam. Não é tabela analítica, corpus humano ou novo schema científico.
 [Operação](development.md#classificação-funcional-offline--s31-p).
 
+**Extensão prospectiva S37-P:** `functional-prospective-v1` referencia RawDocument
+admitido por identidade/versão, raw/observed hashes e registro de direitos existente.
+Manifesto selecionado, PreparedDocument integral, FunctionalAnalysisResult validado,
+fila, resumo, falhas e recibo ficam em JSON privado, sem ClassificationRun precedente
+ou novo banco. prepared_id=null somente na falha anterior à preparação; resultados
+posteriores null/SKIPPED. Não é bundle S35 nem schema científico novo.
+[Contrato e identidade lógica](functional-prospective-selection-v1.md).
+
 ### Corpus e LabeledExample
 
 Corpus schema 1 contém corpus_id/version, task_version, label_guide_version,

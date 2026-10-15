@@ -346,6 +346,17 @@ FR-003 parcial, NFR-001/002/004/005/006/010 e OR-007 / AO-02/AO-04/AO-05 → P4-
 | NFR-006/007; RR-007 | [Aquisição](../src/aries/functional_acquisition.py), direitos existentes, exclusão histórica e workspace privado | Amostra externa pequena; identidade exata não é deduplicação semântica |
 | RR-002; AO-05 | [CLI](../src/aries/functional_cli.py), [demonstração e checks](development.md#classificação-funcional-offline--s31-p) | Não classifica os 60, não executa LLM/evaluator; S31/GCP separado |
 
+## S37-P — seleção prospectiva / AO-02, AO-03, AO-04, AO-05
+
+| Requisitos | Implementação | Evidência e limite |
+| --- | --- | --- |
+| FR-002/003/004/006/007/010; NFR-001/010 | [Extensão](../extensions/s37_p/workflow.py), componentes S11–S34 existentes | Execução serial sobre admissão, sem novo método científico |
+| NFR-002/003/004/005/008; RR-007 | [Seleção](../extensions/s37_p/selection.py), [consulta](../extensions/s37_p/query.py) | Plano, lineage, referências/evidências e projeção lógica; não é bundle S35 |
+| NFR-006/007; RR-002 | [Testes](../tests/test_s37_p.py), [método](functional-prospective-selection-v1.md) | Direitos/exclusões, falhas e corpus sintético; sem oito/60, GCP ou alerta |
+
+[Resultados e checks](development.md#seleção-prospectiva-funcional--s37-p).
+P4 permanece parcial; P5 científico NOT STARTED, A07 e OQ-009 pendentes.
+
 ## S37-GCP — adaptador técnico isolado / AO-04, AO-05
 
 | Requisitos | Implementação / evidência | Limite |

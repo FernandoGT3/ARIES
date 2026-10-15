@@ -262,10 +262,19 @@ preservados: três respostas v1 rejeitadas, nenhum resultado válido. Revalidaç
 de 2026-10-14: três resultados aceitos/reabertos, mesmas entradas sintéticas, zero
 retries; VM TERMINATED. [Contrato v2](docs/experimental-gcp-classifier-v2.md) e
 [evidência](docs/development.md#revalidação-live-controlada-v2--s37-gcp1).
-Aceitação estrutural não é qualidade científica; S37-P não iniciado, gates intactos.
+Aceitação estrutural não é qualidade científica; naquele fechamento S37-P não estava iniciado.
+Gates intactos.
 Qualquer nova sessão live exige autorização específica.
 Receita segura `aries-gcp-endpoint/` versionada como infraestrutura experimental
 de desenvolvimento; `.env`, `.secrets`, pesos, binários e recibos permanecem privados.
+
+**S37-P — IMPLEMENTED / VERIFIED LOCALLY:** extensão em `extensions/s37_p/`, fora
+do fingerprint histórico src/aries, consome admissão raw + items S31 sem exigir
+ClassificationRun. Plano → componentes reais S11/S12/S32–S34 → bundle privado e
+consulta com revalidação. [ADR-041/método](docs/functional-prospective-selection-v1.md),
+[evidência](docs/development.md#seleção-prospectiva-funcional--s37-p).
+Demonstração exclusivamente sintética; bundles S35 e UI S36 conservam contratos
+próprios. Sem aquisição, GCP, uso dos oito/60, alertas ou promoção dos gates.
 
 ## Context Precedence
 

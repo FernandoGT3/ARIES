@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-10-15 — S37-P: seleção prospectiva funcional
+
+- Admissão raw/items existente como entrada independente de execução S31.
+- Extensão fora de src/aries: plano determinístico, execução serial dos componentes
+  históricos, artefatos privados, consultas e revalidação de direitos/contratos.
+- Comparação lógica explícita dos timestamps e referências derivadas; falhas por
+  documento separadas de abstenção/ausência e corrupção invalidando o lote.
+- Demonstração sintética e replay, testes offline e preservação dos históricos;
+  [ADR-041/método](docs/functional-prospective-selection-v1.md) e
+  [evidência](docs/development.md#seleção-prospectiva-funcional--s37-p).
+- Sem aquisição, inferência, alteração de S11–S36, liberação de alerta ou promoção
+  científica. Sem commit/push/tag/CI remoto neste incremento.
+
 ## 2026-10-14 — S37-GCP.1: revalidação live v2
 
 - Três casos sintéticos originais, três HTTP 200/stop e três ClassificationResult

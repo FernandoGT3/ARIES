@@ -1,5 +1,13 @@
 # Pipeline de dados
 
+S37-P acrescenta o ramo funcional: admissão persistida (raw + items, sem exigir
+classificação) → plano prospectivo determinístico → preparação S11 → baseline S12
+→ extração S32 → resumo S33 → triagem S34 → bundle privado. Direitos, integridade
+e exclusões são revalidados antes/depois da execução e nas consultas. Falha esperada
+interrompe o documento; corrupção/erro inesperado invalida o lote. Sem coleta nova
+ou nova análise em consulta. [Contrato](functional-prospective-selection-v1.md);
+S35/S36 preservados.
+
 Continuidade histórica S22: seleção S21 existente → reabertura histórica/vista auditada
 → [pacotes internos A/B e mapping privado](annotation-packages-v1.md) → verificação
 e readiness → checkpoint humano futuro. Não chama aquisição, seletor ou classifier;
