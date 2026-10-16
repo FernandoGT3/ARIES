@@ -1,5 +1,173 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Experiência analítica e refinamento — S41-UI
+
+2026-10-16. **IMPLEMENTED / VERIFIED LOCALLY**, evolução de apresentação sob
+ADR-042. Branch `main`, HEAD preservado
+`dc835d5edb6fbcf489522f6ae5885e1889c24037`; índice/working tree inicialmente limpos.
+Precondições confirmadas por consultas remotas somente leitura: S39
+`3050e6e73df523dc455f2e43cecfb1eb8ec9d701`, [Quality 38903475936](https://github.com/FernandoGT3/ARIES/actions/runs/38903475936)
+completed/success; S40 no HEAD acima, [Quality 38912056465](https://github.com/FernandoGT3/ARIES/actions/runs/38912056465)
+completed/success. São runs predecessores, não CI do S41. Nenhum commit, push, tag,
+merge, novo CI remoto, aquisição, geração ou processamento científico nesta sessão.
+Os registros locais S39/S40 abaixo continuam históricos, sem reescrita retroativa.
+
+### Diagnóstico UX/UI e prioridades
+
+Auditoria do código, contratos S38, estilos, testes e capturas anteriores, seguida
+por captura do estado corrente no Chrome antes das alterações. Stack, tokens e
+organização existentes preservados.
+
+| Prioridade | Oportunidade observada | Correção / limite |
+| --- | --- | --- |
+| Alta | Contagem ausente tinha trilho visual equivalente a zero; dashboard só mostrava SUCCEEDED | Distribuições com ausência explícita sem barra; tabela com SUCCEEDED/FAILED/SKIPPED por etapa |
+| Alta | Etapas eram indicadores sem navegação; inspetor distante na página longa/mobile | Links para etapas com abertura/foco do details; atalhos resumo/evento → evidência; foco e retorno no inspetor |
+| Alta | Contraste herdado do nav e overflow em texto ampliado encontrados durante a revisão | CSS da navegação limitado ao menu principal; cards quebram conteúdo, layout a 320 px e topbar com altura flexível |
+| Média | Filtros combinados pouco visíveis; página sem intervalo de itens | Resumo textual de filtros ativos, limpeza explícita e intervalo de cada página |
+| Média | Posição da fila implícita após filtragem | Posição original visível, calculada antes do filtro; sem reordenação |
+| Média | Agregados de fonte/score/eventos/falhas pouco acessíveis | Gráficos CSS com alternativa textual e base explícita; contagens documentais separadas de estados de engenharia |
+| Baixa | Mudança de tema, animações e catálogo visual sem consumidor | Não implementados; identidade ARIES preservada |
+
+### Implementação, dados e fronteiras
+
+[CountDistribution](../frontend/src/components/CountDistribution.tsx) é uma
+figura com legenda/base, lista de rótulos e contagens; barras CSS decorativas
+ocultas da árvore acessível. Contagem ausente = **Indisponível**, sem barra; zero
+permanece zero. Distribuição vazia não vira uma coleção fictícia de zeros. Nenhuma
+porcentagem é apresentada como confiança. Barras usam a base documental da mesma
+origem; não há comparação S35 versus S37, tendência ou inferência científica.
+
+Dashboard apresenta classificação, scores 0/1/2, fontes, eventos candidatos,
+falhas e estados das cinco etapas. As contagens de estados e de score nulo são
+projeções exatas dos itens validados, não análise semântica. Uma etapa concluída
+pode conter abstenção. Chaves ausentes do summary não recebem zero por inferência.
+Execuções reutiliza a figura e distingue bundle consultado de catálogo histórico;
+UUID/modo/duração seguem disponíveis somente quando expostos. Duração de
+consolidação continua separada da execução. Nenhum timestamp é reconstruído.
+
+Detalhe mostra documento/versão antes dos resultados, cinco links contextuais
+para seus metadados, resumo completo com atalho à primeira evidência e eventos
+com qualificadores literais destacados e link ao trecho. Abertura de hash
+`#stage-…` aguarda resposta validada, expande a etapa e move foco ao summary.
+[Evidências](../frontend/src/features/EvidenceExplorer.tsx) mantêm três documentos
+por lote e oito trechos por página, aquisição por clique e consultas seriais.
+Filtros ativos e intervalo de paginação são explícitos; inspetor recebe foco com
+retorno ao botão exato. O link do trecho abre o documento/versão e a etapa de
+origem (menção/evento → extração). Nenhum offset, citação, contexto ou qualificador
+é reconstruído. Busca continua limitada à página de trechos carregada.
+
+Triagem mantém `alert_authorized=false`, posição anterior ao filtro e ordem
+contratual; associação item/fila usa Map local em vez de buscas repetidas. Não
+há mudança persistida, aprovação, rejeição ou despacho. Títulos do navegador
+acompanham a rota. Conteúdo longo quebra sem truncamento irreversível.
+
+ADR-042 continua suficiente. Nenhuma dependência, lockfile, endpoint, schema,
+contrato Python, cache persistente ou infraestrutura alterado. Segurança S38,
+proxy loopback/Host/Origin/Fetch Metadata, GET/HEAD, cache volátil, cancelamento,
+dados revogados e bloqueio de respostas tardias continuam cobertos pelos testes
+anteriores. Métodos/versões por documento e componentes de apresentação seguem
+reutilizáveis para futuras comparações; não se adicionou painel comparativo vazio,
+resultado LLM, métrica de avaliação ou acesso a recibos privados.
+
+### Demonstração, acessibilidade e desempenho
+
+Mesmo comando S39/S40, documentado em [frontend/README](../frontend/README.md):
+S38 em 127.0.0.1:8766, Vite em 127.0.0.1:5173. Foram consultados somente os bundles
+preexistentes S35 funcional (oito documentos) e S37 v2 (seis fixtures autorais).
+Launcher privado bloqueou prepare/classify/extract/summarize/assess; nenhuma
+etapa de análise foi chamada. Scripts, logs e capturas em `data/s41-ui-audit/`,
+ignorados; nada privado foi incluído em testes ou assets versionáveis.
+
+Chrome **155.0.8059.84**, headless local: dashboard, documentos, detalhe,
+evidências, triagem e execuções nas larguras **1440/1024/768/390 px**: **24
+combinações sem overflow global**. Capturas inspecionadas, filtros, recorte vazio,
+evidência ausente, links/etapas e troca S35/S37 exercitados. Zero exceções JS e
+zero recursos HTTP externos na navegação válida. Menu móvel: abertura, Escape e
+restauração de foco; inspetor: foco e retorno ao acionador. Testes automatizados
+exercitam Enter e reabertura da mesma etapa. Tabelas extensas rolam em região
+local identificada, sem ampliar a página.
+
+Revisão orientada pelo [guia WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/):
+landmarks, títulos, labels, foco visível, navegação por teclado, ordem, figuras com
+alternativa textual, status e erros, conteúdo seguro e movimento reduzido.
+Contrastes calculados para seis pares de tokens usados: ink/branco **12,32:1**,
+muted/branco **5,54:1**, teal/branco **6,10:1**, warning/fundo **5,97:1**,
+error/fundo **6,26:1**, barra/canvas **5,66:1**. Não é auditoria de todos os pixels.
+Texto raiz ampliado de 16 para 32 px (**200%**) no dashboard em 1440/390/320 px:
+sem overflow global após a correção. Isso é redimensionamento de texto em
+emulação, não verificação integral de zoom nativo do browser. Media query
+reduced-motion confirmada. Leitor de tela completo, zoom nativo em todos os fluxos,
+contraste exaustivo e estudo com pesquisadores permanecem **não realizados**;
+não se declara conformidade WCAG integral nem validação de usabilidade humana.
+
+Desempenho observado em Node 22.17.0 / npm 10.9.2, build Vite local: baseline S40
+JS **482,46 kB / 146,90 kB gzip**, CSS **21,68 / 5,30 kB**; S41 JS **487,48 /
+148,27 kB gzip**, CSS **24,52 / 5,80 kB**. Uma execução de build S41 reportou
+832 ms (somente Vite, não tsc; medição única, não benchmark). Sem biblioteca de
+gráficos. Dashboard/Execuções não fazem novas consultas de detalhe para montar
+figuras; testes confirmam que filtrar/limpar triagem não faz outra consulta.
+Map evita varreduras repetidas na fila; nenhum ganho de latência é alegado.
+Carregamento de rotas continua direto: não houve evidência que justificasse nova
+complexidade de lazy loading nesta amostra pequena. Escala/latência de produção
+e renderizações com corpus grande não foram medidas.
+
+Teste separado com bundle prospectivo v1 já incompatível: HTTP **409**, vista
+bloqueada sem fallback; S35 válido **200**. Host/Origin externos, Fetch Metadata
+cross-site, POST e rota fora da allowlist: **403**. Nenhum artefato foi reparado.
+Servidores locais encerrados após demonstração; portas 5173/8766 recusaram
+conexão (connect_ex=111). Não se iniciou VM GCP.
+
+### Checks e preservação
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run test` | 93 testes / seis arquivos PASS |
+| `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build` | PASS |
+| `PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q` | 1.628 testes + 82 subtestes PASS, 161,30 s, sockets loopback autorizados |
+| `.venv/bin/ruff check`, `.venv/bin/ruff format --check` | PASS, 301 arquivos formatados |
+| `.venv/bin/mypy` | PASS, 141 fontes |
+| `.venv/bin/python -m compileall -q src tests scripts demo experimental extensions` | PASS |
+| `.venv/bin/python scripts/check_links.py`, `git diff --check` | PASS; 1.112 links/âncoras, zero problemas |
+
+[Novos testes](../frontend/tests/analytics.test.tsx) cobrem ausência/zero, origem
+vazia, strings não confiáveis, abstenção/falha, posição da fila após filtro,
+filtros combinados sem fetch extra, foco/restauração, hash/etapas e paginação.
+Unicode, versões, revogação/cache, cancelamento e falha de contrato continuam
+cobertos pelas suítes anteriores. Typecheck inicialmente identificou índices
+possivelmente ausentes no teste novo; corrigidos sem relaxar TypeScript strict.
+Roteiro visual teve um erro de montagem e um seletor de link incompleto; corrigidos
+no script privado. A inspeção visual detectou contraste herdado e overflow a
+320 px/200%; as correções foram verificadas novamente, sem mascarar falhas.
+
+Inventário inicial **3.556 arquivos e dez symlinks** (src, config, demos,
+extensions, experimental, infraestrutura, testes/scripts/workflow e dados privados
+preexistentes, sem caches ou pesos GGUF) preservado. Verificador predecessor
+executado em leitura, interceptando somente a gravação final para novo diretório:
+**26 bancos históricos + dois sintéticos** íntegros (integrity_check/FK), âncoras
+S32/S33 (3.130/3.084 arquivos, dez links cada), **204 arquivos GCP** e **três
+resultados v2** reabertos. Três bundles S35, replay lógico S37 e 16 spans íntegros.
+
+- S35: `61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b`.
+- S37: `1546d06520255cdc8f4a871c056fbbc866d2446ac95e1d800d5703a7782f9144`.
+
+### Pendências e continuidade
+
+Próximo passo: revisão local e tarefa própria de publicação. Refinamento futuro
+pode avaliar usabilidade com pesquisadores e zoom/leitores de tela reais. Catálogo
+de execuções, paginação de evidências no servidor ou dados comparativos exigem
+contrato consultivo versionado futuro: proposta `presentation-execution-catalog-v1`
+(**PROPOSED**, não decidido/implementado), com identidades de origem, método/versão,
+tipos de duração e ausências explícitas, paginação limitada e direitos revalidados.
+Sem ler recibos pelo browser. Resultados baseline–LLM e métricas dependem de
+execução/protocolo científico autorizado e dados formalmente expostos; apresentação
+reutilizável não substitui aprovação do orientador/governança. Deploy e acesso
+institucional continuam fora do escopo.
+
+S19 UNRESOLVED; S24 PENDING/Ready=NO; guia NOT FROZEN; S28 NO_ELIGIBLE_WINNER;
+S29 modelo decidido; S30 READY_FOR_MACHINE_PASSES=NO; A07 pendente; OQ-009 aberta;
+P4 parcial; P5 científico NOT STARTED. Nenhuma alteração desses gates.
+
+
 ## Investigação consultiva — S40-UI
 
 2026-10-16. **IMPLEMENTED / VERIFIED LOCALLY**, evolução de apresentação sob

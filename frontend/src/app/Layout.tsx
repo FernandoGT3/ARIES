@@ -41,7 +41,7 @@ function Navigation({ close }: { close?: () => void }) {
         </div>
       </div>
       <p className="nav-caption">EXPLORAR</p>
-      <nav aria-label="Navegação principal">
+      <nav className="primary-navigation" aria-label="Navegação principal">
         {navigation.map(([path, name, Icon]) => (
           <NavLink end={path === "/"} onClick={close} key={path} to={path}>
             <Icon size={19} />
@@ -54,7 +54,7 @@ function Navigation({ close }: { close?: () => void }) {
         <ShieldCheck size={20} />
         <strong>Pesquisa com rastreabilidade</strong>
         <p>Fontes, resultados e evidências em uma consulta integrada.</p>
-        <span>Ambiente local · S40-UI</span>
+        <span>Ambiente local · S41-UI</span>
       </div>
     </>
   );
@@ -71,9 +71,10 @@ export function Layout() {
         : location.pathname.startsWith(path),
     )?.[1] ?? "Página";
   useEffect(() => {
+    document.title = `${current} · ARIES`;
     main.current?.focus();
     window.scrollTo?.(0, 0);
-  }, [location.pathname]);
+  }, [location.pathname, current]);
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">

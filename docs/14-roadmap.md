@@ -11,11 +11,15 @@ detalhe/evidências sobre S38; testes e build próprios.
 [Estado verificado e limites](development.md#fundação-do-frontend--s39-ui).
 Commit `3050e6e73df523dc455f2e43cecfb1eb8ec9d701`, Quality 38903475936 success.
 
-S40-UI implementa exploração de evidências e fila consultiva, filtros combinados,
+S40-UI — **PUBLISHED / CI VERIFIED**, commit `dc835d5`, Quality 38912056465 success — implementa exploração de evidências e fila consultiva, filtros combinados,
 cinco etapas e metadados disponíveis, usando os contratos existentes.
 [Verificação e limitações](development.md#investigação-consultiva--s40-ui).
-S41-UI possível: estudo autorizado de usabilidade, refinamento de investigação e
-decisão de distribuição integrada/autenticação. S41 não está implementado.
+S41-UI — **IMPLEMENTED / VERIFIED LOCALLY** — refina as distribuições documentais,
+navegação de etapas/evidências, foco, filtros e posição original na fila. Sem novos
+contratos ou dependências. [Escopo, testes e limites](development.md#experiência-analítica-e-refinamento--s41-ui).
+Pendentes: publicação em tarefa própria, usabilidade com pesquisadores, revisão
+assistiva/zoom nativo completa. Catálogo paginado de execuções e comparação de
+métodos dependem de contrato futuro; distribuição/autenticação seguem separadas.
 Checks frontend foram integrados ao workflow Quality em job independente; o estado
 remoto depende do run do commit de publicação. Protocolos científicos, corpus,
 anotação, validação de LLM e critérios operacionais de alerta continuam independentes.

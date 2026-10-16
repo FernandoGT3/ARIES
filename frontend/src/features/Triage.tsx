@@ -19,12 +19,16 @@ import {
 export function Triage() {
   const query = useOverview();
   const [filters, setFilters] = useState(initialFilters);
-  const entries = query.data?.queue?.review_items.filter((entry) => {
-    const item = query.data?.items.find(
-      (i) => i.query_identity === entry.query_identity,
-    );
-    return item && matchesItem(item, filters);
-  });
+  const itemsByIdentity = new Map(
+    query.data?.items.map((item) => [item.query_identity, item]),
+  );
+  const entries = query.data?.queue?.review_items
+    .map((entry, index) => ({
+      entry,
+      position: index + 1,
+      item: itemsByIdentity.get(entry.query_identity),
+    }))
+    .filter(({ item }) => item && matchesItem(item, filters));
   return (
     <>
       <PageHeader
@@ -68,10 +72,8 @@ export function Triage() {
                   Não indica ausência científica de AMR.
                 </EmptyState>
               )}
-              {entries.map((entry) => {
-                const item = query.data!.items.find(
-                  (i) => i.query_identity === entry.query_identity,
-                )!;
+              {entries.map(({ entry, position, item }) => {
+                if (!item) return null;
                 return (
                   <Panel
                     key={entry.query_identity}
@@ -79,6 +81,7 @@ export function Triage() {
                     description={item.source.source_name}
                   >
                     <div className="detail-meta">
+                      <Badge>Posição {position} na fila original</Badge>
                       <Badge tone="teal">
                         Prioridade {entry.review_priority ?? "indisponível"}
                       </Badge>

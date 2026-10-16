@@ -17,6 +17,13 @@ campos expostos por S38. Erros cancelam consultas concorrentes da origem e remov
 dados do cache volátil; nenhuma escrita, novo endpoint, índice persistente ou
 análise no navegador. ADR-042 permanece suficiente para esta evolução.
 
+S41-UI adiciona projeções visuais de contagens, navegação contextual de etapas,
+foco do inspetor, filtros ativos e posição original da triagem. CountDistribution
+consome somente contagens com base explícita; não cria métricas ou resultados.
+Nenhum novo endpoint, persistência ou contrato de domínio. Preparação visual para
+comparação futura depende de contratos e decisões científicas posteriores.
+[Evidências e limites](docs/development.md#experiência-analítica-e-refinamento--s41-ui).
+
 **Estado: Foundation, ingestão PubMed/RSS e P3-01: preparação implementadas; análise científica Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. A05 possui baseline experimental em S12, sem validação científica; A06 recebe extração funcional limitada em S32-P, A08 sumarização extrativa parcial em S33-P e A09 triagem conservadora parcial em S34-P. A07/A10–A11, classificação LLM dos documentos do estudo, RAG, PostgreSQL e frameworks-alvo permanecem futuros; adapters técnicos de modelo estão descritos nos incrementos S27–S30 abaixo. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. S11/ADR-020 acrescenta PreparedDocument/Preprocessor, serviço e persistência derivada, verificados offline. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
 
 O sistema é composto por agentes lógicos especializados, organizados em coleta, pré-processamento, inteligência/análise, persistência/comunicação, avaliação/feedback e alertas/visualização. Um componente de orquestração agenda coleta, dispara etapas e permite reprocessamentos. A arquitetura considera RAG como apoio à análise textual e à ligação entre respostas e evidências.

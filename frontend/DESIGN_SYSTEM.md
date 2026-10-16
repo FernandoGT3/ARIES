@@ -72,3 +72,31 @@ calculam offsets nem se interpolam como HTML. Sem dependência de hover.
 Validação local inclui 1440/1024/768/390 px, inspeção de capturas e navegação móvel.
 Não constitui auditoria integral de WCAG 2.2 AA. Leitor de tela, zoom ampliado,
 usabilidade com pesquisadores e auditoria acessível completa permanecem futuros.
+
+## S41: contagens, contexto e foco
+
+`CountDistribution` é uma figura com figcaption e lista legível. Cada valor
+numérico permanece em texto; barras são decorativas (aria-hidden) e usam o mesmo
+teal sem mapear score para risco. Base documental explícita da origem consultada;
+chave ausente não produz barra de zero. Tabela de estados usa caption, cabeçalhos
+com scope e região de rolagem local acessível. Não há biblioteca nova de gráficos.
+
+Filtros ativos usam rótulos e valores textuais, sem depender apenas de cor; botão
+“Limpar filtros” preserva o contrato de ordenação. Intervalos de página são
+anunciados. Atalhos das etapas são links para details, que abrem e recebem foco
+no summary após validar a resposta. Inspetor tem foco programático e retorno ao
+botão exato; não é um modal ou uma região live excessivamente verbosa. Título do
+browser acompanha a rota. CSS de navegação pertence somente à primary-navigation,
+evita herança de cores do sidebar em links contextuais.
+
+Identificadores e texto longo quebram linha; qualificadores recebidos mantêm seus
+valores literais com destaque. Menu modal pode rolar; topbar cresce com texto
+ampliado; indicadores viram coluna única abaixo de 360 px. Tokens preservados.
+
+Revisão orientada por [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/), sem
+certificação: seis telas × 1440/1024/768/390 px sem overflow global; texto raiz
+200% no dashboard em 1440/390/320 px; teclado, foco/restauração, estados, labels,
+landmarks, tabelas/figuras e preferência reduced-motion. Contrastes dos seis
+pares de tokens amostrados entre 5,54:1 e 12,32:1. Capturas privadas inspecionadas.
+Zoom nativo completo, leitores de tela e avaliação com pesquisadores permanecem
+não realizados. [Procedimento e resultados](../docs/development.md#experiência-analítica-e-refinamento--s41-ui).

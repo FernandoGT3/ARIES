@@ -13,6 +13,7 @@ import {
   labelText,
   stageText,
 } from "../components/ui";
+import { CountDistribution } from "../components/CountDistribution";
 import { stageNames } from "../services/contracts";
 
 export function Dashboard() {
@@ -79,31 +80,24 @@ export function Dashboard() {
               title="Panorama da classificação"
               description="Distribuição observada · baseline de engenharia"
             >
-              <div className="distribution">
-                {(["relevant", "irrelevant", "abstained"] as const).map(
-                  (key, index) => (
-                    <div key={key} className="distribution-row">
-                      <span className={`legend-dot legend-${index}`} />
-                      <span>
-                        {key === "abstained"
-                          ? "Abstenções"
-                          : key === "relevant"
-                            ? "Relevantes"
-                            : "Irrelevantes"}
-                      </span>
-                      <strong>{query.data.summary.labels[key] ?? "—"}</strong>
-                      <div className="bar-track">
-                        <div
-                          className={`bar bar-${index}`}
-                          style={{
-                            width: `${query.data.summary.documents ? ((query.data.summary.labels[key] ?? 0) / query.data.summary.documents) * 100 : 0}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ),
-                )}
-              </div>
+              <CountDistribution
+                label="Classificações experimentais"
+                total={query.data.summary.documents}
+                rows={[
+                  {
+                    label: "Relevantes",
+                    count: query.data.summary.labels.relevant,
+                  },
+                  {
+                    label: "Irrelevantes",
+                    count: query.data.summary.labels.irrelevant,
+                  },
+                  {
+                    label: "Abstenções",
+                    count: query.data.summary.labels.abstained,
+                  },
+                ]}
+              />
               <p className="panel-footnote">
                 Rótulos experimentais descrevem a execução. Esta distribuição
                 não mede desempenho científico.
@@ -111,26 +105,103 @@ export function Dashboard() {
             </Panel>
             <Panel
               title="Da fonte ao resultado"
-              description="Etapas concluídas no conjunto consultado"
+              description="Estados observados no conjunto consultado"
             >
-              <ol className="pipeline">
-                {stageNames.map((stage) => (
-                  <li key={stage}>
-                    <span className="pipeline-dot" />
-                    <span>{stageText[stage]}</span>
-                    <strong>
-                      {
-                        query.data.items.filter(
-                          (i) => i.stages[stage] === "SUCCEEDED",
-                        ).length
-                      }
-                      <small> / {query.data.summary.documents}</small>
-                    </strong>
-                  </li>
-                ))}
-              </ol>
+              <div
+                className="table-wrap"
+                tabIndex={0}
+                role="region"
+                aria-label="Estados por etapa; tabela rolável"
+              >
+                <table className="stage-counts">
+                  <caption>
+                    Documentos por estado em cada etapa · mesma origem
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Etapa</th>
+                      <th scope="col">Concluída</th>
+                      <th scope="col">Falhou</th>
+                      <th scope="col">Não executada</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stageNames.map((stage) => (
+                      <tr key={stage}>
+                        <th scope="row">{stageText[stage]}</th>
+                        {(["SUCCEEDED", "FAILED", "SKIPPED"] as const).map(
+                          (status) => (
+                            <td key={status}>
+                              {
+                                query.data.items.filter(
+                                  (i) => i.stages[stage] === status,
+                                ).length
+                              }
+                            </td>
+                          ),
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="panel-footnote">
+                Estados de engenharia, sem medida de qualidade científica. Uma
+                abstenção válida pode ter etapa concluída.
+              </p>
             </Panel>
           </div>
+          <div className="dashboard-grid">
+            <Panel
+              title="Scores experimentais"
+              description="Contagens documentais; 0/1/2 não são níveis de risco epidemiológico."
+            >
+              <CountDistribution
+                label="Prioridades ordinais"
+                total={query.data.summary.documents}
+                rows={[0, 1, 2].map((score) => ({
+                  label: `Score ${score}`,
+                  count: query.data.summary.scores[String(score)],
+                }))}
+              />
+              <p className="metadata">
+                Score indisponível em{" "}
+                {query.data.items.filter((i) => i.score === null).length}{" "}
+                documentos (campo nulo).
+              </p>
+            </Panel>
+            <Panel
+              title="Fontes consultadas"
+              description="Origem documental, sem inferência de confirmação independente."
+            >
+              <CountDistribution
+                label="Distribuição por fonte"
+                total={query.data.summary.documents}
+                rows={Object.entries(query.data.summary.sources).map(
+                  ([label, count]) => ({ label, count }),
+                )}
+              />
+            </Panel>
+          </div>
+          <Panel
+            title="Resultados e limites"
+            description="Contagens do contrato consultivo; eventos continuam candidatos textuais."
+          >
+            <dl className="analytical-facts">
+              <div>
+                <dt>Eventos candidatos</dt>
+                <dd>{query.data.summary.candidate_events ?? "Indisponível"}</dd>
+              </div>
+              <div>
+                <dt>Falhas operacionais registradas</dt>
+                <dd>{query.data.summary.error_count ?? "Indisponível"}</dd>
+              </div>
+              <div>
+                <dt>Avaliação científica</dt>
+                <dd>Não realizada nesta interface</dd>
+              </div>
+            </dl>
+          </Panel>
           <Panel
             title="Explore o conjunto"
             description="Uma porta de entrada para documentos, contexto e proveniência"

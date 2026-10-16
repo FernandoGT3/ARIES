@@ -140,14 +140,21 @@ export function StatCard({
 export function DocumentLink({
   identity,
   children,
+  stage,
 }: {
   identity: string;
+  stage?:
+    | "preparation"
+    | "classification"
+    | "extraction"
+    | "summarization"
+    | "prioritization";
   children: ReactNode;
 }) {
   return (
     <Link
       className="document-link"
-      to={`/documents/${encodeURIComponent(identity)}`}
+      to={`/documents/${encodeURIComponent(identity)}${stage ? `#stage-${stage}` : ""}`}
     >
       {children}
       <ArrowUpRight size={16} aria-hidden="true" />

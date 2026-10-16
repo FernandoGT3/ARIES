@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useOverview, useSource } from "../app/context";
@@ -133,6 +133,9 @@ function LiteralPage({
 }) {
   const { kind } = useSource();
   const [enabled, setEnabled] = useState(false);
+  const inspector = useRef<HTMLElement>(null);
+  const triggers = useRef(new Map<number, HTMLButtonElement>());
+  const inspectorId = useId();
   const [selection, setSelection] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const query = useQuery({
@@ -200,7 +203,16 @@ function LiteralPage({
               <button
                 className="button"
                 aria-pressed={selection === index}
-                onClick={() => setSelection(index)}
+                aria-controls={inspectorId}
+                ref={(element) => {
+                  if (element) triggers.current.set(index, element);
+                  else triggers.current.delete(index);
+                }}
+                onClick={() => {
+                  setSelection(index);
+                  inspector.current?.focus();
+                  inspector.current?.scrollIntoView?.({ block: "start" });
+                }}
               >
                 Inspecionar trecho {index + 1}
               </button>
@@ -213,10 +225,21 @@ function LiteralPage({
         <section
           className="evidence-inspector"
           aria-label="Detalhes da evidência"
-          aria-live="polite"
+          ref={inspector}
+          id={inspectorId}
+          tabIndex={-1}
         >
           {selected ? (
             <>
+              <button
+                className="text-button"
+                onClick={() => {
+                  if (selection !== null)
+                    triggers.current.get(selection)?.focus();
+                }}
+              >
+                Voltar ao trecho selecionado
+              </button>
               <EvidenceView data={selected.evidence} />
               <p className="technical">
                 Referência do resultado:{" "}
@@ -264,8 +287,12 @@ export function Pager({
       >
         Anterior · {label}
       </button>
-      <span>
+      <span role="status">
         Página {page + 1} de {Math.max(1, Math.ceil(total / size))}
+        <small className="pager-range">
+          {total ? page * size + 1 : 0}–{Math.min((page + 1) * size, total)} de{" "}
+          {total} {label}
+        </small>
       </span>
       <button
         className="button"

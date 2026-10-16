@@ -16,7 +16,14 @@ export function EvidenceView({ data }: { data: EvidenceResponse }) {
       <p className="metadata">
         Origem: {data.bundle_kind} · Consulta revalidada pelo backend
       </p>
-      <DocumentLink identity={data.query_identity}>
+      <DocumentLink
+        identity={data.query_identity}
+        stage={
+          data.stage === "mentions" || data.stage === "events"
+            ? "extraction"
+            : data.stage
+        }
+      >
         Abrir documento e etapas
       </DocumentLink>
       {data.context ? (

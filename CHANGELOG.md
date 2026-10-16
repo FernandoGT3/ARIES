@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-10-16 — S41-UI: experiência analítica e refinamento
+
+- Distribuições CSS com valores textuais/ausências explícitas, fontes e scores,
+  tabela de estados das etapas e contagens de eventos/falhas.
+- Navegação para etapas com foco, resumo/eventos → evidência; inspetor com retorno
+  ao trecho, filtros ativos, intervalos de página e posição original na triagem.
+- Correções de contraste, reflow e títulos de página; testes frontend, regressão
+  Python, demonstração consultiva e preservação histórica.
+- ADR-042, API S38, dependências e gates científicos preservados. Nenhuma nova
+  análise, métrica científica, infraestrutura ou comparação LLM.
+- [Verificação e limites](docs/development.md#experiência-analítica-e-refinamento--s41-ui).
+  Sem commit, push, tag ou novo CI remoto nesta sessão.
+
 ## 2026-10-16 — S40-UI: investigação consultiva
 
 - Evidências transversais com filtros combinados, lotes explícitos, chamadas

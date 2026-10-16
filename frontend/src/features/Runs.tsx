@@ -1,3 +1,4 @@
+import { CountDistribution } from "../components/CountDistribution";
 import { useOverview } from "../app/context";
 import { ErrorState, LoadingState, PageHeader, Panel } from "../components/ui";
 export function Runs() {
@@ -15,6 +16,10 @@ export function Runs() {
         <LoadingState />
       ) : (
         <>
+          <p className="notice">
+            Uma origem por consulta. Esta tela apresenta o bundle disponível;
+            não é um catálogo completo de execuções ou comparação de métodos.
+          </p>
           <Panel title="Bundle consultado">
             <dl className="provenance">
               <dt>Origem</dt>
@@ -55,21 +60,18 @@ export function Runs() {
                 title={String(title)}
                 description="Distribuição observada; não é desempenho científico."
               >
-                <dl className="provenance">
-                  {typeof values === "object" ? (
-                    Object.entries(values).map(([key, count]) => (
-                      <div className="metadata-pair" key={key}>
-                        <dt>{key}</dt>
-                        <dd>{count}</dd>
-                      </div>
-                    ))
-                  ) : (
-                    <>
-                      <dt>Distribuição</dt>
-                      <dd>Indisponível</dd>
-                    </>
-                  )}
-                </dl>
+                <CountDistribution
+                  label={String(title)}
+                  total={data.summary.documents}
+                  rows={
+                    typeof values === "object"
+                      ? Object.entries(values).map(([label, count]) => ({
+                          label,
+                          count,
+                        }))
+                      : []
+                  }
+                />
               </Panel>
             ))}
           </div>

@@ -1,9 +1,17 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
-S40-UI evolui a mesma aplicação com exploração transversal de evidências por lotes,
+S41-UI — **IMPLEMENTED / VERIFIED LOCALLY** — acrescenta distribuições acessíveis,
+estados por etapa, filtros ativos e navegação focada em evidências, com posição
+original da triagem. Apenas apresentação dos contratos S38 existentes.
+[Escopo, testes e limites](docs/development.md#experiência-analítica-e-refinamento--s41-ui).
+Sem avaliação científica ou publicação neste fechamento local.
+
+S40-UI (**PUBLISHED / CI VERIFIED**) evolui a mesma aplicação com exploração transversal de evidências por lotes,
 triagem consultiva, investigação das cinco etapas e metadados disponíveis da execução.
 Somente leitura sobre S38; sem alertas, análise ou decisões humanas pela interface.
 [Operação](frontend/README.md) e [evidências locais](docs/development.md#investigação-consultiva--s40-ui).
+Publicação `dc835d5edb6fbcf489522f6ae5885e1889c24037`,
+[Quality 38912056465](https://github.com/FernandoGT3/ARIES/actions/runs/38912056465) success.
 
 S39-UI (**PUBLISHED / CI VERIFIED**) acrescenta a
 [fundação frontend React/TypeScript](frontend/README.md),

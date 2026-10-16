@@ -10,14 +10,23 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S40-UI — IMPLEMENTED / VERIFIED LOCALLY:** evolução da mesma aplicação
+**S41-UI — IMPLEMENTED / VERIFIED LOCALLY:** gráficos CSS/texto com ausências
+explícitas, estados das etapas, navegação contextual, filtros ativos, foco no
+inspetor e posição original da fila. Mesma API S38 e ADR-042, sem novos contratos,
+dependências ou ciência. [Evidências e limites](docs/development.md#experiência-analítica-e-refinamento--s41-ui).
+Verificação local não equivale a conformidade WCAG integral nem estudo com usuários.
+Sem commit/push/tag/novo CI remoto neste fechamento; publicação exige tarefa própria.
+
+**S40-UI — PUBLISHED / CI VERIFIED:** evolução da mesma aplicação
 `frontend/`: evidências em lotes explícitos (3 documentos / 8 trechos, chamadas
 seriais), fila na ordem de origem, cinco etapas e metadados efetivamente expostos
 por S38. Nenhum endpoint ou contrato Python novo. Falha cancela consultas
 concorrentes e oculta dados da origem; sem persistência no navegador. Contexto e
 offsets recebidos são validados, sem extração/inferência no frontend.
 [Escopo e verificação](docs/development.md#investigação-consultiva--s40-ui).
-ADR-042 e todos os gates científicos continuam vigentes; publicação separada.
+ADR-042 e todos os gates científicos continuam vigentes. Publicação no commit
+`dc835d5edb6fbcf489522f6ae5885e1889c24037`, Quality 38912056465 success;
+registro local histórico preservado em development.md.
 
 **S39-UI — PUBLISHED / CI VERIFIED:** `frontend/` adota React/TypeScript/Vite e design
 system próprio, por [ADR-042](docs/15-decisions.md#adr-042--fundação-frontend-independente-e-consulta-s38).

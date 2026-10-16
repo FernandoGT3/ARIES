@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowUpRight, Quote } from "lucide-react";
 import { useSource } from "../app/context";
@@ -71,6 +71,24 @@ function Analysis({
     stage: EvidenceStage;
     index: number;
   } | null>(null);
+  const location = useLocation();
+  const evidencePanel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const stage = stageNames.find((name) => location.hash === `#stage-${name}`);
+    if (!stage || blocked) return;
+    const details = document.getElementById(`stage-${stage}`);
+    if (details instanceof HTMLDetailsElement) {
+      details.open = true;
+      details.querySelector("summary")?.focus();
+      details.scrollIntoView?.({ block: "start" });
+    }
+  }, [location.hash, location.key, blocked]);
+  useEffect(() => {
+    if (selection) {
+      evidencePanel.current?.focus();
+      evidencePanel.current?.scrollIntoView?.({ block: "start" });
+    }
+  }, [selection]);
   if (blocked) return <ErrorState error={blocked} retry={retry} />;
   const a = data.analysis;
   const c = a.stages.classification.result;
@@ -86,14 +104,17 @@ function Analysis({
   ] as const;
   return (
     <>
+      <p className="technical document-identity">
+        {a.document_id} · {a.document_version}
+      </p>
       <div className="detail-meta">
         <Badge tone="teal">{data.bundle_kind}</Badge>
         <Badge>{a.document_version}</Badge>
         <span>{a.source.source_name}</span>
       </div>
-      <div className="stage-strip">
+      <nav className="stage-strip" aria-label="Etapas deste documento">
         {stageNames.map((stage) => (
-          <div key={stage}>
+          <Link key={stage} to={`#stage-${stage}`} className="stage-jump">
             <span>{stageText[stage]}</span>
             <Badge
               tone={
@@ -109,9 +130,9 @@ function Analysis({
             {a.stages[stage].error_code && (
               <small>{a.stages[stage].error_code}</small>
             )}
-          </div>
+          </Link>
         ))}
-      </div>
+      </nav>
       <div className="detail-grid">
         <div>
           <Panel
@@ -125,6 +146,16 @@ function Analysis({
             ) : (
               <p>Nenhum resumo disponível. {s?.status}</p>
             )}
+            {s?.evidence.length ? (
+              <button
+                className="text-button"
+                onClick={() =>
+                  setSelection({ stage: "summarization", index: 0 })
+                }
+              >
+                Inspecionar evidência do resumo
+              </button>
+            ) : null}
             {s?.limitations.map((value) => (
               <p key={value} className="metadata">
                 {value}
@@ -162,10 +193,16 @@ function Analysis({
               <article className="event-row" key={i}>
                 <strong>{event.event_type}</strong>
                 <p>{event.text}</p>
-                <p className="metadata">
+                <p className="qualifier-line">
                   Negação: {event.negation} · Incerteza: {event.uncertainty}
                 </p>
                 <Badge tone="warning">Candidato textual · não confirmado</Badge>
+                <button
+                  className="text-button"
+                  onClick={() => setSelection({ stage: "events", index: i })}
+                >
+                  Inspecionar evento {i + 1}
+                </button>
               </article>
             ))}
             {e && e.events.length === 0 && (
@@ -217,42 +254,49 @@ function Analysis({
           </Panel>
         </div>
       </div>
-      <Panel
-        title="Inspecionar evidências"
-        description="Cada abertura consulta novamente direitos, integridade e proveniência."
+      <section
+        ref={evidencePanel}
+        tabIndex={-1}
+        aria-label="Inspeção de evidências do documento"
       >
-        <div className="evidence-actions">
-          {choices.flatMap(([stage, name, count]) =>
-            Array.from({ length: count }, (_, index) => (
-              <button
-                className="button"
-                key={`${stage}-${index}`}
-                aria-pressed={
-                  selection?.stage === stage && selection.index === index
-                }
-                onClick={() => setSelection({ stage, index })}
-              >
-                <Quote size={15} />
-                {name} {index + 1}
-              </button>
-            )),
+        <Panel
+          title="Inspecionar evidências"
+          description="Cada abertura consulta novamente direitos, integridade e proveniência."
+        >
+          <div className="evidence-actions">
+            {choices.flatMap(([stage, name, count]) =>
+              Array.from({ length: count }, (_, index) => (
+                <button
+                  className="button"
+                  key={`${stage}-${index}`}
+                  aria-pressed={
+                    selection?.stage === stage && selection.index === index
+                  }
+                  onClick={() => setSelection({ stage, index })}
+                >
+                  <Quote size={15} />
+                  {name} {index + 1}
+                </button>
+              )),
+            )}
+            {choices.every(([, , count]) => !count) && (
+              <p>Nenhuma evidência disponível neste resultado.</p>
+            )}
+          </div>
+          {selection && (
+            <Evidence
+              key={`${selection.stage}-${selection.index}`}
+              identity={data.query_identity}
+              onBlocked={setBlocked}
+              reference={references(data).find(
+                (r) =>
+                  r.stage === selection.stage && r.index === selection.index,
+              )!}
+              {...selection}
+            />
           )}
-          {choices.every(([, , count]) => !count) && (
-            <p>Nenhuma evidência disponível neste resultado.</p>
-          )}
-        </div>
-        {selection && (
-          <Evidence
-            key={`${selection.stage}-${selection.index}`}
-            identity={data.query_identity}
-            onBlocked={setBlocked}
-            reference={references(data).find(
-              (r) => r.stage === selection.stage && r.index === selection.index,
-            )!}
-            {...selection}
-          />
-        )}
-      </Panel>
+        </Panel>
+      </section>
       <Link
         className="text-link"
         to={`/evidence?document=${encodeURIComponent(data.query_identity)}`}

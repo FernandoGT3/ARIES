@@ -136,5 +136,32 @@ artefatos. A execução remota desta alteração só pode ser declarada após o 
 a conclusão do run correspondente ao SHA publicado.
 
 [Design system e acessibilidade](DESIGN_SYSTEM.md). [S40 e checks locais](../docs/development.md#investigação-consultiva--s40-ui).
-S41-UI pode tratar usabilidade,
-comparação e distribuição, após escopo próprio. Gates científicos independentes.
+S41-UI está implementado localmente; veja o [registro](../docs/development.md#experiência-analítica-e-refinamento--s41-ui).
+Usabilidade com pesquisadores, comparação científica e distribuição requerem tarefas próprias.
+
+## Experiência analítica S41-UI
+
+Mesmos comandos, dependências e contrato. Dashboard e Execuções usam
+`CountDistribution`: barras CSS com legenda/base e valores textuais completos;
+ausência = Indisponível, sem barra; zero é explícito. Dashboard acrescenta fontes,
+scores, eventos/falhas e tabela dos três estados por etapa. Contagens de estados
+são projeções dos itens validados da mesma origem, sem cálculo de métricas científicas.
+
+Filtros de Evidências/Triagem mostram o recorte ativo e permitem limpar sem
+reordenar. Posição na fila é a original, anterior ao filtro. Paginação anuncia
+intervalo e mantém limites 3/8. Inspecionar leva foco ao painel; “Voltar ao trecho
+selecionado” retorna ao acionador. Link da evidência abre a etapa do documento
+validado. Os cinco atalhos do detalhe expandem seus metadados; resumo e eventos
+possuem acesso direto às evidências recebidas, sem criar spans ou contexto.
+
+Execuções mostra somente o bundle atual, nunca um histórico fictício. A capacidade
+futura de comparação está na separação entre serviços/contratos e apresentação,
+nos métodos/versões expostos por documento e nos componentes reutilizáveis;
+não há comparação baseline–LLM, dados GCP, cálculo científico ou painel simulado.
+Catálogo/paginação no backend e distribuição integrada exigem outra tarefa.
+
+Verificação: 93 testes frontend, checks próprios, 24 combinações tela/largura,
+teclado/foco, bloqueio de bundle incompatível e regressão Python. Textos a 200%
+foram verificados em emulação; não é auditoria WCAG integral nem estudo com
+usuários. Sem novos endpoints/cache/dependências. Detalhes, build medido e limites
+em [development](../docs/development.md#experiência-analítica-e-refinamento--s41-ui).

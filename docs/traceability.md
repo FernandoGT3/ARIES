@@ -1,6 +1,16 @@
 # Matriz de rastreabilidade
 
+## S41-UI — experiência analítica / AO-04, AO-05
+
+| Requisitos | Implementação | Limite / verificação |
+| --- | --- | --- |
+| FR-009; NFR-002/004 | [Distribuições](../frontend/src/components/CountDistribution.tsx), dashboard e execuções | Contagens da mesma origem; ausências não viram zero; sem métrica científica |
+| FR-007/009 (apresentação); NFR-001/008 | Etapas contextuais, inspetor, filtros e posição original da triagem | Contratos S38 preservados; nenhum span, ação humana ou prioridade nova |
+| NFR-005/006/007; RR-002 | [Testes S41](../frontend/tests/analytics.test.tsx) e auditoria visual | [Verificação/preservação](development.md#experiência-analítica-e-refinamento--s41-ui); sem conformidade WCAG integral alegada |
+
 ## S40-UI — investigação consultiva / AO-04, AO-05
+
+PUBLISHED / CI VERIFIED: `dc835d5`, Quality 38912056465 success; registro local histórico preservado.
 
 | Requisitos | Implementação | Limite / verificação |
 | --- | --- | --- |
