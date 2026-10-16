@@ -1,5 +1,10 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+S39-UI acrescenta a [fundação frontend React/TypeScript](frontend/README.md),
+com design system, dashboard, documentos, detalhe e evidências somente leitura
+sobre a API S38. Os resultados continuam experimentais; a interface não inicia
+processamento nem promove gates científicos. [Verificação local](docs/development.md#fundação-do-frontend--s39-ui).
+
 S38-P acrescenta a [consulta local integrada](docs/functional-demo-integration-v1.md)
 com seleção explícita entre histórico S35 e prospectivo S37-P. Reutiliza a
 apresentação S36, sem executar análises ou autorizar alertas.

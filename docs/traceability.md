@@ -1,5 +1,14 @@
 # Matriz de rastreabilidade
 
+## S39-UI — fundação de apresentação / AO-04, AO-05
+
+FR-009 e NFR-002/004/006/007 recebem frontend modular consultivo em `frontend/`:
+dashboard, documentos, detalhe e evidência S38, sem A10 operacional ou novos
+agentes. ADR-042 decide a stack; tokens e guard local documentados em
+[README frontend](../frontend/README.md) e [design system](../frontend/DESIGN_SYSTEM.md).
+Testes de contratos/HTTP/componentes/origem, integração e preservação em
+[development](development.md#fundação-do-frontend--s39-ui). Gates científicos intactos.
+
 ## S38-P — apresentação consultiva / AO-04, AO-05
 
 | Requisitos | Implementação / evidência | Limite |

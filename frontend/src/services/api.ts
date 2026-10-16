@@ -1,0 +1,126 @@
+import type { z } from "zod";
+import {
+  documentSchema,
+  evidenceSchema,
+  overviewSchema,
+  type EvidenceStage,
+  type Kind,
+} from "./contracts";
+
+export class QueryError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "QueryError";
+  }
+}
+export function apiBase(value: string = "/api"): string {
+  if (value !== "/api")
+    throw new QueryError(
+      "CONFIGURATION",
+      "A API deve usar o caminho same-origin /api. Configure o destino no proxy local.",
+    );
+  return value;
+}
+const messages: Record<number, string> = {
+  403: "Consulta recusada pela restrição de origem local.",
+  404: "Resultado não encontrado nesta origem.",
+  409: "Consulta bloqueada pelo contrato de origem: direitos, integridade ou software.",
+  503: "Origem indisponível. Verifique o bundle configurado no servidor.",
+};
+export async function request<T>(
+  path: string,
+  params: Record<string, string>,
+  schema: z.ZodType<T>,
+  signal?: AbortSignal,
+  timeoutMs = 30000,
+): Promise<T> {
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  signal?.addEventListener("abort", cancel, { once: true });
+  if (signal?.aborted) cancel();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  try {
+    const response = await fetch(
+      `${apiBase(import.meta.env.VITE_API_BASE)}/${path}?${new URLSearchParams(params)}`,
+      {
+        signal: controller.signal,
+        cache: "no-store",
+        credentials: "omit",
+        redirect: "error",
+        headers: { Accept: "application/json" },
+      },
+    );
+    if (!response.ok)
+      throw new QueryError(
+        `HTTP_${response.status}`,
+        messages[response.status] ?? "O servidor não concluiu a consulta.",
+      );
+    const decoded: unknown = await response.json();
+    const parsed = schema.safeParse(decoded);
+    if (!parsed.success)
+      throw new QueryError(
+        "INVALID_RESPONSE",
+        "Resposta estruturalmente inválida. Nenhum resultado será exibido.",
+      );
+    const envelope = parsed.data as {
+      bundle_kind?: string;
+      query_identity?: string | null;
+    };
+    if (
+      envelope.bundle_kind !== params.kind ||
+      (params.id && envelope.query_identity !== params.id)
+    )
+      throw new QueryError(
+        "IDENTITY_MISMATCH",
+        "A resposta não corresponde à consulta solicitada.",
+      );
+    return parsed.data;
+  } catch (error) {
+    if (error instanceof QueryError) throw error;
+    if (timedOut)
+      throw new QueryError(
+        "TIMEOUT",
+        "A consulta excedeu o tempo limite. Tente atualizar explicitamente.",
+      );
+    if (signal?.aborted)
+      throw new QueryError("CANCELLED", "Consulta cancelada.");
+    if (error instanceof SyntaxError)
+      throw new QueryError(
+        "INVALID_RESPONSE",
+        "O servidor retornou JSON inválido.",
+      );
+    throw new QueryError(
+      "CONNECTION",
+      "Não foi possível conectar à origem local.",
+    );
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", cancel);
+  }
+}
+export const api = {
+  overview: (kind: Kind, signal?: AbortSignal) =>
+    request("overview", { kind }, overviewSchema, signal),
+  document: (kind: Kind, id: string, signal?: AbortSignal) =>
+    request("document", { kind, id }, documentSchema, signal),
+  evidence: (
+    kind: Kind,
+    id: string,
+    stage: EvidenceStage,
+    index: number,
+    signal?: AbortSignal,
+  ) =>
+    request(
+      "evidence",
+      { kind, id, stage, index: String(index) },
+      evidenceSchema,
+      signal,
+    ),
+};

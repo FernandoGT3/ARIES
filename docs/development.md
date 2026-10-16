@@ -1,5 +1,169 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Fundação do frontend — S39-UI
+
+**IMPLEMENTED / VERIFIED LOCALLY.** Alteração restrita à
+apresentação, autorizada pelo pedido S39-UI de 2026-10-15. Nenhum commit, push,
+merge, tag ou CI remoto nesta sessão. S38 anterior publicado permanece baseline.
+
+### Auditoria e decisão
+
+Branch `main`, HEAD e referência local `origin/main` iguais a
+`370314ea3eab5535a6cc8340b9d9743c55f16e28`; índice/working tree inicialmente limpos.
+Publicação S38 registrada anteriormente com Quality 38823677231 success; não se
+atribui essa execução ao S39 nem se executou CI novo. Auditoria leu instruções,
+arquitetura, requisitos, roadmap, decisões, rastreabilidade, contratos S35/S37,
+apresentações S36/S38, endpoints, testes e configuração de qualidade existentes.
+As três consultas S38 são reutilizáveis; DOM global e adaptação de assets da demo
+motivam frontend independente. [ADR-042](15-decisions.md#adr-042--fundação-frontend-independente-e-consulta-s38)
+registra stack, alternativas, validação, operação e limites.
+
+`frontend/` separa app/providers/layout, componentes, features, serviços/contratos,
+tokens e proxy local. React/TypeScript strict, Vite/Tailwind, Router/Query,
+Lucide, Radix Dialog e Zod; ESLint/Vitest/Prettier e versões fixadas no lockfile.
+Runtime Python e requirements continuam inalterados. ESLint 9 consultado foi
+substituído por 10 suportado antes do fechamento; TypeScript 5.9 e jsdom 26 foram
+fixados pela compatibilidade das ferramentas com Node 22.17.0 / npm 10.9.2.
+
+### Escopo efetivo e operação
+
+Dashboard com agregados e etapas, documentos com busca/fonte/classificação,
+detalhe com cinco estados, resumo, menções, candidatos, qualificadores, prioridade,
+proveniência e evidências literais. Sete rotas de navegação; Evidências transversal,
+Triagem, Execuções e Experimentos indicam função futura, sem métricas fictícias.
+Configurações é informativa. Design claro teal/neutro, tokens, menu móvel acessível,
+foco/teclado, reduz movimento e estados distintos de loading/erro/vazio/filtro.
+
+Início exato usado para consulta normal, na raiz (bundles privados preexistentes):
+
+```sh
+PYTHONPATH=src:extensions:. .venv/bin/python -m demo.s38.server \
+  --historical-bundle data/s35p-functional-v1 \
+  --prospective-bundle data/s37p-run-v2 --host 127.0.0.1 --port 8766
+```
+
+```sh
+cd frontend
+npm ci --ignore-scripts
+npm run dev
+```
+
+URL `http://127.0.0.1:5173/`. Na auditoria, launcher privado equivalente instalou
+spies que proíbem prepare/classify/extract/summarize/assess antes de servir S38;
+nenhuma análise foi chamada. Para reproduzir em outro checkout, usar caminhos
+locais autorizados conforme [frontend/README](../frontend/README.md), nunca gerar
+resultados só para a UI. Comandos não iniciam GCP/modelo/rede externa.
+
+O guard Vite valida Host/Origin/Fetch Metadata antes do proxy e restringe GET/HEAD
+a overview/document/evidence. Reescreve Host/Origin apenas após esse controle;
+S38 mantém sua validação. Base cliente /api, destino HTTP loopback explícito,
+sem cookies, redirects, retries ou persistência de dados no browser. Logs de erro
+do proxy sanitizados para não imprimir URLs/IDs. Cache somente memória, cancelado
+e limpo ao trocar origem; transição bloqueia consulta do ID anterior na nova fonte.
+Erro de consulta remove dados do cache da mesma origem; erro na revalidação de
+evidência oculta o detalhe inteiro. Revogação externa é
+conhecida na próxima consulta, não por monitoramento contínuo.
+
+### Evidência integrada e visual
+
+Chrome local: dashboard/documentos/detalhe/evidência, troca explícita de origem e
+menu móvel. Respostas efetivas validadas contra projeções TypeScript/Zod:
+
+| Origem | Documentos | Menções | Trechos de resumo | Candidatos à revisão |
+| --- | --- | --- | --- | --- |
+| S37-P prospectivo, fixtures autorais já materializadas | 6 | 7 | 4 | 2 |
+| S35 histórico, bundle funcional já existente | 8 | 3 | 22 | 1 |
+
+S37 labels 2 relevant / 1 irrelevant / 3 abstained; scores 4/2/0. S35 mantém
+1 relevant / 7 irrelevant, scores 7/1/0. Nenhum alerta autorizado em ambas as
+origens. Contagens descrevem artefatos; não são métricas de qualidade científica.
+Nenhum documento foi incorporado ao código, fixtures de teste ou assets.
+
+Capturas inspecionadas e recibos privados em diretório ignorado: 1440, 1024, 768
+e 390 px, incluindo listagem, detalhe, evidência, menu e erro. Sem overflow global
+ou exceções JavaScript na navegação válida; tabela tem rolagem própria no mobile.
+Foco/Escape/restauração do menu exercitados nos testes. Não se declara conformidade
+integral WCAG nem validação humana de usabilidade.
+
+O bundle prospectivo anterior `s37p-run-v1`, preservado antes da correção histórica
+de replay S37, continua bloqueado por software incompatível. Foi configurado
+temporariamente como origem: HTTP 409 real, mensagem genérica de direitos/
+integridade/software e nenhum dado anterior exibido. Não houve alteração de
+hash/recibo ou fallback para a versão v2. Host estranho, Origin externo,
+Fetch Metadata cross-site, POST e caminho API não permitido receberam 403.
+A checagem inicial de Host usando fetch descartou esse header; o teste foi
+corrigido para cliente HTTP que envia o header explicitamente, sem mudar o guard.
+
+### Qualidade e preservação
+
+- Frontend: testes de contratos, nulos, versões/identidades, HTTP sanitizado,
+  cancelamento/timeout, resposta tardia, cache/origem, filtros, XSS, URL, menu e
+  bloqueio integral do detalhe após erro de evidência. Fixtures autorais offline.
+- `npm ci --ignore-scripts` PASS a partir do lockfile final; auditoria npm dessa
+  instalação reportou zero vulnerabilidades conhecidas. `npm run test`: **57
+  testes PASS**, quatro arquivos; `npm run typecheck`, `npm run lint`,
+  `npm run format:check`, `npm run build`: PASS. Build local sem assets privados.
+- Projeções reais: **dois overviews, 14 detalhes e 49 evidências** reabertos e
+  aceitos pelos schemas frontend, sem conteúdo privado nos testes versionáveis.
+- Typecheck, ESLint, Prettier e build Vite locais. O fechamento de publicação
+  acrescenta ao Quality um job frontend independente em Ubuntu/Node 22.17.0:
+  checkout sem credenciais persistidas, cache npm pelo lockfile, `npm ci
+  --ignore-scripts`, test, typecheck, lint, format:check e build. O job Python e
+  seus gatilhos push/pull_request permanecem intactos. A execução remota não é
+  declarada antes do run correspondente ao commit publicado.
+- Primeira suíte Python restrita: 1.574 passaram e 54 PermissionError ao abrir
+  sockets loopback. Repetição autorizada com sockets, sem relaxar conftest/rede
+  externa: **1.628 passaram em 157,45 s**. Não se alteraram testes históricos.
+- Ruff check PASS; Ruff format --check PASS (301 arquivos); mypy PASS (141 fontes);
+  compileall de src/tests/scripts/demo/experimental/extensions PASS.
+- `scripts/check_links.py`: **1.084 links/âncoras, zero problemas**;
+  `git diff --check`: PASS. Os sete links que apontavam à seção ainda em elaboração
+  passaram após a inclusão deste registro; nenhum check foi dispensado.
+- Auditoria de publicação em 2026-10-16, já com o job frontend no workflow:
+  `npm ci --ignore-scripts` PASS (241 pacotes, zero vulnerabilidades reportadas),
+  57 testes frontend PASS, typecheck/lint/format/build PASS; suíte Python completa
+  **1.628 passed em 161,49 s**; Ruff, mypy, compileall, links e diff check PASS.
+  O YAML foi parseado e sua estrutura conferida localmente; `actionlint` não estava
+  disponível e não é alegado. O run remoto permanece pendente até o push.
+- Inventário prévio: **3.411 arquivos e dez symlinks**, nenhum alterado; inclui
+  src, extensions, demos, experimentos, receita GCP, config e dados privados
+  preexistentes, excluindo caches e pesos GGUF pesados. Pesos não acessados.
+- Verificador predecessor executado com gravação final interceptada, sem alterar
+  recibo: 26 bancos históricos + dois sintéticos integrity_check=ok e FK vazias;
+  três S35 reabertos; replay S37 idêntico, 16 spans reabertos; âncoras S32/S33,
+  204 arquivos GCP e três resultados v2 anteriores preservados. Nenhuma inferência.
+- S35 hash lógico preservado:
+  `61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b`.
+  S37 hash lógico preservado:
+  `1546d06520255cdc8f4a871c056fbbc866d2446ac95e1d800d5703a7782f9144`.
+
+Recibos/capturas/JSON de validação permanecem em `data/`, ignorados. node_modules,
+dist, caches, .env, corpus, bancos e modelos não entram no diff. Sem modificação
+de src/aries, extensions/s37_p, demo/s36, demo/s38, experimental/s37_gcp/v2,
+aries-gcp-endpoint, config, requirements ou contratos científicos.
+
+### Continuidade e fronteira científica
+
+S40-UI: ampliar investigação documental, evidência transversal, fila consultiva,
+execuções e acessibilidade. S41-UI: usabilidade autorizada e decisão de distribuição
+integrada/acesso; sem compromisso de deploy nesta entrega. Build estático pronto,
+servidor de produção/autenticação não implementados. Vite é ferramenta local.
+Não há débito bloqueador conhecido da consulta atual; auditoria acessível completa,
+distribuição e autenticação são pendências explícitas. A integração do CI frontend
+está implementada; sua verificação remota depende do commit de publicação.
+
+Working tree final: dez documentos existentes modificados e 29 arquivos novos em
+`frontend/`; índice vazio, branch/HEAD inalterados. Diretórios privados e build
+ignorados. Entrega pronta para revisão local, antes de qualquer versionamento.
+Servidores de validação encerrados; conexão posterior às portas 5173 e 8766
+recusada (connect_ex=111). A última navegação após os ajustes de cache/origem
+confirmou os mesmos agregados, sem exceções JavaScript ou erros HTTP de consulta.
+
+S19 UNRESOLVED; S24 PENDING/Ready for Human Annotation=NO; guia NOT FROZEN;
+S28 NO_ELIGIBLE_WINNER; S29 modelo inicial decidido; S30 READY_FOR_MACHINE_PASSES=NO;
+A07 pendente; OQ-009 aberta; P4 parcial; P5 científico NOT STARTED. Nenhuma
+aquisição, análise de corpus, anotação, LLM, VM, avaliação, RAG ou notificação.
+
 ## Integração consultiva local — S38-P
 
 **IMPLEMENTED / VERIFIED LOCALLY.**

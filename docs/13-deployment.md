@@ -2,7 +2,15 @@
 
 ## Situação atual
 
-Há CLI local em Python 3.12 com persistência SQLite LOCAL/DEV opcional, venv e testes offline (S8/ADR-015/016); comandos em [development.md](development.md). S9 configura CI GitHub Actions (CI remoto VERIFIED para c9a0334; evidência em development.md). Não há servidor, container, CD, infraestrutura ou ambiente cloud. S1 recomenda arquitetura mínima e admite evolução posterior. O TCC não seleciona GCP, AWS, Azure, Docker, Kubernetes ou qualquer serviço gerenciado. Conhecimentos profissionais do autor não devem ser convertidos em decisões deste projeto.
+**Atualização S39-UI:** aplicação React/TypeScript em `frontend/`, Vite somente
+em 127.0.0.1:5173 e proxy restrito para S38 em loopback. Build estático local,
+sem servidor integrado de produção. CLI, VM experimental e registros históricos
+abaixo mantêm seus escopos/datas; não descrevem ausência atual da consulta S38.
+[Operação/limites](../frontend/README.md) e [ADR-042](15-decisions.md#adr-042--fundação-frontend-independente-e-consulta-s38).
+Não usar Vite/preview como deploy público. Hospedagem same-origin, política de
+acesso/autenticação, CSP e distribuição dependem de incremento autorizado.
+
+**Registro histórico S8/S9:** havia CLI local em Python 3.12 com persistência SQLite LOCAL/DEV opcional, venv e testes offline (S8/ADR-015/016); comandos em [development.md](development.md). S9 configurou CI GitHub Actions (CI remoto VERIFIED para c9a0334; evidência em development.md). Naquele estágio não havia servidor, container, CD, infraestrutura ou ambiente cloud. S1 recomenda arquitetura mínima e admite evolução posterior. O TCC não seleciona GCP, AWS, Azure, Docker, Kubernetes ou qualquer serviço gerenciado. Conhecimentos profissionais do autor não devem ser convertidos em decisões deste projeto.
 
 ## Alternativas de desenho — propostas desta consolidação
 

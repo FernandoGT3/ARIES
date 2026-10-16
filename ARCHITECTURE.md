@@ -2,6 +2,14 @@
 
 ## Architecture Overview
 
+S39-UI estabelece a aplicação de apresentação independente em `frontend/`, por
+[ADR-042](docs/15-decisions.md#adr-042--fundação-frontend-independente-e-consulta-s38).
+React/TypeScript → cliente HTTP validado → proxy Vite loopback → API S38 → query
+S35/S37-P. Providers de origem/cache, shell, features e componentes visuais são
+separados de serviços e contratos de apresentação. Runtime Python, demos e
+verificadores históricos não mudam. Produção integrada e acesso multiusuário
+continuam pendentes. [Arquitetura/operação frontend](frontend/README.md).
+
 **Estado: Foundation, ingestão PubMed/RSS e P3-01: preparação implementadas; análise científica Planned.** Contratos próprios em `src/aries/contracts.py`, port `DocumentRepository` em `src/aries/repository.py` e adapter SQLite em `src/aries/persistence/sqlite.py`. A CLI valida JSON e pode persistir localmente por `--database`. A02 possui a fatia PubMed; A01/A03 possuem a fatia RSS de notícias oficiais. A05 possui baseline experimental em S12, sem validação científica; A06 recebe extração funcional limitada em S32-P, A08 sumarização extrativa parcial em S33-P e A09 triagem conservadora parcial em S34-P. A07/A10–A11, classificação LLM dos documentos do estudo, RAG, PostgreSQL e frameworks-alvo permanecem futuros; adapters técnicos de modelo estão descritos nos incrementos S27–S30 abaixo. Validação live PubMed e RSS passou; S9/S10 e ADR-017/018/019. S11/ADR-020 acrescenta PreparedDocument/Preprocessor, serviço e persistência derivada, verificados offline. Base conceitual: S1; evolução: S7/ADR-014 e S8/ADR-015/016. Convenções em [00-context-sources.md](docs/00-context-sources.md).
 
 O sistema é composto por agentes lógicos especializados, organizados em coleta, pré-processamento, inteligência/análise, persistência/comunicação, avaliação/feedback e alertas/visualização. Um componente de orquestração agenda coleta, dispara etapas e permite reprocessamentos. A arquitetura considera RAG como apoio à análise textual e à ligação entre respostas e evidências.

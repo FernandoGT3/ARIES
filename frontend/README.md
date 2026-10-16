@@ -1,0 +1,120 @@
+# ARIES frontend — S39-UI
+
+Fundação da aplicação consultiva duradoura. Dashboard, documentos, detalhe e
+evidências consomem **somente** as três consultas S38 existentes. React não executa
+análise, validação científica, aquisição ou escrita em bundles. S36/S38 permanecem
+intactos. [ADR-042](../docs/15-decisions.md#adr-042--fundação-frontend-independente-e-consulta-s38).
+
+## Instalação e execução
+
+Ambiente verificado: Node 22.17.0 / npm 10.9.2; Python 3.12 e venv do projeto.
+Compatibilidade declarada Node >=22.13 <23; utilizar 22.17
+ou versão 22 posterior compatível. Dependências exatas em package.json/lockfile.
+
+Na raiz, configure os dois bundles existentes e autorizados:
+
+```sh
+PYTHONPATH=src:extensions:. .venv/bin/python -m demo.s38.server \
+  --historical-bundle "$ARIES_S35_OUTPUT" \
+  --prospective-bundle "$ARIES_S37_OUTPUT" --host 127.0.0.1 --port 8766
+```
+
+Em outro terminal, na raiz:
+
+```sh
+cd frontend
+npm ci --ignore-scripts
+npm run dev
+```
+
+Abra `http://127.0.0.1:5173/`. Porta fixa, sem troca automática. Ctrl+C em ambos
+os terminais encerra a sessão. Nenhum bundle é criado por estes comandos. Sem
+origem válida, a interface apresenta erro; não substitui resultados por mocks.
+Os caminhos privados permanecem exclusivamente na CLI do operador.
+
+Variáveis não secretas:
+
+| Nome               | Padrão                  | Limite                                                                                                            |
+| ------------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ARIES_API_TARGET` | `http://127.0.0.1:8766` | Somente HTTP/127.0.0.1, porta explícita, sem caminho, credenciais ou query; variável do processo Vite.            |
+| `VITE_API_BASE`    | `/api`                  | Somente `/api` nesta versão; outros valores falham. Configura a base do cliente, sem autorizar destinos externos. |
+
+`ARIES_API_TARGET=http://127.0.0.1:8767 npm run dev` permite outra porta local do
+mesmo backend. Não usar `--host 0.0.0.0`, túnel público ou alterações do guard.
+`.env` não é necessário. Nenhum segredo deve receber prefixo `VITE_`.
+
+## Arquitetura e stack
+
+React 19.3.1, TypeScript 5.9.3, Vite 8.3.4, Tailwind 4.3.3, Router 7.18.4,
+Query 5.104.3, Lucide 1.57.0, Radix Dialog 1.3.1 e Zod 4.6.7.
+ESLint 10.12.0, Vitest 5.0.5 e Prettier 3.9.10; versões completas no manifesto.
+Radix é usado onde resolve foco/modal; não se gerou catálogo shadcn sem consumidores.
+
+```text
+src/app/          providers, origem, router e shell
+src/components/   elementos compartilhados de apresentação
+src/features/     dashboard, documentos, detalhe e páginas futuras explícitas
+src/services/     cliente HTTP e projeções Zod/TypeScript do S38
+src/styles/       tokens semânticos e padrões responsivos
+dev/              fronteira same-origin do proxy de desenvolvimento
+tests/            fixtures exclusivamente autorais e testes offline
+```
+
+HTTP: GET overview(kind), document(kind,id), evidence(kind,id,stage,index).
+Timeout 30 s, abort, sem retries, sem redirects, credenciais omitidas, no-store.
+Respostas inválidas/erros são sanitizados, sem logs de conteúdo. Projeção valida
+campos consumidos, envelope, versões, identidades e estados; não recalcula ciência.
+S35 usa document_id, S37 usa selection_key; nunca deduplicar por ID sem versão.
+prepared_id/score nulos permanecem nulos. Abstenção não é falha operacional.
+
+Query conserva somente memória, gcTime=0/staleTime=0, sem persistência. Erro de
+consulta remove dados em cache da mesma origem. Troca de
+origem cancela consultas, limpa cache e navega ao dashboard. Reconsulta oculta a
+vista anterior enquanto verifica, inclusive no foco da janela; erro não exibe
+snapshot anterior. Não há polling: uma revogação externa só é conhecida na próxima
+consulta. Não há localStorage, sessionStorage, IndexedDB nem service worker.
+
+## Funcionalidade e limites
+
+- Visão geral: agregados de origem e contagens de etapas, sem métricas científicas.
+- Documentos: busca textual local, filtros de fonte/classificação, detalhe, spans
+  revalidados, qualificadores e proveniência. Sem título no contrato, a UI identifica
+  explicitamente o trecho do resumo ou usa document_id como identificação segura.
+- Evidências, Triagem, Execuções e Experimentos: rotas navegáveis com estado futuro
+  explícito; evidências individuais já funcionam no detalhe. Configurações informa
+  o ambiente sem simular controles de operação.
+- Nenhuma anotação, alerta autorizado, LLM, avaliação ou promoção de gates.
+
+Vite é exclusivamente desenvolvimento local: guard antes do proxy, GET/HEAD por
+allowlist, Host/Origin exatos e Fetch Metadata; S38 mantém seu próprio guard.
+Cookies/autorização não são encaminhados. Texto é renderizado por React, nunca
+HTML do documento. Links somente http(s), sem credenciais e com noreferrer.
+Localhost não é autenticação institucional nem isolamento entre usuários do SO.
+
+O build produz `dist/`, ignorado no Git. **Distribuição integrada de produção
+pendente:** requer servir assets e API na mesma origem, fallback SPA, CSP adequada,
+política de acesso e no-store. `vite preview` não faz parte da operação suportada
+e não configura o guard/proxy; não usar para consultar dados privados.
+
+## Qualidade
+
+```sh
+npm run test
+npm run typecheck
+npm run lint
+npm run format:check
+npm run build
+```
+
+Os testes não usam corpus, rede ou credenciais. `npm run format` formata somente
+este diretório. Suíte Python e links continuam na raiz, conforme
+[development.md](../docs/development.md#fundação-do-frontend--s39-ui).
+O workflow Quality possui job frontend independente com Node 22.17.0,
+`npm ci --ignore-scripts` e os cinco checks acima. Ele usa somente lockfile e
+fixtures sintéticas, sem backend, bundles privados, segredos ou publicação de
+artefatos. A execução remota desta alteração só pode ser declarada após o push e
+a conclusão do run correspondente ao SHA publicado.
+
+[Design system e acessibilidade](DESIGN_SYSTEM.md). S40-UI pode ampliar filtros,
+evidência transversal, triagem consultiva e execução; S41-UI pode tratar usabilidade,
+comparação e distribuição, após escopo próprio. Gates científicos independentes.

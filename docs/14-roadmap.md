@@ -2,6 +2,21 @@
 
 ## Estado e leitura
 
+### Trilha de interface S39-UI / S40-UI / S41-UI
+
+S39-UI cria a [fundação frontend](../frontend/README.md), separada dos gates
+científicos: stack ADR-042, tokens, navegação responsiva, overview/documentos/
+detalhe/evidências sobre S38; testes e build próprios.
+[Estado verificado e limites](development.md#fundação-do-frontend--s39-ui).
+
+S40-UI recomendado: ampliar exploração de evidências e fila consultiva, filtros
+e metadados de execução, com contratos existentes e testes de acessibilidade.
+S41-UI possível: estudo autorizado de usabilidade, refinamento de investigação e
+decisão de distribuição integrada/autenticação. Não são entregas implementadas.
+Checks frontend foram integrados ao workflow Quality em job independente; o estado
+remoto depende do run do commit de publicação. Protocolos científicos, corpus,
+anotação, validação de LLM e critérios operacionais de alerta continuam independentes.
+
 O TCC I documenta avanços conceituais; implementação e avaliação ficam para continuidade. As fases técnicas abaixo são **Proposed**, com IDs criados nesta consolidação. Dependências são de entregáveis, não de datas presumidas. S7 iniciou P1-01. S8 redefine seu fechamento como Foundation e conclui contratos, persistência local e decisões local/alvo (ADR-015/016). Consultas/acesso reais são critérios de P2-01. Resultados técnicos não representam avaliação científica.
 
 ## Cronograma histórico de S1

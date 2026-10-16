@@ -24,6 +24,12 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 
 ## Decisões atuais
 
+**Frontend S39-UI / ADR-042:** React, TypeScript, Vite, Tailwind, Router, TanStack
+Query, Lucide, Radix Dialog e Zod CONFIRMED para a fundação de apresentação.
+Node/npm LOCAL/DEV para build/testes; não altera runtime Python stdlib. Versões
+exatas e justificativas em [frontend/README](../frontend/README.md). Hospedagem
+integrada/auth/deploy OPEN; frameworks de agentes e demais candidatos não mudam.
+
 | Role | Technology | Status | Implemented Now? |
 |---|---|---|---|
 | Core/domain | Python 3.12 | CONFIRMED | Sim: contratos próprios, CLI, port e adapter local. |
@@ -44,7 +50,7 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 | Modelo de embeddings | A decidir; Sentence Transformers/Transformers no histórico | OPEN | Não. |
 | Banco vetorial de produção | A decidir | OPEN | Não; FAISS não fecha produção. |
 | Fila distribuída, scheduler, cloud/deploy | A decidir quando necessário | OPEN | Não. |
-| API web, dashboard, notificações | A decidir | OPEN | Não. |
+| API consultiva local / frontend | HTTP stdlib S38 / React + TypeScript S39 | CONFIRMED; operação LOCAL/DEV | Consulta e dashboard implementados; deploy/auth OPEN. Notificações não implementadas. |
 | Packaging instalável | A decidir quando necessário | OPEN | Não; execução pelo checkout. |
 | Raw/Object storage | A decidir | OPEN | Não; SQLite preserva somente snapshots canônicos locais. |
 | Adaptação QLoRA | Possibilidade futura | OPTIONAL / OPEN | Não. |

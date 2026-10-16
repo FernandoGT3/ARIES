@@ -1,0 +1,79 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import type { Plugin } from "vite";
+
+export function backendTarget(value = "http://127.0.0.1:8766"): string {
+  const url = new URL(value);
+  if (
+    url.protocol !== "http:" ||
+    url.hostname !== "127.0.0.1" ||
+    !url.port ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  )
+    throw new Error(
+      "ARIES_API_TARGET deve ser HTTP loopback com porta explícita.",
+    );
+  return url.origin;
+}
+
+export function allowedRequest(
+  req: Pick<IncomingMessage, "headers" | "method" | "url">,
+  port: number,
+): boolean {
+  const host = `127.0.0.1:${port}`;
+  if (
+    req.headers.host !== host ||
+    (req.headers.origin !== undefined &&
+      req.headers.origin !== `http://${host}`)
+  )
+    return false;
+  if (
+    ![undefined, "same-origin", "none"].includes(
+      req.headers["sec-fetch-site"] as string | undefined,
+    )
+  )
+    return false;
+  if (
+    !["GET", "HEAD"].includes(req.method ?? "") ||
+    !req.url?.startsWith("/") ||
+    req.url.startsWith("//")
+  )
+    return false;
+  if (req.url.startsWith("/api")) {
+    const url = new URL(req.url, `http://${host}`);
+    if (
+      !["/api/overview", "/api/document", "/api/evidence"].includes(
+        url.pathname,
+      )
+    )
+      return false;
+  }
+  return true;
+}
+
+export function localBoundary(port: number): Plugin {
+  const middleware = (
+    req: IncomingMessage,
+    res: ServerResponse,
+    next: () => void,
+  ) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (!allowedRequest(req, port)) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end('{"error":"LOCAL_ORIGIN_REQUIRED"}');
+      return;
+    }
+    next();
+  };
+  return {
+    name: "aries-loopback-boundary",
+    configureServer(server) {
+      server.middlewares.use(middleware);
+    },
+  };
+}

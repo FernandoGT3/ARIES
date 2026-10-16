@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-10-15 — S39-UI: fundação frontend e design system
+
+- `frontend/` independente com React/TypeScript/Vite, tokens, shell responsivo,
+  navegação, dashboard, documentos, detalhe, spans e configurações informativas.
+- Consultas reais aos contratos S38 por proxy loopback restrito; validação Zod,
+  cancelamento, erros sanitizados e cache exclusivamente em memória.
+- ADR-042, lockfile, testes próprios e build; rotas futuras explicitamente
+  indisponíveis, sem inventar métricas, controles ou autenticação.
+- Workflow Quality ampliado com job frontend independente em Node 22.17.0,
+  instalação pelo lockfile e gates de teste, tipos, lint, formato e build.
+- Histórico protegido, sem alteração de pipeline, VM, decisões científicas ou
+  resultados. Qualidade e demonstração em
+  [development.md](docs/development.md#fundação-do-frontend--s39-ui).
+- Entrega local para revisão; nenhum commit/push/CI remoto nesta tarefa.
+
 ## 2026-10-15 — S38-P: integração consultiva local
 
 - Nova camada `demo/s38/` para consultas explícitas S35/S37-P, preservando

@@ -1327,3 +1327,52 @@ normaliza referências derivadas do timestamp por nós simbólicos verificáveis
 alterar contratos ou hashes históricos. Demonstração exclusivamente sintética;
 sem aquisição, LLM, alertas ou promoção científica. Contrato detalhado será mantido
 em `docs/functional-prospective-selection-v1.md` nesta alteração.
+
+## ADR-042 — Fundação frontend independente e consulta S38
+
+**Status: ACCEPTED por instrução S39-UI, 2026-10-15.** Decisão de engenharia
+prospectiva, não atribuída ao TCC I nem alteração dos protocolos científicos.
+
+S36/S38 provaram consulta e rastreabilidade, mas sua adaptação de DOM/JavaScript
+global e assets compartilhados não oferece a organização modular necessária à
+aplicação duradoura. Preservá-los como consumidores/verificadores históricos e
+criar `frontend/`, com build próprio e nenhuma alteração em seus contratos.
+
+Adotar React 19, TypeScript 5.9 strict, Vite 8, Tailwind 4, React Router 7,
+TanStack Query 5, Lucide e Radix Dialog para a navegação móvel acessível.
+Versões exatas e dependências transitivas no package-lock; Node 22.17 verificado.
+TypeScript 5.9 está dentro da faixa suportada pelo typescript-eslint escolhido;
+jsdom 26 atende o Node local. ESLint 10, Vitest 5, Testing Library e Prettier 3
+compõem a qualidade independente do runtime Python, que continua stdlib.
+
+Zod 4 valida a projeção consumida dos três endpoints e deriva os tipos TS,
+reduzindo duplicação entre tipos e validação das etapas/resultados opcionais.
+Não reproduz validação científica: campos não consumidos são descartados da
+projeção; integridade, direitos e proveniência continuam no backend. Contrato
+inesperado ou origem/identidade incorreta bloqueiam a apresentação.
+
+Alternativas: expandir a demo manteria acoplamento ao DOM legado; Next/SSR e
+backend novo acrescentariam operação sem consumidor necessário; validação manual
+duplicaria tipos de múltiplas estruturas aninhadas. shadcn não é gerado neste
+incremento: componentes HTML próprios com consumidores concretos e Radix para
+foco/modal são suficientes. Sem biblioteca de gráficos, CDN, fonte remota,
+framework de agentes ou infraestrutura adicional.
+
+Fluxo de desenvolvimento: browser → Vite loopback → apenas três GET/HEAD `/api/`
+→ S38 loopback → query S35 ou S37-P. Guard local verifica Host literal, Origin e
+Fetch Metadata antes de reescrever Host/Origin para o destino loopback explícito.
+Sem CORS permissivo, transporte de cookies, fallback de dados ou acesso a arquivos
+privados pela UI. Fonte explícita, `selection_key` preservada no prospectivo,
+cancelamento e cache só em memória; revalidação falha oculta dados anteriores.
+
+Consequências: design system, navegação e testes modulares evoluem sem alterar
+fingerprints históricos; há custo adicional de dependências JS, atualização de
+lockfile e comandos de qualidade próprios. O Quality atual só cobre Python;
+checks frontend são locais nesta entrega, integração ao CI pendente antes da
+publicação. O build estático é produzido, mas não há servidor de produção,
+autenticação institucional, isolamento multiusuário ou deploy. Hospedagem futura
+de assets/API na mesma origem exige decisão própria; Vite não é servidor público.
+
+Escopo, operação e limites em [frontend/README](../frontend/README.md),
+[design system](../frontend/DESIGN_SYSTEM.md) e
+[verificação](development.md#fundação-do-frontend--s39-ui).

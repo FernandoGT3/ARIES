@@ -10,6 +10,17 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
+**S39-UI — IMPLEMENTED / VERIFIED LOCALLY:** `frontend/` adota React/TypeScript/Vite e design
+system próprio, por [ADR-042](docs/15-decisions.md#adr-042--fundação-frontend-independente-e-consulta-s38).
+Dashboard, documentos/detalhe e evidências consultam S38 somente leitura por proxy
+loopback validado. Contratos, Python e demos históricos permanecem protegidos.
+[Operação](frontend/README.md), [padrões de UI](frontend/DESIGN_SYSTEM.md) e
+[verificação local](docs/development.md#fundação-do-frontend--s39-ui).
+Não publicar Vite nem introduzir persistência de respostas no navegador. Novas
+mudanças frontend exigem testes, typecheck, lint, format e build próprios; o
+workflow Quality possui jobs Python e frontend independentes. Nenhum gate científico
+é promovido.
+
 P1-01/P2-01/P2-02/P3-01 COMPLETED no alcance técnico. Python 3.12 CONFIRMED,
 SQLite LOCAL/DEV, PostgreSQL TARGET; runtime sem terceiros. RawDocument imutável,
 PreparedDocument exato, NFC; bancos ARIE/1 e ARIP/1. P4-01 PARTIALLY IMPLEMENTED:
