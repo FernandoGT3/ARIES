@@ -10,7 +10,16 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S39-UI — IMPLEMENTED / VERIFIED LOCALLY:** `frontend/` adota React/TypeScript/Vite e design
+**S40-UI — IMPLEMENTED / VERIFIED LOCALLY:** evolução da mesma aplicação
+`frontend/`: evidências em lotes explícitos (3 documentos / 8 trechos, chamadas
+seriais), fila na ordem de origem, cinco etapas e metadados efetivamente expostos
+por S38. Nenhum endpoint ou contrato Python novo. Falha cancela consultas
+concorrentes e oculta dados da origem; sem persistência no navegador. Contexto e
+offsets recebidos são validados, sem extração/inferência no frontend.
+[Escopo e verificação](docs/development.md#investigação-consultiva--s40-ui).
+ADR-042 e todos os gates científicos continuam vigentes; publicação separada.
+
+**S39-UI — PUBLISHED / CI VERIFIED:** `frontend/` adota React/TypeScript/Vite e design
 system próprio, por [ADR-042](docs/15-decisions.md#adr-042--fundação-frontend-independente-e-consulta-s38).
 Dashboard, documentos/detalhe e evidências consultam S38 somente leitura por proxy
 loopback validado. Contratos, Python e demos históricos permanecem protegidos.
@@ -19,7 +28,11 @@ loopback validado. Contratos, Python e demos históricos permanecem protegidos.
 Não publicar Vite nem introduzir persistência de respostas no navegador. Novas
 mudanças frontend exigem testes, typecheck, lint, format e build próprios; o
 workflow Quality possui jobs Python e frontend independentes. Nenhum gate científico
-é promovido.
+é promovido. Publicação confirmada no commit
+`3050e6e73df523dc455f2e43cecfb1eb8ec9d701`,
+[Quality 38903475936](https://github.com/FernandoGT3/ARIES/actions/runs/38903475936)
+success, jobs Python e frontend aprovados. O registro histórico da sessão S39
+continua preservado em development.md.
 
 P1-01/P2-01/P2-02/P3-01 COMPLETED no alcance técnico. Python 3.12 CONFIRMED,
 SQLite LOCAL/DEV, PostgreSQL TARGET; runtime sem terceiros. RawDocument imutável,

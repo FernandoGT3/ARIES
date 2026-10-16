@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-10-16 — S40-UI: investigação consultiva
+
+- Evidências transversais com filtros combinados, lotes explícitos, chamadas
+  seriais/canceláveis, trechos literais e contexto recebido quando disponível.
+- Triagem na ordem contratual, motivos, identidades e navegação às evidências;
+  detalhe com cinco etapas, métodos, versões e referências; Execuções nos limites S38.
+- Validação Unicode por codepoints, vínculos documento/versão/span e fila; falha
+  cancela consultas concorrentes para impedir restauração de dados bloqueados.
+- Novos testes frontend e demonstração local; sem dependências/endpoints novos,
+  alteração de contratos científicos ou reprocessamento histórico.
+- [Verificação e limites](docs/development.md#investigação-consultiva--s40-ui).
+  Sem commit, push, tag, merge ou disparo de CI remoto nesta tarefa.
+
 ## 2026-10-15 — S39-UI: fundação frontend e design system
 
 - `frontend/` independente com React/TypeScript/Vite, tokens, shell responsivo,

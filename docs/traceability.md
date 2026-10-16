@@ -1,6 +1,14 @@
 # Matriz de rastreabilidade
 
-## S39-UI — fundação de apresentação / AO-04, AO-05
+## S40-UI — investigação consultiva / AO-04, AO-05
+
+| Requisitos | Implementação | Limite / verificação |
+| --- | --- | --- |
+| FR-009; NFR-002/004 | [Exploração](../frontend/src/features/EvidenceExplorer.tsx), [lotes](../frontend/src/services/exploration.ts), detalhe e referências | Seletor S38, offsets Unicode recebidos; não cria análise ou corpus |
+| FR-007/009 (apresentação); NFR-001/008 | [Triagem](../frontend/src/features/Triage.tsx), [Execuções](../frontend/src/features/Runs.tsx) | Ordem/motivos da fila; dados não expostos indisponíveis, sem A10/A11 operacional |
+| NFR-005/006/007; RR-002 | [Testes sintéticos](../frontend/tests/exploration.test.tsx), cache/cancelamento e schemas | [Demonstração, qualidade e preservação](development.md#investigação-consultiva--s40-ui); gates científicos intactos |
+
+## S39-UI — fundação de apresentação / AO-04, AO-05 — PUBLISHED / CI VERIFIED
 
 FR-009 e NFR-002/004/006/007 recebem frontend modular consultivo em `frontend/`:
 dashboard, documentos, detalhe e evidência S38, sem A10 operacional ou novos
@@ -8,6 +16,7 @@ agentes. ADR-042 decide a stack; tokens e guard local documentados em
 [README frontend](../frontend/README.md) e [design system](../frontend/DESIGN_SYSTEM.md).
 Testes de contratos/HTTP/componentes/origem, integração e preservação em
 [development](development.md#fundação-do-frontend--s39-ui). Gates científicos intactos.
+Publicação: `3050e6e73df523dc455f2e43cecfb1eb8ec9d701`, Quality 38903475936 success.
 
 ## S38-P — apresentação consultiva / AO-04, AO-05
 

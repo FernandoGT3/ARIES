@@ -27,6 +27,13 @@ sempre acompanha cor. Tema escuro não implementado; não oferecer seletor parci
 
 ## Componentes com consumidores
 
+S40 acrescenta filtros nativos compartilhados, cards de evidência, painel literal,
+paginação explícita e detalhes expansíveis das etapas. Mantém tokens e stack.
+Lotes e páginas anunciam seu alcance; busca literal não se apresenta como busca
+global. Inspetor empilha abaixo da lista em tablet/mobile; nenhum offset é
+convertido para documento bruto. Contexto recebido usa mark textual após validação
+dos comprimentos Unicode, sem calcular novos spans. Fila preserva ordem de origem.
+
 `components/ui.tsx`: Badge, PageHeader, Panel, StatCard, DocumentLink, EmptyState,
 LoadingState e ErrorState. Button/Input/Select/Table são elementos HTML semânticos
 com padrões CSS compartilhados; não há wrappers genéricos sem necessidade.

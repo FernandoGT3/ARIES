@@ -12,7 +12,9 @@ describe("S38 presentation boundary", () => {
   it("accepts consumed projections for both kinds", () => {
     expect(overviewSchema.parse(overview()).items).toHaveLength(1);
     expect(
-      overviewSchema.parse(overview([item()], "HISTORICAL_S35")).bundle_kind,
+      overviewSchema.parse(
+        overview([item({ query_identity: "fixture-001" })], "HISTORICAL_S35"),
+      ).bundle_kind,
     ).toBe("HISTORICAL_S35");
     expect(documentSchema.parse(document()).analysis.document_version).toBe(
       "test-v1",

@@ -1,4 +1,4 @@
-# ARIES frontend — S39-UI
+# ARIES frontend — S39-UI / S40-UI
 
 Fundação da aplicação consultiva duradoura. Dashboard, documentos, detalhe e
 evidências consomem **somente** as três consultas S38 existentes. React não executa
@@ -53,7 +53,7 @@ Radix é usado onde resolve foco/modal; não se gerou catálogo shadcn sem consu
 ```text
 src/app/          providers, origem, router e shell
 src/components/   elementos compartilhados de apresentação
-src/features/     dashboard, documentos, detalhe e páginas futuras explícitas
+src/features/     dashboard, documentos, evidências, triagem e execuções
 src/services/     cliente HTTP e projeções Zod/TypeScript do S38
 src/styles/       tokens semânticos e padrões responsivos
 dev/              fronteira same-origin do proxy de desenvolvimento
@@ -80,9 +80,29 @@ consulta. Não há localStorage, sessionStorage, IndexedDB nem service worker.
 - Documentos: busca textual local, filtros de fonte/classificação, detalhe, spans
   revalidados, qualificadores e proveniência. Sem título no contrato, a UI identifica
   explicitamente o trecho do resumo ou usa document_id como identificação segura.
-- Evidências, Triagem, Execuções e Experimentos: rotas navegáveis com estado futuro
-  explícito; evidências individuais já funcionam no detalhe. Configurações informa
-  o ambiente sem simular controles de operação.
+- Evidências: filtros por documento/versão, fonte, classificação, prioridade e
+  revisão. Páginas de até **3 documentos**; clique em **Carregar referências**.
+  Filtre etapa/categoria dentro do lote e carregue até **8 trechos** por página.
+  Busca literal abrange apenas a página carregada, explicitamente identificada.
+  Não há índice transversal persistente, prefetch ou carregamento irrestrito.
+  Chamadas são seriais; mudar página/filtro/origem ou sair cancela o lote.
+- Painel de evidência usa o endpoint S38, preservando campo, versão, intervalo
+  Unicode e referência. Contexto só aparece quando recebido; comprimentos são
+  conferidos por codepoints (`[...text]`), sem slicing UTF-16 ou matching fuzzy.
+  Detalhe do documento e explorador reutilizam EvidenceView. Erro esconde a origem
+  inteira, cancela consultas concorrentes e não admite resposta tardia.
+- Triagem preserva a ordem recebida e mostra motivos, classificação, extração,
+  trecho do resumo, revisão futura, alert_authorized=false e links consultivos.
+  Nenhuma aprovação/rejeição ou anotação; filtros não reordenam a fila.
+- Detalhe: cinco etapas com estados, erros sanitizados, métodos/versões, hashes,
+  referências e timestamp da classificação quando expostos. Falha operacional,
+  abstenção, ausência de extração/resumo, prioridade nula e score zero são distintos.
+- Execuções: agregados/hash lógico, origem e contrato. S35 expõe modo, UUID e
+  duração; S37 não os expõe no overview atual. Software, início/fim, tempos por
+  etapa e comprovação de replay não estão expostos. Não se consultam recibos por
+  caminhos privados. Duração de consolidação recebe rótulo próprio, sem comparação
+  com execução. Métodos por documento ficam no detalhe; ausentes nunca viram zero.
+- Experimentos continua futuro. Configurações informa o ambiente sem simular operação.
 - Nenhuma anotação, alerta autorizado, LLM, avaliação ou promoção de gates.
 
 Vite é exclusivamente desenvolvimento local: guard antes do proxy, GET/HEAD por
@@ -115,6 +135,6 @@ fixtures sintéticas, sem backend, bundles privados, segredos ou publicação de
 artefatos. A execução remota desta alteração só pode ser declarada após o push e
 a conclusão do run correspondente ao SHA publicado.
 
-[Design system e acessibilidade](DESIGN_SYSTEM.md). S40-UI pode ampliar filtros,
-evidência transversal, triagem consultiva e execução; S41-UI pode tratar usabilidade,
+[Design system e acessibilidade](DESIGN_SYSTEM.md). [S40 e checks locais](../docs/development.md#investigação-consultiva--s40-ui).
+S41-UI pode tratar usabilidade,
 comparação e distribuição, após escopo próprio. Gates científicos independentes.

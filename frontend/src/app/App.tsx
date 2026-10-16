@@ -4,6 +4,9 @@ import { Layout } from "./Layout";
 import { Dashboard } from "../features/Dashboard";
 import { Documents } from "../features/Documents";
 import { DocumentDetail } from "../features/DocumentDetail";
+import { EvidenceExplorer } from "../features/EvidenceExplorer";
+import { Triage } from "../features/Triage";
+import { Runs } from "../features/Runs";
 import { Settings, Unavailable } from "../features/Unavailable";
 export function App() {
   return (
@@ -13,33 +16,9 @@ export function App() {
           <Route index element={<Dashboard />} />
           <Route path="documents" element={<Documents />} />
           <Route path="documents/:identity" element={<DocumentDetail />} />
-          <Route
-            path="evidence"
-            element={
-              <Unavailable
-                title="Evidências"
-                description="Os trechos literais já podem ser consultados dentro de cada documento. A exploração transversal está planejada."
-              />
-            }
-          />
-          <Route
-            path="triage"
-            element={
-              <Unavailable
-                title="Triagem"
-                description="A fila consultiva será integrada em um próximo incremento. Nenhum alerta é autorizado aqui."
-              />
-            }
-          />
-          <Route
-            path="runs"
-            element={
-              <Unavailable
-                title="Execuções"
-                description="Exploração de conjuntos e metadados planejada. Esta interface não inicia processamento."
-              />
-            }
-          />
+          <Route path="evidence" element={<EvidenceExplorer />} />
+          <Route path="triage" element={<Triage />} />
+          <Route path="runs" element={<Runs />} />
           <Route
             path="experiments"
             element={

@@ -4,6 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowUpRight, Quote } from "lucide-react";
 import { useSource } from "../app/context";
 import { api } from "../services/api";
+import { EvidenceView } from "../components/EvidenceView";
+import { StageDetails } from "../components/StageDetails";
+import {
+  checkEvidence,
+  references,
+  type EvidenceReference,
+} from "../services/exploration";
 import {
   safeUrl,
   stageNames,
@@ -25,16 +32,22 @@ function Evidence({
   stage,
   index,
   onBlocked,
+  reference,
 }: {
   identity: string;
   stage: EvidenceStage;
   index: number;
   onBlocked: (error: Error) => void;
+  reference: EvidenceReference;
 }) {
   const { kind } = useSource();
   const query = useQuery({
     queryKey: [kind, "evidence", identity, stage, index],
-    queryFn: ({ signal }) => api.evidence(kind, identity, stage, index, signal),
+    queryFn: async ({ signal }) =>
+      checkEvidence(
+        reference,
+        await api.evidence(kind, identity, stage, index, signal),
+      ),
   });
   useEffect(() => {
     if (query.isError) onBlocked(query.error);
@@ -44,24 +57,7 @@ function Evidence({
       <ErrorState error={query.error} retry={() => void query.refetch()} />
     );
   if (query.isFetching || !query.data) return <LoadingState />;
-  const result = query.data;
-  return (
-    <div
-      className="evidence-result"
-      role="region"
-      aria-label="Evidência literal"
-    >
-      <p className="eyebrow">TRECHO LITERAL · {result.evidence.field}</p>
-      <blockquote>{result.text}</blockquote>
-      <p className="metadata">
-        Intervalo Unicode semiaberto [{result.evidence.start},{" "}
-        {result.evidence.end}) · Versão {result.document_version}
-      </p>
-      <p className="metadata">
-        Origem: {result.bundle_kind} · Consulta revalidada pelo backend
-      </p>
-    </div>
-  );
+  return <EvidenceView data={query.data} />;
 }
 function Analysis({
   data,
@@ -139,6 +135,11 @@ function Analysis({
             title="Menções e eventos"
             description="Extração lexical · candidatos textuais não confirmados"
           >
+            <p className="metadata">
+              {e
+                ? `${e.method} · ${e.version} · ${e.state}`
+                : "Extração indisponível"}
+            </p>
             {e?.mentions.length ? (
               <div className="mention-list">
                 {e.mentions.map((m, i) => (
@@ -167,6 +168,9 @@ function Analysis({
                 <Badge tone="warning">Candidato textual · não confirmado</Badge>
               </article>
             ))}
+            {e && e.events.length === 0 && (
+              <p>Nenhum evento textual candidato neste resultado.</p>
+            )}
           </Panel>
         </div>
         <div>
@@ -190,6 +194,9 @@ function Analysis({
             </p>
           </Panel>
           <Panel title="Prioridade experimental">
+            <p className="metadata">
+              {p ? `${p.method} · ${p.version}` : "Método indisponível"}
+            </p>
             <div className="priority-detail">
               {p?.decision.review_priority ?? "—"}
               <span>{p ? p.state : "Indisponível"}</span>
@@ -239,10 +246,20 @@ function Analysis({
             key={`${selection.stage}-${selection.index}`}
             identity={data.query_identity}
             onBlocked={setBlocked}
+            reference={references(data).find(
+              (r) => r.stage === selection.stage && r.index === selection.index,
+            )!}
             {...selection}
           />
         )}
       </Panel>
+      <Link
+        className="text-link"
+        to={`/evidence?document=${encodeURIComponent(data.query_identity)}`}
+      >
+        Abrir exploração de evidências deste documento
+      </Link>
+      <StageDetails data={data} />
       <Panel
         title="Proveniência e identidade"
         description="Identificadores preservados para rastreabilidade."
@@ -250,6 +267,12 @@ function Analysis({
         <dl className="provenance">
           <dt>Documento</dt>
           <dd>{a.document_id}</dd>
+          <dt>Execução</dt>
+          <dd>{a.execution_id ?? "Indisponível"}</dd>
+          <dt>Direitos (referência)</dt>
+          <dd>{a.rights_reference ?? "Indisponível"}</dd>
+          <dt>Identificador externo</dt>
+          <dd>{a.source.external_id ?? "Indisponível"}</dd>
           <dt>Versão</dt>
           <dd>{a.document_version}</dd>
           <dt>Identidade de consulta</dt>

@@ -63,6 +63,8 @@ export async function request<T>(
         messages[response.status] ?? "O servidor não concluiu a consulta.",
       );
     const decoded: unknown = await response.json();
+    if (signal?.aborted)
+      throw new QueryError("CANCELLED", "Consulta cancelada.");
     const parsed = schema.safeParse(decoded);
     if (!parsed.success)
       throw new QueryError(
@@ -72,10 +74,12 @@ export async function request<T>(
     const envelope = parsed.data as {
       bundle_kind?: string;
       query_identity?: string | null;
+      stage?: string;
     };
     if (
       envelope.bundle_kind !== params.kind ||
-      (params.id && envelope.query_identity !== params.id)
+      (params.id && envelope.query_identity !== params.id) ||
+      (params.stage && envelope.stage !== params.stage)
     )
       throw new QueryError(
         "IDENTITY_MISMATCH",

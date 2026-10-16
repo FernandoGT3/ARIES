@@ -1,5 +1,135 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Investigação consultiva — S40-UI
+
+2026-10-16. **IMPLEMENTED / VERIFIED LOCALLY**, evolução de apresentação sob
+ADR-042. Branch `main`, HEAD inicial/final
+`3050e6e73df523dc455f2e43cecfb1eb8ec9d701`, working tree/índice inicialmente limpos.
+S39 publicado confirmado por consulta remota somente leitura: [Quality 38903475936](https://github.com/FernandoGT3/ARIES/actions/runs/38903475936),
+SHA exato acima, completed/success; jobs frontend 116981167492 e quality
+116981167839 success. Esse run pertence ao S39, não valida o S40. Nenhum novo CI
+remoto foi disparado e nenhum commit/push/tag/merge foi executado nesta tarefa.
+
+### Escopo implementado e arquitetura
+
+Mesmo React/TypeScript/Vite → proxy loopback → API S38 → consultas S35/S37-P.
+Reaproveitados shell, design tokens, Query/Router, cliente HTTP, estados de erro,
+dashboard, listagem e detalhe. Nenhuma dependência, endpoint, alteração Python,
+novo índice ou schema persistido. Novos componentes/serviço em `frontend/`:
+
+- `EvidenceExplorer` / `exploration`: filtros combinados de documento/versão,
+  fonte, classificação, prioridade e revisão. Até três documentos por lote,
+  referências carregadas por ação explícita; etapa/categoria abrangem esse lote.
+  Até oito trechos por página, nova ação explícita e consultas seriais. Busca
+  literal se limita à página carregada; não é busca global no corpus.
+- `EvidenceView`: literal, campo, offsets Unicode semiabertos, identidade,
+  versão, qualificadores e navegação ao documento. Endpoint S38 revalida cada
+  trecho. Comprimento por codepoints e contexto recebido conferidos; sem novo
+  span, matching fuzzy ou slicing UTF-16. S35 pode fornecer contexto, S37 não
+  o expõe; a UI declara a ausência. Referência do resultado acompanha o inspetor.
+- `Triage`: ordem da fila preservada, filtros, motivo, score ordinal, estado da
+  classificação/extração/resumo, revisão futura, alert_authorized=false e links.
+  Resumo do overview identificado como trecho limitado a 180 caracteres; completo
+  no detalhe. Não há aprovação/rejeição, anotação, despacho ou notificação.
+- `StageDetails` amplia o detalhe existente com cinco estados, erros sanitizados,
+  métodos, versões, referências e timestamps disponíveis. Abstenção e ausências
+  válidas permanecem diferentes de FAILED/SKIPPED, prioridade null e score zero.
+- `Runs`: agregados, hash lógico e contrato; S35 oferece modo/UUID/duração. S37
+  não oferece esses três campos no overview. Software, início/fim, tempos por
+  etapa e prova de replay permanecem indisponíveis; não acessar recibos privados.
+  Duração de consolidação é identificada separadamente de duração de execução.
+
+Schemas Zod projetam os campos novos e verificam vínculos da fila e das evidências;
+não substituem validadores de origem. Query inclui kind/identidade/seletores,
+sem retries ou persistência. Mudança de página/filtro/origem ou saída cancela o
+lote. Falha de consulta cancela também consultas concorrentes da mesma origem,
+evitando restauração tardia de dados bloqueados. Atualização oculta dados durante
+revalidação. Revogação só é conhecida na próxima consulta, sem apagamento retroativo
+de capturas externas. Guard Host/Origin, GET/HEAD e allowlist continuam intactos.
+
+### Demonstração consultiva e evidências privadas
+
+Mesmos comandos operacionais S39 abaixo e em [frontend/README](../frontend/README.md),
+com bundles já existentes `data/s35p-functional-v1` e `data/s37p-run-v2`.
+Launcher privado instala spies que falham se prepare/classify/extract/summarize/
+assess forem invocados. Nenhuma análise ou regeneração foi executada na navegação.
+
+Chrome headless local demonstrou dashboard, documentos/detalhe, evidências,
+fila e execuções; links evidência→documento, filtros, ausência de evidência e
+recorte vazio, alternância entre seis fixtures S37 e oito documentos S35.
+As quatro telas de investigação foram verificadas a 1440/1024/768/390 px:
+**16 combinações sem overflow global**, menu móvel e foco/teclado também testados.
+Capturas inspecionadas; zero exceções JavaScript ou recursos HTTP remotos na
+navegação válida. Não se declara auditoria integral WCAG nem estudo de usabilidade.
+
+Reabertura HTTP/Zod: **2 overviews, 14 documentos, 49 evidências**, incluindo
+identidade/versão/span e contexto quando exposto. Fila observada: 2 candidatos S37,
+1 S35, alert_authorized=false. Dados continuam sendo resultados experimentais;
+distribuições não são métricas de desempenho científico.
+
+O bundle anterior `s37p-run-v1` foi configurado separadamente para demonstrar
+bloqueio real por incompatibilidade já existente, sem reparar ou reserializar
+seus artefatos: HTTP 409 na rota Evidências, sem dados apresentados. Host/Origin
+externos, Fetch Metadata cross-site, POST e caminho fora da allowlist receberam
+403; histórico válido continuou 200. Capturas e scripts de auditoria permanecem em
+`data/s40-ui-audit/`, ignorado e restrito; nenhum conteúdo privado em fixtures,
+código ou build. Uma primeira chamada CDP que agrupava todas as projeções excedeu
+o timeout do script; a conferência final fez chamadas individuais e passou.
+Não era falha do endpoint nem motivo para alterar os dados.
+
+### Checks locais e preservação
+
+| Comando/check | Resultado |
+| --- | --- |
+| `npm ci --ignore-scripts` em frontend | PASS, 241 pacotes pelo lockfile; zero vulnerabilidades reportadas pelo npm |
+| `npm run test` | 81 testes, cinco arquivos, PASS |
+| `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build` | PASS |
+| `PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q` | 1.628 testes + 82 subtestes PASS, 155,63 s; inclui regressão S36/S38 |
+| `.venv/bin/ruff check`, `.venv/bin/ruff format --check` | PASS, 301 arquivos no format |
+| `.venv/bin/mypy` | PASS, 141 fontes |
+| `.venv/bin/python -m compileall -q src tests scripts demo experimental extensions` | PASS |
+| `.venv/bin/python scripts/check_links.py`, `git diff --check` | PASS; 1.097 links/âncoras locais, zero problemas |
+
+Testes novos cobrem limites/serialização/cancelamento de lote, resposta tardia após
+bloqueio, Unicode não BMP/combinantes/contexto, divergência de versão/span/fila,
+filtros combinados, navegação, ausência/abstenção/falha, score nulo/zero, ordem e
+motivos, cache/origem, XSS e teclado. Quatro asserções iniciais de UI encontraram
+múltiplos elementos legitimamente iguais; seletores foram tornados específicos,
+sem alterar comportamento nem relaxar os gates. Workflow Quality Python/frontend
+e manifesto/lockfile permanecem intactos.
+
+Inventário anterior: **3.439 arquivos e dez symlinks**, incluindo src, config,
+demos, extensions, experimental, receita GCP e dados/recibos preexistentes; exclui
+caches e pesos GGUF. Comparação final confirmou igualdade de todos esses fingerprints.
+Verificador predecessor executado em leitura com escrita final interceptada:
+26 bancos históricos + dois sintéticos íntegros (integrity_check/FK); âncoras
+S32/S33, 204 arquivos GCP e três resultados v2 anteriores reabertos sem inferência.
+Três S35 reabertos, replay S37 e seus 16 spans preservados. Hashes lógicos:
+
+- S35: `61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b`.
+- S37: `1546d06520255cdc8f4a871c056fbbc866d2446ac95e1d800d5703a7782f9144`.
+
+### Limites e continuidade
+
+Não há busca global indexada, endpoint paginado de evidências ou catálogo de
+execuções; overview S38 ainda revalida todos os documentos. Escala maior exigirá
+projeção consultiva versionada em tarefa própria. Usabilidade com pesquisadores,
+auditoria acessível completa e distribuição/autenticação continuam pendentes.
+S41-UI recomendado: validar usabilidade e definir esse próximo escopo, sem promoção
+de gates. Histórico S39 abaixo permanece registro de sua própria sessão.
+
+S19 UNRESOLVED; S24 PENDING/Ready=NO; guia NOT FROZEN; S28 NO_ELIGIBLE_WINNER;
+S29 modelo decidido; S30 READY_FOR_MACHINE_PASSES=NO; A07 pendente; OQ-009 aberta;
+P4 parcial; P5 científico NOT STARTED. Sem aquisição, GCP, modelos, processamento
+dos 60, anotação, avaliação científica ou alertas. Alterações locais para revisão.
+
+Fechamento após retomada da interrupção: gates frontend repetidos e aprovados,
+inventário e verificador histórico reabertos com sucesso. Os servidores da sessão
+foram encerrados por Ctrl+C; conexão às portas 5173/8766 recusada (connect_ex=111).
+Working tree: 17 arquivos existentes modificados e oito novos, todos frontend ou
+documentação; índice vazio, HEAD inalterado. Sem mudança de lockfile, dependências,
+workflow Quality, infraestrutura, contratos ou dados privados versionados.
+
 ## Fundação do frontend — S39-UI
 
 **IMPLEMENTED / VERIFIED LOCALLY.** Alteração restrita à

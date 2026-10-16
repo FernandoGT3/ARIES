@@ -4,15 +4,18 @@
 
 ### Trilha de interface S39-UI / S40-UI / S41-UI
 
-S39-UI cria a [fundação frontend](../frontend/README.md), separada dos gates
+S39-UI — **PUBLISHED / CI VERIFIED** — cria a
+[fundação frontend](../frontend/README.md), separada dos gates
 científicos: stack ADR-042, tokens, navegação responsiva, overview/documentos/
 detalhe/evidências sobre S38; testes e build próprios.
 [Estado verificado e limites](development.md#fundação-do-frontend--s39-ui).
+Commit `3050e6e73df523dc455f2e43cecfb1eb8ec9d701`, Quality 38903475936 success.
 
-S40-UI recomendado: ampliar exploração de evidências e fila consultiva, filtros
-e metadados de execução, com contratos existentes e testes de acessibilidade.
+S40-UI implementa exploração de evidências e fila consultiva, filtros combinados,
+cinco etapas e metadados disponíveis, usando os contratos existentes.
+[Verificação e limitações](development.md#investigação-consultiva--s40-ui).
 S41-UI possível: estudo autorizado de usabilidade, refinamento de investigação e
-decisão de distribuição integrada/autenticação. Não são entregas implementadas.
+decisão de distribuição integrada/autenticação. S41 não está implementado.
 Checks frontend foram integrados ao workflow Quality em job independente; o estado
 remoto depende do run do commit de publicação. Protocolos científicos, corpus,
 anotação, validação de LLM e critérios operacionais de alerta continuam independentes.

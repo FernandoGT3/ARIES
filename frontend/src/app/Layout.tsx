@@ -54,7 +54,7 @@ function Navigation({ close }: { close?: () => void }) {
         <ShieldCheck size={20} />
         <strong>Pesquisa com rastreabilidade</strong>
         <p>Fontes, resultados e evidências em uma consulta integrada.</p>
-        <span>Ambiente local · S39-UI</span>
+        <span>Ambiente local · S40-UI</span>
       </div>
     </>
   );

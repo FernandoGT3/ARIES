@@ -31,6 +31,8 @@ export function createQueryClient() {
       // Uma falha de revalidação invalida conteúdo em memória da mesma origem,
       // inclusive o detalhe que forneceu a referência de uma evidência bloqueada.
       for (const query of cache.findAll({ queryKey: [failed.queryKey[0]] })) {
+        if (query !== failed)
+          void query.cancel({ silent: true, revert: false });
         query.setState({
           data: undefined,
           dataUpdatedAt: 0,

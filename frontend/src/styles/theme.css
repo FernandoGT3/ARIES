@@ -1,4 +1,104 @@
 @import "tailwindcss";
+.investigation-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+}
+.investigation-filters label,
+.literal-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  min-width: 0;
+}
+.investigation-filters input,
+.investigation-filters select,
+.literal-search input {
+  width: 100%;
+  padding: var(--space-3);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+.pager {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+}
+.investigation-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  align-items: start;
+}
+.evidence-list {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.evidence-card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  overflow-wrap: anywhere;
+}
+.evidence-card blockquote {
+  margin: var(--space-4) 0;
+  border-left: 3px solid var(--color-teal);
+  padding-left: var(--space-4);
+  white-space: pre-wrap;
+}
+.evidence-inspector {
+  min-width: 0;
+  background: var(--color-canvas);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.evidence-context {
+  white-space: pre-wrap;
+  margin: var(--space-4) 0;
+}
+.evidence-context mark {
+  background: var(--color-teal-soft);
+  color: var(--color-ink);
+}
+.metadata-pair {
+  display: contents;
+}
+.stage-metadata {
+  border-top: 1px solid var(--color-line);
+  padding: var(--space-4) 0;
+}
+details summary {
+  cursor: pointer;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .investigation-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .investigation-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .investigation-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pager {
+    gap: var(--space-2);
+  }
+}
 @theme {
   --color-ink: #173a3b;
   --color-muted: #586c70;
