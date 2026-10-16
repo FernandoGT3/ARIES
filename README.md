@@ -1,10 +1,20 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
-S41-UI — **IMPLEMENTED / VERIFIED LOCALLY** — acrescenta distribuições acessíveis,
+S39-P — **IMPLEMENTED / VERIFIED LOCALLY** — acrescenta
+[comparação experimental baseline–LLM](docs/experimental-classifier-comparison-v1.md)
+por snapshot exato, com plano, direitos, falhas independentes e reabertura privada.
+Baseline executada, adapter v2 simulado e resultados sintéticos GCP anteriores
+reabertos possuem proveniências explícitas. Nenhuma nova inferência live, documento
+real ou avaliação científica. [Checks e limites](docs/development.md#comparação-experimental-prospectiva--s39-p).
+Trilha de processamento separada de S39-UI/S40-UI/S41-UI; sem publicação nesta tarefa.
+
+S41-UI — **PUBLISHED / CI VERIFIED** — acrescenta distribuições acessíveis,
 estados por etapa, filtros ativos e navegação focada em evidências, com posição
 original da triagem. Apenas apresentação dos contratos S38 existentes.
 [Escopo, testes e limites](docs/development.md#experiência-analítica-e-refinamento--s41-ui).
-Sem avaliação científica ou publicação neste fechamento local.
+Sem avaliação científica. Publicação posterior: `11bf283aebfa1d9784063fd497ca990a9d2e8e95`,
+[Quality 38955389962](https://github.com/FernandoGT3/ARIES/actions/runs/38955389962) success,
+jobs Python/frontend aprovados; registro local histórico preservado.
 
 S40-UI (**PUBLISHED / CI VERIFIED**) evolui a mesma aplicação com exploração transversal de evidências por lotes,
 triagem consultiva, investigação das cinco etapas e metadados disponíveis da execução.

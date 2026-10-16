@@ -1,5 +1,15 @@
 # Sistema de agentes
 
+## A05 — extensão experimental S39-P
+
+A05 recebe seleção explícita de Classifier no ramo independente S39-P.
+RULE_BASELINE preserva a implementação original; LLM_EXPERIMENTAL exercita adapter
+v2 somente com transporte simulado ou recibos históricos compatíveis, além dos
+estados bloqueado/não executado. Saídas S12 são validadas individualmente sobre
+PreparedReference idêntica. Nenhum agente autônomo, novo serviço, ligação a A06,
+modelo vencedor científico ou mudança nos consumidores funcionais.
+[Contrato](experimental-classifier-comparison-v1.md).
+
 ## Apresentação consultiva S38-P
 
 `demo/s38/` consulta resultados existentes S35/S37-P por adaptadores explícitos,

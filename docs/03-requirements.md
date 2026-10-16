@@ -1,5 +1,14 @@
 # Requisitos
 
+## Alcance técnico S39-P
+
+FR-003/010, NFR-001/002/004/005/006/007/008/010 e RR-002/006 recebem
+[comparação experimental por snapshot exato](experimental-classifier-comparison-v1.md),
+com métodos registrados, resultados/falhas independentes, direitos e reabertura.
+Somente engenharia sintética; RR-003 e comparação científica RR-006 permanecem
+pendentes. Não amplia corpus, P4, P5 científico ou autorização live.
+[Verificação S39-P](development.md#comparação-experimental-prospectiva--s39-p).
+
 ## Alcance técnico S38-P
 
 FR-009 recebe extensão consultiva local para resultados históricos S35 e

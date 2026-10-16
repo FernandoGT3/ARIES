@@ -1,5 +1,13 @@
 # Matriz de rastreabilidade
 
+## S39-P — comparação experimental / AO-04, AO-05
+
+| Requisitos | Implementação | Evidência e limite |
+| --- | --- | --- |
+| FR-003/010; NFR-001/002/004/010 | [Plano e métodos](../extensions/s39_p/plan.py), port S12 e [ADR-043](15-decisions.md#adr-043--comparação-experimental-por-snapshot-preparado-exato) | Snapshot integral idêntico, configurações e resultados independentes |
+| NFR-005/006/007/008 | Direitos, falhas separadas, persistência privada e reabertura | [Testes](../tests/test_s39_p.py), corrupção/revogação/software/ausência de análise |
+| RR-002/006 | [Contrato](experimental-classifier-comparison-v1.md) e [demonstração](development.md#comparação-experimental-prospectiva--s39-p) | Simulação, baseline e histórico distintos; nenhuma avaliação científica ou chamada live |
+
 ## S41-UI — experiência analítica / AO-04, AO-05
 
 | Requisitos | Implementação | Limite / verificação |

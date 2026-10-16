@@ -1,5 +1,15 @@
 # Estratégia de LLM e PLN
 
+## S39-P — integração comparativa offline
+
+[Camada prospectiva](experimental-classifier-comparison-v1.md) reutiliza o adapter
+v2 e a baseline sobre snapshots idênticos. SIMULATED é simulação de classificador
+LLM com parser real; HISTORICAL_REPLAY reabre os três resultados anteriores quando
+compatíveis. Configuração, prompt/parser, modelo/runtime esperados e observações
+são separados. Zero inferência live, tuning, retries, mudança de allowlist ou uso
+de documentos reais. Divergência descritiva não mede erro/acerto; OQ-002 permanece
+decidida em S29, sem reinterpretar S28 ou promover S30.
+
 ## Estado e papéis
 
 S1, pp.3–8, considera LLMs para classificação, extração, sumarização e apoio à priorização; S1 p.10 exige atenção a erros e validação humana. Llama 3 ou equivalente é candidato. BioBERT/SciBERT são candidatos especializados para representação/extração, não geradores conversacionais intercambiáveis. Modelo, variante, provedor, idioma e hardware são **TBD**.

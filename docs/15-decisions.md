@@ -1376,3 +1376,33 @@ de assets/API na mesma origem exige decisão própria; Vite não é servidor pú
 Escopo, operação e limites em [frontend/README](../frontend/README.md),
 [design system](../frontend/DESIGN_SYSTEM.md) e
 [verificação](development.md#fundação-do-frontend--s39-ui).
+
+## ADR-043 — Comparação experimental por snapshot preparado exato
+
+**Status: ACCEPTED por instrução S39-P, 2026-10-16, antes da implementação.**
+Criar `extensions/s39_p/`, independente de FunctionalAnalysisResult e dos bundles
+S31/S35/S37. O port Classifier S12 é suficiente; os consumidores históricos
+instanciam e validam políticas baseline específicas e não devem ser relaxados.
+Cada método recebe o mesmo PreparedDocument integral, incluindo created_at,
+runtime e hashes. Plano prospectivo fixa entrada, direitos, método/configuração,
+política de falha e software; recibos preservam timestamps reais separadamente.
+
+A admissão deste incremento é exclusivamente de fixtures autorais em allowlist
+exata. Os três snapshots GCP não são admissões S31: source_id sintético e ausência
+de external_id não permitem fabricar registros de direitos PubMed/ECDC. Usar
+RawDocument/PreparedDocument e RightsRecord S15 em envelope privado próprio;
+não criar outro contrato de permissões. Alteração/revogação bloqueia execução e
+consulta. Outras entradas dependem de autorização e extensão prospectiva própria.
+
+Registro fechado: RULE_BASELINE executa o componente existente; LLM_EXPERIMENTAL
+exercita o adapter v2 com transporte simulado, reabre recibos históricos compatíveis
+ou registra bloqueio de autorização. Nenhum transporte live é construído nesta
+extensão. Simulação, reabertura histórica e execução baseline são proveniências
+distintas; modelo/runtime observados permanecem ausentes na simulação.
+
+Falhas esperadas de método preservam o outro resultado; corrupção de entrada,
+software ou saída com identidade divergente e erro inesperado invalidam o lote.
+Arquivos parciais não recebem recibo de conclusão válida. Consulta não classifica.
+Sem migração, dependência, UI, aquisição, novo método científico ou promoção de
+gates. Concordância/divergência descritiva não mede acerto. Contrato canônico:
+`docs/experimental-classifier-comparison-v1.md`.

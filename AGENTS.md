@@ -10,12 +10,26 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S41-UI — IMPLEMENTED / VERIFIED LOCALLY:** gráficos CSS/texto com ausências
+**S39-P — IMPLEMENTED / VERIFIED LOCALLY:** comparação experimental independente
+em `extensions/s39_p/`, por [ADR-043](docs/15-decisions.md#adr-043--comparação-experimental-por-snapshot-preparado-exato).
+Plano/hash esperado, métodos em allowlist, mesmo PreparedDocument integral,
+RightsRecord revalidado, attempts privados e consulta sem análise. Baseline real,
+adapter v2 com transporte SIMULATED e HISTORICAL_REPLAY dos três probes são
+proveniências distintas. Somente fixtures autorais; live bloqueado, nenhum dado
+real ou ampliação da allowlist GCP. [Contrato](docs/experimental-classifier-comparison-v1.md),
+[verificação](docs/development.md#comparação-experimental-prospectiva--s39-p).
+Preservar src/aries, S31/S35/S37, GCP e frontend; comparativo não é bundle funcional
+nem avaliação científica. Nenhum gate promovido; sem commit/push/CI neste fechamento.
+
+**S41-UI — PUBLISHED / CI VERIFIED:** gráficos CSS/texto com ausências
 explícitas, estados das etapas, navegação contextual, filtros ativos, foco no
 inspetor e posição original da fila. Mesma API S38 e ADR-042, sem novos contratos,
 dependências ou ciência. [Evidências e limites](docs/development.md#experiência-analítica-e-refinamento--s41-ui).
 Verificação local não equivale a conformidade WCAG integral nem estudo com usuários.
-Sem commit/push/tag/novo CI remoto neste fechamento; publicação exige tarefa própria.
+Publicação posterior no commit `11bf283aebfa1d9784063fd497ca990a9d2e8e95`,
+[Quality 38955389962](https://github.com/FernandoGT3/ARIES/actions/runs/38955389962)
+success, jobs Python/frontend aprovados na tarefa própria. Registro local histórico
+preservado em development.md; nenhuma nova consulta remota em S39-P.
 
 **S40-UI — PUBLISHED / CI VERIFIED:** evolução da mesma aplicação
 `frontend/`: evidências em lotes explícitos (3 documentos / 8 trechos, chamadas

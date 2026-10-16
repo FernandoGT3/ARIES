@@ -2,6 +2,20 @@
 
 ## Estado e leitura
 
+### Trilha experimental S39-P — classificação comparativa
+
+**IMPLEMENTED / VERIFIED LOCALLY:** extensão independente com plano prospectivo,
+registro de métodos, snapshot preparado idêntico, direitos, tentativas/recibo
+privados e consulta/replay. Baseline executada e LLM simulado são distintos de
+HISTORICAL_REPLAY dos três resultados GCP anteriores. Nenhuma nova inferência live
+ou classificação de dados reais. [Contrato](experimental-classifier-comparison-v1.md),
+[checks/preservação](development.md#comparação-experimental-prospectiva--s39-p).
+Avança a engenharia de FR-003/010 e RR-006, mantendo P4 parcial/P5 científico não
+iniciado. Próximos passos condicionais: piloto LLM com entradas/direitos/orçamento
+explicitamente autorizados; comparação em corpus independente; contratos próprios
+de extração/sumarização LLM e aplicação dos protocolos de avaliação. Não iniciados.
+Publicação S39-P depende de tarefa própria; nenhuma mudança na trilha frontend.
+
 ### Trilha de interface S39-UI / S40-UI / S41-UI
 
 S39-UI — **PUBLISHED / CI VERIFIED** — cria a
@@ -14,10 +28,11 @@ Commit `3050e6e73df523dc455f2e43cecfb1eb8ec9d701`, Quality 38903475936 success.
 S40-UI — **PUBLISHED / CI VERIFIED**, commit `dc835d5`, Quality 38912056465 success — implementa exploração de evidências e fila consultiva, filtros combinados,
 cinco etapas e metadados disponíveis, usando os contratos existentes.
 [Verificação e limitações](development.md#investigação-consultiva--s40-ui).
-S41-UI — **IMPLEMENTED / VERIFIED LOCALLY** — refina as distribuições documentais,
+S41-UI — **PUBLISHED / CI VERIFIED** — refina as distribuições documentais,
 navegação de etapas/evidências, foco, filtros e posição original na fila. Sem novos
 contratos ou dependências. [Escopo, testes e limites](development.md#experiência-analítica-e-refinamento--s41-ui).
-Pendentes: publicação em tarefa própria, usabilidade com pesquisadores, revisão
+Publicação `11bf283`, Quality 38955389962 success na tarefa própria; registro local
+histórico preservado. Pendentes: usabilidade com pesquisadores, revisão
 assistiva/zoom nativo completa. Catálogo paginado de execuções e comparação de
 métodos dependem de contrato futuro; distribuição/autenticação seguem separadas.
 Checks frontend foram integrados ao workflow Quality em job independente; o estado

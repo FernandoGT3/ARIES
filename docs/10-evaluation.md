@@ -1,5 +1,16 @@
 # Avaliação
 
+## S39-P — comparação descritiva de engenharia
+
+A [integração prospectiva](experimental-classifier-comparison-v1.md) compara estado
+ou label de dois métodos sobre o mesmo snapshot integral. AGREE/DISAGREE não são
+agreement humano nem métricas de desempenho; abstenção não é erro e saída inválida
+não é negativo. Execução baseline, simulação do adapter e reabertura live histórica
+são identificadas separadamente. Nenhuma referência independente, accuracy,
+precision, recall, F1, Wilson, evaluator, corpus/gold/splits ou seleção científica
+de vencedor foi criada. Avaliação posterior exige protocolo/direitos/corpus e
+participação humana aplicáveis; limites S15–S30 permanecem intactos.
+
 ## O que já foi definido
 
 S1, p.5, estabelece avaliação da qualidade/precisão da classificação, clareza/qualidade dos resumos e pertinência dos alertas, com feedback qualitativo de especialistas do ARIES **quando possível**. Não estabelece fórmula de métricas, tamanho de corpus, protocolo de anotação, limiares ou participantes confirmados. “Precisão” no texto acadêmico não permite inferir que a métrica estatística precision tenha sido formalmente escolhida.

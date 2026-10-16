@@ -1,5 +1,16 @@
 # Modelo de dados conceitual inicial
 
+## Contratos experimentais S39-P
+
+`experimental-classifier-comparison-v1` liga admissão sintética, RightsRecord S15,
+PreparedReference exata, descritores de método/configuração, tentativas S12 e
+recibo com hashes/tempos reais. SUCCEEDED pode conter classificação ou abstenção;
+INVALID_RESPONSE/OPERATIONAL_ERROR/NOT_EXECUTED/BLOCKED_AUTHORIZATION não fabricam
+ClassificationResult. `invalid.json` impede consulta normal de lote corrompido.
+Hash lógico é projeção separada dos recibos. Não modifica schemas físicos,
+ClassificationResult, FunctionalAnalysisResult ou registros S31/S35/S37.
+[Campos, identidade e persistência](experimental-classifier-comparison-v1.md).
+
 S34-P acrescenta [PriorityAssessment](functional-prioritization-v1.md): referência
 preparada, hashes S31/S32/S33, decisão ordinal com IDs de evidência/qualificadores,
 motivo, revisão futura e `alert_authorized=false`. Persistência JSON privada; não

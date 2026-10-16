@@ -1,5 +1,15 @@
 # Pipeline de dados
 
+## Ramo experimental S39-P
+
+Admissão de fixtures autorais com RawDocument + RightsRecord → preparação S11
+persistida uma vez → plano verificável → métodos separados → attempts/recibo
+privados → consulta sem preparar/classificar. Consulta revalida direitos e
+snapshots; alteração de entrada ou falha inesperada invalida o lote. Falha esperada
+de um método não apaga resultado do outro. Reabertura GCP preserva resultado e
+timestamp anteriores, sem inferência. Não fabrica items S31 nem converte bundles.
+[Fluxo e limitações](experimental-classifier-comparison-v1.md).
+
 S37-P acrescenta o ramo funcional: admissão persistida (raw + items, sem exigir
 classificação) → plano prospectivo determinístico → preparação S11 → baseline S12
 → extração S32 → resumo S33 → triagem S34 → bundle privado. Direitos, integridade

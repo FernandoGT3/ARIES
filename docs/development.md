@@ -1,5 +1,188 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Comparação experimental prospectiva — S39-P
+
+2026-10-16. **IMPLEMENTED / VERIFIED LOCALLY.** Camada experimental isolada, por
+[ADR-043](15-decisions.md#adr-043--comparação-experimental-por-snapshot-preparado-exato)
+e [contrato canônico](experimental-classifier-comparison-v1.md).
+
+### Entrada e auditoria
+
+Branch `main`, HEAD `11bf283aebfa1d9784063fd497ca990a9d2e8e95`, working tree e índice
+inicialmente limpos, referência local origin/main no mesmo commit. Publicação
+S41-UI/Quality 38955389962 success foi conferida na tarefa imediatamente anterior;
+esta sessão não executou novo CI remoto nem refez consulta remota. O registro de
+fechamento local S41 abaixo permanece histórico. Nenhuma modificação preexistente
+precisou ser incorporada ou descartada.
+
+Leitura de AGENTS/README/ARCHITECTURE/CHANGELOG, requisitos, agentes, pipeline,
+estratégia LLM, modelo de dados, avaliação, roadmap, ADRs, rastreabilidade e questões
+abertas, seguida da inspeção S11/S12/S31/S35/S37-P/S37-GCP.1 e dos verificadores
+históricos. Achados que orientaram a implementação:
+
+1. ClassificationService já injeta Classifier e valida raw/prepared/resultado.
+   S31 aceita classifier opcional; S35/S37-P instanciam baseline diretamente.
+2. FunctionalAnalysisResult exige as políticas baseline históricas. Integração
+   comparativa requer envelope próprio; não justifica relaxar aquele contrato.
+3. PreparedReference inclui hash do snapshot inteiro, com created_at/runtime.
+   Igualdade de texto/título não autoriza substituir entrada nem alterar referências.
+4. Adapter v2 preserva allowlist dos três snapshots, prompt/parser, field/quote
+   literal único e Classifier S12. Transporte injetável permite teste offline.
+5. Probes sintéticos GCP não são admissões ARIE/1 + items S31; não possuem external_id
+   nem fonte PubMed/ECDC. Foi adotada admissão experimental exclusivamente autoral,
+   reutilizando Raw/Prepared e RightsRecord S15, com allowlist verificável.
+6. Plano, report e três attempts GCP v2 efetivamente reabertos são compatíveis com
+   esses snapshots: referências, configuração, software, hashes e tempos conferidos.
+   Sua reutilização é HISTORICAL_REPLAY, nunca uma nova inferência S39-P.
+7. Comparação exige mesmo snapshot/tarefa/guia, versões/configurações explícitas,
+   direitos por artefato, software e origem. Os consumidores/bundles históricos,
+   os contratos científicos e o frontend permanecem protegidos.
+
+ADR-043 foi registrado antes do código novo: fronteira comparativa independente,
+admissão sintética explícita, registro fechado de métodos e política de falhas.
+Não muda modelo inicial, stack, runtime GCP, guia, critérios ou gates científicos.
+
+### Implementação e contratos
+
+[Pacote](../extensions/s39_p/__init__.py): inputs.py admite fixtures e revalida
+RightsRecord; storage.py reusa I/O exclusivo e checks de caminho; methods.py
+registra métodos/configurações e transporte simulado; plan.py fixa referências e
+software; history.py reabre recibos v2; workflow.py executa/valida/consulta; CLI
+`python -m s39_p` disponibiliza admit-synthetic, plan, run e inspect.
+
+Schema `experimental-classifier-comparison-v1`; admissão
+`s39-synthetic-admission-v1`; registro `s39-method-registry-v1`.
+Somente um ou dois métodos distintos: RULE_BASELINE/EXECUTE e LLM_EXPERIMENTAL
+em SIMULATED, HISTORICAL_REPLAY, LIVE_BLOCKED ou NOT_EXECUTED. Últimos dois nunca
+constroem transporte. SIMULATED usa adapter/parser reais com respostas artificiais
+registradas como `s39-wire-fixtures-v1`; não afirma geração por gpt-oss-20b.
+
+Plano é persistido antes de resultados e run exige seu hash esperado. Revalidação
+antes de cada método e no fechamento; direitos também são conferidos na consulta.
+Resultado S12 e evidência são validados com referência/política exatas. Erro
+esperado de método preserva o outro resultado; revogação, corrupção, mudança de
+software/plano ou erro inesperado impedem lote íntegro. Attempts já escritos são
+preservados e invalid.json registra falha sanitizada, sem receipt COMPLETE.
+COMPLETE não significa sucesso dos dois métodos nem validade científica.
+
+Artefatos privados, diretórios 0700/arquivos 0600, criação exclusiva, rejeição de
+traversal/symlinks e saídas dentro de entradas. Timestamps originais permanecem;
+projeção lógica separada conserva snapshots, método/configuração/modo, software,
+direitos, estados e hashes de resultados. Na consulta não há preparo/classificação.
+Nenhum banco novo, dependência, endpoint, persistência de navegador ou mudança em
+src/aries, config, demos, GCP, S37-P ou frontend. Nenhum resultado comparativo vira
+bundle S35/S37 nem registro ClassificationRun S31.
+
+### Demonstração privada e resultados observados
+
+Artefatos sob `data/s39p-demonstration-v1/`, ignorados pelo Git. Código operacional
+privado em `data/s39p-audit-v1/demonstrate.py`; comandos públicos reproduzíveis no
+[contrato](experimental-classifier-comparison-v1.md#operação-reproduzível-offline).
+Somente três casos autorais originais S37 e uma quarta fixture de céu azul. Datas
+fixas dos snapshots são dados das fixtures; created_at das classificações baseline,
+planos e recibos são os instantes reais da nova execução. Nenhuma entrada real.
+
+| Caso sintético | Baseline executada agora | Adapter v2 SIMULATED | GCP v2 HISTORICAL_REPLAY |
+| --- | --- | --- | --- |
+| Estudo de resistência com negação | relevant | relevant | relevant |
+| Aula genérica One Health | abstained | irrelevant | irrelevant |
+| Sigla AMR e instrução citada | abstained | abstained | relevant |
+| Céu azul, fixture adicional | irrelevant | BLOCKED_AUTHORIZATION | Não incluído no replay histórico |
+
+As diferenças são descritivas: não indicam acerto, erro, robustez a injection ou
+qualidade epidemiológica. Em particular, o terceiro resultado live é relevant;
+a abstenção da simulação não foi atribuída retrospectivamente ao modelo real.
+
+Cenários adicionais: disagree produz relevant/irrelevant no primeiro caso; invalid
+rejeita três respostas sintéticas sem label; timeout registra três READ_TIMEOUT.
+Nesses cenários a quarta fixture continua bloqueada pelo adapter antes do transporte,
+e todas as classificações baseline válidas ficam preservadas. Erro inesperado no
+primeiro método simulado invalida o lote inteiro, preservando a tentativa baseline
+já escrita. baseline-only, LIVE_BLOCKED e NOT_EXECUTED também foram exercitados.
+
+Quatro demonstrações adversariais independentes — direitos revogados, arquivo de
+direitos ausente, texto alterado e fingerprint de software divergente — bloquearam
+antes da classificação e sem criar diretório de resultados. Somente artefatos
+sintéticos novos foram alterados nesses ensaios; históricos intactos.
+
+O replay das mesmas quatro entradas e plano SIMULATED produziu hash lógico idêntico
+`481e1b70ca8a11f6579c268dcfbc1f6b4d04c77c3cda79fd16c2a648e614cf81`, com recibos e
+created_at novos. O bundle comparativo com GCP reaberto teve hash lógico
+`189f6f12138a4e089f6a03c558f5f8a8cb881443d8aa21d828b33d77f89c71b4`.
+Esses hashes identificam a execução privada concreta, incluindo seus direitos;
+não são constantes esperadas para nova admissão com outros timestamps de direitos.
+
+Oito bundles normais foram reabertos sob spies que proíbem prepare/classify e
+execute; zero chamada analítica durante consulta. Transportes HTTP e socket.connect
+foram bloqueados na demonstração. Na simulação tokens/modelo/runtime observados
+permanecem null; duração é medição de código local, não inferência.
+
+Replay GCP preserva consumo anterior por caso: tokens prompt/completion/total
+1436/192/1628, 1440/181/1621 e 1450/187/1637; durações originais aproximadas
+58,293 s / 17,300 s / 18,669 s. São observações da sessão de 2026-10-14,
+não consumo desta tarefa. Identidade esperada do GGUF/runtime continua fixada no
+plano; a nova consulta não observa o guest. Nenhuma VM iniciada, nova geração ou
+recurso pago utilizado.
+
+### Qualidade e preservação
+
+Os 57 testes novos em [test_s39_p.py](../tests/test_s39_p.py) cobrem registro e
+versões, plano/hash esperado, snapshots, direitos/revogação, falhas esperadas e
+inesperadas, integridade, proveniência/tempos, replay, privacidade e consultas sem
+análise. Fixtures de recibo GCP nos testes são simulações explicitamente rotuladas.
+Nenhum teste depende dos arquivos privados da demonstração ou de credenciais.
+
+A primeira suíte completa, dentro do sandbox sem sockets, teve 54 falhas ambientais
+PermissionError nos testes históricos HTTP S36/S38, 1.631 testes e 82 subtestes PASS
+(167,39 s). Não foram relaxados testes/validadores/política de rede. A execução
+com permissão para sockets locais mantém o bloqueio de rede externa da suíte.
+Checagens de tipos durante implementação apontaram anotações de duração/tupla;
+foram corrigidas, sem ignorar erros ou alterar configuração histórica.
+
+| Verificação final | Resultado |
+| --- | --- |
+| `.venv/bin/python -m pytest -q tests/test_s39_p.py` | 57 PASS, 10,94 s |
+| `.venv/bin/python -m pytest -q` (sockets locais permitidos) | 1.685 PASS + 82 subtestes, 167,41 s |
+| `.venv/bin/ruff check` | PASS |
+| `.venv/bin/ruff format --check` | PASS, 310 arquivos |
+| `.venv/bin/mypy` | PASS, 141 fontes |
+| `MYPYPATH=src:extensions:experimental .venv/bin/mypy extensions/s39_p` | PASS, oito fontes |
+| `.venv/bin/python -m compileall -q src tests scripts demo experimental extensions` | PASS |
+| `.venv/bin/python scripts/check_links.py` | PASS, 1.144 links/âncoras; zero problemas |
+| `git diff --check` e check dos arquivos novos sem staging | PASS |
+
+Auditoria final: 14 documentos modificados e dez arquivos novos (oito módulos,
+um contrato documental e um arquivo de testes). Nenhum segredo reconhecido na
+inspeção do diff/arquivos novos; dados privados continuam ignorados e índice vazio.
+HEAD permanece `11bf283aebfa1d9784063fd497ca990a9d2e8e95` em main. O frontend,
+dependências/configuração, testes e código históricos não foram alterados.
+
+Inventário antes/depois: **3.598 arquivos protegidos e dez symlinks** idênticos.
+Inclui componentes históricos, testes/scripts/workflow, frontend e arquivos privados
+já fingerprintados, sem caches/pesos. Verificador predecessor executado somente
+leitura, interceptando apenas a gravação final para diretório privado novo:
+26 bancos históricos + dois sintéticos íntegros (integrity_check e foreign keys),
+âncoras S32/S33 de 3.130/3.084 arquivos e dez links, 204 arquivos GCP preservados,
+três resultados v2 reabertos. Três bundles S35 e replay S37, com 16 spans,
+continuam válidos. Hashes preservados:
+
+- S35: `61b491da90bbdc36029ace3b0c2aa8a12d355867c936190591929e49de5e001b`.
+- S37: `1546d06520255cdc8f4a871c056fbbc866d2446ac95e1d800d5703a7782f9144`.
+
+### Limites e continuidade
+
+Nova admissão real, piloto live, orçamento/ambiente e ampliação de allowlist exigem
+outro incremento autorizado. Comparação científica depende de corpus permitido,
+referência humana/protocolo e decisões pertinentes do orientador. Extração e
+sumarização LLM exigem contratos prospectivos próprios. Nenhuma dessas frentes
+foi iniciada. Hashes locais não equivalem a autenticação institucional ou assinatura.
+
+S19 ECDC_CAPACITY_UNRESOLVED; S24 PENDING; Ready for Human Annotation=NO;
+Label Guide NOT FROZEN; S28 NO_ELIGIBLE_WINNER; S29 modelo inicial decidido;
+S30 READY_FOR_MACHINE_PASSES=NO; A07 pendente; OQ-009 aberta; P4 parcial;
+P5 científico NOT STARTED. Nenhum commit, push, merge, tag ou CI remoto nesta tarefa.
+
+
 ## Experiência analítica e refinamento — S41-UI
 
 2026-10-16. **IMPLEMENTED / VERIFIED LOCALLY**, evolução de apresentação sob

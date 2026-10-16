@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-10-16 — S39-P: comparação prospectiva baseline–LLM
+
+- Extensão independente por ADR-043: admissão autoral sintética, RightsRecord,
+  snapshots preparados exatos, plano com hash esperado, métodos em allowlist,
+  resultados/falhas independentes e consulta sem análise.
+- Baseline original executada; adapter GCP v2 exercitado com transporte simulado;
+  reabertura compatível dos três resultados live anteriores com proveniência.
+  Live bloqueado; nenhuma ampliação de allowlist, corpus ou gate científico.
+- Testes de direitos, integridade, falhas, tempos, software, replay e privacidade;
+  históricos e frontend preservados. [Contrato](docs/experimental-classifier-comparison-v1.md)
+  e [checks](docs/development.md#comparação-experimental-prospectiva--s39-p).
+- IMPLEMENTED / VERIFIED LOCALLY; sem commit/push/CI remoto nesta tarefa.
+  Estado corrente S41-UI atualizado com publicação/CI da tarefa anterior,
+  preservando seu registro local histórico.
+
 ## 2026-10-16 — S41-UI: experiência analítica e refinamento
 
 - Distribuições CSS com valores textuais/ausências explícitas, fontes e scores,

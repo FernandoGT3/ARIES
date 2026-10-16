@@ -1,5 +1,16 @@
 # ARIES Architecture
 
+## S39-P — comparação experimental independente
+
+`extensions/s39_p/` separa admissão sintética/rights → snapshot preparado persistido
+→ plano prospectivo → métodos em allowlist → resultados S12 independentes → recibo
+privado → consulta sem análise. [ADR-043](docs/15-decisions.md#adr-043--comparação-experimental-por-snapshot-preparado-exato)
+e [contrato](docs/experimental-classifier-comparison-v1.md). Baseline original,
+adapter GCP v2 com transporte simulado e reabertura histórica são proveniências
+explícitas; execução live bloqueada. Sem alterar FunctionalAnalysisResult,
+S31/S35/S37-P, S36/S38, src/aries ou frontend. Nenhuma nova infraestrutura,
+dependência, permissão para dados reais ou promoção de gates científicos.
+
 ## Architecture Overview
 
 S39-UI estabelece a aplicação de apresentação independente em `frontend/`, por
