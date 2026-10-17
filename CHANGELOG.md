@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-10-17 — preparação científica independente do TCC II
+
+- Preparação documental para discussão com o orientador, sem alterar o guia ou
+  promover protocolos: decisões vigentes, lacunas, negação/incerteza, abstenção,
+  evidência e dependências de avaliação organizadas em documento próprio.
+- Vinte casos sintéticos autorais C01–C20 e nove perguntas SCI-Q01–SCI-Q09, todos
+  explicitamente candidatos ou pendentes; nenhum gold label, anotação ou experimento.
+- Auditoria Markdown e de navegação, com preservação semântica e dos gates; índice
+  canônico atualizado. Nenhum código, dependência, workflow ou dado privado alterado.
+- Publicação anterior S39-P confirmada no commit
+  `d1c7e9bc2515228b16ad0c27b31dc977fd56d446`,
+  [Quality 38975758478](https://github.com/FernandoGT3/ARIES/actions/runs/38975758478)
+  success, jobs Python/frontend aprovados; seu fechamento local abaixo permanece
+  histórico.
+
 ## 2026-10-16 — S39-P: comparação prospectiva baseline–LLM
 
 - Extensão independente por ADR-043: admissão autoral sintética, RightsRecord,
@@ -14,6 +29,9 @@
 - IMPLEMENTED / VERIFIED LOCALLY; sem commit/push/CI remoto nesta tarefa.
   Estado corrente S41-UI atualizado com publicação/CI da tarefa anterior,
   preservando seu registro local histórico.
+- Publicação posterior: commit `d1c7e9bc2515228b16ad0c27b31dc977fd56d446`,
+  [Quality 38975758478](https://github.com/FernandoGT3/ARIES/actions/runs/38975758478)
+  completed/success em evento push para main; jobs quality/frontend aprovados.
 
 ## 2026-10-16 — S41-UI: experiência analítica e refinamento
 

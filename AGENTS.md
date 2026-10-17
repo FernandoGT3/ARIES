@@ -10,7 +10,7 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S39-P — IMPLEMENTED / VERIFIED LOCALLY:** comparação experimental independente
+**S39-P — PUBLISHED / CI VERIFIED:** comparação experimental independente
 em `extensions/s39_p/`, por [ADR-043](docs/15-decisions.md#adr-043--comparação-experimental-por-snapshot-preparado-exato).
 Plano/hash esperado, métodos em allowlist, mesmo PreparedDocument integral,
 RightsRecord revalidado, attempts privados e consulta sem análise. Baseline real,
@@ -19,7 +19,11 @@ proveniências distintas. Somente fixtures autorais; live bloqueado, nenhum dado
 real ou ampliação da allowlist GCP. [Contrato](docs/experimental-classifier-comparison-v1.md),
 [verificação](docs/development.md#comparação-experimental-prospectiva--s39-p).
 Preservar src/aries, S31/S35/S37, GCP e frontend; comparativo não é bundle funcional
-nem avaliação científica. Nenhum gate promovido; sem commit/push/CI neste fechamento.
+nem avaliação científica. Nenhum gate promovido. Publicação posterior no commit
+`d1c7e9bc2515228b16ad0c27b31dc977fd56d446`,
+[Quality 38975758478](https://github.com/FernandoGT3/ARIES/actions/runs/38975758478)
+success, jobs Python/frontend aprovados; o fechamento local em development.md
+permanece como registro histórico.
 
 **S41-UI — PUBLISHED / CI VERIFIED:** gráficos CSS/texto com ausências
 explícitas, estados das etapas, navegação contextual, filtros ativos, foco no

@@ -6,6 +6,12 @@
 [ADR-043](15-decisions.md#adr-043--comparação-experimental-por-snapshot-preparado-exato)
 e [contrato canônico](experimental-classifier-comparison-v1.md).
 
+**Publicação posterior verificada em 2026-10-17:** commit
+`d1c7e9bc2515228b16ad0c27b31dc977fd56d446` em `main`,
+[Quality 38975758478](https://github.com/FernandoGT3/ARIES/actions/runs/38975758478)
+`completed/success`, evento `push`, jobs `quality` e `frontend` aprovados. Esta nota
+não reescreve o fechamento local nem atribui o CI a outro incremento.
+
 ### Entrada e auditoria
 
 Branch `main`, HEAD `11bf283aebfa1d9784063fd497ca990a9d2e8e95`, working tree e índice

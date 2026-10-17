@@ -4,7 +4,7 @@
 
 ### Trilha experimental S39-P — classificação comparativa
 
-**IMPLEMENTED / VERIFIED LOCALLY:** extensão independente com plano prospectivo,
+**PUBLISHED / CI VERIFIED:** extensão independente com plano prospectivo,
 registro de métodos, snapshot preparado idêntico, direitos, tentativas/recibo
 privados e consulta/replay. Baseline executada e LLM simulado são distintos de
 HISTORICAL_REPLAY dos três resultados GCP anteriores. Nenhuma nova inferência live
@@ -14,7 +14,9 @@ Avança a engenharia de FR-003/010 e RR-006, mantendo P4 parcial/P5 científico 
 iniciado. Próximos passos condicionais: piloto LLM com entradas/direitos/orçamento
 explicitamente autorizados; comparação em corpus independente; contratos próprios
 de extração/sumarização LLM e aplicação dos protocolos de avaliação. Não iniciados.
-Publicação S39-P depende de tarefa própria; nenhuma mudança na trilha frontend.
+Publicação posterior no commit `d1c7e9bc2515228b16ad0c27b31dc977fd56d446`,
+[Quality 38975758478](https://github.com/FernandoGT3/ARIES/actions/runs/38975758478)
+completed/success, jobs quality/frontend aprovados. Nenhuma mudança na trilha frontend.
 
 ### Trilha de interface S39-UI / S40-UI / S41-UI
 

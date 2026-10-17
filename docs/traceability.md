@@ -2,6 +2,11 @@
 
 ## S39-P — comparação experimental / AO-04, AO-05
 
+PUBLISHED / CI VERIFIED: `d1c7e9bc2515228b16ad0c27b31dc977fd56d446`,
+[Quality 38975758478](https://github.com/FernandoGT3/ARIES/actions/runs/38975758478)
+completed/success em push para main; jobs quality/frontend aprovados. O registro
+local de implementação permanece preservado.
+
 | Requisitos | Implementação | Evidência e limite |
 | --- | --- | --- |
 | FR-003/010; NFR-001/002/004/010 | [Plano e métodos](../extensions/s39_p/plan.py), port S12 e [ADR-043](15-decisions.md#adr-043--comparação-experimental-por-snapshot-preparado-exato) | Snapshot integral idêntico, configurações e resultados independentes |
