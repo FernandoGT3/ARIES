@@ -1,5 +1,14 @@
 # Requisitos
 
+## Alcance técnico S42-P
+
+NFR-005/006/007/008/009 recebem [controle operacional](gcp-operational-control-v1.md)
+com identidade, limites, direitos/autorização S41, watchdog local independente e
+confirmação administrativa de stop. Testes offline e leitura real de estado;
+ensaio operacional pendente, LIVE NOT AUTHORIZED. Não conclui classificação,
+avaliação científica, P4/P5 ou prontidão cloud apenas pela existência do código.
+Lacunas abaixo em S41 registram seu fechamento anterior.
+
 ## Alcance técnico S41-P
 
 FR-003/010, NFR-001/002/004/005/006/007/008/009/010 e RR-002/006 recebem

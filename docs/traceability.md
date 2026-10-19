@@ -1,5 +1,14 @@
 # Matriz de rastreabilidade
 
+## S42-P — controle operacional / AO-04, AO-05
+
+| Requisitos | Implementação | Evidência / limite |
+| --- | --- | --- |
+| NFR-005/006/007/008/009 | [SessionControl GCP](../extensions/s42_p/control.py), identidade, gates S41 e comandos limitados | [Contrato](gcp-operational-control-v1.md); apenas leitura cloud real, LIVE NOT AUTHORIZED |
+| NFR-007/009; AO-04/05 | [Watchdog destacado](../extensions/s42_p/watchdog.py), polling e recibos privados | [Testes](../tests/test_s42_p.py); falha do host/rede permanece risco; ensaio start/stop pendente |
+
+Seções anteriores abaixo conservam lacunas/estados de seus próprios fechamentos.
+
 ## S41-P — supervisão prospectiva / AO-04, AO-05
 
 | Requisitos | Implementação | Evidência / limite |

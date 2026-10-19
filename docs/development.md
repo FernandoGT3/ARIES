@@ -1,5 +1,104 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Controle operacional mínimo — S42-P
+
+2026-10-19. **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.**
+[Contrato operacional](gcp-operational-control-v1.md), aplicação de ADR-044.
+
+### Auditoria inicial e reutilização
+
+Branch main, HEAD/local origin/main `4d37f53b3327b5ad3280ae3d8ce0c756e3dffacf`,
+índice/working tree inicialmente limpos. `git ls-remote origin refs/heads/main`
+confirmou o mesmo SHA. `gh run view 39315573328` confirmou workflow Quality,
+evento push, main, SHA exato e success; jobs Python/frontend aprovados.
+[Publicação S41](https://github.com/FernandoGT3/ARIES/actions/runs/39315573328)
+é anterior: nenhuma execução de CI foi disparada nesta tarefa. Registro local
+S41 abaixo preservado, inclusive suas lacunas à época da entrega.
+
+Auditoria local cobriu AGENTS/arquitetura/ADRs 040/043/044, S40/S41, contratos
+S11/S12/S15, código S37-v1/v2/S39/S41 e receita gcp.sh/guest. Confirma-se que
+SessionControl era apenas interface; start/stop e health já existiam, mas não
+integração de identidade/limites/encerramento ao supervisor. Matriz de doze
+capacidades foi apresentada antes da implementação e está no contrato S42.
+Reutilizados gcloud, readiness/HttpTransport, S41 gates/worker/Event/finally,
+armazenamento/hash S39; não foi criado SDK ou novo provisionamento.
+
+### Implementação e limites
+
+Seis módulos em extensions/s42_p, README próprio e testes. Configuração privada
+vinculada a aprovação operacional, recurso fixo com ID numérico, gates S41,
+comandos sem shell local e com timeout, start-intent antes de mutação incerta,
+túnel próprio, sonda guest somente leitura e confirmação administrativa de stop.
+Watchdog em sessão de processo separada, ack antes do start, lease/hash e deadline;
+independente do worker/supervisor, mas dependente do host, rede e credenciais.
+O timer guest histórico de quatro horas não garante a janela curta do piloto.
+Nenhuma flag/arquivo local equivale à autenticação institucional ou aprovação
+jurídica. Orçamento continua estimativa a aprovar, sem consulta de Billing.
+O limite local de 1.200 segundos é controle conservador S42, não requisito acadêmico
+definitivo; eventual ampliação requer nova configuração, verificação de custos e
+autorização vinculada à sessão. Disponibilidade orçamentária declarada não comprova
+saldo GCP nem cria teto automático de faturamento.
+
+Não houve inferência, start/stop, túnel, chave lida para execução ou sonda no guest.
+O caminho operacional real permanece não ensaiado. S42 não declara READY FOR
+LIVE nem OPERATIONALLY VERIFIED WITH GCP. S43 pode preparar aprovações/ensaio
+sem inferência, mas execução depende de autorização específica e evidências
+reais; S42-M pode seguir independentemente. Não há orçamento ou direito concedido.
+
+### Evidências GCP separadas
+
+| Nível | Comando / evidência | Conclusão |
+| --- | --- | --- |
+| A — offline | Fixtures autorais e subprocesso local destacado sem start-intent | Controle testado; nenhum efeito cloud ou inferência nos testes S42 |
+| B — leitura real | gcloud compute instances describe com project=aries-llm, zone=us-central1-a e projeção limitada | ID 6304499999093095626, aries-llm-dev, e2-standard-8, TERMINATED; projeção não comprovou disco/guest atuais |
+| B — adaptador real | `PYTHONPATH=src:extensions:experimental .venv/bin/python -m s42_p` | Identidade/selfLink exatos, GCP_ADMINISTRATIVE, TERMINATED às 2026-10-19T20:35:27.128165+00:00 |
+| C — operacional | NOT PERFORMED / NOT AUTHORIZED | Start/stop, guest/health, watchdog cloud e confirmação de encerramento de uma sessão permanecem pendentes |
+
+A resposta administrativa resumida foi registrada acima; nenhum recibo de sessão
+ou inferência foi fabricado. Consultas administrativas não alteram VM/IAM/firewall.
+A configuração histórica (CPU/memória/disco/modelo/runtime/segurança) é candidata,
+não configuração atual verificada. Billing, saldo e permissões start/stop não
+foram confirmados; não inferir autorização a partir de describe bem-sucedido.
+
+### Checks e preservação
+
+| Comando | Resultado |
+| --- | --- |
+| `.venv/bin/python -m pytest -q tests/test_s42_p.py` | 49 PASS, 26,59 s |
+| Regressão dirigida S42/S41/S39/S37-v1/v2 | 289 PASS, 56,90 s |
+| `PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q` | 1.790 PASS + 82 subtestes, 190,45 s; sockets locais permitidos |
+| `.venv/bin/ruff check` / `.venv/bin/ruff format --check` | PASS / 329 arquivos |
+| `.venv/bin/mypy` | PASS, 141 fontes |
+| `MYPYPATH=src:extensions:experimental .venv/bin/mypy extensions/s42_p` | PASS, seis fontes |
+| `.venv/bin/python -m compileall -q src tests scripts extensions experimental demo` | PASS |
+| `.venv/bin/python scripts/check_links.py` | 1.256 links/âncoras locais, zero problemas |
+| Parser Markdown Prettier local, sem escrita, nos documentos novos e development | PASS |
+| `git diff --check` | PASS |
+
+Testes cobrem recurso divergente/inexistente/ocupado, falha administrativa,
+direitos ausentes/revogados, plano/hash, autorização expirada, orçamento inválido,
+configuração incompleta, deadlines, falhas de health/guest/guard/rede, cancelamento
+e interrupção com finally, start incerto, stop aceito sem confirmação, polling
+expirado, recurso substituído, repetição segura, lease adulterada, subprocesso
+recolhido e erro sanitizado. Cancelamento real do worker permanece coberto na
+regressão S41; os casos S42 de falha/cancelamento exercitam a fronteira de controle.
+Processo watchdog real foi iniciado somente localmente, sem start-intent: nenhum
+comando GCP. Nenhum resultado SIMULATED foi tratado como observação operacional.
+
+Diff dos diretórios src, experimental, extensions/s39_p, extensions/s41_p,
+aries-gcp-endpoint, frontend, config, dependências e CI vazio em relação ao HEAD.
+Fingerprints S39/S41 comparados em teste, sem mudança. Sem escrita deliberada
+em bancos/resultados privados; testes usam diretórios temporários e fixtures.
+Não se reexecutaram corpus, verificadores históricos ou modelos; não se afirma
+nova auditoria integral dos bancos históricos. Dados/segredos continuam ignorados;
+inventário versionável contém apenas código novo, testes e documentação.
+
+S19 UNRESOLVED, S24 PENDING/Ready=NO, guia NOT FROZEN, S28 NO_ELIGIBLE_WINNER,
+S29 modelo decidido, S30 READY_FOR_MACHINE_PASSES=NO, A07 pendente, OQ-009 aberta,
+P4 parcial/P5 científico NOT STARTED. Nenhum protocolo ou resultado reinterpretado.
+Índice vazio, HEAD preservado e alterações locais para revisão. Nenhum commit,
+push, merge, tag ou CI remoto. A consulta ao CI anterior foi somente leitura.
+
 ## Supervisão prospectiva offline — S41-P
 
 2026-10-19. **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.**

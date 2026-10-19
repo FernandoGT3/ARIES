@@ -2,6 +2,17 @@
 
 ## Estado e leitura
 
+### S42-P — controle operacional mínimo
+
+**IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.**
+[Controle concreto](gcp-operational-control-v1.md) reutiliza S41/S37/S39.
+Gates, watchdog independente do worker e shutdown testados com fixtures;
+identidade/TERMINATED observados administrativamente. S43-P pode preparar plano
+e aprovações, mas precisa de ensaio autorizado de start/stop/guest/watchdog sem
+inferência e evidências reais antes de LIVE. Orçamento e direitos continuam
+pendentes; nenhum gate científico promovido. S42-M pode avançar independentemente.
+Os próximos passos e lacunas das seções anteriores abaixo são registros históricos.
+
 ### S41-P — integração e supervisão prospectiva offline
 
 **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.**

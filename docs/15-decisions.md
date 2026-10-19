@@ -1442,3 +1442,9 @@ cancelamento forçado local. Consequência: novo envelope/controle a manter e la
 operacional GCP explícita, com testes offline em vez de alegação de prontidão live.
 [Contrato e GO/NO-GO](prospective-live-supervision-v1.md),
 [evidências](development.md#supervisão-prospectiva-offline--s41-p).
+
+Aplicação posterior S42-P: [controle operacional GCP](gcp-operational-control-v1.md)
+em extensão irmã concretiza essa interface com comandos limitados e watchdog
+local destacado. Nenhuma decisão científica ou contrato S41 é substituído.
+Testes offline e consulta administrativa não equivalem a ensaio de start/stop;
+autorização e verificação operacional real continuam pendentes.

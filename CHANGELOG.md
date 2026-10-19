@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-19 — S42-P: controle operacional mínimo GCP
+
+- SessionControl concreto, identidade numérica da VM, gates S41, subprocessos
+  limitados, túnel próprio, sonda somente leitura e watchdog destacado local.
+- Shutdown com consulta administrativa; respostas incertas e limpeza local
+  falha são registradas sem inventar TERMINATED. Nenhum novo provisionamento.
+- Testes offline e consulta real somente leitura; ensaio operacional ainda
+  pendente. IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.
+- Contratos, dados, protocolos científicos, dependências e infraestrutura
+  histórica preservados. Sem commit/push/CI ou start/stop/inferência nesta tarefa.
+
 ## 2026-10-19 — S41-P: supervisão prospectiva offline
 
 - Extensão independente com plano/hash, direitos prospectivos explícitos,

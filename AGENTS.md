@@ -10,6 +10,21 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
+**S42-P — IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED:**
+`extensions/s42_p/` implementa SessionControl concreto para a VM existente,
+gates S41, comandos estruturados limitados, sonda de leitura, watchdog em processo
+local separado e confirmação administrativa de desligamento. [Contrato e limites](docs/gcp-operational-control-v1.md).
+Somente identidade/TERMINATED foram observados realmente; start/stop/guest/guard
+cloud NOT OPERATIONALLY VERIFIED. Perda do host/rede continua risco residual;
+timer guest histórico de quatro horas não garante janela curta. S43 requer
+ensaio operacional autorizado e aprovações reais; S42-M segue independente.
+Históricos/gates preservados; sem commit/push/CI nesta entrega.
+
+Publicação S41 confirmada nesta auditoria: `4d37f53b3327b5ad3280ae3d8ce0c756e3dffacf`,
+[Quality 39315573328](https://github.com/FernandoGT3/ARIES/actions/runs/39315573328)
+success. O registro abaixo descreve o fechamento local anterior; lacunas de
+implementação operacional são tratadas por S42, ensaio real continua pendente.
+
 **S41-P — IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED:** integração
 prospectiva em `extensions/s41_p/`, separada do registry S39, por
 [ADR-044](docs/15-decisions.md#adr-044--supervisão-prospectiva-separada-do-registro-s39).

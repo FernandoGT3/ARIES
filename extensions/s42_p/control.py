@@ -1,0 +1,485 @@
+"""Concrete SessionControl using existing gcloud operations and S37 readiness."""
+
+import os
+import shlex
+import subprocess
+import sys
+import time
+import uuid
+from dataclasses import asdict, dataclass
+from datetime import timedelta
+from pathlib import Path
+from threading import Event
+from typing import Any
+
+from s37_gcp.config import MODEL_SHA256, RUNTIME_COMMIT, Settings
+from s37_gcp.transport import HttpTransport, readiness
+from s37_gcp_v2.protocol import configuration_id
+from s39_p import storage
+from s41_p import plan
+from s41_p.contracts import BINARY_SHA256, ENVIRONMENT, Limits, Observation, number, require
+from s41_p.workflow import approval
+
+from aries.classification.contracts import digest, instant_from_json
+from aries.contracts import ContractError
+from aries.extraction.workflow import file_hash
+from aries.preprocessing.contracts import fingerprint
+
+from .cloud import BASE, INSTANCE_ID, RESOURCE, ZONE, GCloud, identity, stop_confirm, terminate, utc
+
+
+def software() -> dict[str, str]:
+    return {p.name: file_hash(p) for p in sorted(Path(__file__).parent.glob("*.py"))}
+
+
+@dataclass(frozen=True)
+class Config:
+    """All operational choices are mandatory and bound to a separate approval."""
+
+    plan_directory: str
+    plan_sha256: str
+    authorization_path: str
+    mode: str
+    resource: str
+    instance_id: str
+    firewall_sha256: str
+    prompt_tokens: tuple[int, ...]
+    cost_bound_usd: float
+    cost_evidence: str
+    permissions_evidence: str
+    guest_history_evidence: str
+    command_seconds: float
+    boot_seconds: float
+    probe_seconds: float
+    minimum_available_bytes: int
+    ssh_key_path: str
+    api_key_path: str
+    software: dict[str, str]
+
+    def validate(self) -> None:
+        require(
+            self.resource == RESOURCE and self.instance_id == INSTANCE_ID,
+            "RESOURCE_IDENTITY_MISMATCH",
+        )
+        require(self.mode in {"LIVE", "SIMULATED"}, "MODE_MISMATCH")
+        for sha in (self.plan_sha256, self.firewall_sha256):
+            digest(sha)
+        for n in (
+            self.command_seconds,
+            self.boot_seconds,
+            self.probe_seconds,
+            self.minimum_available_bytes,
+            self.cost_bound_usd,
+        ):
+            number(n, positive=True)
+        require(
+            self.command_seconds <= 15 and self.boot_seconds <= 300 and self.probe_seconds <= 180,
+            "OPERATION_TIMEOUT_LIMIT",
+        )
+        require(type(self.minimum_available_bytes) is int, "MEMORY_LIMIT")
+        require(self.software == software(), "OPERATIONAL_SOFTWARE_CHANGED")
+        require(
+            all(
+                isinstance(s, str) and bool(s.strip())
+                for s in (
+                    self.cost_evidence,
+                    self.permissions_evidence,
+                    self.guest_history_evidence,
+                )
+            ),
+            "OPERATIONAL_EVIDENCE_REQUIRED",
+        )
+
+
+class GcpSessionControl:
+    def __init__(
+        self,
+        config: Config,
+        operations_approval: Path,
+        audit: Path,
+        *,
+        enable_mutations: bool = False,
+        cloud: GCloud | None = None,
+    ) -> None:
+        config.validate()
+        self.config, self.mode = config, config.mode
+        self.ops_approval, self.audit = operations_approval, audit
+        self.enabled, self.cloud = enable_mutations, cloud or GCloud()
+        require(
+            (self.mode == "LIVE") == (self.cloud.provenance == "GCP_ADMINISTRATIVE"),
+            "CONTROL_PROVENANCE_MISMATCH",
+        )
+        self.tunnel: subprocess.Popen[bytes] | None = None
+        self.watchdog: subprocess.Popen[bytes] | None = None
+        self.lease: dict[str, Any] | None = None
+        self.claimed = self.confirmed = False
+        self.active_seen = False
+        self.witness: list[int] | None = None
+        self.stop_at = utc()
+        self.finish_at = utc()
+        self.monotonic_end = time.monotonic()
+        self.checked_at = 0.0
+        self.last_observation: Observation | None = None
+
+    def gates(self) -> Limits:
+        self.config.validate()
+        value, docs = plan.reopen(Path(self.config.plan_directory))
+        require(
+            fingerprint(value) == self.config.plan_sha256 and value["mode"] == self.mode,
+            "PLAN_MISMATCH",
+        )
+        approval(Path(self.config.authorization_path), self.config.plan_sha256, self.mode, utc())
+        ops = storage.unseal(self.ops_approval)
+        require(
+            set(ops)
+            == {
+                "config_sha256",
+                "approved_by",
+                "reference",
+                "expires_at",
+                "revoked",
+                "allow_start_stop",
+            },
+            "OPERATIONAL_APPROVAL_INVALID",
+        )
+        require(
+            ops["config_sha256"] == fingerprint(asdict(self.config))
+            and ops["revoked"] is False
+            and ops["allow_start_stop"] is True
+            and utc() < instant_from_json(ops["expires_at"])
+            and all(
+                isinstance(ops[k], str) and bool(ops[k].strip())
+                for k in ("approved_by", "reference")
+            ),
+            "OPERATIONAL_APPROVAL_INVALID",
+        )
+        limits = Limits(**value["limits"])
+        require(utc() < instant_from_json(limits.deadline_utc), "SESSION_DEADLINE")
+        require(
+            limits.session_seconds <= 1200 and 60 <= limits.shutdown_reserve_seconds <= 300,
+            "OPERATIONAL_WINDOW_REQUIRED",
+        )
+        require(len(docs) == 3, "INPUT_COUNT")
+        return limits
+
+    def record(self, kind: str, value: dict[str, Any]) -> str:
+        target = self.audit / f"{kind}-{uuid.uuid4().hex}.json"
+        storage.save(
+            target,
+            {
+                "at": utc().isoformat(),
+                "resource": RESOURCE,
+                "instance_id": INSTANCE_ID,
+                "provenance": self.cloud.provenance,
+                "config_sha256": fingerprint(asdict(self.config)),
+                **value,
+            },
+        )
+        return str(target)
+
+    def observation(self, evidence: str, limits: Limits) -> Observation:
+        result = Observation(
+            self.mode,
+            ENVIRONMENT,
+            MODEL_SHA256,
+            RUNTIME_COMMIT,
+            BINARY_SHA256,
+            configuration_id(Settings()),
+            32768,
+            self.config.prompt_tokens,
+            self.config.cost_bound_usd,
+            True,
+            True,
+            evidence,
+        )
+        result.validate(self.mode, 3, limits)
+        return result
+
+    def shape(self, value: dict[str, Any]) -> None:
+        identity(value)
+        require(
+            value.get("machineType") == f"{BASE}/zones/{ZONE}/machineTypes/e2-standard-8"
+            and not value.get("guestAccelerators")
+            and not value.get("serviceAccounts")
+            and isinstance(value.get("disks"), list)
+            and bool(value["disks"])
+            and all(d.get("type") == "PERSISTENT" for d in value["disks"]),
+            "RESOURCE_CONFIGURATION_MISMATCH",
+        )
+        metadata = {x["key"]: x["value"] for x in value.get("metadata", {}).get("items", [])}
+        require(metadata.get("enable-oslogin", "").upper() == "TRUE", "OSLOGIN_REQUIRED")
+
+    def arm(self) -> None:
+        assert self.lease is not None
+        storage.save(self.audit / "lease.json", self.lease)
+        root = Path(__file__).resolve().parents[2]
+        env = dict(os.environ)
+        env["PYTHONPATH"] = os.pathsep.join(
+            str(root / p) for p in ("src", "extensions", "experimental")
+        )
+        self.watchdog = subprocess.Popen(
+            [sys.executable, "-m", "s42_p.watchdog", str(self.audit), fingerprint(self.lease)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+            env=env,
+        )
+        limit = time.monotonic() + 5
+        while time.monotonic() < limit and self.watchdog.poll() is None:
+            if (self.audit / "watchdog-ready.json").exists():
+                value = storage.unseal(self.audit / "watchdog-ready.json")
+                require(value["lease_sha256"] == fingerprint(self.lease), "WATCHDOG_ACK_INVALID")
+                return
+            time.sleep(0.05)
+        raise ContractError("WATCHDOG_NOT_ARMED")
+
+    def guard_alive(self) -> None:
+        require(self.watchdog is not None and self.watchdog.poll() is None, "WATCHDOG_LOST")
+
+    def preflight(self) -> Observation:
+        require(self.enabled is True, "CLOUD_MUTATIONS_DISABLED")
+        limits = self.gates()
+        # Validate estimates before arming or opening; historical, not current guest observation.
+        self.observation(self.config.guest_history_evidence, limits)
+        value = self.cloud.describe(self.config.command_seconds)
+        self.shape(value)
+        require(identity(value) == "TERMINATED", "INSTANCE_MUST_BE_TERMINATED")
+        require(
+            fingerprint(self.cloud.firewall(self.config.command_seconds))
+            == self.config.firewall_sha256,
+            "FIREWALL_CHANGED",
+        )
+        if self.mode == "LIVE":
+            # Constructor validates local key without making a request.
+            HttpTransport(Settings(), Path(self.config.api_key_path))
+            key = Path(self.config.ssh_key_path)
+            require(
+                key.is_file() and not key.is_symlink() and key.stat().st_mode & 0o077 == 0,
+                "SSH_KEY_REQUIRED",
+            )
+        self.audit = storage.create(
+            self.audit, (Path(self.config.plan_directory), self.ops_approval.parent)
+        )
+        self.finish_at = min(
+            instant_from_json(limits.deadline_utc),
+            utc() + timedelta(seconds=limits.session_seconds),
+        )
+        self.stop_at = self.finish_at - timedelta(seconds=limits.shutdown_reserve_seconds)
+        self.monotonic_end = time.monotonic() + max(0, (self.stop_at - utc()).total_seconds())
+        self.lease = {
+            "resource": RESOURCE,
+            "instance_id": INSTANCE_ID,
+            "provenance": self.cloud.provenance,
+            "config_sha256": fingerprint(asdict(self.config)),
+            "plan_sha256": self.config.plan_sha256,
+            "stop_at": self.stop_at.isoformat(),
+            "finish_at": self.finish_at.isoformat(),
+        }
+        try:
+            self.arm()
+            evidence = self.record(
+                "preflight",
+                {
+                    "state": "TERMINATED",
+                    "guest_evidence": "HISTORICAL_ONLY",
+                    "cost": "APPROVED_ESTIMATE_NOT_BILLING",
+                },
+            )
+            return self.observation(evidence, limits)
+        except BaseException:
+            if self.watchdog is not None:
+                terminate(self.watchdog)  # No start intent exists; nothing remote is owned.
+            raise
+
+    def remaining(self, maximum: float) -> float:
+        seconds = min(
+            maximum, (self.stop_at - utc()).total_seconds(), self.monotonic_end - time.monotonic()
+        )
+        require(seconds > 0, "SESSION_DEADLINE")
+        return seconds
+
+    def open(self, stop_deadline_utc: str) -> None:
+        require(self.enabled and self.lease is not None and not self.claimed, "OPEN_NOT_AUTHORIZED")
+        self.gates()
+        self.guard_alive()
+        require(instant_from_json(stop_deadline_utc) >= self.stop_at, "DEADLINE_MISMATCH")
+        require(
+            identity(self.cloud.describe(self.remaining(self.config.command_seconds)))
+            == "TERMINATED",
+            "INSTANCE_ALREADY_IN_USE",
+        )
+        storage.save(
+            self.audit / "start-intent.json",
+            {"lease_sha256": fingerprint(self.lease), "at": utc().isoformat()},
+        )
+        self.claimed = True  # A timed-out start may still have been accepted by GCP.
+        try:
+            self.cloud.change("start", self.remaining(self.config.command_seconds))
+            until = time.monotonic() + self.remaining(self.config.boot_seconds)
+            while time.monotonic() < until:
+                self.gates()
+                self.guard_alive()
+                state = identity(self.cloud.describe(self.remaining(self.config.command_seconds)))
+                if state != "TERMINATED" and not self.active_seen:
+                    storage.save(
+                        self.audit / "active-seen.json", {"lease_sha256": fingerprint(self.lease)}
+                    )
+                    self.active_seen = True
+                if state == "RUNNING":
+                    break
+                require(state in {"TERMINATED", "PROVISIONING", "STAGING"}, "BOOT_FAILED")
+                time.sleep(min(1, self.remaining(1)))
+            else:
+                raise ContractError("BOOT_TIMEOUT")
+            self.open_tunnel()
+            self.observe()
+        except BaseException:
+            self.close(self.finish_at.isoformat())
+            raise
+
+    def open_tunnel(self) -> None:
+        self.tunnel = self.cloud.commands.tunnel(
+            self.cloud.ssh(Path(self.config.ssh_key_path))
+            + [
+                "--",
+                "-N",
+                "-o",
+                "ExitOnForwardFailure=yes",
+                "-o",
+                "ServerAliveInterval=5",
+                "-o",
+                "ServerAliveCountMax=2",
+                "-L",
+                "127.0.0.1:8080:127.0.0.1:8080",
+            ]
+        )
+        # Bounded readiness polling is health-only, never a generation retry.
+        until = time.monotonic() + self.remaining(self.config.boot_seconds)
+        while time.monotonic() < until:
+            require(self.tunnel.poll() is None, "TUNNEL_FAILED")
+            try:
+                self.health()
+                return
+            except Exception:
+                self.gates()
+                self.guard_alive()
+                time.sleep(min(1, self.remaining(1)))
+        raise ContractError("HEALTH_TIMEOUT")
+
+    def health(self) -> None:
+        seconds = self.remaining(6)
+        require(seconds >= 2, "HEALTH_DEADLINE")
+        settings = Settings(connect_timeout=1, read_timeout=1)
+        readiness(HttpTransport(settings, Path(self.config.api_key_path)), settings)
+
+    def probe(self, full: bool) -> dict[str, Any]:
+        code = Path(__file__).with_name("guest.py").read_text()
+        command = "sudo -n python3 -c " + shlex.quote(code) + (" full" if full else " quick")
+        return self.cloud.commands.run(
+            self.cloud.ssh(Path(self.config.ssh_key_path)) + ["--command=" + command],
+            self.remaining(self.config.probe_seconds if full else self.config.command_seconds),
+        )
+
+    def observe(self) -> Observation:
+        limits = self.gates()
+        self.guard_alive()
+        self.remaining(1)
+        require(self.claimed and not self.confirmed, "SESSION_NOT_OPEN")
+        require(self.tunnel is not None and self.tunnel.poll() is None, "TUNNEL_LOST")
+        # Avoid repeated full GGUF hashing on S41's polling path.
+        if self.last_observation is not None and time.monotonic() - self.checked_at < 5:
+            return self.last_observation
+        value = self.cloud.describe(self.remaining(self.config.command_seconds))
+        self.shape(value)
+        require(identity(value) == "RUNNING", "INSTANCE_NOT_RUNNING")
+        require(
+            fingerprint(self.cloud.firewall(self.remaining(self.config.command_seconds)))
+            == self.config.firewall_sha256,
+            "FIREWALL_CHANGED",
+        )
+        measured = self.probe(self.witness is None)
+        require(
+            measured.get("safe") is True
+            and measured.get("guest_timer") is True
+            and measured.get("model_size") == 12109566624
+            and measured.get("available_bytes", 0) >= self.config.minimum_available_bytes,
+            "GUEST_SAFETY_MISMATCH",
+        )
+        if self.witness is None:
+            require(
+                measured.get("model_sha256") == MODEL_SHA256
+                and measured.get("runtime_commit") == RUNTIME_COMMIT
+                and measured.get("binary_sha256") == BINARY_SHA256
+                and measured.get("loaded_binary_sha256") == BINARY_SHA256,
+                "GUEST_IDENTITY_MISMATCH",
+            )
+            self.witness = measured["witness"]
+        require(measured["witness"] == self.witness, "GUEST_ARTIFACT_CHANGED")
+        self.health()
+        evidence = self.record(
+            "observed",
+            {"state": "RUNNING", "guest": measured, "cost": "APPROVED_ESTIMATE_NOT_BILLING"},
+        )
+        self.last_observation = self.observation(evidence, limits)
+        self.checked_at = time.monotonic()
+        return self.last_observation
+
+    def close(self, deadline_utc: str) -> str:
+        tunnel_cleanup = "CLOSED_OR_ABSENT"
+        if self.tunnel is not None:
+            try:
+                terminate(self.tunnel)
+            except (OSError, subprocess.SubprocessError):
+                # Stopping the VM is still necessary if local tunnel cleanup fails.
+                tunnel_cleanup = "LOCAL_CLEANUP_FAILED"
+            self.tunnel = None
+        if not self.claimed:
+            return "NOT_OPENED"
+        if self.confirmed:
+            return "TERMINATED"  # Do not touch a new session after our confirmed stop.
+        deadline = min(instant_from_json(deadline_utc), self.finish_at)
+        # Cleanup uses original ownership, even if rights/approval have since been revoked.
+        state, evidence = stop_confirm(
+            self.cloud,
+            deadline,
+            timeout=self.config.command_seconds,
+            allow_initial_terminated=self.active_seen,
+        )
+        self.record(
+            "shutdown", {"state": state, "evidence": evidence, "tunnel_cleanup": tunnel_cleanup}
+        )
+        if state == "TERMINATED":
+            assert self.lease is not None
+            storage.save(
+                self.audit / "done.json",
+                {"lease_sha256": fingerprint(self.lease), "confirmed_at": utc().isoformat()},
+            )
+            self.confirmed = True
+        return state
+
+
+def run_session(
+    config: Config,
+    operations_approval: Path,
+    audit: Path,
+    output: Path,
+    *,
+    enable_live: bool = False,
+    cancel: Event | None = None,
+) -> dict[str, Any]:
+    """Future explicit entry point: S41 inputs/key cannot diverge from control approval."""
+    from s41_p.workflow import run
+
+    require(enable_live is True and config.mode == "LIVE", "LIVE_DISABLED_BY_DEFAULT")
+    control = GcpSessionControl(config, operations_approval, audit, enable_mutations=True)
+    return run(
+        Path(config.plan_directory),
+        output,
+        expected_plan_sha256=config.plan_sha256,
+        authorization=Path(config.authorization_path),
+        control=control,
+        enable_live=True,
+        key_file=Path(config.api_key_path),
+        cancel=cancel,
+    )

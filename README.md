@@ -1,5 +1,13 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+S42-P — **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED** — acrescenta
+[controle operacional mínimo GCP](docs/gcp-operational-control-v1.md) à interface
+S41: identidade exata, preflight, watchdog separado e shutdown verificável.
+Consulta real confirmou VM TERMINATED; start/stop/guest não foram ensaiados.
+Aprovações e validação operacional continuam pendentes para S43-P. S42-M é
+independente. [Auditoria e checks](docs/development.md#controle-operacional-mínimo--s42-p).
+Os estados de entrega abaixo permanecem históricos.
+
 S41-P — **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED** — acrescenta
 [supervisão prospectiva](docs/prospective-live-supervision-v1.md) em extensão
 independente: plano/direitos/autorização, baseline original, adapter v2, limites,

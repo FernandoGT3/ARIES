@@ -1,5 +1,16 @@
 # ARIES Architecture
 
+## S42-P — controle operacional concreto
+
+`extensions/s42_p/` implementa SessionControl S41 com gcloud estruturado, recurso
+fixo, gates existentes, watchdog local destacado e polling administrativo de stop.
+[Contrato operacional](docs/gcp-operational-control-v1.md) aplica ADR-044 sem novo
+registro científico, dependência ou infraestrutura. S37/S39/S41 permanecem intactos.
+IMPLEMENTED / VERIFIED OFFLINE; somente leitura real da VM comprovada, ensaio
+operacional pendente e LIVE NOT AUTHORIZED. As lacunas abaixo descrevem S41 na
+entrega original, não ausência do código S42. Risco de perda do host do watchdog
+é explícito; não há garantia absoluta de desligamento/custo.
+
 ## S41-P — supervisão prospectiva separada
 
 `extensions/s41_p/` integra plano → grant prospectivo → aprovação → preflight →
