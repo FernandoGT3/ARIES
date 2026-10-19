@@ -1,5 +1,13 @@
 # Matriz de rastreabilidade
 
+## S41-P — supervisão prospectiva / AO-04, AO-05
+
+| Requisitos | Implementação | Evidência / limite |
+| --- | --- | --- |
+| FR-003/010; NFR-001/002/004/010; RR-002/006 | [Extensão independente](../extensions/s41_p/workflow.py), planos e reabertura S12/v2 | [Contrato](prospective-live-supervision-v1.md); mesma entrada, métodos independentes; nenhuma avaliação científica |
+| NFR-005/006/007/008/009 | Grant por artefato, autorização/hash, limites, cancelamento e interface de encerramento | [Testes offline](../tests/test_s41_p.py); controle GCP real não implementado, LIVE NOT AUTHORIZED |
+| AO-05 e governança | Separação entre simulação, engenharia e proposta de estudo | [Registro](development.md#supervisão-prospectiva-offline--s41-p); S15/S17/S24/S25 e gates preservados |
+
 ## S40-P — plano prospectivo / AO-04, AO-05
 
 | Requisitos | Entrega documental | Evidência / limite |

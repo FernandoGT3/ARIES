@@ -2,6 +2,18 @@
 
 ## Estado e leitura
 
+### S41-P — integração e supervisão prospectiva offline
+
+**IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.**
+[Contrato](prospective-live-supervision-v1.md): extensão independente com gates,
+adapter v2 preservado, supervisão e consulta privada testadas por fixtures.
+Atende a integração de engenharia apontada em S40; não conclui a prontidão cloud.
+Próximo incremento: implementação/ensaio limitado de SessionControl, evidências
+de direitos, orçamento, watchdog e autorização específica por plano/hash, antes
+de qualquer sessão live. Nenhum S42 iniciado, avaliação humana/LLM, RAG ou frontend.
+P4 permanece parcial e P5 científico NOT STARTED; propostas metodológicas recentes
+continuam sujeitas à governança, sem substituir S15/S17/S24/S25.
+
 ### S40-P — planejamento prospectivo do piloto LLM
 
 **Plano IMPLEMENTED / VERIFIED LOCALLY; PLANNED / LIVE NOT AUTHORIZED.**

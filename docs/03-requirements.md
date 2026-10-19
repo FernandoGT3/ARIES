@@ -1,5 +1,14 @@
 # Requisitos
 
+## Alcance técnico S41-P
+
+FR-003/010, NFR-001/002/004/005/006/007/008/009/010 e RR-002/006 recebem
+[integração prospectiva e supervisão](prospective-live-supervision-v1.md) em extensão
+independente. Plano/direitos/autorização, limites e encerramento são verificados
+offline com fixtures; controle GCP concreto e aprovação LIVE permanecem pendentes.
+Não altera os contratos históricos, o evaluator ou os critérios científicos.
+Não conclui FR-003, RR-003, comparação científica RR-006, P4 ou P5.
+
 ## Alcance técnico S39-P
 
 FR-003/010, NFR-001/002/004/005/006/007/008/010 e RR-002/006 recebem

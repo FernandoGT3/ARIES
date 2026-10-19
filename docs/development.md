@@ -1,5 +1,108 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Supervisão prospectiva offline — S41-P
+
+2026-10-19. **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.**
+[Contrato canônico](prospective-live-supervision-v1.md),
+[ADR-044](15-decisions.md#adr-044--supervisão-prospectiva-separada-do-registro-s39).
+
+### Auditoria e baseline
+
+Branch `main`, HEAD e referência local origin/main
+`48e2d102c82d29dbd3bbcb21d867a89faadb26ed`, índice e working tree inicialmente
+limpos. Esse é o commit documental S40-P, publicado na tarefa anterior com
+[Quality 39257468448](https://github.com/FernandoGT3/ARIES/actions/runs/39257468448)
+success (jobs Python/frontend). Registro de publicação recuperado do contexto
+anterior; nesta tarefa não houve consulta remota ou novo CI. O fechamento local
+S40 abaixo permanece histórico. Nenhuma mudança preexistente foi descartada.
+
+Lidos AGENTS/arquitetura/ADRs, plano S40, comparação S39, contratos S11/S12/S15,
+estratégia LLM, registros v1/v2, direitos e protocolos científicos. Código confirma:
+registry S39 não aceita LIVE, direitos de suas admissões proíbem live e adapter v2
+aceita somente as três referências autorais exatas. Fingerprint S39 inclui todo
+`experimental/`; portanto extensão irmã evita invalidar aquele software histórico.
+Não se tratou a proposta de estudo independente de anotadores externos como decisão
+aprovada pelo orientador. Nenhum contrato científico foi alterado.
+
+### Incremento e limites reais
+
+Criados seis módulos em `extensions/s41_p/` e testes próprios. Plano/hash específico,
+grant prospectivo com RightsRecord por artefato, aprovação vinculada a plano/modo,
+marca de uso exclusiva, limites explícitos e interface SessionControl separada do
+transporte. Reutilização efetiva da baseline original, adapter v2, parser de
+evidências e persistência privada S39. Nova proveniência LIVE não é inserida no
+registro antigo; default rejeita execução sem opt-in e gates completos.
+
+Supervisor em processo spawn, com timeout, cancelamento, revalidação periódica,
+orçamento/token fit e finally de encerramento, testado apenas com fixtures.
+Tentativas/resultados independentes, JSON final sem raciocínio oculto, hashes,
+tempos e consulta sem nova análise. COMPLETE não afirma validade de todas as
+respostas; abstenção válida, resposta inválida e erro operacional são separados.
+Motivos conhecidos são códigos; texto arbitrário de exceção não vai ao recibo.
+
+**Lacuna operacional explícita:** SessionControl é interface, sem implementação
+GCP. Preflight real, recursos/identidade observados, watchdog independente,
+cancelamento remoto, duração limitada das chamadas de controle e confirmação
+administrativa de TERMINATED exigem integração/ensaios posteriores. Estado
+TERMINATED nas fixtures não é estado da VM. Nenhum orçamento/direito/aprovação
+real foi criado; declarações locais não são assinaturas nem validação jurídica.
+Valores S40 permanecem propostas. Não se acessou GCP/Billing ou chave privada.
+
+### Verificação local
+
+Testes usam somente arquivos temporários sintéticos TEST_ONLY, sem corpus ou
+credenciais. Cobrem autorização ausente/divergente/expirada/revogada, modo errado,
+mudança de entrada/direito/grant/config/hash, preflight divergente, orçamento e
+tokens, deadline anterior/durante geração, timeout, cancelamento/revogação durante
+worker, resposta inválida com políticas distintas, limite de chamadas, shutdown
+incerto, interrupção, uso único, adulteração e consulta sem análise. Regressão
+S39 executa baseline+simulação antes de S41 e reabre bytes/hashes intactos depois.
+Teste unitário do worker LIVE usa HttpTransport substituído por fixture; não é
+inferência real nem recibo de observação LIVE.
+
+| Comando | Resultado |
+| --- | --- |
+| `.venv/bin/python -m pytest -q tests/test_s41_p.py` | 56 PASS, 20,25 s |
+| Regressão dirigida S41/S39/S37-v1/v2, antes dos seis casos finais | 234 PASS, 27,88 s |
+| `PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q` com sockets locais permitidos | **1.741 PASS + 82 subtestes**, 184,91 s |
+| `.venv/bin/ruff check` / `.venv/bin/ruff format --check` | PASS / 321 arquivos |
+| `.venv/bin/mypy` | PASS, 141 fontes |
+| `MYPYPATH=src:extensions:experimental .venv/bin/mypy extensions/s41_p` | PASS, seis fontes |
+| `.venv/bin/python -m compileall -q src tests scripts demo experimental extensions` | PASS |
+| `.venv/bin/python scripts/check_links.py` | PASS, 1236 links/âncoras, zero problemas |
+| Parsing Markdown via Prettier local | PASS, 11 documentos |
+| `git diff --check` e conferência de preservação | PASS; todas as linhas históricas dos dez documentos modificados preservadas |
+
+Primeira rodada dirigida revelou exceção de parsing que escapava do verificador;
+agora convertida em ContractError explícito, sem reparo de conteúdo. O worker
+passou de fork para spawn para não herdar estado de threads de cancelamento.
+Nenhum teste histórico foi alterado para obter aprovação.
+
+Primeira suíte completa no sandbox: 54 falhas ambientais em testes HTTP históricos
+S36/S38, 1.687 PASS + 82 subtestes, 184,54 s. O sandbox bloqueou sockets, inclusive
+127.0.0.1; diagnóstico isolado reproduziu PermissionError/EPERM. Repetição da mesma
+suíte com permissão para sockets locais: todos passaram, conforme tabela. Sem
+alterar testes, acesso externo, inferência ou cloud. Frontend não foi modificado;
+seus checks não foram repetidos neste incremento Python/documental.
+
+### Preservação e continuidade
+
+Diff histórico vazio em src/aries, experimental, extensões S37/S39, frontend,
+config, infraestrutura GCP, dependências e workflow. Arquivos antigos dos documentos
+foram preservados com acréscimos de estado e referência. Corpus, bancos e recibos
+privados não foram abertos ou reescritos; não se alega nova auditoria integral
+desses bancos. S39 sintético reaberto é evidência de regressão, não reexecução de
+resultados privados históricos. Nenhum dado real entrou em testes ou no diff.
+
+S19 UNRESOLVED; S24 PENDING/Ready=NO; guia NOT FROZEN; S28 NO_ELIGIBLE_WINNER;
+S29 modelo decidido; S30 READY_FOR_MACHINE_PASSES=NO; A07 pendente; OQ-009 aberta;
+P4 parcial; P5 científico NOT STARTED. Sem métricas, humano, feedback, RAG,
+LangGraph, extração/sumarização LLM ou frontend. Próximo passo é controle operacional
+testado, seguido de direitos/limites e autorização específica de sessão.
+
+Índice vazio e mudanças locais para revisão. Nenhum commit, push, merge, tag,
+CI remoto, VM, túnel, aquisição ou transmissão de documentos nesta entrega.
+
 ## Planejamento do piloto LLM — S40-P
 
 2026-10-17: **plano IMPLEMENTED / VERIFIED LOCALLY; PLANNED / LIVE NOT AUTHORIZED**.

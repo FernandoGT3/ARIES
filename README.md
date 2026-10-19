@@ -1,5 +1,13 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+S41-P — **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED** — acrescenta
+[supervisão prospectiva](docs/prospective-live-supervision-v1.md) em extensão
+independente: plano/direitos/autorização, baseline original, adapter v2, limites,
+cancelamento e recibos reabertos sem análise. Testes exclusivamente sintéticos;
+controle operacional GCP, direitos/limites reais e autorização de sessão pendentes.
+S39, S40 e resultados científicos conservam seus estados históricos.
+[Verificação e lacunas](docs/development.md#supervisão-prospectiva-offline--s41-p).
+
 S40-P — **plano IMPLEMENTED / VERIFIED LOCALLY; LIVE NOT AUTHORIZED** — prepara o
 [piloto LLM controlado](docs/experimental-llm-live-pilot-plan-v1.md). Configuração
 histórica é candidata, sem novo freeze; orçamento e autorização permanecem

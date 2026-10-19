@@ -1,5 +1,18 @@
 # ARIES Architecture
 
+## S41-P — supervisão prospectiva separada
+
+`extensions/s41_p/` integra plano → grant prospectivo → aprovação → preflight →
+baseline S12 → worker do adapter v2 → encerramento → recibo privado → reabertura.
+[ADR-044](docs/15-decisions.md#adr-044--supervisão-prospectiva-separada-do-registro-s39)
+e [contrato](docs/prospective-live-supervision-v1.md) definem registro próprio,
+LIVE desabilitado por padrão, transporte original e controle operacional por
+interface. Supervisor/timeout/cancelamento testados com simulação; implementação
+GCP de SessionControl e watchdog independente pendentes. Nenhum efeito cloud
+nesta entrega. S39 continua sem LIVE; seus fingerprints/contratos não são alterados.
+As lacunas registradas abaixo em S40 descrevem o fechamento documental daquela
+etapa; S41 implementa a integração independente, sem conceder autorização.
+
 ## S40-P — planejamento do piloto controlado
 
 [Plano prospectivo](docs/experimental-llm-live-pilot-plan-v1.md) aplica ADR-043 e

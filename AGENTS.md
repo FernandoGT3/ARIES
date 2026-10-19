@@ -10,6 +10,19 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
+**S41-P — IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED:** integração
+prospectiva em `extensions/s41_p/`, separada do registry S39, por
+[ADR-044](docs/15-decisions.md#adr-044--supervisão-prospectiva-separada-do-registro-s39).
+Plano/hash, grant prospectivo sem alterar RightsRecord, autorização específica,
+limites, worker cancelável e reabertura independente. Apenas os três snapshots
+autorais originais; allowlists/parser/baseline/históricos intactos. Controle GCP
+concreto não entregue: preflight/watchdog/shutdown reais e aprovação continuam
+bloqueadores, não evidências das fixtures. [Contrato](docs/prospective-live-supervision-v1.md),
+[checks](docs/development.md#supervisão-prospectiva-offline--s41-p).
+Sem sessão live, novos direitos reais, avaliação científica ou promoção de gates.
+Proposta de estudo independente de anotadores externos não altera S15/S17/S24/S25.
+Publicação pendente; nenhum commit/push/CI nesta entrega.
+
 **S40-P — plano IMPLEMENTED / VERIFIED LOCALLY; PLANNED / LIVE NOT AUTHORIZED:**
 [planejamento prospectivo](docs/experimental-llm-live-pilot-plan-v1.md) documenta
 entradas, configuração candidata, orçamento pendente, interrupção e gates GO/NO-GO.

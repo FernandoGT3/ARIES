@@ -39,6 +39,7 @@ O método acadêmico de S1 organiza revisão da literatura, desenvolvimento expe
 | Tema | Documento |
 |---|---|
 | Origem e grau de certeza | [00-context-sources.md](00-context-sources.md) |
+| Supervisão prospectiva S41 (offline, live não autorizado) | [prospective-live-supervision-v1.md](prospective-live-supervision-v1.md) |
 | Piloto LLM controlado (plano, live não autorizado) | [experimental-llm-live-pilot-plan-v1.md](experimental-llm-live-pilot-plan-v1.md) |
 | Ambiente local e comandos | [development.md](development.md) |
 | Arquitetura | [ARCHITECTURE.md](../ARCHITECTURE.md) |

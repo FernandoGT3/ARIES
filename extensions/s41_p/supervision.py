@@ -1,0 +1,131 @@
+"""Killable worker for one generation; no retry, shell or cloud lifecycle commands."""
+
+import multiprocessing
+import time
+from collections.abc import Callable
+from multiprocessing.connection import Connection
+from pathlib import Path
+from typing import Any, cast
+
+from s37_gcp.config import InferenceError, Settings
+from s37_gcp.transport import HttpTransport, Reply, Transport
+from s37_gcp_v2.adapter import LlamaClassifier
+from s39_p.methods import SyntheticTransport
+from s39_p.workflow import failure_state
+
+from aries.classification.contracts import ClassificationError
+from aries.contracts import ContractError
+from aries.preprocessing import PreparedDocument
+
+from .contracts import require
+
+
+class FinalOnlyTransport:
+    """Retain final text/usage only, never the optional hidden reasoning field."""
+
+    def __init__(self, inner: Transport) -> None:
+        self.inner = inner
+        self.final: str | None = None
+
+    def request(self, method: str, path: str, payload: dict[str, Any] | None = None) -> Reply:
+        reply = self.inner.request(method, path, payload)
+        try:
+            content = reply.payload["choices"][0]["message"]["content"]
+            if isinstance(content, str):
+                self.final = content
+        except (TypeError, KeyError, IndexError):
+            pass  # Adapter validates the envelope; absence is not converted to a result.
+        return reply
+
+
+def _worker(
+    channel: Connection,
+    document: PreparedDocument,
+    mode: str,
+    key_file: Path | None,
+    scenario: str,
+) -> None:
+    try:
+        if mode == "SIMULATED":
+            if scenario == "hang":
+                time.sleep(60)  # Killable test fixture, never an alternative transport.
+            inner: Transport = SyntheticTransport("standard" if scenario == "hang" else scenario)
+        else:
+            require(mode == "LIVE" and key_file is not None, "LIVE_TRANSPORT_NOT_CONFIGURED")
+            assert key_file is not None
+            inner = HttpTransport(Settings(), key_file)
+        transport = FinalOnlyTransport(inner)
+        classifier = LlamaClassifier(transport, Settings())
+        result, error, state = None, None, "SUCCEEDED"
+        try:
+            result = classifier.classify(document).to_mapping()
+        except ClassificationError as failure:
+            error = failure.code
+            state = failure_state(error)
+        except ContractError:
+            state, error = "INVALID_RESPONSE", "INVALID_OUTPUT_SCHEMA"
+        channel.send(
+            {
+                "state": state,
+                "error_code": error,
+                "result": result,
+                "final_content": transport.final,
+                "telemetry": classifier.last_telemetry if mode == "LIVE" else None,
+            }
+        )
+    except BaseException:
+        channel.send(
+            {
+                "state": "OPERATIONAL_ERROR",
+                "error_code": "WORKER_FAILED",
+                "result": None,
+                "final_content": None,
+                "telemetry": None,
+            }
+        )
+    finally:
+        channel.close()
+
+
+def attempt(
+    document: PreparedDocument,
+    *,
+    mode: str,
+    key_file: Path | None,
+    scenario: str,
+    timeout: float,
+    guard: Callable[[], None],
+) -> dict[str, Any]:
+    """Spawn isolates the worker; external watchdog covers parent/host failure."""
+    guard()  # Approval/integrity checked immediately before constructing the worker.
+    context = multiprocessing.get_context("spawn")
+    receive, send = context.Pipe(duplex=False)
+    worker = context.Process(target=_worker, args=(send, document, mode, key_file, scenario))
+    start = time.monotonic()
+    try:
+        worker.start()
+        send.close()
+        while True:
+            guard()
+            if time.monotonic() - start >= timeout:
+                raise InferenceError("ATTEMPT_DEADLINE")
+            if receive.poll(min(0.05, max(0.0, timeout - (time.monotonic() - start)))):
+                try:
+                    value = receive.recv()
+                except EOFError as error:
+                    raise InferenceError("WORKER_FAILED") from error
+                require(isinstance(value, dict), "INVALID_WORKER_RESULT")
+                return cast(dict[str, Any], value)
+            if not worker.is_alive():
+                raise InferenceError("WORKER_FAILED")
+    finally:
+        if worker.pid is not None:
+            if worker.is_alive():
+                worker.terminate()
+            worker.join(timeout=1)
+            if worker.is_alive():
+                worker.kill()
+                worker.join(timeout=1)
+            require(not worker.is_alive(), "WORKER_CANCELLATION_UNCONFIRMED")
+        receive.close()
+        send.close()

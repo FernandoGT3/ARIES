@@ -1406,3 +1406,39 @@ Arquivos parciais não recebem recibo de conclusão válida. Consulta não class
 Sem migração, dependência, UI, aquisição, novo método científico ou promoção de
 gates. Concordância/divergência descritiva não mede acerto. Contrato canônico:
 `docs/experimental-classifier-comparison-v1.md`.
+
+## ADR-044 — Supervisão prospectiva separada do registro S39
+
+**Status: ACCEPTED para engenharia S41-P, 2026-10-19; LIVE NOT AUTHORIZED.**
+A tarefa autoriza implementar/testar offline um caminho prospectivo, sem alterar
+históricos, direitos ou métodos científicos. S39 rejeita LIVE e sua evidência de
+direitos exclui inferência live. Mudar essa allowlist ou seus arquivos invalidaria
+recibos/fingerprints. Escolha: extensão irmã `extensions/s41_p/`, envelope e
+registro próprios, mantendo S39 literalmente intacto.
+
+Reutilizar Raw/Prepared/Reference, RightsRecord, Classifier/S12, baseline, prompt,
+parser e HttpTransport v2/v1. Só os três snapshots autorais exatos. Novo grant
+prospectivo referencia direitos anteriores e exige novos RightsRecord por artefato
+e finalidade/ambiente explícitos; nunca sobrescreve nem concede permissão histórica.
+Autorização local declarativa, específica por plano/hash/modo e expiração, é
+fornecida pelo responsável. Validação estrutural não autentica pessoa nem licença.
+
+Separar plano, autorização, transporte, controle operacional e persistência.
+LIVE desabilitado por padrão e sem fallback; subprocesso spawn permite cancelar
+geração sem alterar timeout/parser histórico. Interface SessionControl impõe
+preflight, observação e encerramento, com watchdog independente requerido. Não
+entregar implementação GCP neste incremento offline; seu retorno limitado,
+segurança, orçamento e shutdown precisam de implementação/ensaio próprios antes
+de aprovação live. Não confundir fixtures com observações efetivas do guest.
+
+Recibos e tentativas privados têm proveniência, hashes, limites, tempos, estados
+e encerramento; reabertura sem análise revalida direitos e contrato S12. COMPLETE
+significa sessão registrada, não aprovação científica das respostas. Não há novo
+banco, framework, dependência, frontend, evaluator ou critérios científicos.
+
+Alternativas rejeitadas: relaxar o registro S39 reinterpretaria estados históricos;
+copiar o adapter/parser duplicaria contratos; um thread de geração não forneceria
+cancelamento forçado local. Consequência: novo envelope/controle a manter e lacuna
+operacional GCP explícita, com testes offline em vez de alegação de prontidão live.
+[Contrato e GO/NO-GO](prospective-live-supervision-v1.md),
+[evidências](development.md#supervisão-prospectiva-offline--s41-p).

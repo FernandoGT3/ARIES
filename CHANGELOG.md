@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-10-19 — S41-P: supervisão prospectiva offline
+
+- Extensão independente com plano/hash, direitos prospectivos explícitos,
+  autorização de sessão e controle fail-closed; LIVE desabilitado por padrão.
+- Reutilização de baseline/S12, adapter/parser v2 e três snapshots exatos;
+  limites de chamadas/tempo/tokens/custo, worker cancelável, encerramento e
+  reabertura dos recibos sem análise. Sem alterar registry S39 ou históricos.
+- Testes sintéticos de bloqueio, revogação, falhas, cancelamento, shutdown e
+  preservação; arquitetura/limitações em ADR-044 e contrato S41.
+- IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED. Controle GCP concreto,
+  direitos e aprovação reais continuam pendentes. Nenhuma ciência/gate promovido.
+  Sem commit, push ou CI remoto neste fechamento local.
+
 ## 2026-10-17 — S40-P: planejamento do piloto LLM controlado
 
 - Plano documental de prontidão, entradas/direitos, configuração candidata,
