@@ -1,5 +1,12 @@
 # Matriz de rastreabilidade
 
+## S40-P — plano prospectivo / AO-04, AO-05
+
+| Requisitos | Entrega documental | Evidência / limite |
+| --- | --- | --- |
+| FR-003/010; NFR-001/002/004/010; RR-002/006 | [Plano](experimental-llm-live-pilot-plan-v1.md): snapshots, métodos, hashes e reabertura | Integração LIVE não implementada; nenhum resultado científico |
+| NFR-005/006/007/008/009 | Direitos, segurança, orçamento, limites, shutdown e GO/NO-GO | [Auditoria local](development.md#planejamento-do-piloto-llm--s40-p); LIVE NOT AUTHORIZED |
+
 ## S39-P — comparação experimental / AO-04, AO-05
 
 PUBLISHED / CI VERIFIED: `d1c7e9bc2515228b16ad0c27b31dc977fd56d446`,

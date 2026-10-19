@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-17 — S40-P: planejamento do piloto LLM controlado
+
+- Plano documental de prontidão, entradas/direitos, configuração candidata,
+  manifesto privado, orçamento pendente, limites, interrupção e shutdown.
+- Bloqueios explícitos: registry S39 sem LIVE, direitos atuais sem permissão live,
+  supervisão integrada e aprovações pendentes; nenhuma alteração de código ou ADR.
+- Navegação/rastreabilidade sincronizadas; históricos e gates científicos preservados.
+  Plano verificado localmente; LIVE NOT AUTHORIZED, sem commit/push/CI nesta entrega.
+
 ## 2026-10-17 — preparação científica independente do TCC II
 
 - Preparação documental para discussão com o orientador, sem alterar o guia ou

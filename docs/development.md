@@ -1,5 +1,46 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Planejamento do piloto LLM — S40-P
+
+2026-10-17: **plano IMPLEMENTED / VERIFIED LOCALLY; PLANNED / LIVE NOT AUTHORIZED**.
+[Plano canônico](experimental-llm-live-pilot-plan-v1.md), apenas documentação.
+Baseline `main`, HEAD/origin/main local
+`28b0948d7397132c9c7cd692f3cbf2ce2038d17e`, divergência 0/0, índice/working tree
+inicialmente limpos. Remoto configurado FernandoGT3/ARIES; nenhuma nova consulta
+remota ou verificação de CI. Publicações anteriores lidas no histórico local.
+
+Inspeção de S39 methods/inputs/storage e S37 config/transport/protocol/adapter v2:
+LIVE ausente do registry; LIVE_BLOCKED não é executor. Direitos S39 declaram
+“No live inference”. Adapter aceita somente as três referências sintéticas exatas;
+Python/runtime faz parte da identidade. Essas lacunas exigem integração prospectiva,
+nova evidência de direitos e autorização, sem modificar recibos ou allowlists aqui.
+Configuração guest/modelo é histórica, transcrita da seção S37-GCP.1 abaixo,
+não observação atual. Tarifa e orçamento atuais não verificados; estimativa total
+incompleta, teto USD/margem/aprovação pendentes. Nenhuma chamada GCP/Billing.
+
+Criadas 21 seções de planejamento, matriz de prontidão, quatro categorias de
+entradas, template documental não executável, limites propostos (três gerações,
+20 minutos incluindo shutdown, zero retry/fallback), política de falhas e quatro
+níveis GO/NO-GO. Próximo passo é engenharia da integração/supervisão em tarefa
+própria, depois aprovação específica e preflight; não iniciar live por este plano.
+Sem ADR nova: aplicação das fronteiras ADR-040/043, sem decisão material executável.
+Guia/evaluator e preparação científica permanecem inalterados.
+
+Validação documental: links/âncoras locais, estrutura Markdown, template JSON,
+revisão cruzada de contratos e checklist, privacidade e `git diff --check`.
+Resultado: 1215 links/âncoras, zero problemas; nove Markdown parseados com
+Prettier; 21 seções e JSON do template conferidos. Check auxiliar confirmou
+que todas as linhas históricas dos oito arquivos existentes permanecem em ordem.
+O primeiro harness Node falhou ao chamar git por EPERM; repetido sem subprocesso,
+o parsing passou. Não foi falha documental nem exigiu alteração de permissões.
+Somente Markdown alterado; nenhuma alteração executável/configuração/dependência.
+Suíte de runtime não executada por escopo exclusivamente documental. Históricos
+versionados fora dos documentos atualizados idênticos ao HEAD; seções históricas
+dos documentos mantidas. Corpus, bancos e recibos privados não foram abertos nem
+reescritos; não se alega nova revalidação de seus hashes/integridade nesta tarefa.
+Índice vazio; sem commit, push, tag, CI remoto, VM, túnel, inferência ou transmissão.
+
+
 ## Comparação experimental prospectiva — S39-P
 
 2026-10-16. **IMPLEMENTED / VERIFIED LOCALLY.** Camada experimental isolada, por

@@ -2,6 +2,15 @@
 
 ## Estado e leitura
 
+### S40-P — planejamento prospectivo do piloto LLM
+
+**Plano IMPLEMENTED / VERIFIED LOCALLY; PLANNED / LIVE NOT AUTHORIZED.**
+[Documento canônico](experimental-llm-live-pilot-plan-v1.md) define elegibilidade,
+configuração candidata, orçamento/limites a aprovar, interrupção, shutdown e gates.
+Próximo incremento condicionado: integração LIVE prospectiva e supervisão testada,
+sem alterar parser/allowlist; depois direitos, orçamento e autorização específica
+por plano/hash. Nenhuma execução iniciada ou promoção de P4/P5.
+
 ### Trilha experimental S39-P — classificação comparativa
 
 **PUBLISHED / CI VERIFIED:** extensão independente com plano prospectivo,

@@ -10,6 +10,13 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
+**S40-P — plano IMPLEMENTED / VERIFIED LOCALLY; PLANNED / LIVE NOT AUTHORIZED:**
+[planejamento prospectivo](docs/experimental-llm-live-pilot-plan-v1.md) documenta
+entradas, configuração candidata, orçamento pendente, interrupção e gates GO/NO-GO.
+S39 não possui executor LIVE e seus direitos sintéticos proíbem live; integração
+versionada e nova autorização são pré-requisitos, não implementados neste plano.
+Nenhuma mudança executável, cloud, corpus ou gate científico. [Auditoria](docs/development.md#planejamento-do-piloto-llm--s40-p).
+
 **S39-P — PUBLISHED / CI VERIFIED:** comparação experimental independente
 em `extensions/s39_p/`, por [ADR-043](docs/15-decisions.md#adr-043--comparação-experimental-por-snapshot-preparado-exato).
 Plano/hash esperado, métodos em allowlist, mesmo PreparedDocument integral,

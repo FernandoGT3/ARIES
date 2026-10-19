@@ -1,5 +1,13 @@
 # ARIES Architecture
 
+## S40-P — planejamento do piloto controlado
+
+[Plano prospectivo](docs/experimental-llm-live-pilot-plan-v1.md) aplica ADR-043 e
+reutiliza contratos S11/S12/S15 e adapter v2. Não altera arquitetura executável:
+LIVE não existe no registry S39; integração versionada, supervisão e autorização
+específica são lacunas para tarefa posterior. Nenhum novo método, banco, transporte,
+framework ou ADR adotado. Plano local verificado; LIVE NOT AUTHORIZED.
+
 ## S39-P — comparação experimental independente
 
 `extensions/s39_p/` separa admissão sintética/rights → snapshot preparado persistido

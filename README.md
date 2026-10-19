@@ -1,5 +1,11 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+S40-P — **plano IMPLEMENTED / VERIFIED LOCALLY; LIVE NOT AUTHORIZED** — prepara o
+[piloto LLM controlado](docs/experimental-llm-live-pilot-plan-v1.md). Configuração
+histórica é candidata, sem novo freeze; orçamento e autorização permanecem
+pendentes. Integração LIVE no S39 e direitos específicos ainda bloqueiam execução.
+Entrega documental, sem inferência, cloud, alteração de corpus ou avaliação científica.
+
 S39-P — **PUBLISHED / CI VERIFIED** — acrescenta
 [comparação experimental baseline–LLM](docs/experimental-classifier-comparison-v1.md)
 por snapshot exato, com plano, direitos, falhas independentes e reabertura privada.

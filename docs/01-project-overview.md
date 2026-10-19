@@ -39,6 +39,7 @@ O método acadêmico de S1 organiza revisão da literatura, desenvolvimento expe
 | Tema | Documento |
 |---|---|
 | Origem e grau de certeza | [00-context-sources.md](00-context-sources.md) |
+| Piloto LLM controlado (plano, live não autorizado) | [experimental-llm-live-pilot-plan-v1.md](experimental-llm-live-pilot-plan-v1.md) |
 | Ambiente local e comandos | [development.md](development.md) |
 | Arquitetura | [ARCHITECTURE.md](../ARCHITECTURE.md) |
 | Domínio e vocabulário | [02-domain-context.md](02-domain-context.md), [16-glossary.md](16-glossary.md) |
