@@ -10,6 +10,19 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
+**S43-P — VERIFIED OFFLINE; OPERATIONAL REHEARSAL ABORTED / LIVE PENDING:**
+Teto prospectivo S42 ampliado com aprovação por hash; dossiês privados preservados.
+Ensaio real confirmou start/watchdog/stop, mas SSH/IAP retornou 255 antes de guest
+e geração. VM TERMINATED confirmada, zero chamadas LLM; piloto não iniciado.
+[Evidências e diagnóstico](docs/development.md#preparação-operacional--s43-p).
+Não repetir marcas consumidas nem promover gates. Próximo ensaio requer diagnóstico
+operacional e nova autorização; nenhuma integração LIVE no LangGraph demonstrada.
+Diagnóstico posterior autorizado: túnel 8080 tentado, BANNER_TIMEOUT e
+CONNECTION_TIMEOUT observados; 151,799 s, zero gerações, TERMINATED confirmado.
+Causa entre prontidão sshd e transporte IAP ainda não resolvida. Helper sanitiza
+stderr sem editar S41/S42; autorização consumida, novo start exige novo plano/hash.
+[Auditoria direcionada](docs/development.md#diagnóstico-direcionado-sshiap--s43-p).
+
 **S43-M — IMPLEMENTED / VERIFIED LOCALLY (SIMULATED offline):**
 [contrato](docs/contextual-multiagent-offline-v1.md),
 ADR-046. Mesma topologia S42 com nós experimentais A05/A06/A08, mensagens LangChain,

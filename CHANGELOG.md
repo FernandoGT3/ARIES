@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-10-20 — S43-P: diagnóstico direcionado SSH/IAP
+
+- Confirmada tentativa do túnel local 8080; identidade, OS Login/chave pública
+  e firewall auditados somente leitura. Ensaio posterior confirmou timeout de banner.
+- Helper prospectivo captura códigos sanitizados de stderr, sem alterar S41/S42,
+  timeouts, autenticação ou portas; 128 testes direcionados aprovados.
+- Ensaio diagnóstico aprovado por hash: 151,799 segundos, SSH 255 com
+  BANNER_TIMEOUT/CONNECTION_TIMEOUT, zero gerações e TERMINATED confirmado.
+  Causa sshd/IAP ainda aberta; sem ajuste de timeout, infraestrutura ou publicação.
+
+## 2026-10-20 — S43-P: preparação e ensaio operacional abortado
+
+- Teto prospectivo S42 de até 3600 segundos, mantendo aprovação por hash e
+  reserva de desligamento; testes de limites e aprovação incompatível.
+- Auditoria administrativa somente leitura e dossiê privado para ensaio/piloto
+  dos três snapshots originais, com 60 minutos acumulados e US$ 5.
+- Dossiê inicial aprovado; preflight bloqueou VM iniciada externamente.
+  Stop posteriormente autorizado e TERMINATED confirmado; suspensão do host
+  interrompeu a confirmação inicial. Retomada aprovada com novos hashes e
+  inibidor local: start/stop confirmados, SSH/IAP retornou 255 antes de guest.
+  TERMINATED e reabertura confirmados; nenhuma geração realizada, LIVE PENDING.
+
 ## 2026-10-19 — S43-M: agentes contextuais offline
 
 - Injeção de nós na topologia S42 e três agentes com mensagens LangChain,

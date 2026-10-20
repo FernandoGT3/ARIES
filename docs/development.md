@@ -1,5 +1,307 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Diagnóstico direcionado SSH/IAP — S43-P
+
+2026-10-20. **DIAGNOSTIC REHEARSAL EXECUTED / SSH BANNER TIMEOUT CONFIRMED;
+LIVE INFERENCE PENDING.** Auditoria inicial somente leitura; após aprovação
+específica, ensaio sem geração executado conforme registro abaixo.
+Os dez arquivos já modificados e os dois dossiês consumidos foram preservados.
+S41/S42, core, modelo, parser, registry S39 e grafos não foram editados nesta fase.
+
+### Evidências e hipóteses
+
+- O túnel foi efetivamente tentado. Log gcloud registra `-N -L
+  127.0.0.1:8080:127.0.0.1:8080`, SSH com BatchMode, StrictHostKeyChecking,
+  ConnectTimeout=10 e IAP. O exemplo do responsável com porta local 18080 é
+  equivalente para um cliente que use 18080; Settings aprovado usa 8080.
+  Não houve evidência de porta ocupada ou ausência de comando de túnel.
+- Start GCP 18:47:43.780 UTC, comando gcloud SSH às 18:47:46.293, processo SSH
+  às 18:47:49.521 e saída 255 às 18:47:59.551. O proxy IAP iniciou conexão
+  WebSocket às 18:47:50.104; nenhum sucesso, 403 ou rejeição explícita aparece
+  no log disponível. O intervalo de aproximadamente dez segundos é compatível
+  com timeout de estabelecimento/banner; não prova sua causa.
+- `RUNNING` não é prova de sshd pronto. S42 abre um único túnel ao observar
+  RUNNING; boot_seconds=300 limita boot/health, mas não repete um túnel que
+  terminou. A espera existente é de health sobre túnel vivo, não de prontidão
+  SSH anterior à conexão. Não se aumentou timeout nem se adicionou retry.
+- Consulta atual confirmou mesmo ID e TERMINATED. Metadados da instância
+  preservam OS Login. Usuário POSIX coincide com o comando histórico; chave
+  pública local coincide com OS Login. Isso não demonstra aceitação pelo guest
+  no momento da falha; não houve leitura de chave privada ou exposição de chave.
+- Política IAM consultada contém owner para a conta; papel inclui as permissões
+  relevantes anteriormente conferidas. Não se interpreta isso como prova de
+  sucesso end-to-end ou ausência universal de políticas de negação externas.
+- Firewall efetivo: TCP/22 da faixa IAP com prioridade 1000, egress deny-all
+  com prioridade 900 para a tag da VM; nenhuma outra política listada nessa
+  resposta. Regras mantidas sem alteração.
+- Serial console por API retornou `resource ... is not ready` com VM desligada.
+  Consulta de logs exportados serial/syslog no intervalo retornou zero entradas.
+  Não é evidência de ausência de boot/sshd. Receita guest configura o serviço do
+  modelo após network-online, não um gate de prontidão SSH; stdout/stderr do
+  modelo são null. Não há timestamp disponível de sshd pronto nesse boot.
+
+Hipótese principal: timeout na conexão inicial SSH/IAP, possivelmente tentativa
+precoce após RUNNING. Prontidão guest, latência/rede do WebSocket e rejeição SSH
+não podem ser distinguidas conclusivamente sem o stderr perdido. Código 255
+sozinho não identifica a causa. Não se justifica mudar portas, IAM ou timeouts.
+
+### Correção mínima da lacuna de diagnóstico
+
+[scripts/s43_ssh_diagnostics.py](../scripts/s43_ssh_diagnostics.py) fornece uma
+fronteira Commands prospectiva injetada no GCloud existente. Acrescenta somente
+verbosidade SSH `-vv`; mantém transporte, segurança, timeout, portas e tentativa
+única. Drena stderr em chunks de até 4096 bytes, retém no máximo 128 bytes entre
+chunks em memória e persiste apenas um conjunto finito de códigos conhecidos,
+contagem de bytes, EOF/erro de leitura, retorno e tempo até o relatório.
+Não persiste stderr bruto, argumentos, usuário, host, chaves, tokens ou mensagens
+arbitrárias. Códigos indicam texto observado, não atestação de causa remota.
+Leitura incompleta é explícita. Nenhuma operação ocorre ao importar o módulo.
+
+Testes autorais verificam marcadores, divisão entre chunks, um megabyte de saída,
+mensagens desconhecidas, falha de leitura, ausência de vazamento de texto privado,
+preservação do comando exceto verbosidade e rejeição de segunda tentativa.
+Não há alteração em S41/S42 nem em seus fingerprints; os novos hashes do helper
+e do driver ficam vinculados ao dossiê prospectivo.
+
+### Preparação prospectiva do ensaio (antes da aprovação)
+
+Dossiê privado `data/s43-p-ssh-diagnostic-20261020/dossier.json`, hash
+`a340f51ff18c16ad067608db3ff009a1eecb182b491a414fd2753c5b12601700`.
+Plano S41 `3ef56c3f4ea3b8be5395785165b8590b77da023453b24832e95d10796be15090`.
+Dez minutos totais, reserva de três minutos para shutdown; US$ 1
+(projeção conservadora 0,50 + margem 0,50), **zero gerações**, uma tentativa SSH
+com ConnectTimeout=10. Inibidor local sleep/idle e watchdog S42 obrigatórios.
+Expiração proposta 2026-10-20 23:59 UTC; exigir nova aprovação específica.
+Reserva conservadora anterior: 947 s e US$ 1; com este ensaio, 1547 s e US$ 2,
+sem exceder limites globais anteriores. Valores não são gasto faturado.
+
+Mesmo grant dos três snapshots autorais apenas para baseline/identidade S41;
+driver cancela após guest/health, antes de geração. Falha interrompe e fecha pelo
+controle existente; relatório sanitizado é salvo após cleanup. Aprovações ausentes
+bloqueiam antes de mutação. Sucesso exige guest, health, cancelamento esperado e
+TERMINATED administrativo. O dossiê não autoriza geração nem piloto automático:
+após analisar esse resultado, preparar a autorização prospectiva do piloto.
+
+Verificação desta fase: 128 testes S41/S42/diagnóstico aprovados (51,81 s);
+Ruff check/format globais (348 arquivos), mypy do helper, compileall e 1303 links
+passaram; git diff --check aprovado. Novo plano reaberto; ausência de aprovação
+bloqueou o driver antes da marca de uso. Recibo anterior reaberto e 2818 JSON
+históricos inalterados. Suíte completa anterior de 1843 + 82 subtestes não foi
+repetida: nenhuma mudança nos componentes históricos, somente helper diagnóstico
+e testes direcionados. VM consultada TERMINATED; nenhum start/túnel/geração nesta
+fase. Índice vazio, HEAD inalterado, sem commit/push/tag/CI remoto.
+
+### Resultado do ensaio diagnóstico autorizado
+
+O responsável aprovou explicitamente o dossiê acima. A marca foi consumida uma
+única vez; aprovação, plano, driver, resultados e diagnósticos permanecem privados.
+Execução de 19:18:51.376394 a 19:21:23.175674 UTC (16:18–16:21 Brasília),
+151,799 segundos incluindo encerramento, dentro dos 600 segundos autorizados.
+Watchdog e inibidor local ativos durante o ensaio; inibidor liberado ao término.
+
+- Recibo independente reaberto: ABORTED / SESSION_FAILED, calls=0,
+  shutdown=TERMINATED. Três resultados baseline locais; nenhuma geração ou
+  transferência de snapshot ao modelo. Guest, health e identidade efetiva do
+  runtime/modelo não chegaram a ser verificados nesta sessão.
+- SSH retornou 255; captura de 2038 bytes até EOF, sem erro de leitura, contendo
+  BANNER_TIMEOUT e CONNECTION_TIMEOUT. Nenhum stderr bruto foi persistido pelo
+  helper. Seu elapsed_to_report_seconds=131,840 inclui cleanup, **não** é latência
+  de conexão. Os logs gcloud situam SSH entre 19:19:12.161 e 19:19:26.628 UTC;
+  o proxy iniciou WebSocket às 19:19:17.196.
+- Está confirmada a expiração antes de receber o banner SSH nesta tentativa.
+  Não foi observada rejeição de autenticação/chave nem conflito de porta local.
+  Ainda não é possível distinguir sshd indisponível no boot de atraso/bloqueio
+  do transporte IAP. Não extrapolar essa evidência para provar a causa da
+  tentativa anterior cujo stderr foi perdido.
+- Consulta administrativa final: mesmo ID numérico, TERMINATED, lastStart
+  19:19:09.902 UTC e lastStop 19:21:20.296 UTC (130,394 segundos entre timestamps
+  GCP). STOPPING não foi usado como confirmação final.
+- Limite aprovado US$ 1; gasto faturado não consultado. Não há nova tarifa
+  verificada nem medição de cobrança nesta sessão; reserva financeira não é
+  gasto observado. Zero tokens de geração; memória guest não observada.
+
+Reabertura independente PASS; 2818 arquivos JSON históricos fingerprintados
+permanecem idênticos. Nenhum ajuste de timeout, IAM, firewall, porta, modelo,
+parser ou contrato histórico foi realizado após o diagnóstico. As observações
+pré-guest no recibo representam configuração esperada e gates administrativos,
+não identidade de runtime medida no guest.
+
+Próximo passo: preparar um novo plano diagnóstico, com evidência de prontidão
+sshd/boot e transporte IAP, antes de propor alteração de espera/timeout. Exige
+nova aprovação por hash antes de start; esta autorização foi consumida e não
+permite piloto com geração. O ensaio operacional completo continua pendente.
+Índice vazio, HEAD preservado; nenhum commit, push, tag ou CI remoto.
+
+## Preparação operacional — S43-P
+
+2026-10-20. **IMPLEMENTED / VERIFIED OFFLINE; OPERATIONAL REHEARSAL ABORTED /
+LIVE PENDING.** A retomada foi aprovada e executada, mas falhou antes de gerar.
+O dossiê inicial foi aprovado
+explicitamente depois dos checks abaixo; os parágrafos de preparação conservam
+o estado anterior à aprovação.
+Baseline main `fc947774427667b400c81f5ff228963f95fa9506`, working tree e índice
+inicialmente limpos. Publicação S43-M confirmada por consulta somente leitura:
+[Quality 39428731618](https://github.com/FernandoGT3/ARIES/actions/runs/39428731618),
+mesmo SHA, completed/success. Nenhum CI disparado neste incremento.
+
+### Auditoria e matriz de reutilização
+
+| Componente | Estado observado | Necessidade |
+| --- | --- | --- |
+| S37 v2, S11/S12, baseline | Existentes; contratos preservados | Reutilizar sem alteração |
+| S41 LIVE, direitos, worker, reabertura | Implementados e testados offline | Planos e aprovação específica |
+| S42 controle/watchdog | Implementados; ensaio cloud pendente | Ampliar teto prospectivo; demonstrar start/health/cancel/stop |
+| GCP existente | Consulta real: mesmo ID, TERMINATED, e2-standard-8, 8 vCPUs/32768 MiB, disco READY/80 GB pd-balanced | Verificação guest somente após boot autorizado |
+| Direitos LIVE | Dossiê condicional separado do registro S39 | Adoção explícita pelo responsável, vinculada ao hash |
+| LangGraph S42-M/S43-M | Offline; preservado | Integração LIVE posterior; A09 incompatível continua separado |
+
+Projeto/conta selecionados conferidos, billingEnabled=true, papel owner observado,
+OS Login ativo. Firewall efetivo da VPC: ingresso TCP/22 da faixa IAP e egress
+deny-all para a tag da VM; nenhuma regra de ingresso do endpoint. Chaves locais
+regulares, sem symlink, modo 0600; conteúdo não exibido. Essas consultas não
+demonstram acesso ao guest, identidade atual do GGUF ou start/stop bem-sucedido.
+gcloud via snap não funciona no sandbox: consultas executadas com a permissão
+administrativa do ambiente; não houve mutação cloud nem contorno de bloqueio.
+
+### Limites e dossiê para revisão
+
+Responsável aceitou 60 minutos acumulados e depois US$ 5 para a operação.
+Orçamento global aproximado de R$ 1700 é declaração, não saldo consultado.
+Alteração mínima: teto S42 passa de 1200 a 3600 segundos; continua exigindo
+aprovações compatíveis com plano/configuração. Nenhum executor ou parser novo.
+
+Dossiê privado `data/s43-p-20261020-prospective/`, criação exclusiva, fora do Git:
+admissão dos três snapshots exatos, concessão **condicional à aprovação final**,
+dois planos S41, Configs S42, firewall observado e driver operacional de uma só
+execução. Não foram criados arquivos de aprovação. O driver cancela a fase de
+ensaio após open/guest/readiness e exige CANCELLED, zero chamadas e TERMINATED
+antes de permitir o piloto. Falha não autoriza repetição ou nova geração.
+
+- Ensaio: 1200 s, zero gerações, US$ 1 (estimativa conservadora 0,50 + margem 0,50).
+- Piloto: 2400 s, até três gerações, US$ 4 (estimativa 1,50 + margem 2,50).
+- Reserva de shutdown: 300 s em cada fase; duração inclui inicialização e stop.
+- Mesmo modelo/runtime/protocolo v2; saída 1024 tokens/chamada; timeout 185 s;
+  reserva de prompt 8192 tokens por item, agregado máximo 27648.
+  Mensagens UTF-8 medem 4709/4699/4715 bytes; reserva não é tokenização medida.
+- Ordem original, zero retries/fallback; resposta inválida isolada permite próximo
+  item; falha operacional, identidade, direitos ou limite interrompe.
+- Validade proposta até 2026-10-20 23:59 UTC; expiração exige novo plano/aprovação.
+- Retenção proposta: auditoria privada local do TCC, sem redistribuição nem
+  exclusão automática. Nenhum corpus real, oito funcionais ou 60 científicos.
+
+Estimativa de referência para uma hora: US$ 0,28400456, somando compute histórico
+0,26804568/h, IPv4 0,005/h e rateio do disco 80 × 0,000136986/h.
+[Disco](https://cloud.google.com/compute/disks-image-pricing) e
+[IPv4](https://cloud.google.com/vpc/network-pricing) conferidos na tabela pública;
+a tarifa atual de compute não foi reconfirmada. Impostos/câmbio e Billing efetivo
+não medidos. Projeção conservadora total US$ 2 + margem US$ 3 não é garantia de
+corte do provedor. Não se presume crédito disponível nem gratuidade por token.
+Watchdog depende de host/rede/credenciais; timer guest histórico de quatro horas
+é defesa adicional, não garantia da janela curta.
+
+### Verificação e estado
+
+109 testes S41/S42 passaram, incluindo limites 1200/2400/3600 aceitos com
+aprovações correspondentes, 3601 rejeitado e plano alterado sem aprovação rejeitado.
+Suíte completa: **1843 passed, 82 subtests passed**, 237,67 s, com permissão de
+loopback. A execução inicial no sandbox teve 54 falhas de socket/PermissionError
+nas interfaces S36/S38 e 1789 testes aprovados; não se alterou código histórico
+para contornar essa limitação ambiental. Ruff check/format passaram (346 arquivos),
+mypy padrão passou (141 fontes) e S41/S42 passaram (12 fontes); compileall,
+1300 links/âncoras e git diff --check passaram. Driver privado rejeitou ausência
+de aprovação antes de construir controle ou marcar uso; não foi executado live.
+Inventário privado inicial contém 2818 JSON históricos de até 1 MiB, rechecados
+sem mudança; não inclui pesos nem bancos.
+Core, prompts/parsers, registry S39, S42-M/S43-M e frontend não modificados.
+Até o fechamento da preparação, zero start/stop, túnel ou geração; então a VM
+estava TERMINATED. Níveis B/C/D ainda não demonstrados; sem promoção científica,
+commit, push, tag, merge ou CI remoto.
+
+### Tentativa autorizada e interrupção operacional
+
+O responsável aprovou o dossiê inicial e os dois planos em resposta explícita.
+Às 13:45 UTC, o preflight real rejeitou `INSTANCE_MUST_BE_TERMINATED`, antes de
+start, túnel ou geração. A mesma VM estava RUNNING desde 13:37:23.066 UTC por
+start externo. O responsável confirmou que a iniciou para o teste e autorizou
+desligar. A marca de uso do dossiê foi preservada; não se repetiu a execução.
+
+O stop autorizado foi solicitado e a consulta observou STOPPING. O host local
+entrou em suspensão às 13:47:47 UTC e retomou às 18:43:14 UTC, conforme journal
+systemd-suspend. O controle retornou SHUTDOWN_UNCONFIRMED; esse recibo permanece
+intacto. Consulta administrativa posterior confirmou TERMINATED e
+lastStopTimestamp=13:49:09.433 UTC. Intervalo entre start/stop informado pela GCP:
+706,367 s; não houve geração pelo agente. Confirmação tardia não demonstra
+supervisão contínua, janela garantida ou ensaio S42 bem-sucedido.
+
+Correção operacional mínima proposta: launcher `systemd-inhibit` temporário para
+sleep/idle, liberado ao terminar o processo. Aquisição/liberação local testada
+com `/usr/bin/true`; nenhuma alteração persistente ou recurso cloud criado.
+Perda de energia/rede e suspensão forçada permanecem riscos residuais.
+
+Novo dossiê privado em `data/s43-p-20261020-resumption/`: reserva conservadora de
+13 minutos e US$ 0,20 para a sessão externa já encerrada; ensaio de até 20 minutos
+e piloto de até 27 minutos, somando no máximo os 60 minutos e US$ 5 originais.
+Novos planos reabertos, mesmos snapshots, grant, modelo e software, três gerações
+totais no máximo; zero retries de geração. Aprovação final dos novos hashes
+pendente; nenhum arquivo anterior apagado, reescrito ou reautorizado implicitamente.
+Nível B não concluído; C/D não executados. VM comprovadamente TERMINATED na
+consulta posterior, zero resultados novos de modelo e nenhum gate promovido.
+
+### Retomada aprovada e fechamento observado
+
+Após aprovação explícita do novo dossiê, autorizações foram registradas sem
+reescrever as anteriores. Launcher com inibidor sleep/idle foi usado e sua
+presença em modo block foi conferida durante a operação. O watchdog destacou-se,
+gravou ACK antes do start e observou saída do estado TERMINATED.
+
+Ensaio S41: início 18:47:24.924747 UTC, fim 18:50:11.755877 UTC,
+**166,831 s**, estado **ABORTED / SESSION_FAILED**, calls=0,
+shutdown=TERMINATED. Três resultados reais da baseline foram persistidos; nenhuma
+tentativa LLM, saída, abstenção LLM, erro de parser ou consumo de tokens foi
+observado. Os três casos previstos no piloto são **NOT EXECUTED**.
+Não confundir proveniência LIVE do controle/sessão com inferência observada.
+
+Logs locais gcloud identificam SSH/IAP encerrado com **return code 255**:
+SSH iniciado às 18:47:49.521 UTC, saída às 18:47:59.551 UTC. O comando continha
+ConnectTimeout=10; a coincidência temporal é indício, não prova de causa raiz.
+Stderr do túnel foi descartado pelo controle histórico. Não se pode distinguir
+timeout de prontidão, falha de conexão ou outro erro SSH com a evidência atual.
+Nenhuma sonda guest concluída ou atestação atual de GGUF/runtime foi produzida.
+O código sanitizado da sessão não preserva esse detalhe e permanece inalterado.
+
+O controle solicitou stop e confirmou TERMINATED às 18:50:11.753941 UTC.
+Consulta independente posterior confirmou mesmo ID e estado, com timestamps
+GCP de start 18:47:43.780 e stop 18:50:07.237 UTC (intervalo 143,457 s).
+Túnel encerrado; done.json persistido; inibidor liberado. A fase piloto não foi
+iniciada porque o ensaio não comprovou guest/health/cancelamento.
+Não houve retry de geração, repetição automática, alteração de timeout/parser,
+novo boot corretivo ou remoção da marca de uso.
+
+Reabertura independente S41 passou; comparação dos três itens NOT_COMPARABLE.
+Configurações/hashes/rights e recibos privados preservados. O hash lógico do
+ensaio e hashes dos logs de diagnóstico constam de closure.json privado.
+Somando os intervalos start/stop informados pela GCP nas duas sessões:
+849,824 s (14 min 9,824 s). Esse cálculo não substitui Billing; o intervalo
+supervisionado da retomada inclui também overhead anterior ao start observado.
+Compute ilustrativo com tarifa histórica: aproximadamente US$ 0,0633; incluindo
+rateio de disco/IP, aproximadamente US$ 0,0670, antes de outros encargos.
+Gasto faturado e tokens não medidos; nenhuma alegação de teto garantido.
+
+Aceite: A verificado offline; B **parcial** (start/watchdog/stop confirmados,
+guest/health/cancelamento planejado não concluídos); C/D **não executados**.
+Próximo passo mínimo: obter diagnóstico sanitizado de SSH/IAP/prontidão em
+ensaio prospectivo próprio, com novo plano/aprovação; não aumentar timeout por
+suposição nem repetir recibos consumidos. Somente após B passar, realizar as
+três inferências e posteriormente integrar o executor autorizado ao nó A05 do
+grafo S43-M. A06/A08/A09 LLM e incompatibilidade A09 continuam fora desta tarefa.
+
+Checks finais após documentação: 1302 links/âncoras sem problemas, diff --check
+aprovado, 2818 JSON históricos inalterados e reabertura independente aprovada.
+Nenhum processo correspondente ao runner/watchdog restante; inibidor liberado.
+HEAD permanece `fc947774427667b400c81f5ff228963f95fa9506`, índice vazio,
+dez arquivos versionáveis modificados; os dois dossiês privados não são rastreados.
+Nenhum commit, push, tag, merge ou disparo de CI remoto.
+
 ## Agentes contextuais offline — S43-M
 
 2026-10-19–20. **IMPLEMENTED / VERIFIED LOCALLY**, no alcance SIMULATED offline.

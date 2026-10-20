@@ -1,5 +1,17 @@
 # S40-P — Plano prospectivo do piloto LLM controlado
 
+Atualização prospectiva S43-P, 2026-10-20: o responsável aceitou até 60 minutos
+acumulados de VM ligada e elevou o teto da operação para US$ 5. O dossiê propõe
+20 minutos para ensaio sem geração e 40 para piloto, com reserva de shutdown
+incluída em cada fase, três gerações totais e zero retries/fallback.
+Esses limites substituem a proposta de vinte minutos apenas para a nova operação;
+não alteram sessões históricas. Os dossiês foram posteriormente aprovados:
+retomada com 13 minutos reservados para sessão externa, 20 de ensaio e 27 de piloto.
+Ensaio abortou em SSH/IAP antes de geração; desligamento confirmado. LIVE PENDING;
+nova execução exige plano e autorização próprios, não reaproveitamento do consumido.
+[Evidências atuais](development.md#preparação-operacional--s43-p).
+As seções seguintes preservam o planejamento original S40.
+
 Versão documental 1, 2026-10-17. **Plano IMPLEMENTED / VERIFIED LOCALLY;
 execução PLANNED / LIVE NOT AUTHORIZED.** Não é plano executável congelado,
 autorização financeira, implantação nem avaliação científica.

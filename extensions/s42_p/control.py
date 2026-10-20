@@ -156,7 +156,7 @@ class GcpSessionControl:
         limits = Limits(**value["limits"])
         require(utc() < instant_from_json(limits.deadline_utc), "SESSION_DEADLINE")
         require(
-            limits.session_seconds <= 1200 and 60 <= limits.shutdown_reserve_seconds <= 300,
+            limits.session_seconds <= 3600 and 60 <= limits.shutdown_reserve_seconds <= 300,
             "OPERATIONAL_WINDOW_REQUIRED",
         )
         require(len(docs) == 3, "INPUT_COUNT")

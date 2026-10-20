@@ -174,6 +174,35 @@ def test_defaults_and_live_entry_blocked(setup):
 
 
 @pytest.mark.parametrize(
+    "seconds,accepted", [(1200, True), (2400, True), (3600, True), (3601, False)]
+)
+def test_prospective_window_requires_matching_approvals(setup, seconds, accepted):
+    config, ops, audit, fake = setup
+    path = Path(config.plan_directory) / "plan.json"
+    value = storage.unseal(path)
+    value["limits"]["session_seconds"] = seconds
+    seal_again(path, value)
+    updated = replace(config, plan_sha256=fingerprint(value))
+    c = FakeControl(updated, ops, audit, enable_mutations=True, cloud=fake)
+    # An edited plan never inherits the approval for the previous window.
+    with pytest.raises(ContractError):
+        c.gates()
+    auth_path = Path(config.authorization_path)
+    authorization = storage.unseal(auth_path)
+    authorization["plan_sha256"] = updated.plan_sha256
+    seal_again(auth_path, authorization)
+    operational = storage.unseal(ops)
+    operational["config_sha256"] = fingerprint(asdict(updated))
+    seal_again(ops, operational)
+    if accepted:
+        assert c.gates().session_seconds == seconds
+    else:
+        with pytest.raises(ContractError, match="OPERATIONAL_WINDOW_REQUIRED"):
+            c.gates()
+    assert fake.actions == []
+
+
+@pytest.mark.parametrize(
     "field,value",
     [
         ("id", "1"),

@@ -1,5 +1,23 @@
 # Controle operacional mínimo GCP — S42-P
 
+## Revisão prospectiva S43-P — 2026-10-20
+
+O controle admite agora planos de até 3600 segundos, sempre vinculados a nova
+aprovação S41 e aprovação operacional do hash Config. A reserva de desligamento
+continua entre 60 e 300 segundos. Isso não amplia autorizações ou recibos antigos.
+O teto é por plano; para o piloto S43-P o dossiê divide o limite acumulado de
+60 minutos em ensaio de 1200 s e piloto de 2400 s, ambos incluindo shutdown.
+O responsável aceitou o limite acumulado e US$ 5, aprovou os dossiês/hashes e a
+concessão específica. Após start externo e tentativa bloqueada, a retomada reservou
+13 minutos para aquela sessão e fixou 20 minutos de ensaio + 27 de piloto.
+Ensaio real abortou por SSH/IAP (255), antes de guest/geração; stop/TERMINATED
+foram confirmados. Nova tentativa exige novo plano/autorização, sem reutilizar
+marcas de uso. O inibidor local temporário evita suspensão ordinária, não falha
+de energia/rede. LIVE PENDING; não houve atestação guest atual bem-sucedida.
+[Registro e limites](development.md#preparação-operacional--s43-p).
+
+O texto abaixo preserva o fechamento histórico S42-P.
+
 **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.** Extensão independente
 em [extensions/s42_p](../extensions/s42_p/control.py), aplicando
 [ADR-044](15-decisions.md#adr-044--supervisão-prospectiva-separada-do-registro-s39)
