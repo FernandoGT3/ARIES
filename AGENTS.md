@@ -10,6 +10,15 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
+**S42-M — IMPLEMENTED / VERIFIED LOCALLY:** grafo LangGraph real em
+`extensions/s42_m/`, reutilizando A04/A05/A06/A08/A09. FAISS lexical autoral
+offline; contexto rastreado, não consumido pela baseline. [Contrato](docs/functional-multiagent-graph-v1.md)
+e [ADR-045](docs/15-decisions.md#adr-045--orquestração-funcional-langgraph-e-recuperação-local).
+Core stdlib e históricos intactos; dependências desta extensão em
+`requirements-s42-m.txt`. A07, revisão humana, LLM no grafo e LIVE não implementados.
+S43-M funcional independente de S43-P operacional; gates científicos preservados.
+Sem commit/push/CI remoto nesta entrega.
+
 **S42-P — IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED:**
 `extensions/s42_p/` implementa SessionControl concreto para a VM existente,
 gates S41, comandos estruturados limitados, sonda de leitura, watchdog em processo
@@ -392,7 +401,7 @@ Essa ordem organiza a intenção do projeto; não sobrepõe instruções de sist
 - Leia `ARCHITECTURE.md` antes de mudar componentes, fluxo, contratos ou persistência.
 - Separe coleta, preparação textual, inferência, lógica de domínio e persistência.
 - Um agente lógico não exige processo separado, LLM próprio ou serviço distribuído.
-- Respeite os dois horizontes e os status de `docs/technology-stack.md`: LangChain/LangGraph TARGET-CANDIDATE, FAISS TARGET-PROTOTYPE, CrewAI ALTERNATIVE e LangSmith OPTIONAL / OPEN. Não transforme candidatos em confirmados nem introduza tecnologias-alvo sem escopo.
+- Respeite os horizontes e `docs/technology-stack.md`: S42-M/ADR-045 confirma LangGraph e FAISS no protótipo offline. LangChain integração continua candidata (langchain-core é transitiva); CrewAI ALTERNATIVE e observabilidade LangSmith OPTIONAL / OPEN, tracing desativado. Não ampliar essa decisão a produção ou LIVE.
 - Não escolha framework, LLM, banco, fila ou cloud silenciosamente.
 - RAG é apoio à análise; não é evidência de veracidade nem pré-requisito universal de todo processamento.
 - Registre mudanças relevantes em ADR e atualize a matriz de rastreabilidade.
@@ -403,6 +412,10 @@ Essa ordem organiza a intenção do projeto; não sobrepõe instruções de sist
 Consulte `src/README.md` para locais propostos. Use `/tests` para testes futuros, `/config` para configurações não secretas, `/scripts` para ferramentas operacionais futuras e `/notebooks` apenas para exploração reproduzível. Não implemente tudo para preencher pastas. Os documentos canônicos por assunto estão indexados em `docs/01-project-overview.md`.
 
 ## Coding Standards
+
+Escopo stdlib: permanece obrigatório no core histórico `src/aries`. S42-M é
+extensão separada com dependências fixadas em `requirements-s42-m.txt`, incluídas
+nos testes de desenvolvimento; essa exceção não autoriza terceiros no core.
 
 Python 3.12.x, venv/pip, sqlite3 LOCAL/DEV e runtime sem terceiros. S9/ADR-017 adota Ruff, mypy, pytest (preserva unittest) e GitHub Actions; configurações em pyproject.toml, versões exatas em requirements-dev.txt e comandos em docs/development.md. Packaging continua aberto. Suíte padrão bloqueia rede; smokes PubMed/RSS somente por CLI explícita; identificação NCBI no ambiente para PubMed, feed público verificado e source-id próprio para RSS. Registre novas escolhas e comandos exatos. Use nomes claros, interfaces explícitas, funções com responsabilidade limitada e tratamento tipado de estados quando a linguagem permitir. Evite acoplar domínio a SDK de fornecedor. Registre dependências e versões reproduzíveis no manifesto/lockfile pertinente. Não simule uma API de biblioteca cuja compatibilidade não foi conferida.
 

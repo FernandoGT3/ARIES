@@ -1,5 +1,14 @@
 # Sistema de agentes
 
+## S42-M — primeira orquestração funcional
+
+[LangGraph offline](functional-multiagent-graph-v1.md) executa nós A04 preparação,
+A05 baseline, A06 extração, A08 resumo extrativo e A09 prioridade conservadora.
+Recuperação FAISS e validação estrutural são nós de suporte, não novos números
+de agente nem implementação científica de A07. Admissão vem de S37; A01–A03
+não fazem nova coleta. A10/A11 continuam futuros. Agente lógico não exige LLM
+ou processo próprio. Classificação/extração/resumo/score preservam os contratos.
+
 ## A05 — extensão experimental S39-P
 
 A05 recebe seleção explícita de Classifier no ramo independente S39-P.

@@ -1,5 +1,15 @@
 # ARIES Architecture
 
+## S42-M — orquestração funcional offline
+
+[Contrato](docs/functional-multiagent-graph-v1.md): extensão irmã usa StateGraph
+tipado com preparação → FAISS → classificação → extração → resumo → prioridade →
+validação técnica. Arestas condicionais interrompem dependentes em falha; RAG
+independente não altera a baseline. Reutiliza componentes e validadores históricos,
+com envelope privado próprio. ADR-045 confirma LangGraph/FAISS somente neste
+protótipo offline. Não modifica src/aries, S35/S37, GCP ou frontend, nem implementa
+A07/A10/A11. LLM/contexto consumido por agentes e feedback humano permanecem futuros.
+
 ## S42-P — controle operacional concreto
 
 `extensions/s42_p/` implementa SessionControl S41 com gcloud estruturado, recurso

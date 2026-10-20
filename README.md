@@ -1,5 +1,10 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+S42-M — **IMPLEMENTED / VERIFIED LOCALLY** — acrescenta o [grafo funcional offline](docs/functional-multiagent-graph-v1.md)
+com LangGraph, componentes históricos e recuperação lexical FAISS autoral.
+Demonstração e reabertura privadas, sem LLM/GCP ou avaliação científica; contexto
+recuperado não é injetado na baseline. Instalação/comandos e limites no contrato.
+
 S42-P — **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED** — acrescenta
 [controle operacional mínimo GCP](docs/gcp-operational-control-v1.md) à interface
 S41: identidade exata, preflight, watchdog separado e shutdown verificável.

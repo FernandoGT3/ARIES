@@ -1,5 +1,13 @@
 # Matriz de rastreabilidade
 
+## S42-M — integração funcional / AO-01, AO-04, AO-05
+
+| Requisitos | Implementação | Evidência / limite |
+| --- | --- | --- |
+| FR-002/003/004/006/007; NFR-001/002/004 | [Grafo](../extensions/s42_m/graph.py), componentes históricos reais | [Contrato](functional-multiagent-graph-v1.md); sem política científica nova |
+| NFR-004/010; arquitetura de apoio contextual | [Recuperação FAISS](../extensions/s42_m/retrieval.py), base autoral versionada | Parcela de recuperação; não FR-005/normalização A07 nem geração RAG completa |
+| FR-010; NFR-005/006/007 | [Envelope privado e reabertura](../extensions/s42_m/workflow.py) | [Testes](../tests/test_s42_m.py); sem LIVE/avaliação/alertas |
+
 ## S42-P — controle operacional / AO-04, AO-05
 
 | Requisitos | Implementação | Evidência / limite |

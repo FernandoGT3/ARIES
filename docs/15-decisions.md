@@ -1448,3 +1448,29 @@ em extensão irmã concretiza essa interface com comandos limitados e watchdog
 local destacado. Nenhuma decisão científica ou contrato S41 é substituído.
 Testes offline e consulta administrativa não equivalem a ensaio de start/stop;
 autorização e verificação operacional real continuam pendentes.
+
+## ADR-045 — Orquestração funcional LangGraph e recuperação local
+
+**Status: ACCEPTED por instrução S42-M, 2026-10-19.** Adotar StateGraph real em
+extensão independente, reutilizando componentes S11/S12/S32–S34 e validação S35/S37.
+Não envolver um executor monolítico nem criar framework paralelo. Estado tipado,
+arestas condicionais, falhas explícitas e envelope privado próprio conservam os
+contratos e fingerprints históricos. Classificador e sumarizador seguem baseline.
+
+FAISS IndexFlatIP realiza recuperação lexical local sobre quatro fragmentos
+autorais versionados. Não baixar embeddings/modelos. Preservar fonte, direitos,
+consulta e hashes, retornando contexto em campo independente: baseline não aceita
+contexto e não será modificada para recebê-lo. Recuperação não equivale a geração
+RAG nem a confirmação científica. Não implementa A07 ou validação humana.
+
+LangGraph/faiss-cpu/numpy e transitivas têm versões fixadas em manifesto próprio,
+incluído nas dependências de desenvolvimento para a suíte. O core continua stdlib.
+langchain-core é transitiva necessária; não adicionar LangChain completo sem
+consumidor. LangSmith transitivo não autoriza telemetria: tracing desativado.
+
+Rejeitados: reescrita dos componentes, alteração de bundles históricos, novos
+bancos/filas, CrewAI, infraestrutura distribuída e contexto injetado implicitamente.
+Consequências: ambiente da extensão possui dependências externas; consumidor LLM
+exigirá contrato/validador prospectivo separado da identidade baseline validada
+por S35. Essa integração não concede autorização cloud ou científica.
+[Contrato, falhas e continuidade](functional-multiagent-graph-v1.md).

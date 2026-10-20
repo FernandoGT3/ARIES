@@ -2,6 +2,17 @@
 
 ## Estado e leitura
 
+### S42-M — fundação multiagente funcional
+
+**IMPLEMENTED / VERIFIED LOCALLY**, no alcance de engenharia sintética offline.
+
+[Contrato](functional-multiagent-graph-v1.md): grafo explícito, cinco componentes
+históricos, recuperação FAISS lexical, envelope privado e demonstração sintética.
+Não implementa A07, LLM no grafo, feedback humano ou avaliação científica.
+Próximo S43-M: evolução funcional offline de interfaces/consumidores mediante
+escopo próprio. S43-P é a trilha independente de ensaio operacional GCP.
+Convergência LLM autorizada, portal de feedback e ciência são entregas posteriores.
+
 ### S42-P — controle operacional mínimo
 
 **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.**

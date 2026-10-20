@@ -1,5 +1,13 @@
 # Modelo de dados conceitual inicial
 
+## Estado e envelope S42-M
+
+[GraphState e envelope privado](functional-multiagent-graph-v1.md) transportam os
+contratos Raw/Prepared/Classification/Extraction/Summary/Priority sem alterações.
+Recuperação contextual possui identidade, versão, fonte, direitos, hashes e hits
+próprios; não altera evidências de domínio. Trace, erros e tempos ficam separados
+do hash lógico. Não há migração ou novo schema de banco histórico.
+
 ## Contratos experimentais S39-P
 
 `experimental-classifier-comparison-v1` liga admissão sintética, RightsRecord S15,

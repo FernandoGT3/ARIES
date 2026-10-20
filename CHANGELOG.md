@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-19 — S42-M: fundação multiagente funcional
+
+- StateGraph real com nós de preparação, recuperação, classificação, extração,
+  sumarização, prioridade e validação técnica; reutilização dos componentes.
+- FAISS local com quatro fragmentos autorais e vetores lexicais; evidências de
+  recuperação separadas, sem consumidor contextual na baseline.
+- Envelope privado, consulta, replay, erros e controle negativo sintético;
+  dependências fixadas e testes próprios, ADR-045.
+- Sem LIVE, cloud, corpus real, frontend, ciência ou publicação Git.
+
 ## 2026-10-19 — S42-P: controle operacional mínimo GCP
 
 - SessionControl concreto, identidade numérica da VM, gates S41, subprocessos

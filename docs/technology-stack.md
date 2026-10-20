@@ -24,6 +24,10 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 
 ## Decisões atuais
 
+S42-M/ADR-045 especializa LangGraph e FAISS apenas na extensão offline.
+`langchain-core` e LangSmith são transitivas fixadas; não significam integração
+LLM LangChain ou observabilidade remota implementadas. Core continua stdlib.
+
 **Frontend S39-UI / ADR-042:** React, TypeScript, Vite, Tailwind, Router, TanStack
 Query, Lucide, Radix Dialog e Zod CONFIRMED para a fundação de apresentação.
 Node/npm LOCAL/DEV para build/testes; não altera runtime Python stdlib. Versões
@@ -37,10 +41,10 @@ integrada/auth/deploy OPEN; frameworks de agentes e demais candidatos não mudam
 | Qualidade/CI | Ruff, mypy, GitHub Actions | CONFIRMED por S9 | Checks locais passam, workflow configurado; CI remoto P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado final documental; implementação 3fd4f31); engineering foundation P4 VERIFIED para 46e1f66, sem conclusão científica (development.md). |
 | LLM integration | LangChain | TARGET-CANDIDATE | Não. |
 | Embeddings/RAG integration | LangChain quando útil | TARGET-CANDIDATE | Não. |
-| Multi-agent orchestration | LangGraph | TARGET-CANDIDATE | Não; execução atual in-process. |
-| AI observability | LangSmith | OPTIONAL / OPEN | Não. |
+| Multi-agent orchestration | LangGraph | CONFIRMED S42-M/ADR-045 | Sim, grafo funcional offline in-process; sem LLM. |
+| AI observability | LangSmith | OPTIONAL / OPEN | Dependência transitiva S42-M; tracing explicitamente desativado. |
 | Alternative framework | CrewAI | ALTERNATIVE | Não. |
-| Prototype vector search | FAISS | TARGET-PROTOTYPE | Não. |
+| Prototype vector search | FAISS | CONFIRMED S42-M / LOCAL/DEV | Sim, recuperação lexical autoral; sem embeddings externos ou geração RAG. |
 | Local structured persistence | SQLite / sqlite3 | LOCAL/DEV | Sim: DocumentRepository (ARIE/1) e PreparedDocumentRepository (ARIP/1), arquivos locais separados. |
 | Target structured persistence | PostgreSQL | TARGET | Não. |
 | Executor machine-only | Port Python próprio local/self-hosted, sem fallback | CONFIRMED por S26/ADR-034 | Contratos S26 e adapter CPU técnico S27; plano concreto e preflight local. |

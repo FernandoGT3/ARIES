@@ -1,5 +1,14 @@
 # Pipeline de dados
 
+## Ramo funcional S42-M
+
+Admissão autoral S37 revalidada → grafo com preparação S11 → recuperação FAISS →
+baseline S12 → extração S32 → resumo S33 → prioridade S34 → validação técnica →
+envelope privado → consulta sem análise. [Políticas e contratos](functional-multiagent-graph-v1.md).
+Contexto recuperado não altera PreparedDocument nem resultados da baseline.
+Falhas de domínio interrompem dependentes; RAG falho fica explícito e independente.
+Nenhuma modificação da sequência ou dos bundles históricos.
+
 ## Ramo experimental S39-P
 
 Admissão de fixtures autorais com RawDocument + RightsRecord → preparação S11

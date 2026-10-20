@@ -1,0 +1,10 @@
+{
+  "version": "s42m-authored-context-v1",
+  "rights": "AUTHOR_TEST_FIXTURE: internal offline engineering use only",
+  "chunks": [
+    {"id": "amr", "source": "urn:aries:s42m:authored:amr", "text": "Antibiotic resistance and antimicrobial resistance are terms used in this synthetic engineering exercise. A relevant classification is not scientific confirmation."},
+    {"id": "one-health", "source": "urn:aries:s42m:authored:one-health", "text": "One Health context in this exercise includes human, animal and environmental information. Preserve the original source and uncertainty."},
+    {"id": "negation", "source": "urn:aries:s42m:authored:negation", "text": "Resistance was not detected is a negative statement. Do not remove not or promote an uncertain candidate event to a confirmed outbreak."},
+    {"id": "review", "source": "urn:aries:s42m:authored:review", "text": "Experimental review priority is not epidemiological risk. Human review and scientific validation remain pending. No alert is authorized."}
+  ]
+}

@@ -1,5 +1,13 @@
 # Requisitos
 
+## Alcance técnico S42-M
+
+FR-002/003/004/006/007/010 e NFR-001/002/004/005/006/007/010 recebem integração
+offline por [grafo funcional](functional-multiagent-graph-v1.md), preservando o
+alcance parcial dos componentes. Recuperação lexical FAISS autoral não conclui
+FR-005/A07, geração RAG, validação humana ou requisitos de avaliação científica.
+Sem novos critérios de classificação, aquisição, LLM, cloud ou notificações.
+
 ## Alcance técnico S42-P
 
 NFR-005/006/007/008/009 recebem [controle operacional](gcp-operational-control-v1.md)

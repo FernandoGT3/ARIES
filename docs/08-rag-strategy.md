@@ -2,7 +2,7 @@
 
 ## Papel e status
 
-S1, pp.4,7–9, incorpora recuperação semântica/RAG à arquitetura conceitual. O texto prevê embeddings de documentos coletados e consulta a contexto antes de tarefas de análise. **Não há corpus indexado, modelo de embedding, índice ou pipeline RAG implementado.** S8 define FAISS TARGET-PROTOTYPE para busca semântica e LangChain TARGET-CANDIDATE quando útil. Necessidade por tarefa, embedding e parâmetros continuam a avaliar; backend de produção OPEN.
+S1, pp.4,7–9, incorpora recuperação semântica/RAG à arquitetura conceitual. O texto prevê embeddings de documentos coletados e consulta a contexto antes de tarefas de análise. No fechamento S8 não havia índice implementado; FAISS era TARGET-PROTOTYPE e LangChain TARGET-CANDIDATE quando útil. **S42-M implementa recuperação lexical FAISS sobre quatro fragmentos autorais**, conforme [contrato](functional-multiagent-graph-v1.md). Não indexa corpus real, não usa modelo de embeddings nem injeta contexto na baseline. Geração aumentada, recuperação semântica profunda e backend de produção continuam futuros/OPEN.
 
 RAG é pertinente quando o documento isolado não fornece contexto suficiente e existe material externo autorizado, relevante e rastreável. Extração literal e classificação simples podem funcionar sem recuperação. Contexto não pode ser usado para atribuir ao documento fatos que ele não contém. Recuperar texto relevante não elimina alucinação.
 

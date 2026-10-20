@@ -1,5 +1,78 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Grafo funcional offline — S42-M
+
+2026-10-19. **IMPLEMENTED / VERIFIED LOCALLY**; sem LIVE, GCP ou publicação Git.
+Baseline main `10db297f95d88179f1ef29c175ba6584747fc630`, working tree inicialmente
+limpo. [Contrato e matriz de auditoria](functional-multiagent-graph-v1.md), ADR-045.
+TCC I e contratos existentes orientaram a divisão A04/A05/A06/A08/A09; suporte
+contextual e validação técnica não foram chamados de A07 ou revisão científica.
+
+StateGraph real executa os cinco componentes históricos em nós separados, com
+recuperação lexical FAISS entre preparação e classificação. Quatro fragmentos
+autorais versionados, top-3, sem embeddings baixados ou consumidor na baseline.
+Admissões S37 dos seis snapshots autorais são recriadas em workspace novo;
+direitos e identidade são revalidados no plano, execução e consulta. Não há
+execução de bundles históricos, documentos reais, oito funcionais ou 60 científicos.
+
+### Demonstração e qualidade
+
+Demonstração preliminar privada: seis documentos, duas classificações relevant,
+uma irrelevant e três abstenções; sete menções, dois eventos candidatos, três
+resumos SUMMARIZED e quatro evidências; scores 4/2/0 e dois candidatos à revisão,
+zero alertas autorizados. Negação preservada no exemplo autoral; contagens não
+medem qualidade científica. Replay com mesmo conteúdo lógico. Controle negativo
+explícito injeta indisponibilidade do contexto, sem produzir hits fictícios;
+os seis resultados da baseline permanecem independentes.
+
+Execução final em workspace privado `data/s42-m-final-20261019`: normal/replay com
+hash lógico `6c7f566581f315860ba93e73bb7eb86ee302216307b59f13f41567e2265cb1f4`;
+hits FAISS por fixture: 3/3/1/0/0/3. Controle negativo tem seis falhas de recuperação,
+zero falhas de domínio e os mesmos resultados baseline. Reabertura em processo
+independente com execução do grafo e busca bloqueadas: três bundles aceitos,
+17 arquivos com mesmos hashes antes/depois, dois bancos **novos da demonstração**
+com integrity_check=ok e foreign_key_check vazio. Recibo verification.json privado.
+Esse check não é reauditoria integral dos bancos históricos.
+Tentativas preliminares preservadas, não reescritas após alterações do código.
+
+Ruff check/format (338 arquivos), mypy core+extensão (146 fontes), compileall,
+pip check e diff check passaram. Links: 1.277 locais, zero problemas.
+Suíte inicial restrita: 1.754 PASS + 82 subtestes, 54 PermissionError nos sockets
+dos testes HTTP históricos S36/S38; nenhum teste novo falhou nessa execução.
+Repetição com sockets locais permitidos e bloqueio externo do conftest preservado:
+**1.809 PASS + 82 subtestes**, 221,93 s. Inclui os 19 testes novos S42-M.
+Falhas anteriores eram restrição ambiental, sem alteração dos testes históricos.
+
+Comandos finais:
+
+```bash
+PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+MYPYPATH=src:extensions .venv/bin/mypy src extensions/s42_m
+.venv/bin/python -m compileall -q src tests scripts extensions experimental demo
+.venv/bin/python scripts/check_links.py
+.venv/bin/python -m pip check
+git diff --check
+```
+
+Testes cobrem execução efetiva de StateGraph/FAISS, equivalência com componentes
+isolados, falha em cada etapa, abstenções/ausências, recuperação vazia/falha,
+identidade e versão, prova de contexto, adulteração de envelope/trace/duração,
+interrupção e nova execução, direitos pela reabertura S37, consulta sem análise,
+tracing desativado mesmo com variável de ambiente ativa e rede externa bloqueada.
+
+### Preservação e continuidade
+
+Core/contratos S11/S12/S31–S35, S37/S39/S41/S42-P, GCP e frontend permanecem
+fora das alterações. Dependências somente na extensão e manifesto de desenvolvimento;
+`requirements.txt` continua intacto. Resultados/recibos permanecem privados sob data/.
+Nenhum commit, push, tag ou CI remoto. S43-M funcional, S43-P operacional,
+convergência LLM, portal de feedback e avaliação científica exigem escopos próprios.
+S19 UNRESOLVED; S24 PENDING/Ready=NO; guia NOT FROZEN; S28 NO_ELIGIBLE_WINNER;
+S30 READY_FOR_MACHINE_PASSES=NO; A07/OQ-009 e SCI-Q01–Q09 pendentes; P4 parcial;
+P5 científico NOT STARTED. Nenhuma anotação, avaliação, gold ou gate promovido.
+
 ## Controle operacional mínimo — S42-P
 
 2026-10-19. **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.**

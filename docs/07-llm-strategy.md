@@ -1,5 +1,15 @@
 # Estratégia de LLM e PLN
 
+## S42-M — orquestração antes da convergência LLM
+
+LangGraph passa a CONFIRMED no protótipo funcional offline, por ADR-045.
+[Integração](functional-multiagent-graph-v1.md) usa baseline real e nenhum modelo.
+langchain-core é dependência de LangGraph; nenhuma integração LangChain/LLM
+adicional foi introduzida. LangSmith transitivo tem tracing desativado.
+Consumir contexto FAISS ou substituir baseline/resumo exige extensão prospectiva,
+validador compatível e autorização própria. Não confundir ponto de substituição
+no código com executor LLM integrado, autorizado ou cientificamente validado.
+
 ## S39-P — integração comparativa offline
 
 [Camada prospectiva](experimental-classifier-comparison-v1.md) reutiliza o adapter
