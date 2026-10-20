@@ -1,10 +1,12 @@
 """Explicit graph of existing domain components; technical validation is not A07."""
 
+from collections.abc import Callable, Mapping
 from copy import deepcopy
 from dataclasses import asdict
 from time import perf_counter
 from typing import Any, TypedDict
 
+from langchain_core.runnables import RunnableLambda
 from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 from s37_p.workflow import context, failed_preparation, validate_row
@@ -66,7 +68,15 @@ def initial(
     }
 
 
-def build(retriever: Retriever | None = None) -> Any:
+def build(
+    retriever: Retriever | None = None,
+    *,
+    overrides: Mapping[str, Callable[[GraphState], dict[str, Any]]] | None = None,
+) -> Any:
+    """S43 injects nodes into this topology; the default S42 behavior is unchanged."""
+    overrides = dict(overrides or {})
+    if set(overrides) - {*ORDER, "technical_validation"}:
+        raise ContractError("UNKNOWN_GRAPH_NODE")
     retrieval = retriever or Retriever()
 
     def node(name: str) -> Any:
@@ -146,8 +156,10 @@ def build(retriever: Retriever | None = None) -> Any:
 
     graph = StateGraph(GraphState)
     for name in ORDER:
-        graph.add_node(name, node(name))
-    graph.add_node("technical_validation", technical)
+        graph.add_node(name, overrides.get(name, node(name)))
+    graph.add_node(
+        "technical_validation", RunnableLambda(overrides.get("technical_validation", technical))
+    )
     graph.add_edge(START, ORDER[0])
     for index, name in enumerate(ORDER):
         following = ORDER[index + 1] if index + 1 < len(ORDER) else "technical_validation"

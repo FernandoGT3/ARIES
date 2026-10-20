@@ -10,14 +10,29 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S42-M — IMPLEMENTED / VERIFIED LOCALLY:** grafo LangGraph real em
+**S43-M — IMPLEMENTED / VERIFIED LOCALLY (SIMULATED offline):**
+[contrato](docs/contextual-multiagent-offline-v1.md),
+ADR-046. Mesma topologia S42 com nós experimentais A05/A06/A08, mensagens LangChain,
+FAISS lexical e consumo de contexto em transporte SIMULATED. Sem modelo real,
+embeddings semânticos, GCP, corpus novo ou promoção científica. A09 experimental
+BLOCKED por incompatibilidade legítima com identidade S34; baseline preservada.
+Recibos privados/reabertura, snapshots comuns e controles negativos. Fechamento e
+checks em [development](docs/development.md#agentes-contextuais-offline--s43-m).
+No fechamento de implementação ainda não havia commit/push/CI; os registros abaixo
+conservam estados históricos.
+
+Publicação S42-M confirmada antes deste incremento: `7ee328574faaaad6811d6476fea2d7497b9603f4`,
+[Quality 39349243927](https://github.com/FernandoGT3/ARIES/actions/runs/39349243927)
+success (Python e frontend), conforme auditoria da tarefa anterior.
+
+**S42-M — PUBLISHED / CI VERIFIED:** grafo LangGraph real em
 `extensions/s42_m/`, reutilizando A04/A05/A06/A08/A09. FAISS lexical autoral
 offline; contexto rastreado, não consumido pela baseline. [Contrato](docs/functional-multiagent-graph-v1.md)
 e [ADR-045](docs/15-decisions.md#adr-045--orquestração-funcional-langgraph-e-recuperação-local).
 Core stdlib e históricos intactos; dependências desta extensão em
 `requirements-s42-m.txt`. A07, revisão humana, LLM no grafo e LIVE não implementados.
 S43-M funcional independente de S43-P operacional; gates científicos preservados.
-Sem commit/push/CI remoto nesta entrega.
+Publicação: `7ee328574faaaad6811d6476fea2d7497b9603f4`, Quality 39349243927 success.
 
 **S42-P — IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED:**
 `extensions/s42_p/` implementa SessionControl concreto para a VM existente,

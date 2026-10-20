@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-19 — S43-M: agentes contextuais offline
+
+- Injeção de nós na topologia S42 e três agentes com mensagens LangChain,
+  parser v2 de classificação e evidências literais para extração/resumo.
+- Construção de contexto com direitos, orçamento e hashes; comparação com
+  controle sem contexto usando snapshots preparados exatos.
+- Envelope privado, reparsing sem análise, falhas/abstenções separadas;
+  prioridade experimental bloqueada pela pré-condição S34 preservada.
+- Transporte SIMULATED, sem LLM real, cloud ou ciência; no fechamento de
+  implementação ainda não havia publicação Git.
+
 ## 2026-10-19 — S42-M: fundação multiagente funcional
 
 - StateGraph real com nós de preparação, recuperação, classificação, extração,
@@ -8,7 +19,8 @@
   recuperação separadas, sem consumidor contextual na baseline.
 - Envelope privado, consulta, replay, erros e controle negativo sintético;
   dependências fixadas e testes próprios, ADR-045.
-- Sem LIVE, cloud, corpus real, frontend, ciência ou publicação Git.
+- Sem LIVE, cloud, corpus real, frontend ou ciência. Publicação posterior:
+  `7ee328574faaaad6811d6476fea2d7497b9603f4`, Quality 39349243927 success.
 
 ## 2026-10-19 — S42-P: controle operacional mínimo GCP
 

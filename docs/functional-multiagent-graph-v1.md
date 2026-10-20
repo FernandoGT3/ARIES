@@ -1,6 +1,7 @@
 # S42-M — grafo funcional offline
 
-**IMPLEMENTED / VERIFIED LOCALLY** no escopo sintético offline; LIVE NOT AUTHORIZED.
+**PUBLISHED / CI VERIFIED** no escopo sintético offline; LIVE NOT AUTHORIZED.
+Publicação `7ee328574faaaad6811d6476fea2d7497b9603f4`, Quality 39349243927 success.
 
 ## Escopo e auditoria
 
@@ -155,3 +156,11 @@ S19 UNRESOLVED; S15/S17/S24/S25 preservados; S24 PENDING/Ready=NO; guia NOT FROZ
 S28 NO_ELIGIBLE_WINNER; S29 modelo decidido; S30 READY_FOR_MACHINE_PASSES=NO;
 A07 pendente; OQ-009 aberta; SCI-Q01–Q09 pendentes; P4 parcial; P5 científico
 NOT STARTED. Demonstração não mede accuracy/F1 nem autoriza alertas.
+
+## Complemento S43-M — integração contextual offline
+
+S43-M evolui apenas o construtor com overrides opcionais; modo padrão S42 e
+contratos de domínio continuam intactos. Recibos S42 existentes exigem sua
+versão publicada para verificar o fingerprint, sem reescrever registros.
+Consumo contextual é do envelope S43, não da baseline S42.
+[Contrato e limites](contextual-multiagent-offline-v1.md).

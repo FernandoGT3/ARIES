@@ -349,3 +349,11 @@ e [testes](../tests/test_s37_gcp.py): v1 VERIFIED OFFLINE, live com três rejei�
 localização literal única: VERIFIED OFFLINE / LIVE EXECUTED / CONTRACT VALIDATION
 PASSED nos três casos da [sessão v2](development.md#revalidação-live-controlada-v2--s37-gcp1); somente inputs
 sintéticos autorizados, sem corpus, anotação, avaliação, alertas ou P5.
+
+## Complemento S43-M — integração contextual offline
+
+FR-003/004/006 e NFR de rastreabilidade, modularidade e reprodutibilidade
+recebem integração contextual offline S43-M. FR-007 permanece baseline;
+prioridade experimental BLOCKED. Os testes comprovam engenharia, não concluem
+requisitos científicos, A07 ou P5.
+[Contrato e limites](contextual-multiagent-offline-v1.md).

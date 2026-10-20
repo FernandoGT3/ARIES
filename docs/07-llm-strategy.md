@@ -128,3 +128,11 @@ VERIFIED OFFLINE / LIVE EXECUTED / CONTRACT VALIDATION PASSED nos três casos da
 Domínio do guia S15, evidência literal e identidade verificadas; estrutura válida
 não é acerto científico. Somente três inputs artificiais, zero tuning/corpus real,
 sem raciocínio persistido, retries/fallback de geração ou confiança calibrada.
+
+## Complemento S43-M — integração contextual offline
+
+S43-M reutiliza o parser v2 e localizador literal sem mudar o
+adapter/allowlist GCP. LangChain estrutura mensagens consumidas pelo executor
+SIMULATED; modelo/runtime/tokens observados são null. LOCAL_MODEL e
+HISTORICAL_REPLAY sem executor compatível ficam BLOCKED.
+[Contrato e limites](contextual-multiagent-offline-v1.md).

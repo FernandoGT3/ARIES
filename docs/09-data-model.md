@@ -685,3 +685,12 @@ Complementação S29: descriptor e proveniência de probe prospectivos v2 acresc
 estados separados seleção/readiness e Resource Semantics v2; evidências v1 intactas.
 Falhas futuras usam syntax_malformed_count/schema_validation_failure_count/contract_invalid_count,
 sem migrar ou recalcular malformed S28. Ver contrato canônico S29.
+
+## Complemento S43-M — integração contextual offline
+
+S43-M usa envelope privado próprio: snapshot preparado comum,
+configuração/software, contexto, mensagens/respostas e resultados por agente,
+durações e hashes. row.analysis contém apenas projeção histórica de preparação;
+row.experimental não é FunctionalAnalysisResult. Sem mudança de schema físico
+histórico.
+[Contrato e limites](contextual-multiagent-offline-v1.md).

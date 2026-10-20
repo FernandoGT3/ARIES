@@ -56,3 +56,11 @@ LangChain poderá integrar etapas quando validado e útil. São fronteiras conce
 sem interfaces vazias em Python. PostgreSQL TARGET armazena documentos/metadados e
 histórico; FAISS não o substitui. P7-01a/b/c organiza essa evolução sem renumerar IDs
 históricos. Nenhum embedding, índice vetorial ou RAG existe em P1-01.
+
+## Complemento S43-M — integração contextual offline
+
+S43-M acrescenta construção e consumo contextual à busca lexical S42:
+orçamento por caracteres, fragmentos integrais, direitos, fontes e hashes.
+O contexto chega aos três agentes simulados; controle negativo envia lista
+vazia. Não demonstra embeddings semânticos nem ganho científico.
+[Contrato e limites](contextual-multiagent-offline-v1.md).

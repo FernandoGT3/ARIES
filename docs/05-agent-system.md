@@ -637,3 +637,10 @@ referência independente: sampler/direitos, revisores A/B, closure/agreement, co
 humano e unresolved fora de freeze. [Protocolo](classification-annotation-protocol-v1.md).
 Não é um agente autônomo, inferência LLM, terceiro especialista ou UI de revisão
 A10/P9. Papéis de revisão de alertas continuam futuros; P5-01 científico não foi iniciado; A06 recebe demonstração funcional separada em S32-P.
+
+## Complemento S43-M — integração contextual offline
+
+S43-M integra consumidores A05/A06/A08 em nós substituíveis da topologia S42.
+Mensagens e parsers executam offline com respostas SIMULATED; A09 experimental
+registra bloqueio legítimo, sem score. A07/A10/A11 permanecem pendentes.
+[Contrato e limites](contextual-multiagent-offline-v1.md).

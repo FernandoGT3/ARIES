@@ -447,3 +447,11 @@ P4 permanece parcial; P5 científico NOT STARTED, A07 e OQ-009 pendentes.
 | RR-002; NFR-004 | [Testes offline v1](../tests/test_s37_gcp.py), [execução](development.md#adaptador-experimental-gcp--s37-gcp) | V1 live: três contratos rejeitados; software/bundles S31–S36 preservados |
 | FR-003; NFR-002/004/005/008/009; AO-04/05 | [Protocolo/localizador v2](../experimental/s37_gcp_v2/protocol.py), [runner](../experimental/s37_gcp_v2/smoke.py), [testes](../tests/test_s37_gcp_v2.py), [sessão v2](development.md#revalidação-live-controlada-v2--s37-gcp1) | VERIFIED OFFLINE / LIVE CONTRACT VALIDATION PASSED em três casos sintéticos; mesmos inputs/contratos, zero reparo, sem avaliação científica |
 | NFR-005/006/007/009; AO-04 | [Receita da VM](../aries-gcp-endpoint/README.md), [operações](../aries-gcp-endpoint/gcp.sh), [guest](../aries-gcp-endpoint/guest/setup_vm.sh), [teste](../tests/test_gcp_endpoint.py) | Desenvolvimento manual; loopback/IAP, segredos/pesos privados, nenhuma produção ou execução automática |
+
+## Complemento S43-M — integração contextual offline
+
+S43-M conecta A05/FR-003, A06/FR-004 e A08/FR-006 ao consumo contextual no
+LangGraph. Implementação extensions/s43_m; testes tests/test_s43_m.py; decisão
+ADR-046. A09 experimental bloqueado, sem alteração da baseline FR-007,
+S15/S17/S24/S25 ou SCI-Q01–Q09.
+[Contrato e limites](contextual-multiagent-offline-v1.md).

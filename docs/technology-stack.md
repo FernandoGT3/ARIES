@@ -25,8 +25,10 @@ não prevalecem sobre esta tabela. CONFIRMED nunca é sinônimo de instalado.
 ## Decisões atuais
 
 S42-M/ADR-045 especializa LangGraph e FAISS apenas na extensão offline.
-`langchain-core` e LangSmith são transitivas fixadas; não significam integração
-LLM LangChain ou observabilidade remota implementadas. Core continua stdlib.
+`langchain-core` e LangSmith são transitivas fixadas. S43-M passa a consumir
+SystemMessage/HumanMessage e RunnableLambda em agentes com transporte SIMULATED;
+não significa inferência LLM real ou observabilidade remota. Core continua stdlib.
+[Contrato contextual](contextual-multiagent-offline-v1.md).
 
 **Frontend S39-UI / ADR-042:** React, TypeScript, Vite, Tailwind, Router, TanStack
 Query, Lucide, Radix Dialog e Zod CONFIRMED para a fundação de apresentação.
@@ -39,7 +41,7 @@ integrada/auth/deploy OPEN; frameworks de agentes e demais candidatos não mudam
 | Core/domain | Python 3.12 | CONFIRMED | Sim: contratos próprios, CLI, port e adapter local. |
 | Ambiente/testes | venv/pip, pytest preservando unittest | LOCAL/DEV | Sim; dependências de engenharia fixadas, core Python somente biblioteca padrão. |
 | Qualidade/CI | Ruff, mypy, GitHub Actions | CONFIRMED por S9 | Checks locais passam, workflow configurado; CI remoto P2-02 VERIFIED para e75126a e P3-01 VERIFIED para 61d6349 (estado final documental; implementação 3fd4f31); engineering foundation P4 VERIFIED para 46e1f66, sem conclusão científica (development.md). |
-| LLM integration | LangChain | TARGET-CANDIDATE | Não. |
+| LLM integration | LangChain | TARGET-CANDIDATE; langchain-core usado em S43-M | Mensagens/adapter SIMULATED; integração de modelo real pendente. |
 | Embeddings/RAG integration | LangChain quando útil | TARGET-CANDIDATE | Não. |
 | Multi-agent orchestration | LangGraph | CONFIRMED S42-M/ADR-045 | Sim, grafo funcional offline in-process; sem LLM. |
 | AI observability | LangSmith | OPTIONAL / OPEN | Dependência transitiva S42-M; tracing explicitamente desativado. |

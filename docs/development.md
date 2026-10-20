@@ -1,5 +1,116 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Agentes contextuais offline — S43-M
+
+2026-10-19–20. **IMPLEMENTED / VERIFIED LOCALLY**, no alcance SIMULATED offline.
+Incremento local sobre main
+`7ee328574faaaad6811d6476fea2d7497b9603f4`, inicialmente limpo. Publicação S42-M
+e Quality 39349243927 success foram confirmados na tarefa anterior. Nenhum novo
+commit, push, tag, merge ou CI remoto. [Contrato](contextual-multiagent-offline-v1.md),
+ADR-046. No fechamento de implementação ainda não havia commit/push/tag/merge/CI.
+Implementação própria em extensions/s43_m, seleção opcional de nós no
+construtor S42 e testes novos; core, contratos e baselines históricos intactos.
+
+### Auditoria e decisões de integração
+
+Reutilizados admissão/direitos S37, preparação S11, contratos S12/S32/S33,
+parse_final/locate v2, FAISS lexical S42 e mensagens langchain-core instaladas.
+Nenhuma dependência adicionada. Adapter GCP aceita somente os três snapshots
+originais; não foi usado para contornar allowlist com os seis documentos S37.
+FunctionalAnalysisResult e S34 exigem métodos baseline: envelope experimental
+separado, prioridade BLOCKED sem score na trilha simulada. Não renomear métodos.
+
+Inventário local encontrou pesos históricos; não demonstrou executor generativo
+autorizado e operacional nem embedding semântico compatível. Nenhum modelo,
+download, endpoint ou GCP executado. Simulação lê mensagens reais e devolve
+referências de contexto recebido, sem representar comportamento de um LLM.
+
+### Demonstração final e reabertura
+
+Comando: `PYTHONPATH=src:extensions:experimental .venv/bin/python -m s43_m demo data/s43-m-final-20261020`.
+Snapshots preparados uma vez, idênticos em todos os cenários. Outputs/recibos
+privados ignorados pelo Git; diretórios exclusivos, sem sobrescrever ensaios.
+
+| Cenário | Execução verificada | Resultado |
+| --- | --- | --- |
+| A baseline | 6 documentos, componentes determinísticos reais | A05/A06/A08/A09 SUCCEEDED; 2 relevant, 1 irrelevant, 3 abstained |
+| B contexto | 6 documentos, SIMULATED | Três agentes SUCCEEDED; 30 referências de contexto somadas nas tentativas; A09 BLOCKED |
+| C sem contexto | Mesmos snapshots/método, SIMULATED | Três agentes SUCCEEDED; zero referências enviadas; A09 BLOCKED |
+| D inválido | 6 respostas sintéticas inválidas | A05 INVALID_RESPONSE; extração/resumo/prioridade SKIPPED |
+| Repeat | Nova execução B | Mesmo hash lógico e ordem; recibo/tempos próprios |
+
+B/C preservam 2 relevant/1 irrelevant/3 abstained, sete menções e um evento
+candidato com negação explícita. Resumos: quatro SUMMARIZED, um TEXT_UNAVAILABLE,
+um UNSUPPORTED_LANGUAGE; baseline tem três SUMMARIZED e um NO_SUITABLE_SENTENCE.
+Diferenças decorrem da fixture de transporte, não demonstram ganho científico.
+Tokens/modelo/runtime observados null; zero alertas autorizados.
+
+Hashes lógicos da execução final:
+
+- A: `296f153b796b76048ad67acebedfc5c5ed5c5bff97c7d11bfed0d466ffdb94a3`.
+- B/repeat: `c9108063c97219eb84c1c85005b637653834a0e6d595d63775f037ff73592449`.
+- C: `72d3a6638d6a900ad37fa830205d889dd3b92c9a896943787be11b7c9a22f470`.
+- D: `27680943502b7e68bdc1a80d54400cc1d00d41c5a60a24861ad9b7101cf68a61`.
+
+Os cinco bundles foram reabertos independentemente. Teste bloqueia grafo,
+executor, preparação e busca durante consulta. Reabertura valida hashes,
+admissão/direitos e respostas; não realiza nova análise. Hash não é assinatura.
+
+### Verificação e preservação
+
+Testes direcionados S42/S43: **49 passed**, incluindo 30 S43; modos bloqueados,
+contexto vazio/indisponível/versão/direitos, identidade, literalidade Unicode,
+ambiguidade, negação/incerteza, separação de instruções adversariais, timeout,
+interrupção, dependências, consumo/controle negativo e adulteração de bundles.
+Durante desenvolvimento, checks expuseram timestamps na mensagem upstream e
+validação indevida da projeção parcial como bundle completo: corrigidos na extensão,
+sem relaxar contratos nem modificar testes históricos.
+
+Suíte completa inicialmente sob sandbox: 1783 passed, 54 falhas por restrições
+de sockets locais, 82 subtests passed. Reexecução final com permissão para sockets
+locais: **1839 passed, 82 subtests passed**, em 229,99 segundos; inclui os dois
+testes adicionais de qualificadores. Nenhum teste histórico alterado ou removido.
+
+Ruff check/format, mypy core (141 fontes) e extensões S42/S43 (11 fontes), compileall
+e pip check passaram. Check de links: **1295 links/âncoras, zero problemas**;
+`git diff --check` passou. Comandos finais:
+
+```bash
+.venv/bin/pytest -q
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/mypy
+MYPYPATH=src:extensions:experimental .venv/bin/mypy extensions/s43_m extensions/s42_m --follow-imports=silent --ignore-missing-imports
+.venv/bin/python -m compileall -q src tests scripts demo experimental extensions
+.venv/bin/python -m pip check
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+Não se alterou workflow, manifesto de dependências ou frontend.
+
+S42 histórico reaberto com checkout temporário extraído de HEAD publicado,
+sem alterar seus verificadores/recibos. Normal/replay conservam
+`6c7f566581f315860ba93e73bb7eb86ee302216307b59f13f41567e2265cb1f4`;
+controle de falha conserva
+`210b3985c35180d942180e280fca2d01aa15eeae58756ca2a3c0feedf24eaf7a`.
+Os 19 arquivos daquele workspace mantiveram hashes durante a reabertura.
+Quatro bancos SQLite dos workspaces finais S42/S43 passaram integrity_check em
+leitura. Isso não constitui nova reauditoria de todo corpus histórico.
+
+O construtor S42 mudou prospectivamente; seu fingerprint atual não é o publicado.
+Não atualizar âncoras históricas para forçar compatibilidade. A árvore core,
+S37/S39/S41/S42-P, parsers v1/v2, configuração científica, GCP e frontend não
+recebeu alterações. Índice vazio; dados privados continuam ignorados.
+
+### Limitações e continuidade
+
+SIMULATED não é inferência real; recuperação lexical não é embedding semântico;
+contexto recebido não prova resposta correta. A09 experimental BLOCKED é lacuna
+explícita. Sem executor local/replay de modelo compatível, métricas, A07, humanos,
+notificações ou promoção de S15/S17/S24/S25 e SCI-Q01–Q09. Convergência com S43-P,
+prioridade compatível e autorização do executor ficam para tarefa própria.
+
 ## Grafo funcional offline — S42-M
 
 2026-10-19. **IMPLEMENTED / VERIFIED LOCALLY**; sem LIVE, GCP ou publicação Git.

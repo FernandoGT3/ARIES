@@ -1,5 +1,15 @@
 # ARIES Architecture
 
+## S43-M — consumidores contextuais experimentais
+
+[Contrato](docs/contextual-multiagent-offline-v1.md), ADR-046: seleção opcional de
+nós na topologia S42, sem segundo orquestrador. A05/A06/A08 recebem mensagens com
+documento, contexto verificado e upstream; SIMULATED exercita parsers reais e
+contratos, sem inferência. Envelope próprio distingue preparação histórica de
+resultados experimentais. S34 não aceita identidade experimental de extração:
+A09 BLOCKED sem fabricar score; baseline continua real. Nenhum contrato core,
+GCP, frontend ou gate científico alterado. Capacidades abaixo são históricas.
+
 ## S42-M — orquestração funcional offline
 
 [Contrato](docs/functional-multiagent-graph-v1.md): extensão irmã usa StateGraph

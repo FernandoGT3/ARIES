@@ -622,3 +622,12 @@ Próximo passo: revisão local e publicação em tarefa própria; posteriormente
 planejar validação de utilidade/usabilidade da apresentação com escopo autorizado.
 Isso não libera anotação, uso operacional, aquisição ou avaliação científica.
 A07, OQ-009, backlog S30 e governança humana permanecem pendentes.
+
+## Complemento S43-M — integração contextual offline
+
+S43-M entrega demonstração contextual offline: baseline real, agentes
+SIMULATED, controle sem contexto, falha explícita e reabertura. Restam executor
+real autorizado, prioridade compatível em incremento independente e convergência
+com S43-P. Embeddings semânticos, corpus autorizado e avaliação científica
+continuam futuros; P4 parcial/P5 científico NOT STARTED.
+[Contrato e limites](contextual-multiagent-offline-v1.md).

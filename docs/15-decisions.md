@@ -1474,3 +1474,26 @@ Consequências: ambiente da extensão possui dependências externas; consumidor 
 exigirá contrato/validador prospectivo separado da identidade baseline validada
 por S35. Essa integração não concede autorização cloud ou científica.
 [Contrato, falhas e continuidade](functional-multiagent-graph-v1.md).
+
+## ADR-046 — Agentes contextuais em envelope experimental
+
+**Status: ACCEPTED por instrução S43-M, 2026-10-19.** Evoluir a topologia S42
+com injeção opcional de nós A05/A06/A08 e mensagens langchain-core existentes.
+Separar contexto complementar de evidência documental; validar direitos, versão,
+identidade e orçamento antes de encaminhar fragmentos literais aos consumidores.
+Manter recuperação lexical: nenhum embedding semântico local demonstrado.
+
+FunctionalAnalysisResult valida identidades baseline e S34 exige extrator
+histórico. Portanto, persistir envelope prospectivo próprio com contratos
+individuais S12/S32/S33, sem renomear resultados experimentais como baseline.
+Adaptador A09 responde BLOCKED até existir política compatível; não fabrica score.
+Reutilizar parse_final/locate v2 sem ampliar allowlist GCP. Mensagens separadas
+permitem futura porta de executor autorizado; agora somente SIMULATED.
+
+Alternativas rejeitadas: segundo StateGraph, alteração dos contratos históricos,
+falsa identidade de extrator, inferência cloud implícita e embeddings baixados.
+Consequências: projeção experimental não é bundle S35/S37; reabertura exige
+software correspondente. Edição autorizada do construtor S42 muda seu fingerprint;
+recibos históricos permanecem imutáveis e são verificáveis com código publicado.
+Prioridade/LLM reais continuam lacunas, não falhas ocultas nem sucesso científico.
+[Contrato, modos e demonstração](contextual-multiagent-offline-v1.md).

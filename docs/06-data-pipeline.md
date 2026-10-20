@@ -344,3 +344,11 @@ aceitação e ranking → verificação independente. Sem coleta ou transformaç
 
 Decisão S29 → identidade esperada do artefato → capacidade local BLOCKED → ambiente privado PENDING → futuro provisionamento/preflight → tokenização exata dos inputs S25 → binding/âncora. Nenhum passe A/B nesta sequência foi executado. Dados S21/S24 intactos; nenhuma nova aquisição.
 [Contrato e limites S29](gpt-oss-20b-execution-and-readiness-v1.md).
+
+## Complemento S43-M — integração contextual offline
+
+S43-M prepara seis fixtures uma vez e conserva snapshots exatos entre
+baseline/contexto/controle negativo. Contexto → mensagens → respostas →
+validação → envelope privado são etapas rastreadas. Recuperação inválida
+interrompe dependentes; nenhum fallback silencioso.
+[Contrato e limites](contextual-multiagent-offline-v1.md).
