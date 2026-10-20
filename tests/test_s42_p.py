@@ -15,7 +15,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
 
-from s37_gcp.config import MODEL_SHA256, RUNTIME_COMMIT
+from s37_gcp.config import MODEL_SHA256, RUNTIME_COMMIT, InferenceError
 from s39_p import storage
 from s41_p import plan as s41_plan
 from s41_p.contracts import BINARY_SHA256
@@ -77,7 +77,7 @@ class FakeControl(control.GcpSessionControl):
         self.watchdog = Mock()
         self.watchdog.poll.return_value = None
 
-    def open_tunnel(self):
+    def open_tunnel(self, boot_until):
         self.tunnel = Mock()
         self.tunnel.poll.return_value = None
 
@@ -94,8 +94,54 @@ class FakeControl(control.GcpSessionControl):
             "loaded_binary_sha256": BINARY_SHA256,
         }
 
-    def health(self):
+    def health(self, deadline=None):
         return None
+
+
+class FakeClock:
+    def __init__(self):
+        self.now = 0.0
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+
+class FakeTunnel:
+    def __init__(self, clock, *, duration=None, stderr=b""):
+        self.clock = clock
+        self.exit_at = None if duration is None else clock.now + duration
+        self.stderr = stderr
+        self.returncode = None
+
+    def poll(self):
+        if self.exit_at is not None and self.clock.now >= self.exit_at:
+            self.returncode = 255
+        return self.returncode
+
+    def communicate(self, timeout=None):
+        return None, self.stderr
+
+
+class FakeTunnelCommands:
+    def __init__(self, clock, outcomes):
+        self.clock = clock
+        self.outcomes = list(outcomes)
+        self.attempts = []
+        self.processes = []
+
+    def tunnel(self, args):
+        self.attempts.append(list(args))
+        duration, stderr = self.outcomes.pop(0)
+        process = FakeTunnel(self.clock, duration=duration, stderr=stderr)
+        self.processes.append(process)
+        return process
+
+
+class ReadinessControl(FakeControl):
+    open_tunnel = control.GcpSessionControl.open_tunnel
 
 
 @pytest.fixture
@@ -146,6 +192,27 @@ def setup(env, monkeypatch):
 def make(setup, **kwargs):
     config, ops, audit, fake = setup
     return FakeControl(config, ops, audit, enable_mutations=True, cloud=fake, **kwargs)
+
+
+def make_readiness(setup, monkeypatch, outcomes, *, boot_seconds=60):
+    config, ops, audit, fake = setup
+    config = replace(config, boot_seconds=boot_seconds, software=control.software())
+    operational = storage.unseal(ops)
+    operational["config_sha256"] = fingerprint(asdict(config))
+    seal_again(ops, operational)
+    clock = FakeClock()
+    commands = FakeTunnelCommands(clock, outcomes)
+    fake.commands = commands
+    monkeypatch.setattr(control.time, "monotonic", clock.monotonic)
+    monkeypatch.setattr(control.time, "sleep", clock.sleep)
+    c = ReadinessControl(config, ops, audit, enable_mutations=True, cloud=fake)
+
+    def health(deadline=None):
+        if deadline is not None and clock.now < 47:
+            raise InferenceError("CONNECT_TIMEOUT")
+
+    c.health = health
+    return c, clock, commands
 
 
 def test_complete_session_and_idempotent_close(setup):
@@ -357,6 +424,131 @@ def test_deadline_blocks_open(setup):
     with pytest.raises(ContractError, match="SESSION_DEADLINE"):
         c.open(c.stop_at.isoformat())
     assert c.cloud.actions == []
+
+
+def test_ssh_readiness_recovers_without_second_start(setup, monkeypatch):
+    outcomes = [
+        (0, b"Connection refused"),
+        (0, b"Connection timed out"),
+        (None, b""),
+    ]
+    c, clock, commands = make_readiness(setup, monkeypatch, outcomes)
+    c.preflight()
+    c.health = lambda deadline=None: None
+    c.open(c.stop_at.isoformat())
+    assert c.cloud.actions == ["start"]
+    assert len(commands.attempts) == 3 and clock.now == 3
+    records = sorted(
+        (storage.unseal(p) for p in c.audit.glob("ssh-readiness-*.json")),
+        key=lambda record: record["attempt"],
+    )
+    assert [record["result"] for record in records] == [
+        "SSH_CONNECTION_REFUSED",
+        "SSH_CONNECTION_TIMEOUT",
+        "READY",
+    ]
+    assert c.close(c.finish_at.isoformat()) == "TERMINATED"
+
+
+def test_slow_ssh_readiness_uses_boot_budget(setup, monkeypatch):
+    outcomes = [
+        (10, b"Timed out during banner exchange"),
+        (10, b"Connection timed out"),
+        (10, b"Connection timed out"),
+        (None, b""),
+    ]
+    c, clock, commands = make_readiness(setup, monkeypatch, outcomes)
+    c.preflight()
+    c.open(c.stop_at.isoformat())
+    assert clock.now == 47 and len(commands.attempts) == 4
+    assert c.cloud.actions == ["start"]
+    assert c.close(c.finish_at.isoformat()) == "TERMINATED"
+
+
+def test_persistent_transient_ssh_failure_aborts_and_stops(setup, monkeypatch):
+    c, _, commands = make_readiness(
+        setup, monkeypatch, [(0, b"Connection refused")] * 20, boot_seconds=20
+    )
+    c.preflight()
+    with pytest.raises(ContractError, match="SSH_READINESS_TIMEOUT"):
+        c.open(c.stop_at.isoformat())
+    assert len(commands.attempts) > 1
+    assert c.cloud.actions == ["start", "stop"] and c.confirmed
+
+
+@pytest.mark.parametrize(
+    "message,code",
+    [
+        (b"Permission denied (publickey)", "SSH_ACCESS_DENIED"),
+        (b"Host key verification failed", "SSH_HOST_KEY_REJECTED"),
+        (b"Address already in use", "SSH_LOCAL_PORT_IN_USE"),
+        (b"Unexpected SSH wrapper failure", "SSH_FAILURE_UNCLASSIFIED"),
+    ],
+)
+def test_permanent_ssh_failure_does_not_retry(setup, monkeypatch, message, code):
+    c, _, commands = make_readiness(setup, monkeypatch, [(0, message)])
+    c.preflight()
+    with pytest.raises(ContractError, match=code):
+        c.open(c.stop_at.isoformat())
+    assert len(commands.attempts) == 1
+    assert c.cloud.actions == ["start", "stop"] and c.confirmed
+
+
+def test_health_authentication_failure_does_not_retry_tunnel(setup, monkeypatch):
+    c, _, commands = make_readiness(setup, monkeypatch, [(None, b"")])
+    c.preflight()
+    c.health = Mock(side_effect=InferenceError("HTTP_UNAUTHORIZED"))
+    with pytest.raises(InferenceError) as error:
+        c.open(c.stop_at.isoformat())
+    assert error.value.code == "HTTP_UNAUTHORIZED"
+    assert len(commands.attempts) == 1
+    assert c.cloud.actions == ["start", "stop"] and c.confirmed
+
+
+def test_watchdog_loss_during_ssh_wait_stops_session(setup, monkeypatch):
+    c, clock, commands = make_readiness(setup, monkeypatch, [(None, b"")])
+    c.preflight()
+    c.watchdog.poll.side_effect = lambda: None if clock.now < 1 else 1
+    with pytest.raises(ContractError, match="WATCHDOG_LOST"):
+        c.open(c.stop_at.isoformat())
+    assert len(commands.attempts) == 1
+    assert c.cloud.actions == ["start", "stop"] and c.confirmed
+
+
+def test_boot_deadline_stops_live_tunnel_and_prevents_retry(setup, monkeypatch):
+    c, _, commands = make_readiness(setup, monkeypatch, [(None, b"")], boot_seconds=2)
+    c.preflight()
+    with pytest.raises(ContractError, match="SSH_READINESS_TIMEOUT"):
+        c.open(c.stop_at.isoformat())
+    assert len(commands.attempts) == 1
+    assert c.cloud.actions == ["start", "stop"] and c.confirmed
+
+
+def test_failed_tunnels_are_reaped_before_replacement(setup, monkeypatch):
+    c, _, commands = make_readiness(
+        setup,
+        monkeypatch,
+        [(0, b"Connection refused"), (0, b"Connection timed out"), (None, b"")],
+    )
+    c.preflight()
+    c.health = lambda deadline=None: None
+    c.open(c.stop_at.isoformat())
+    reaped = [call.args[0] for call in control.terminate.call_args_list]
+    assert reaped[:2] == commands.processes[:2]
+    assert c.close(c.finish_at.isoformat()) == "TERMINATED"
+
+
+def test_tunnel_command_captures_stderr_only_in_memory(monkeypatch):
+    process = Mock()
+    popen = Mock(return_value=process)
+    monkeypatch.setattr(cloud.subprocess, "Popen", popen)
+    assert cloud.Commands().tunnel(["ssh", "TEST_ONLY"]) is process
+    assert popen.call_args.kwargs == {
+        "stdin": subprocess.DEVNULL,
+        "stdout": subprocess.DEVNULL,
+        "stderr": subprocess.PIPE,
+        "start_new_session": True,
+    }
 
 
 def test_watchdog_stops_after_supervisor_loss(setup):

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-20 — S43-P: prontidão SSH/IAP corrigida offline
+
+- Estado `RUNNING` deixa de equivaler a SSH pronto: túnel e health compartilham
+  o orçamento de boot e usam polling com backoff limitado por deadline.
+- Timeouts/refused/backend IAP transitórios podem ser repetidos sem novo start;
+  autenticação, host key, porta, forwarding e erros desconhecidos falham fechados.
+- Stderr permanece somente em memória e resulta apenas em códigos sanitizados;
+  cada processo SSH falho é encerrado antes da tentativa seguinte.
+- Testes offline cobrem atraso de 47 segundos, falha persistente/permanente,
+  watchdog, deadline e limpeza. Nenhuma operação GCP ou geração foi executada.
+
 ## 2026-10-20 — S43-P: diagnóstico direcionado SSH/IAP
 
 - Confirmada tentativa do túnel local 8080; identidade, OS Login/chave pública

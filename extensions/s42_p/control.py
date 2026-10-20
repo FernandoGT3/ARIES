@@ -12,7 +12,7 @@ from pathlib import Path
 from threading import Event
 from typing import Any
 
-from s37_gcp.config import MODEL_SHA256, RUNTIME_COMMIT, Settings
+from s37_gcp.config import MODEL_SHA256, RUNTIME_COMMIT, InferenceError, Settings
 from s37_gcp.transport import HttpTransport, readiness
 from s37_gcp_v2.protocol import configuration_id
 from s39_p import storage
@@ -25,7 +25,18 @@ from aries.contracts import ContractError
 from aries.extraction.workflow import file_hash
 from aries.preprocessing.contracts import fingerprint
 
-from .cloud import BASE, INSTANCE_ID, RESOURCE, ZONE, GCloud, identity, stop_confirm, terminate, utc
+from .cloud import (
+    BASE,
+    INSTANCE_ID,
+    RESOURCE,
+    ZONE,
+    GCloud,
+    identity,
+    stop_confirm,
+    terminate,
+    tunnel_failure,
+    utc,
+)
 
 
 def software() -> dict[str, str]:
@@ -316,8 +327,8 @@ class GcpSessionControl:
         self.claimed = True  # A timed-out start may still have been accepted by GCP.
         try:
             self.cloud.change("start", self.remaining(self.config.command_seconds))
-            until = time.monotonic() + self.remaining(self.config.boot_seconds)
-            while time.monotonic() < until:
+            boot_until = time.monotonic() + self.remaining(self.config.boot_seconds)
+            while time.monotonic() < boot_until:
                 self.gates()
                 self.guard_alive()
                 state = identity(self.cloud.describe(self.remaining(self.config.command_seconds)))
@@ -332,45 +343,87 @@ class GcpSessionControl:
                 time.sleep(min(1, self.remaining(1)))
             else:
                 raise ContractError("BOOT_TIMEOUT")
-            self.open_tunnel()
+            self.open_tunnel(boot_until)
             self.observe()
         except BaseException:
             self.close(self.finish_at.isoformat())
             raise
 
-    def open_tunnel(self) -> None:
-        self.tunnel = self.cloud.commands.tunnel(
-            self.cloud.ssh(Path(self.config.ssh_key_path))
-            + [
-                "--",
-                "-N",
-                "-o",
-                "ExitOnForwardFailure=yes",
-                "-o",
-                "ServerAliveInterval=5",
-                "-o",
-                "ServerAliveCountMax=2",
-                "-L",
-                "127.0.0.1:8080:127.0.0.1:8080",
-            ]
-        )
-        # Bounded readiness polling is health-only, never a generation retry.
-        until = time.monotonic() + self.remaining(self.config.boot_seconds)
-        while time.monotonic() < until:
-            require(self.tunnel.poll() is None, "TUNNEL_FAILED")
-            try:
-                self.health()
-                return
-            except Exception:
+    def open_tunnel(self, boot_until: float) -> None:
+        """Wait for SSH/IAP and health within the boot budget; never retry generation."""
+        delay = 1.0
+        attempt = 0
+        while time.monotonic() < boot_until:
+            self.gates()
+            self.guard_alive()
+            self.remaining(1)
+            attempt += 1
+            self.tunnel = self.cloud.commands.tunnel(
+                self.cloud.ssh(Path(self.config.ssh_key_path))
+                + [
+                    "--",
+                    "-N",
+                    "-o",
+                    "ExitOnForwardFailure=yes",
+                    "-o",
+                    "ServerAliveInterval=5",
+                    "-o",
+                    "ServerAliveCountMax=2",
+                    "-L",
+                    "127.0.0.1:8080:127.0.0.1:8080",
+                ]
+            )
+            while time.monotonic() < boot_until:
                 self.gates()
                 self.guard_alive()
-                time.sleep(min(1, self.remaining(1)))
-        raise ContractError("HEALTH_TIMEOUT")
+                if self.tunnel.poll() is not None:
+                    code, transient = tunnel_failure(self.tunnel)
+                    terminate(self.tunnel)
+                    self.tunnel = None
+                    self.record(
+                        "ssh-readiness",
+                        {"attempt": attempt, "result": code, "transient": transient},
+                    )
+                    if not transient:
+                        raise ContractError(code)
+                    break
+                try:
+                    self.health(boot_until)
+                    self.record(
+                        "ssh-readiness",
+                        {"attempt": attempt, "result": "READY", "transient": False},
+                    )
+                    return
+                except InferenceError as error:
+                    if error.code not in {
+                        "CONNECT_TIMEOUT",
+                        "READ_TIMEOUT",
+                        "TRANSPORT_FAILED",
+                        "MODEL_NOT_READY",
+                        "HTTP_UNAVAILABLE",
+                        "HTTP_SERVER_ERROR",
+                    }:
+                        raise
+                    time.sleep(min(1, self.remaining(1), max(0, boot_until - time.monotonic())))
+            else:
+                break
+            pause = min(delay, self.remaining(delay), max(0, boot_until - time.monotonic()))
+            if pause <= 0:
+                break
+            time.sleep(pause)
+            delay = min(delay * 2, 5)
+        if self.tunnel is not None:
+            terminate(self.tunnel)
+            self.tunnel = None
+        raise ContractError("SSH_READINESS_TIMEOUT")
 
-    def health(self) -> None:
+    def health(self, deadline: float | None = None) -> None:
         seconds = self.remaining(6)
+        if deadline is not None:
+            seconds = min(seconds, deadline - time.monotonic())
         require(seconds >= 2, "HEALTH_DEADLINE")
-        settings = Settings(connect_timeout=1, read_timeout=1)
+        timeout = min(1, seconds / 4)
+        settings = Settings(connect_timeout=timeout, read_timeout=timeout)
         readiness(HttpTransport(settings, Path(self.config.api_key_path)), settings)
 
     def probe(self, full: bool) -> dict[str, Any]:

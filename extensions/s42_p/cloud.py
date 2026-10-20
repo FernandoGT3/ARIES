@@ -20,6 +20,20 @@ INSTANCE_ID = "6304499999093095626"
 BASE = f"https://www.googleapis.com/compute/v1/projects/{PROJECT}"
 RESOURCE = f"{BASE}/zones/{ZONE}/instances/{INSTANCE}"
 
+SSH_FAILURE_MARKERS = (
+    (b"permission denied", "SSH_ACCESS_DENIED", False),
+    (b"host key verification failed", "SSH_HOST_KEY_REJECTED", False),
+    (b"remote host identification has changed", "SSH_HOST_KEY_CHANGED", False),
+    (b"address already in use", "SSH_LOCAL_PORT_IN_USE", False),
+    (b"could not request local forwarding", "SSH_FORWARDING_FAILED", False),
+    (b"not authorized", "SSH_AUTHORIZATION_REJECTED", False),
+    (b"timed out during banner exchange", "SSH_BANNER_TIMEOUT", True),
+    (b"connection timed out", "SSH_CONNECTION_TIMEOUT", True),
+    (b"connection timeout", "SSH_CONNECTION_TIMEOUT", True),
+    (b"connection refused", "SSH_CONNECTION_REFUSED", True),
+    (b"failed to connect to backend", "SSH_IAP_BACKEND_UNAVAILABLE", True),
+)
+
 
 def utc() -> datetime:
     return datetime.now(timezone.utc)
@@ -69,11 +83,27 @@ class Commands:
                 args,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
                 start_new_session=True,
             )
         except OSError:
             raise ContractError("TUNNEL_UNAVAILABLE") from None
+
+
+def tunnel_failure(process: subprocess.Popen[bytes]) -> tuple[str, bool]:
+    """Classify a finished SSH attempt without persisting or returning raw stderr."""
+    require(process.poll() is not None, "TUNNEL_STILL_RUNNING")
+    try:
+        _, stderr = process.communicate(timeout=1)
+    except (OSError, subprocess.SubprocessError):
+        return "SSH_DIAGNOSTIC_UNAVAILABLE", False
+    if not isinstance(stderr, bytes) or len(stderr) > 65536:
+        return "SSH_DIAGNOSTIC_INVALID", False
+    lowered = stderr.lower()
+    for marker, code, transient in SSH_FAILURE_MARKERS:
+        if marker in lowered:
+            return code, transient
+    return "SSH_FAILURE_UNCLASSIFIED", False
 
 
 def identity(value: dict[str, Any]) -> str:

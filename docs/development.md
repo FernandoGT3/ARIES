@@ -1,5 +1,40 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Correção offline de prontidão SSH/IAP — S43-P
+
+2026-10-20. **IMPLEMENTED / VERIFIED OFFLINE; LIVE PENDING.** Baseline preservada
+no commit `9e05d1da75c78a15dc34b0b2c7d9e78d18ad1039`. A evidência manual posterior
+informada pelo operador confirma SSH/IAP, ssh.service, aries-llm.service, health
+HTTP 200 e modelo autenticado após o boot; esta tarefa não repetiu consultas GCP.
+A hipótese de corrida entre RUNNING e sshd pronto permanece a explicação mais
+provável, ainda dependente de revalidação operacional.
+
+`GcpSessionControl.open()` calcula uma única janela `boot_until`: polling da VM,
+SSH/IAP e health consomem o mesmo `boot_seconds`, limitado pelo deadline global e
+reserva de shutdown. `open_tunnel()` tenta novamente apenas falhas reconhecidamente
+transitórias, com backoff 1/2/4/5 s. Erros de autenticação, host key, porta local,
+forwarding, diagnóstico inválido/desconhecido e falhas permanentes do endpoint
+encerram imediatamente. Watchdog e gates são revalidados durante cada espera.
+
+`Commands.tunnel()` captura stderr em memória; `tunnel_failure()` aceita no máximo
+64 KiB e retorna somente códigos fixos. Nenhum texto arbitrário é persistido.
+Processos falhos são drenados/finalizados antes da substituição; processo ativo é
+encerrado no caminho de deadline, cancelamento ou falha. O fluxo externo continua
+responsável por stop e confirmação administrativa. Não houve mudança em S39/S41,
+parser, prompt, modelo, direitos, orçamento, tokens ou política de geração.
+
+Testes com fakes e relógio simulado cobrem duas falhas transitórias antes do
+sucesso sem novo start, prontidão aos 47 s, indisponibilidade até o deadline,
+falhas permanentes SSH/endpoint, perda do watchdog, orçamento insuficiente e
+limpeza de processos. Nenhuma chamada cloud, socket ou inferência real.
+
+Verificação final: 140 testes direcionados S41/S42/diagnóstico passaram; Ruff
+check/format, mypy de S42, compileall, 1307 links e `git diff --check` passaram.
+Suíte completa no sandbox aprovou 1820 testes + 82 subtestes e reproduziu 54
+falhas `PermissionError` exclusivamente nos sockets locais S36/S38. Repetição
+offline com permissão de loopback: **1874 passed, 82 subtests passed** em 239,18 s.
+Nenhum teste acessou GCP ou realizou inferência.
+
 ## Diagnóstico direcionado SSH/IAP — S43-P
 
 2026-10-20. **DIAGNOSTIC REHEARSAL EXECUTED / SSH BANNER TIMEOUT CONFIRMED;

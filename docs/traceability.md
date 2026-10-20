@@ -5,6 +5,7 @@
 | Requisitos | Alteração | Evidência / limite |
 | --- | --- | --- |
 | NFR-005/006/007/010; FR-010 | Teto prospectivo S42 até 3600 s, mantendo aprovações por hash | [Testes](../tests/test_s42_p.py) e [auditoria](development.md#preparação-operacional--s43-p); ensaio real abortado por SSH/IAP, shutdown confirmado; inferência pendente |
+| NFR-005/006/007/010; FR-010 | Prontidão SSH/IAP com orçamento único de boot, backoff, classificação fail-closed e limpeza | [Controle](../extensions/s42_p/control.py), [fronteira](../extensions/s42_p/cloud.py) e [correção offline](development.md#correção-offline-de-prontidão-sshiap--s43-p); validação GCP pendente |
 | FR-003; NFR-001/004 | Reutilização S41/S37-v2, planos privados dos três snapshots | Nenhum novo classificador, resultado LIVE ou avaliação científica |
 
 ## S42-M — integração funcional / AO-01, AO-04, AO-05

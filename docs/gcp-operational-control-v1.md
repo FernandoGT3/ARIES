@@ -1,5 +1,30 @@
 # Controle operacional mínimo GCP — S42-P
 
+## Correção de prontidão SSH/IAP — S43-P
+
+Após o ensaio abortado, o controlador deixa de tratar `RUNNING` como prontidão
+SSH. O mesmo deadline monotônico de `boot_seconds`, já limitado por `stop_at`,
+abrange polling administrativo, estabelecimento SSH/IAP e readiness autenticado.
+Não há nova janela depois que a VM alcança RUNNING.
+
+Tentativas SSH transitórias usam espera progressiva de 1, 2, 4 e no máximo 5
+segundos enquanto houver orçamento. Connection refused, timeout de conexão/banner
+e backend IAP indisponível são transitórios. Autenticação, host key, porta local,
+forwarding, diagnóstico inválido ou falha desconhecida interrompem imediatamente.
+Falhas permanentes do health, inclusive autenticação e identidade do modelo,
+também não são repetidas. Isso não cria retry de geração LLM.
+
+Stderr do processo fica somente em pipe de memória, limitado a 64 KiB depois do
+encerramento; apenas código fixo, número da tentativa e classificação transitória
+são gravados no recibo privado. Cada processo falho é drenado e finalizado antes
+de nova tentativa. Processo ativo é encerrado em deadline, perda do watchdog ou
+qualquer exceção; `close()` mantém stop e confirmação TERMINATED.
+
+A correção possui somente validação offline. Evidência manual fornecida pelo
+operador sustenta a hipótese de prontidão tardia, mas não substitui novo ensaio
+autorizado. Nenhum start, túnel real, health real ou inferência ocorreu nesta
+alteração.
+
 ## Revisão prospectiva S43-P — 2026-10-20
 
 O controle admite agora planos de até 3600 segundos, sempre vinculados a nova

@@ -1,10 +1,12 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
-S43-P — **VERIFIED OFFLINE; OPERATIONAL REHEARSAL ABORTED / LIVE PENDING**:
+S43-P — **SSH READINESS FIX IMPLEMENTED / VERIFIED OFFLINE; LIVE PENDING**:
 controle real iniciou e desligou a VM, mas SSH/IAP falhou antes da sonda guest.
 Zero gerações; TERMINATED confirmado e recibos privados reabertos.
 [Relatório e próximo passo](docs/development.md#preparação-operacional--s43-p).
-Não demonstra inferência LIVE nem promove gates científicos.
+O controlador agora aguarda SSH/IAP e health no orçamento único de boot, com
+backoff, classificação sanitizada e limpeza entre tentativas. Correção ainda não
+revalidada na GCP; não demonstra inferência LIVE nem promove gates científicos.
 
 S43-M — **IMPLEMENTED / VERIFIED LOCALLY** — acrescenta
 [agentes contextuais offline](docs/contextual-multiagent-offline-v1.md)
