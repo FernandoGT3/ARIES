@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from s41_p.contracts import number, require
 from s42_p.cloud import INSTANCE_ID, RESOURCE, GCloud, identity
@@ -127,8 +127,9 @@ class SchedulingEvidence:
 
 def scheduling_evidence(value: dict[str, Any]) -> SchedulingEvidence:
     state = identity(value)
-    scheduling = value.get("scheduling", {})
-    require(isinstance(scheduling, dict), "SCHEDULING_INVALID")
+    raw_scheduling = value.get("scheduling")
+    require(isinstance(raw_scheduling, dict), "SCHEDULING_INVALID")
+    scheduling = cast(dict[str, Any], raw_scheduling)
     termination_time = scheduling.get("terminationTime")
     action = scheduling.get("instanceTerminationAction")
     max_run_duration = scheduling.get("maxRunDuration")
@@ -205,8 +206,11 @@ class ShutdownPlan:
         )
         expectation = GuestTimerExpectation(**self.guest_timer)
         expectation.validate()
+        require(expectation == guest_timer_expectation(), "GUEST_TIMER_ARTIFACT_MISMATCH")
         if now is not None:
-            require(now.astimezone(timezone.utc) < termination, "SHUTDOWN_PLAN_EXPIRED")
+            current = now.astimezone(timezone.utc)
+            require(current >= prepared, "SHUTDOWN_PLAN_NOT_YET_VALID")
+            require(current < termination, "SHUTDOWN_PLAN_EXPIRED")
 
     @property
     def sha256(self) -> str:

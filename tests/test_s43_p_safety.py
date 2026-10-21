@@ -212,6 +212,20 @@ def test_shutdown_plan_rejects_identity_or_state(mutation: tuple[str, str], code
         )
 
 
+def test_shutdown_plan_requires_explicit_scheduling() -> None:
+    value = instance()
+    del value["scheduling"]
+    with pytest.raises(ContractError, match="SCHEDULING_INVALID"):
+        safety.prepare_shutdown_plan(
+            value,
+            prepared_at_utc="2030-01-01T12:00:00+00:00",
+            start_not_before_utc="2030-01-01T12:05:00+00:00",
+            termination_time_utc="2030-01-01T13:05:00+00:00",
+            shutdown_reserve_seconds=300,
+            authorization_reference="TEST_ONLY",
+        )
+
+
 @pytest.mark.parametrize(
     "field", ["terminationTime", "instanceTerminationAction", "maxRunDuration"]
 )
@@ -236,6 +250,8 @@ def test_shutdown_plan_rejects_bad_windows_action_and_authorization(
 ) -> None:
     with pytest.raises(ContractError, match="SHUTDOWN_PLAN_EXPIRED"):
         plan.validate(datetime(2030, 1, 1, 13, 6, tzinfo=timezone.utc))
+    with pytest.raises(ContractError, match="SHUTDOWN_PLAN_NOT_YET_VALID"):
+        plan.validate(datetime(2030, 1, 1, 11, 59, tzinfo=timezone.utc))
     insufficient_stop = (
         datetime.fromisoformat(plan.termination_time_utc) - timedelta(seconds=30)
     ).isoformat()
@@ -254,6 +270,13 @@ def test_shutdown_plan_rejects_bad_windows_action_and_authorization(
             authorization(plan),
             datetime(2030, 1, 1, 13, 4, 45, tzinfo=timezone.utc),
         )
+
+
+def test_shutdown_plan_binds_current_guest_artifacts(plan: safety.ShutdownPlan) -> None:
+    altered = dict(plan.guest_timer)
+    altered["timer_sha256"] = "0" * 64
+    with pytest.raises(ContractError, match="GUEST_TIMER_ARTIFACT_MISMATCH"):
+        replace(plan, guest_timer=altered).validate()
 
 
 def test_concurrent_scheduling_change_blocks_application(plan: safety.ShutdownPlan) -> None:
