@@ -12,10 +12,12 @@ segundos enquanto houver orçamento. Connection refused, timeout de conexão/ban
 e backend IAP indisponível são transitórios. Autenticação, host key, porta local,
 forwarding, diagnóstico inválido ou falha desconhecida interrompem imediatamente.
 No health, somente `GET /health` com HTTP 503, conteúdo JSON e payload exato
+em uma allowlist de três estruturas produz `MODEL_LOADING` transitório:
+`{"status":"loading model"}` histórico,
+`{"error":{"message":"Loading model"}}` da evidência sanitizada ou
 `{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}`
-produz `MODEL_LOADING` transitório. Esse é o envelope documentado pelo llama.cpp
-no commit de runtime fixado; `{"status":"loading model"}` não é aceito como
-equivalente. Qualquer outro
+documentado pelo llama.cpp no commit de runtime fixado. A igualdade é integral;
+nenhuma busca por substring é usada. Qualquer outro
 503, HTTP 500, 401/403, payload 200 inesperado ou identidade de modelo divergente
 interrompe imediatamente. Isso não cria retry de geração LLM.
 
@@ -66,15 +68,16 @@ A reauditoria de 2026-10-20 partiu do commit
 `d81235049384534c167caea52b85a694f6103d14` documenta para `GET /health`, durante
 o carregamento, HTTP 503 com o envelope `error` completo acima. A biblioteca
 binária preservada contém os marcadores `Loading model` e `unavailable_error`.
-Não existe recibo privado com corpo bruto do 503 anterior, portanto isso comprova
-compatibilidade com o runtime fixado, não qual corpo foi observado naquela sessão.
+A evidência anterior é sanitizada e conserva `error.message`, mas não o corpo bruto
+completo. Ela sustenta o envelope mínimo; o contrato fixado sustenta o envelope
+integral, sem afirmar quais campos adicionais estiveram presentes naquela sessão.
 [Contrato `/health` do runtime fixado](https://github.com/ggml-org/llama.cpp/blob/d81235049384534c167caea52b85a694f6103d14/tools/server/README.md#api-endpoints).
 
-O transporte agora reconhece somente esse envelope integral, com tipos, chaves e
-valores exatos. Envelope incompleto, chave adicional, tipo de conteúdo divergente,
-o formato legado `status`, 503 desconhecido, 401/403 e identidade divergente falham
-fechado. Apenas readiness pode repetir `MODEL_LOADING` dentro do orçamento de boot;
-POST de geração conserva zero retry.
+O transporte reconhece apenas os três envelopes acima, com tipos, chaves e valores
+exatos. Combinação parcial, chave adicional, tipo de conteúdo divergente, 503
+desconhecido, 401/403 e identidade divergente falham fechado. Apenas readiness pode
+repetir `MODEL_LOADING` dentro do orçamento de boot; POST de geração conserva zero
+retry.
 
 ### Encerramento independente recomendado
 
@@ -120,8 +123,8 @@ exatamente:
    `BatchMode=yes`, `StrictHostKeyChecking=yes` e `sudo -n`;
 4. abrir o mesmo forward `127.0.0.1:8080:127.0.0.1:8080`, com
    `ExitOnForwardFailure=yes`, keepalive e porta local previamente livre;
-5. fazer GET autenticado com Bearer em `/health` e `/v1/models`; admitir o envelope
-   transitório oficial apenas no orçamento de boot, depois exigir HTTP 200
+5. fazer GET autenticado com Bearer em `/health` e `/v1/models`; admitir somente a
+   allowlist transitória no orçamento de boot, depois exigir HTTP 200
    `{"status":"ok"}` e identidade única `gpt-oss-20b`;
 6. comprovar timer guest, watchdog e scheduling administrativo; fechar somente o
    grupo de processo próprio, solicitar stop e confirmar `TERMINATED`;
@@ -145,7 +148,7 @@ contratos S41/S42.
 
 | Gate | Evidência offline | Estado | Risco residual | Decisão |
 | --- | --- | --- | --- | --- |
-| HTTP 503 | Runtime fixado, binário local e testes exatos | CLOSED OFFLINE | Sequência real ainda não reobservada | GO para ensaio sem geração |
+| HTTP 503 | Runtime fixado, evidência sanitizada e testes dos três envelopes exatos | CLOSED OFFLINE | Sequência real ainda não reobservada | GO para ensaio sem geração |
 | Encerramento independente | Limitações das camadas identificadas; desenho recomendado | OPEN | Scheduling e timer curto não implantados/verificados | NO-GO LIVE |
 | SSH automatizado | Comando/contratos auditados; procedimento exato definido | OPEN | Equivalência operacional não demonstrada | NO-GO LIVE |
 | Stderr/processos/cancelamento | Testes de drenagem, grupos, deadline e cleanup | CLOSED OFFLINE / OPERATIONAL EXERCISE PENDING | Cancelamento durante `open()` é diferido e limitado | GO para ensaio sem geração |

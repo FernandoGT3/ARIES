@@ -519,6 +519,17 @@ def test_health_loading_retries_readiness_without_reopening_tunnel(setup, monkey
     assert c.close(c.finish_at.isoformat()) == "TERMINATED"
 
 
+def test_health_loading_until_boot_deadline_stops_without_generation(setup, monkeypatch):
+    c, _, commands = make_readiness(setup, monkeypatch, [(None, b"")], boot_seconds=2)
+    c.preflight()
+    c.health = Mock(side_effect=InferenceError("MODEL_LOADING"))
+    with pytest.raises(ContractError, match="SSH_READINESS_TIMEOUT"):
+        c.open(c.stop_at.isoformat())
+    assert c.health.call_count >= 1
+    assert len(commands.attempts) == 1
+    assert c.cloud.actions == ["start", "stop"] and c.confirmed
+
+
 @pytest.mark.parametrize(
     "code",
     ["HTTP_UNAVAILABLE", "HTTP_SERVER_ERROR", "MODEL_NOT_READY", "MODEL_IDENTITY_MISMATCH"],

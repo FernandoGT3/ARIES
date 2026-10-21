@@ -12,18 +12,19 @@ O contrato oficial do llama.cpp no commit de runtime fixado
 `d81235049384534c167caea52b85a694f6103d14` define o carregamento de `GET /health`
 como HTTP 503 e JSON
 `{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}`.
-O binário local preservado contém `Loading model` e `unavailable_error`; nenhum
-recibo anterior preservou o corpo bruto do 503. Assim, a incompatibilidade de
-software foi comprovada e corrigida, enquanto o formato realmente visto na sessão
-anterior continua não demonstrável. O formato antigo `{"status":"loading model"}`
-agora falha fechado, assim como envelopes incompletos/adulterados, 503 desconhecido,
-401/403 e identidade divergente. Readiness pode repetir apenas `MODEL_LOADING`
-dentro da mesma janela de boot; geração permanece sem retry.
+O binário local preservado contém `Loading model` e `unavailable_error`; a evidência
+sanitizada anterior conserva `error.message`, sem corpo bruto completo. A allowlist
+prospectiva aceita somente três estruturas exatas: `{"status":"loading model"}`
+historicamente validado, `{"error":{"message":"Loading model"}}` sanitizado e o
+envelope integral do runtime. Misturas, chaves adicionais, tipos/valores divergentes,
+503 desconhecido, 401/403 e identidade divergente falham fechado. Readiness pode
+repetir apenas `MODEL_LOADING` dentro da mesma janela de boot; geração permanece sem
+retry.
 [Fonte do runtime fixado](https://github.com/ggml-org/llama.cpp/blob/d81235049384534c167caea52b85a694f6103d14/tools/server/README.md#api-endpoints).
 
 | Ponto | Evidência concreta | Verificação | Risco residual | Decisão |
 | --- | --- | --- | --- | --- |
-| HTTP 503 | Contrato do runtime, strings do binário e testes do envelope exato | CLOSED OFFLINE | loading → 200 real ainda não repetido | GO somente para ensaio |
+| HTTP 503 | Contrato do runtime, evidência sanitizada e testes dos três envelopes exatos | CLOSED OFFLINE | loading → 200 real ainda não repetido | GO somente para ensaio |
 | Watchdog | Guard local e timer guest 4 h auditados; limite administrativo oficial identificado | OPEN | host local e guest podem falhar; proteção curta não implantada | NO-GO LIVE |
 | SSH equivalente | Flags, chave, OS Login, `sudo -n`, forward, Bearer e identidade mapeados | PROCEDURE READY / NOT EXECUTED | combinação automatizada não demonstrada | NO-GO LIVE |
 | Stderr/processos | Drenagem contínua, limite, killpg, cleanup e reserva testados | CLOSED OFFLINE / EXERCISE PENDING | cancelamento durante `open()` é diferido e limitado | GO somente para ensaio |
@@ -59,10 +60,10 @@ chave sem symlink e com owner/modo restritos, host key conhecida, identidade OS 
 IAP, `BatchMode=yes`, `StrictHostKeyChecking=yes`, `ConnectTimeout=10`, sonda fixa
 via `sudo -n`, e forward
 `127.0.0.1:8080:127.0.0.1:8080` com `ExitOnForwardFailure` e keepalive. Pelo túnel,
-deverá chamar `/health` e `/v1/models` com Bearer, aceitar apenas o loading oficial
-transitório e exigir health 200 e identidade única `gpt-oss-20b`. O fechamento deve
-encerrar o grupo próprio, solicitar stop e confirmar `TERMINATED`, produzindo somente
-recibos privados e diagnósticos sanitizados.
+deverá chamar `/health` e `/v1/models` com Bearer, aceitar apenas a allowlist de
+loading transitório e exigir health 200 e identidade única `gpt-oss-20b`. O
+fechamento deve encerrar o grupo próprio, solicitar stop e confirmar `TERMINATED`,
+produzindo somente recibos privados e diagnósticos sanitizados.
 
 ### Stderr, processos e cancelamento
 
@@ -78,14 +79,11 @@ retornar; comando/boot/probe, deadline, watchdog e reserva de shutdown delimitam
 risco. Esse comportamento deve ser exercitado no ensaio futuro. Não houve alteração
 dos contratos S41/S42.
 
-Verificação: **154 testes dirigidos S37/S42** e **1890 testes da suíte completa**
-aprovaram; a primeira execução integral no sandbox teve exclusivamente 54
-`PermissionError` nos sockets loopback S36/S38 (1836 aprovados), e a repetição com
-loopback local permitido aprovou todos. Ruff check/format verificaram 349 arquivos;
-mypy aprovou 141 fontes canônicas e 13 fontes S37/S42; compileall, 1319
-links/âncoras e `git diff --check` passaram. Estado final: **HTTP 503 E MECANISMOS
-LOCAIS CLOSED OFFLINE; WATCHDOG ADMINISTRATIVO E EQUIVALÊNCIA SSH OPEN; NO-GO
-LIVE**.
+Validação final da compatibilidade: **156 testes dirigidos S37/S42** e **1892 testes
+da suíte completa** aprovados. Ruff check/format verificaram 349 arquivos; mypy
+aprovou 141 fontes canônicas e 13 fontes S37/S42; compileall, 1319 links/âncoras e
+`git diff --check` passaram. Estado: **HTTP 503 E MECANISMOS LOCAIS CLOSED OFFLINE;
+WATCHDOG ADMINISTRATIVO E EQUIVALÊNCIA SSH OPEN; NO-GO LIVE**.
 
 ## Auditoria offline final de prontidão e segurança — S43-P
 
@@ -104,8 +102,9 @@ executado. Recibos privados e históricos permaneceram fora do Git.
 Correção mínima A: o transporte lê o corpo somente para HTTP 503 em
 `GET /health` e aceita como transitório apenas JSON exato
 `{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}`.
-O formato `{"status":"loading model"}` aceito naquele fechamento foi corrigido
-pela reauditoria subsequente acima. Conteúdo, tipo, leitura ou formato divergentes
+Esse foi o estado daquele fechamento; a reauditoria subsequente acima preservou
+também as duas estruturas verificadas de compatibilidade. Conteúdo, tipo, leitura
+ou formato divergentes
 retornam `HTTP_UNAVAILABLE` permanente; 500, 401/403, health 200 inesperado e
 identidade divergente também não entram no conjunto de repetição. Nenhum POST ou
 retry de geração foi adicionado.

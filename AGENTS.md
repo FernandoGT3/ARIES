@@ -11,8 +11,9 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 ## Current Project Status
 
 **S43-P — TECHNICAL GATES CLOSED OFFLINE; LIVE NO-GO:** auditoria posterior ao
-commit `824dd00` corrigiu o 503 transitório de `/health` para o envelope `error`
-exato documentado pelo runtime fixado; o formato legado `status` falha fechado.
+commit `824dd00` restringiu o 503 transitório de `/health` a três envelopes exatos:
+`status` histórico, `error.message` sanitizado e `error` integral documentado pelo
+runtime fixado. Demais respostas falham fechado.
 Drenagem, grupos e cleanup permanecem adequados offline. LIVE continua bloqueado:
 ensaio deve provar a configuração SSH automatizada, e encerramento requer timer
 guest curto mais `terminationTime` administrativo com ação STOP, ambos ainda não

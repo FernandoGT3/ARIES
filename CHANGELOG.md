@@ -1,10 +1,20 @@
 # Changelog
 
+## 2026-10-20 — S43-P: compatibilidade verificada de loading HTTP 503
+
+- Mantém o envelope histórico `status`, aceita o `error.message` sanitizado e o
+  envelope `error` integral do runtime por igualdade estrutural exata, somente em
+  HTTP 503 de `GET /health`.
+- Acrescenta teste de loading até o deadline com stop confirmado, sem POST,
+  reinício ou retry de geração; respostas fora da allowlist falham fechado.
+- Preserva a recomendação de timer guest curto mais `terminationTime`/STOP e o
+  roteiro SSH sem geração; nenhuma infraestrutura foi alterada.
+
 ## 2026-10-20 — S43-P: fechamento offline dos gates técnicos e operacionais
 
-- Corrige o único 503 transitório de `/health` para o envelope `error` integral
-  documentado pelo commit fixado do llama.cpp; formato `status`, respostas
-  desconhecidas, autenticação e identidade divergente falham fechado.
+- Corrigiu naquele checkpoint o 503 transitório de `/health` para o envelope
+  `error` integral documentado pelo runtime. A allowlist de compatibilidade foi
+  ampliada prospectivamente no registro posterior acima.
 - Define timer guest curto mais `terminationTime` administrativo/STOP como proteção
   prospectiva em camadas; nenhuma mudança de systemd ou GCP foi executada.
 - Especifica ensaio SSH/IAP equivalente sem geração e confirma que stderr, grupos,
