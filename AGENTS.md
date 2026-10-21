@@ -10,8 +10,14 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S43-P — ORCHESTRATOR RECOVERED / VERIFIED OFFLINE; NEW MAINTENANCE AUTHORIZATION
-PENDING; REHEARSAL AND LIVE BLOCKED:** em 2026-10-21, plano/hash específico aplicou e reabriu
+**S43-P — THREE SAFETY GATES VERIFIED / CURRENT SCHEDULING READBACK COMPLETE;
+NEW MAINTENANCE APPROVAL PENDING; REHEARSAL AND LIVE BLOCKED:** a auditoria final
+invalidou a proposta cujo `terminationTime` coincidia com o teto de 1200 s. O novo
+contrato reserva dentro do teto 30 s para início do stop GCE e 60 s para confirmação,
+exige atestação guest completa após a instalação e consome a sessão por
+`START_INTENT` atômico antes do start. Readback somente leitura confirmou a VM exata
+TERMINATED e o scheduling vencido esperado; nenhuma autorização foi consumida.
+Historicamente, em 2026-10-21, plano/hash específico aplicou e reabriu
 `terminationTime=03:12Z`/STOP na VM exata enquanto TERMINATED. Uma única
 inicialização autorizada alcançou STAGING, mas a manutenção abortou antes de SSH
 porque o orquestrador privado tentou sobrescrever recibo imutável de polling.

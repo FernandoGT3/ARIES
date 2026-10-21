@@ -4,8 +4,8 @@
 
 ### S43-P — preparação do piloto operacional
 
-**ORCHESTRATOR RECOVERED / VERIFIED OFFLINE — NEW MAINTENANCE AUTHORIZATION
-PENDING; REHEARSAL AND LIVE BLOCKED.**
+**THREE SAFETY GATES VERIFIED / CURRENT SCHEDULING READBACK COMPLETE — NEW
+MAINTENANCE APPROVAL PENDING; REHEARSAL AND LIVE BLOCKED.**
 [Contrato e sequência](s43-p-independent-shutdown-and-rehearsal-v1.md): prazo
 administrativo absoluto `terminationTime`/STOP, timer guest de 55 minutos e
 atestação, guardas de concorrência/rollback e ensaio S42 sem geração estão
@@ -25,6 +25,13 @@ a autorização consumida. Só depois cabe sessão própria sem geração.
 Falha mantém NO-GO. Somente depois cabe outro plano/autorização para o piloto LIVE.
 O 503 permanece estrito ao envelope integral; autorizações históricas consumidas
 não são reutilizáveis e nenhum gate científico foi promovido.
+
+A validação final exige a tolerância GCE de 30 s e 60 s de confirmação dentro do
+teto da sessão, atestação completa após a instalação do timer e reivindicação
+atômica de `START_INTENT`. A proposta anterior de 1200 s sem margem foi supersedida.
+Readback somente leitura confirmou TERMINATED e o fingerprint esperado do scheduling
+vencido. Próximo checkpoint: revisar os novos hashes privados; nenhuma mutação ou
+autorização foi consumida nesta auditoria.
 
 ### S42-M — fundação multiagente funcional
 

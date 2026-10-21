@@ -16,8 +16,10 @@ fluxo. O último estado é derivado da sequência, sem arquivo `latest`. Apenas 
 de payload sanitizados são aceitos; comandos, stderr e respostas administrativas
 arbitrárias não entram no diário.
 
-O start é consumido ao persistir `START_INTENT`. Uma reabertura da mesma sessão com
-esse evento não inicia novamente. Depois do start, qualquer falha passa pelo shutdown;
+O start é consumido por criação exclusiva de `START_INTENT` como primeiro evento.
+Dois processos não podem obter a mesma sessão: somente um cria `event-000001.json`;
+uma reabertura ou concorrente falha antes do pedido ao provedor. Depois do start,
+qualquer falha passa pelo shutdown;
 somente `TERMINATED` é confirmação. O componente não importa Classifier nem oferece
 geração. O adapter operacional futuro continua usando os limites, GCloud, SSH/IAP,
 watchdog e atestação existentes; dados privados permanecem fora do Git.
@@ -40,6 +42,21 @@ procedimento explícito.
 
 **Estado:** ORCHESTRATOR RECOVERED / VERIFIED OFFLINE — NEW MAINTENANCE
 AUTHORIZATION PENDING; GUEST TIMER, REHEARSAL AND LIVE BLOCKED.
+
+Auditoria final dos gates em 2026-10-21: a proposta de 1200 s foi invalidada porque
+colocava `terminationTime` exatamente no teto. `maximum_vm_seconds` começa no
+instante mínimo autorizado para solicitar o start, não em RUNNING. Um plano de
+manutenção deve manter, dentro desse teto, a janela até `terminationTime`, os 30 s
+de tolerância para o início do stop pelo provedor e 60 s locais para confirmar o
+estado. Para teto de 1200 s, a janela máxima até `terminationTime` é 1110 s; início
+tardio reduz o tempo restante. Não confirmar TERMINATED até o teto é incidente.
+
+A manutenção pode começar com o timer prospectivo ausente porque sua finalidade é
+instalá-lo sob scheduling GCE e watchdog já validados. Depois da instalação, o
+orquestrador exige o contrato, os dois hashes, active/enabled e prazo monotônico no
+teto de 55 min + 1 s. O ensaio posterior continua a exigir essa atestação antes do
+start. Aprovações de recuperação e shutdown possuem schemas e hashes distintos;
+nenhuma delas é uma autorização S41 LIVE ou concede geração.
 
 Registro operacional posterior: um plano específico aplicou/readback real do prazo
 GCE/STOP. A única inicialização autorizada chegou a STAGING, mas abortou antes de
@@ -122,6 +139,11 @@ e [referência de set-scheduling](https://docs.cloud.google.com/sdk/gcloud/refer
 Um plano só pode nascer de `TERMINATED` e de scheduling sem
 `terminationTime`, `instanceTerminationAction` ou `maxRunDuration`. Configuração
 preexistente exige revisão humana; ela não é sobrescrita.
+
+O teto específico do dossiê é validado separadamente por
+`validate_maintenance_window()`: `session_seconds + 30 s do provedor + 60 s de
+confirmação <= maximum_vm_seconds`. O stop planejado permanece anterior ao prazo,
+mas não substitui essa margem rígida.
 
 ### 3.2 Aplicação futura
 

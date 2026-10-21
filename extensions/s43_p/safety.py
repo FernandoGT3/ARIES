@@ -28,6 +28,7 @@ MAX_PROVIDER_WINDOW_SECONDS = 120 * 24 * 60 * 60
 MIN_SHUTDOWN_RESERVE_SECONDS = 60
 MAX_SHUTDOWN_RESERVE_SECONDS = 300
 PROVIDER_DELAY_SECONDS = 30
+MIN_TERMINATION_CONFIRMATION_MARGIN_SECONDS = 60
 
 
 def _utc(value: str) -> datetime:
@@ -364,6 +365,20 @@ def prepare_shutdown_plan(
     )
     plan.validate()
     return plan
+
+
+def validate_maintenance_window(plan: ShutdownPlan, maximum_vm_seconds: int) -> None:
+    """Keep provider start tolerance and a local confirmation margin inside the ceiling."""
+    plan.validate()
+    require(
+        type(maximum_vm_seconds) is int
+        and maximum_vm_seconds > 0
+        and plan.session_seconds
+        + plan.provider_delay_seconds
+        + MIN_TERMINATION_CONFIRMATION_MARGIN_SECONDS
+        <= maximum_vm_seconds,
+        "MAINTENANCE_WINDOW_MARGIN_REQUIRED",
+    )
 
 
 def validate_authorization(value: dict[str, Any], plan: ShutdownPlan, now: datetime) -> None:

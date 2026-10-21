@@ -1,5 +1,45 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Validação final dos gates e readback administrativo — S43-P
+
+2026-10-21. Baseline `cdc2af77044f65eb6dee0b09c84f4f5827104b80`, branch
+`main`, working tree inicialmente limpa e doze commits à frente de `origin/main`.
+A auditoria encontrou três lacunas objetivas e as fechou sem operação cloud
+mutável: a proposta privada colocava `terminationTime` exatamente no teto rígido
+de 1200 s; a manutenção aceitava uma projeção parcial do timer; e duas instâncias
+concorrentes do orquestrador poderiam observar a ausência de `START_INTENT` antes
+de gravarem eventos distintos.
+
+`validate_maintenance_window()` passa a exigir que a janela até `terminationTime`,
+os 30 s documentados para início do stop pelo provedor e 60 s de margem local de
+confirmação caibam em `maximum_vm_seconds`, contado desde o início mínimo do pedido
+de start. Com teto 1200 s, `session_seconds <= 1110`; início tardio nunca amplia a
+janela. A proposta 15:00Z→15:20Z e seus hashes foram, portanto, supersedidos.
+
+O fluxo de manutenção aceita o timer prospectivo inicialmente ausente, instala-o e
+depois exige a atestação integral produzida pelo guest probe: versão, OnBootSec,
+active/enabled, hashes de timer/serviço e próximo disparo monotônico positivo até
+55 min + 1 s. O ensaio continua bloqueado se essa atestação faltar. A autorização
+é reaberta antes de cada fronteira externa. `START_INTENT` agora é uma reivindicação
+atômica exclusiva em `event-000001.json`; concorrência, retomada e segundo start
+falham antes de chamar o provedor. Recuperação, shutdown de manutenção e S41 LIVE
+mantêm schemas incompatíveis; geração permanece zero.
+
+Após o GO offline, uma única consulta `gcloud compute instances describe` somente
+leitura confirmou a VM `aries-llm-dev`, instance ID `6304499999093095626`, estado
+`TERMINATED`, prazo vencido `2026-10-21T03:12:00Z`, ação `STOP` e ausência de
+`maxRunDuration`. O fingerprint completo observado foi
+`da71ea2a932fa07df0142347d31aa4f4ef5984204bae055016edcc76b34ef335`; o baseline
+sem os campos do limite foi
+`b3427bce8b65a2b6413fdd34685cf9d80b2ef1d5565d8489d97efb50559f0373`, ambos
+idênticos ao plano de recuperação anterior. Nenhum `set/clear-scheduling`, start,
+stop, SSH/IAP, HTTP ou inferência foi executado; nenhuma autorização foi consumida.
+
+Verificação: 201 testes dirigidos S41/S42/S43 e a suíte completa com **1945 testes
++ 82 subtestes** passaram. Ruff, mypy, compileall, links e diff check são registrados
+no fechamento deste incremento. Estado: **THREE SAFETY GATES VERIFIED — CURRENT
+SCHEDULING READBACK COMPLETE — NEW MAINTENANCE APPROVAL PENDING**.
+
 ## Recuperação append-only e transição de scheduling — S43-P
 
 2026-10-21. Baseline `b1bcdc5205332b59aeb29d4474368d26fd712cd8`, branch

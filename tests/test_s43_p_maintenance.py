@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
 
 from s39_p import storage
+from s43_p import safety
 from s43_p.maintenance import AppendOnlyEventLog, MaintenanceOrchestrator
 
 from aries.contracts import ContractError
@@ -39,12 +40,18 @@ class Port:
         states: list[str] | None = None,
         ssh: list[tuple[bool, str, bool]] | None = None,
         watchdog: list[bool] | None = None,
+        authorization: list[bool] | None = None,
         shutdown_state: str = "TERMINATED",
+        timer_changes: dict[str, Any] | None = None,
+        install_failure: str | None = None,
     ) -> None:
         self.states = iter(states or ["RUNNING"])
         self.ssh = iter(ssh or [(True, "READY", False)])
         self.watchdog = iter(watchdog) if watchdog is not None else None
+        self.authorization = iter(authorization) if authorization is not None else None
         self.shutdown_state = shutdown_state
+        self.timer_changes = timer_changes or {}
+        self.install_failure = install_failure
         self.starts = 0
         self.shutdowns = 0
         self.generation_calls = 0
@@ -54,6 +61,11 @@ class Port:
         if self.watchdog is None:
             return True
         return next(self.watchdog, False)
+
+    def authorization_valid(self) -> bool:
+        if self.authorization is None:
+            return True
+        return next(self.authorization, False)
 
     def start(self) -> str:
         self.starts += 1
@@ -66,9 +78,21 @@ class Port:
         del attempt
         return next(self.ssh)
 
-    def install_and_attest_timer(self) -> tuple[str, str]:
+    def install_and_attest_timer(self) -> dict[str, Any]:
         self.installs += 1
-        return "1" * 64, "2" * 64
+        if self.install_failure is not None:
+            raise ContractError(self.install_failure)
+        expected = safety.guest_timer_expectation()
+        value = {
+            "guest_timer": True,
+            "guest_timer_contract_version": expected.contract_version,
+            "guest_timer_on_boot_seconds": expected.on_boot_seconds,
+            "guest_timer_sha256": expected.timer_sha256,
+            "guest_service_sha256": expected.service_sha256,
+            "guest_timer_deadline_monotonic_usec": 3_300_000_000,
+        }
+        value.update(self.timer_changes)
+        return value
 
     def shutdown(self) -> str:
         self.shutdowns += 1
@@ -88,6 +112,7 @@ def orchestrator(port: Port, events: AppendOnlyEventLog, clock: Clock) -> Mainte
         port,
         events,
         deadline_utc=clock.now() + timedelta(seconds=30),
+        timer_expectation=safety.guest_timer_expectation(),
         now=clock.now,
         sleep=clock.sleep,
     )
@@ -130,6 +155,16 @@ def test_duplicate_identifier_is_explicit(event_log: AppendOnlyEventLog) -> None
     event_log.append("BOOT_STATE", {"state": "STAGING"}, event_id="a" * 32)
     with pytest.raises(ContractError, match="MAINTENANCE_EVENT_DUPLICATE"):
         event_log.append("BOOT_STATE", {"state": "RUNNING"}, event_id="a" * 32)
+
+
+def test_start_intent_is_an_atomic_single_use_claim(event_log: AppendOnlyEventLog) -> None:
+    claim = event_log.claim_start_intent(event_id="d" * 32, at_utc="2030-01-01T00:00:00Z")
+    assert claim["sequence"] == 1
+    assert claim["payload"] == {"generation_calls": 0}
+    with pytest.raises(ContractError, match="SESSION_START_ALREADY_CONSUMED"):
+        event_log.claim_start_intent(event_id="e" * 32)
+    with pytest.raises(ContractError, match="START_INTENT_REQUIRES_ATOMIC_CLAIM"):
+        event_log.append("START_INTENT", {"generation_calls": 0})
 
 
 def test_write_failure_is_not_silently_lost(
@@ -201,6 +236,7 @@ def test_deadline_aborts_and_still_confirms_shutdown(event_log: AppendOnlyEventL
         port,
         event_log,
         deadline_utc=clock.now() + timedelta(seconds=2),
+        timer_expectation=safety.guest_timer_expectation(),
         now=clock.now,
         sleep=clock.sleep,
     )
@@ -232,6 +268,66 @@ def test_permanent_ssh_failure_aborts_before_guest_change(event_log: AppendOnlyE
         orchestrator(port, event_log, clock).run()
     assert port.installs == port.generation_calls == 0
     assert port.shutdowns == 1
+
+
+@pytest.mark.parametrize(
+    "timer_changes",
+    [
+        {"guest_timer_sha256": "0" * 64},
+        {"guest_service_sha256": "0" * 64},
+        {"guest_timer": False},
+        {"guest_timer_deadline_monotonic_usec": 0},
+        {"guest_timer_deadline_monotonic_usec": 3_301_000_001},
+    ],
+)
+def test_timer_mismatch_disabled_or_bad_deadline_fails_closed(
+    event_log: AppendOnlyEventLog, timer_changes: dict[str, Any]
+) -> None:
+    clock = Clock()
+    port = Port(timer_changes=timer_changes)
+    with pytest.raises(ContractError, match="GUEST_TIMER_ATTESTATION_MISMATCH"):
+        orchestrator(port, event_log, clock).run()
+    assert port.installs == port.shutdowns == 1
+    assert event_log.latest("GUEST_TIMER") is None
+
+
+def test_initially_absent_timer_is_installed_then_attested(event_log: AppendOnlyEventLog) -> None:
+    clock = Clock()
+    port = Port()
+    assert port.installs == 0
+    result = orchestrator(port, event_log, clock).run()
+    assert port.installs == 1
+    assert result["status"] == "MAINTENANCE_SUCCEEDED"
+    assert event_log.latest("GUEST_TIMER")["payload"]["state"] == "ATTESTED"
+
+
+def test_installation_failure_still_shuts_down(event_log: AppendOnlyEventLog) -> None:
+    clock = Clock()
+    port = Port(install_failure="GUEST_TIMER_INSTALL_FAILED")
+    with pytest.raises(ContractError, match="GUEST_TIMER_INSTALL_FAILED"):
+        orchestrator(port, event_log, clock).run()
+    assert port.shutdowns == 1
+
+
+def test_revoked_maintenance_approval_is_reopened_after_start(
+    event_log: AppendOnlyEventLog,
+) -> None:
+    clock = Clock()
+    port = Port(authorization=[True, False])
+    with pytest.raises(ContractError, match="MAINTENANCE_AUTHORIZATION_INVALID"):
+        orchestrator(port, event_log, clock).run()
+    assert port.starts == port.shutdowns == 1
+    assert event_log.latest("BOOT_STATE") is None
+
+
+def test_event_directory_must_be_the_unique_session_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    wrong = tmp_path / "data" / "other" / SESSION
+    wrong.mkdir(parents=True)
+    with pytest.raises(ContractError, match="MAINTENANCE_EVENT_DIRECTORY_REQUIRED"):
+        AppendOnlyEventLog(wrong, SESSION)
 
 
 def test_unconfirmed_shutdown_is_not_success(event_log: AppendOnlyEventLog) -> None:

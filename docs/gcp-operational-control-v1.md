@@ -2,8 +2,8 @@
 
 ## Encerramento independente e ensaio sem geração — S43-P
 
-**ORCHESTRATOR RECOVERED / VERIFIED OFFLINE; NEW MAINTENANCE AUTHORIZATION
-PENDING; GUEST/REHEARSAL/LIVE BLOCKED.** A extensão
+**THREE SAFETY GATES VERIFIED / CURRENT SCHEDULING READBACK COMPLETE; NEW
+MAINTENANCE APPROVAL PENDING; GUEST/REHEARSAL/LIVE BLOCKED.** A extensão
 [S43-P](s43-p-independent-shutdown-and-rehearsal-v1.md) mantém S42 como boundary
 administrativo e acrescenta gates prospectivos sem efeitos ao importar ou testar.
 
@@ -17,6 +17,13 @@ O orquestrador daquela operação era um heredoc privado: seu polling reutilizav
 `s43_p.maintenance` agora usa um evento sequencial por observação, deriva `latest`
 do diário e bloqueia segundo start após `START_INTENT`. Testes cobrem concorrência,
 retomada, falhas, deadlines, watchdog, SSH e shutdown, sem processo externo.
+
+O claim de `START_INTENT` é agora a criação exclusiva do primeiro evento, antes do
+pedido ao provedor. O teto do dossiê começa no início mínimo autorizado para esse
+pedido e inclui a janela até `terminationTime`, 30 s de tolerância do provedor e
+60 s de confirmação local. A proposta anterior sem margem foi supersedida. Readback
+somente leitura confirmou TERMINATED e o scheduling expirado esperado; nenhuma
+mutação ou autorização ocorreu nessa validação.
 
 `GCloud.scheduling_command()` e `clear_scheduling_command()` produzem comandos
 estruturados para o recurso fixo. `AdministrativeShutdownGuard` só libera a
@@ -35,6 +42,8 @@ As unidades versionadas `aries-session-stop.timer/service` fixam desligamento
 gracioso em boot + 55 minutos. A sonda prospectiva exige active/enabled,
 `NextElapseUSecMonotonic` dentro do limite e hashes dos arquivos instalados. O timer
 histórico de quatro horas permanece distinto. O instalador novo não foi executado.
+Sua ausência inicial é permitida somente na manutenção destinada a instalá-lo; após
+a instalação, a atestação integral é obrigatória. O ensaio nunca aceita ausência.
 
 `GovernedRehearsalControl` adiciona esses gates aos pontos de preflight, imediatamente
 antes do start e durante observação. `run_no_generation_rehearsal()` usa apenas

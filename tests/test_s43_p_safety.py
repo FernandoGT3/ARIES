@@ -280,6 +280,33 @@ def test_shutdown_plan_binds_current_guest_artifacts(plan: safety.ShutdownPlan) 
         replace(plan, guest_timer=altered).validate()
 
 
+def test_maintenance_window_keeps_provider_and_confirmation_margin_inside_ceiling() -> None:
+    safe = safety.prepare_shutdown_plan(
+        instance(),
+        prepared_at_utc="2030-01-01T12:00:00+00:00",
+        start_not_before_utc="2030-01-01T12:05:00+00:00",
+        termination_time_utc="2030-01-01T12:23:30+00:00",
+        shutdown_reserve_seconds=300,
+        authorization_reference="TEST_ONLY",
+    )
+    safety.validate_maintenance_window(safe, 1200)
+    assert safe.session_seconds == 1110
+    assert (
+        safe.session_seconds
+        + safe.provider_delay_seconds
+        + safety.MIN_TERMINATION_CONFIRMATION_MARGIN_SECONDS
+        == 1200
+    )
+
+
+def test_maintenance_window_rejects_termination_at_the_rigid_ceiling(
+    plan: safety.ShutdownPlan,
+) -> None:
+    assert plan.session_seconds == 3600
+    with pytest.raises(ContractError, match="MAINTENANCE_WINDOW_MARGIN_REQUIRED"):
+        safety.validate_maintenance_window(plan, 3600)
+
+
 def test_concurrent_scheduling_change_blocks_application(plan: safety.ShutdownPlan) -> None:
     value = instance()
     scheduling = value["scheduling"]

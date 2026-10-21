@@ -16,6 +16,8 @@ from s41_p.contracts import require
 from aries.classification.contracts import digest, instant_from_json
 from aries.contracts import ContractError
 
+from .safety import GuestTimerExpectation
+
 EVENT_SCHEMA = "s43-maintenance-event-v1"
 _EVENT_NAME = re.compile(r"event-(\d{6})\.json\Z")
 _TOKEN = re.compile(r"[A-Z][A-Z0-9_]{0,63}\Z")
@@ -74,7 +76,13 @@ class AppendOnlyEventLog:
     def __init__(self, directory: Path, session_id: str) -> None:
         require(bool(_SESSION.fullmatch(session_id)), "MAINTENANCE_SESSION_ID_INVALID")
         self.directory = storage.private(directory)
-        require(self.directory.is_dir(), "MAINTENANCE_EVENT_DIRECTORY_REQUIRED")
+        private_root = (Path.cwd() / "data").resolve()
+        require(
+            self.directory.is_dir()
+            and self.directory.name == session_id
+            and self.directory.parent == private_root,
+            "MAINTENANCE_EVENT_DIRECTORY_REQUIRED",
+        )
         self.session_id = session_id
 
     def events(self) -> list[dict[str, Any]]:
@@ -117,6 +125,7 @@ class AppendOnlyEventLog:
         event_id: str | None = None,
         at_utc: str | None = None,
     ) -> dict[str, Any]:
+        require(kind != "START_INTENT", "START_INTENT_REQUIRES_ATOMIC_CLAIM")
         identifier = event_id or uuid.uuid4().hex
         require(bool(_EVENT_ID.fullmatch(identifier)), "MAINTENANCE_EVENT_ID_INVALID")
         _validate_payload(kind, payload)
@@ -149,6 +158,32 @@ class AppendOnlyEventLog:
                 self.events()
         raise ContractError("MAINTENANCE_EVENT_CONTENTION")
 
+    def claim_start_intent(
+        self, *, event_id: str | None = None, at_utc: str | None = None
+    ) -> dict[str, Any]:
+        """Consume the session exactly once before the provider start request."""
+        identifier = event_id or uuid.uuid4().hex
+        require(bool(_EVENT_ID.fullmatch(identifier)), "MAINTENANCE_EVENT_ID_INVALID")
+        observed = at_utc or datetime.now(timezone.utc).isoformat()
+        instant_from_json(observed)
+        require(not self.events(), "SESSION_START_ALREADY_CONSUMED")
+        value = {
+            "schema": EVENT_SCHEMA,
+            "session_id": self.session_id,
+            "sequence": 1,
+            "event_id": identifier,
+            "kind": "START_INTENT",
+            "at_utc": observed,
+            "payload": {"generation_calls": 0},
+        }
+        try:
+            storage.save(self.directory / "event-000001.json", value)
+        except ContractError as error:
+            if (self.directory / "event-000001.json").exists():
+                raise ContractError("SESSION_START_ALREADY_CONSUMED") from error
+            raise
+        return value
+
     def latest(self, kind: str | None = None) -> dict[str, Any] | None:
         values = self.events()
         if kind is not None:
@@ -161,13 +196,15 @@ class MaintenancePort(Protocol):
 
     def watchdog_alive(self) -> bool: ...
 
+    def authorization_valid(self) -> bool: ...
+
     def start(self) -> str: ...
 
     def describe_state(self) -> str: ...
 
     def ssh_readiness(self, attempt: int) -> tuple[bool, str, bool]: ...
 
-    def install_and_attest_timer(self) -> tuple[str, str]: ...
+    def install_and_attest_timer(self) -> dict[str, Any]: ...
 
     def shutdown(self) -> str: ...
 
@@ -181,6 +218,7 @@ class MaintenanceOrchestrator:
         events: AppendOnlyEventLog,
         *,
         deadline_utc: datetime,
+        timer_expectation: GuestTimerExpectation,
         now: Callable[[], datetime] | None = None,
         sleep: Callable[[float], None] = time.sleep,
         poll_seconds: float = 1.0,
@@ -190,6 +228,8 @@ class MaintenanceOrchestrator:
         self.port = port
         self.events = events
         self.deadline_utc = deadline_utc.astimezone(timezone.utc)
+        timer_expectation.validate()
+        self.timer_expectation = timer_expectation
         self.now = now or (lambda: datetime.now(timezone.utc))
         self.sleep = sleep
         self.poll_seconds = poll_seconds
@@ -199,6 +239,7 @@ class MaintenanceOrchestrator:
 
     def _gate(self) -> None:
         require(self.now().astimezone(timezone.utc) < self.deadline_utc, "SESSION_DEADLINE")
+        require(self.port.authorization_valid(), "MAINTENANCE_AUTHORIZATION_INVALID")
         alive = self.port.watchdog_alive()
         self._append("WATCHDOG_STATE", {"state": "ALIVE" if alive else "LOST"})
         require(alive, "WATCHDOG_LOST")
@@ -208,8 +249,10 @@ class MaintenanceOrchestrator:
         claimed = False
         failure: ContractError | None = None
         try:
-            self._gate()
-            self._append("START_INTENT", {"generation_calls": 0})
+            require(self.now().astimezone(timezone.utc) < self.deadline_utc, "SESSION_DEADLINE")
+            require(self.port.authorization_valid(), "MAINTENANCE_AUTHORIZATION_INVALID")
+            require(self.port.watchdog_alive(), "WATCHDOG_LOST")
+            self.events.claim_start_intent(at_utc=self.now().astimezone(timezone.utc).isoformat())
             claimed = True  # A start error may still mean that the provider accepted it.
             operation_state = self.port.start()
             self._append("START_ACCEPTED", {"operation_state": operation_state})
@@ -234,13 +277,27 @@ class MaintenanceOrchestrator:
                     break
                 require(transient, result)
                 self.sleep(self.poll_seconds)
-            timer_sha256, service_sha256 = self.port.install_and_attest_timer()
+            self._gate()
+            attestation = self.port.install_and_attest_timer()
+            expected = self.timer_expectation
+            require(
+                attestation.get("guest_timer") is True
+                and attestation.get("guest_timer_contract_version") == expected.contract_version
+                and attestation.get("guest_timer_on_boot_seconds") == expected.on_boot_seconds
+                and attestation.get("guest_timer_sha256") == expected.timer_sha256
+                and attestation.get("guest_service_sha256") == expected.service_sha256
+                and type(attestation.get("guest_timer_deadline_monotonic_usec")) is int
+                and attestation["guest_timer_deadline_monotonic_usec"] > 0
+                and attestation["guest_timer_deadline_monotonic_usec"]
+                <= expected.on_boot_seconds * 1_000_000 + 1_000_000,
+                "GUEST_TIMER_ATTESTATION_MISMATCH",
+            )
             self._append(
                 "GUEST_TIMER",
                 {
                     "state": "ATTESTED",
-                    "timer_sha256": timer_sha256,
-                    "service_sha256": service_sha256,
+                    "timer_sha256": expected.timer_sha256,
+                    "service_sha256": expected.service_sha256,
                 },
             )
         except ContractError as error:

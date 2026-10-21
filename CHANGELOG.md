@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-21 — S43-P: gates finais de manutenção fechados offline
+
+- Define `maximum_vm_seconds` desde o início mínimo do pedido de start e conserva
+  30 s de tolerância do provedor + 60 s de confirmação dentro do teto; a proposta
+  anterior com `terminationTime` no último segundo foi supersedida.
+- Torna `START_INTENT` uma reivindicação atômica de uso único, reabre a autorização
+  nos gates externos e exige atestação guest integral após instalar o timer.
+- Readback somente leitura confirmou VM TERMINATED e o scheduling vencido esperado.
+  Nenhuma mutação GCP, start, SSH, inferência, autorização consumida ou push ocorreu.
+
 ## 2026-10-21 — S43-P: orquestrador append-only recuperado offline
 
 - Substitui o heredoc operacional efêmero por fluxo sanitizado e testável: cada
