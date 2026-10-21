@@ -13,9 +13,9 @@ TERMINATED confirmado; próximo ensaio precisa diagnosticar acesso/prontidão,
 com novo plano e autorização. Nenhum resultado de inferência LIVE ou integração
 LangGraph demonstrado nesta etapa.
 Correção offline posterior reutiliza o orçamento de boot para aguardar SSH/IAP e
-health. Auditoria final restringe retry de HTTP 503 a três estruturas exatas de
-loading: `status` histórico, `error.message` sanitizado e `error` integral do
-runtime; demais respostas falham fechado. Stderr é drenado continuamente. LIVE
+health. Auditoria final restringe retry de HTTP 503 ao envelope `error` integral do
+runtime fixado; o registro sanitizado não contém corpo 503 capaz de sustentar
+formatos alternativos. Demais respostas falham fechado. Stderr é drenado continuamente. LIVE
 exige timer guest curto mais `terminationTime`
 administrativo/STOP, ainda não implantados, e ensaio sem inferência que comprove a
 configuração SSH/IAP automatizada exata. Só depois desses gates cabe elaborar novo

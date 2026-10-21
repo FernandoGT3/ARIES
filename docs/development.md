@@ -12,19 +12,18 @@ O contrato oficial do llama.cpp no commit de runtime fixado
 `d81235049384534c167caea52b85a694f6103d14` define o carregamento de `GET /health`
 como HTTP 503 e JSON
 `{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}`.
-O binário local preservado contém `Loading model` e `unavailable_error`; a evidência
-sanitizada anterior conserva `error.message`, sem corpo bruto completo. A allowlist
-prospectiva aceita somente três estruturas exatas: `{"status":"loading model"}`
-historicamente validado, `{"error":{"message":"Loading model"}}` sanitizado e o
-envelope integral do runtime. Misturas, chaves adicionais, tipos/valores divergentes,
-503 desconhecido, 401/403 e identidade divergente falham fechado. Readiness pode
-repetir apenas `MODEL_LOADING` dentro da mesma janela de boot; geração permanece sem
-retry.
+O binário local preservado contém `Loading model` e `unavailable_error`. A evidência
+sanitizada versionada registra somente health 200 e não preserva corpo 503; recortes
+mencionados em tarefas não são recibos do runtime. Assim, apenas o envelope integral
+acima é transitório. `{"status":"loading model"}`, o envelope incompleto
+`error.message`, chaves adicionais, tipos/valores divergentes, 503 desconhecido,
+401/403 e identidade divergente falham fechado. Readiness pode repetir apenas
+`MODEL_LOADING` dentro da mesma janela de boot; geração permanece sem retry.
 [Fonte do runtime fixado](https://github.com/ggml-org/llama.cpp/blob/d81235049384534c167caea52b85a694f6103d14/tools/server/README.md#api-endpoints).
 
 | Ponto | Evidência concreta | Verificação | Risco residual | Decisão |
 | --- | --- | --- | --- | --- |
-| HTTP 503 | Contrato do runtime, evidência sanitizada e testes dos três envelopes exatos | CLOSED OFFLINE | loading → 200 real ainda não repetido | GO somente para ensaio |
+| HTTP 503 | Contrato do runtime e testes do envelope integral exato | CLOSED OFFLINE | loading → 200 real ainda não repetido | GO somente para ensaio |
 | Watchdog | Guard local e timer guest 4 h auditados; limite administrativo oficial identificado | OPEN | host local e guest podem falhar; proteção curta não implantada | NO-GO LIVE |
 | SSH equivalente | Flags, chave, OS Login, `sudo -n`, forward, Bearer e identidade mapeados | PROCEDURE READY / NOT EXECUTED | combinação automatizada não demonstrada | NO-GO LIVE |
 | Stderr/processos | Drenagem contínua, limite, killpg, cleanup e reserva testados | CLOSED OFFLINE / EXERCISE PENDING | cancelamento durante `open()` é diferido e limitado | GO somente para ensaio |
@@ -60,8 +59,8 @@ chave sem symlink e com owner/modo restritos, host key conhecida, identidade OS 
 IAP, `BatchMode=yes`, `StrictHostKeyChecking=yes`, `ConnectTimeout=10`, sonda fixa
 via `sudo -n`, e forward
 `127.0.0.1:8080:127.0.0.1:8080` com `ExitOnForwardFailure` e keepalive. Pelo túnel,
-deverá chamar `/health` e `/v1/models` com Bearer, aceitar apenas a allowlist de
-loading transitório e exigir health 200 e identidade única `gpt-oss-20b`. O
+deverá chamar `/health` e `/v1/models` com Bearer, aceitar apenas o envelope integral
+de loading e exigir health 200 e identidade única `gpt-oss-20b`. O
 fechamento deve encerrar o grupo próprio, solicitar stop e confirmar `TERMINATED`,
 produzindo somente recibos privados e diagnósticos sanitizados.
 
@@ -79,11 +78,11 @@ retornar; comando/boot/probe, deadline, watchdog e reserva de shutdown delimitam
 risco. Esse comportamento deve ser exercitado no ensaio futuro. Não houve alteração
 dos contratos S41/S42.
 
-Validação final da compatibilidade: **156 testes dirigidos S37/S42** e **1892 testes
-da suíte completa** aprovados. Ruff check/format verificaram 349 arquivos; mypy
-aprovou 141 fontes canônicas e 13 fontes S37/S42; compileall, 1319 links/âncoras e
-`git diff --check` passaram. Estado: **HTTP 503 E MECANISMOS LOCAIS CLOSED OFFLINE;
-WATCHDOG ADMINISTRATIVO E EQUIVALÊNCIA SSH OPEN; NO-GO LIVE**.
+O fechamento de compatibilidade anterior aprovou 156 testes dirigidos e 1892 testes
+completos. A consolidação posterior restringe o contrato ao runtime fixado; seus
+checks são registrados no incremento de preparação abaixo. Estado: **HTTP 503 E
+MECANISMOS LOCAIS CLOSED OFFLINE; WATCHDOG ADMINISTRATIVO E EQUIVALÊNCIA SSH OPEN;
+NO-GO LIVE**.
 
 ## Auditoria offline final de prontidão e segurança — S43-P
 

@@ -325,20 +325,14 @@ def test_http_failures_no_retry_redirect_or_response_leak(http, status, code):
     conn.close.assert_called_once()
 
 
-@pytest.mark.parametrize(
-    "body",
-    [
-        b'{"status":"loading model"}',
-        b'{"error":{"message":"Loading model"}}',
-        b'{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}',
-    ],
-)
-def test_health_503_verified_loading_envelopes_are_transient(http, body):
+def test_health_503_fixed_runtime_loading_envelope_is_transient(http):
     client, conn, _, _ = http
     response = conn.getresponse.return_value
     response.status = 503
     response.getheader.return_value = "application/json; charset=utf-8"
-    response.read.return_value = body
+    response.read.return_value = (
+        b'{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}'
+    )
     with pytest.raises(InferenceError) as error:
         client.request("GET", "/health")
     assert error.value.code == "MODEL_LOADING"
@@ -351,6 +345,8 @@ def test_health_503_verified_loading_envelopes_are_transient(http, body):
 @pytest.mark.parametrize(
     "content_type,body",
     [
+        ("application/json", b'{"status":"loading model"}'),
+        ("application/json", b'{"error":{"message":"Loading model"}}'),
         (
             "application/json",
             b'{"error":{"code":503,"message":"Loading model","type":"other"}}',

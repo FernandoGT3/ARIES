@@ -1,10 +1,17 @@
 # Changelog
 
+## 2026-10-20 — S43-P: contrato 503 consolidado no runtime fixado
+
+- A evidência sanitizada versionada registra health 200, sem corpo bruto do 503;
+  por isso somente o envelope `error` integral documentado pelo commit fixado do
+  llama.cpp permanece transitório.
+- Os formatos `status` e `error.message` incompleto voltam a falhar fechado. Método,
+  rota, status, Content-Type, deadline e ausência de retry de geração permanecem.
+
 ## 2026-10-20 — S43-P: compatibilidade verificada de loading HTTP 503
 
-- Mantém o envelope histórico `status`, aceita o `error.message` sanitizado e o
-  envelope `error` integral do runtime por igualdade estrutural exata, somente em
-  HTTP 503 de `GET /health`.
+- Esse checkpoint ampliou temporariamente a allowlist; a auditoria posterior acima
+  a restringiu ao único envelope sustentado pelo runtime fixado.
 - Acrescenta teste de loading até o deadline com stop confirmado, sem POST,
   reinício ou retry de geração; respostas fora da allowlist falham fechado.
 - Preserva a recomendação de timer guest curto mais `terminationTime`/STOP e o

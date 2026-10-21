@@ -12,17 +12,13 @@ from typing import Any, Protocol
 
 from .config import InferenceError, Settings
 
-MODEL_LOADING_RESPONSES = (
-    {"status": "loading model"},
-    {"error": {"message": "Loading model"}},
-    {
-        "error": {
-            "code": 503,
-            "message": "Loading model",
-            "type": "unavailable_error",
-        }
-    },
-)
+MODEL_LOADING_RESPONSE = {
+    "error": {
+        "code": 503,
+        "message": "Loading model",
+        "type": "unavailable_error",
+    }
+}
 
 
 def strict_json(value: str | bytes) -> Any:
@@ -124,7 +120,7 @@ class HttpTransport:
                                 loading = strict_json(data)
                             except InferenceError:
                                 loading = None
-                            if loading in MODEL_LOADING_RESPONSES:
+                            if loading == MODEL_LOADING_RESPONSE:
                                 raise InferenceError("MODEL_LOADING")
                 code = {
                     401: "HTTP_UNAUTHORIZED",

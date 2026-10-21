@@ -5,8 +5,8 @@ controle real iniciou e desligou a VM, mas SSH/IAP falhou antes da sonda guest.
 Zero gerações; TERMINATED confirmado e recibos privados reabertos.
 [Relatório e próximo passo](docs/development.md#preparação-operacional--s43-p).
 O controlador agora aguarda SSH/IAP e health no orçamento único de boot, com
-backoff e allowlist estrutural estrita dos três envelopes de loading 503 verificados,
-drenagem sanitizada contínua e limpeza entre tentativas. Correções ainda não
+backoff e envelope integral estrito de loading 503 do runtime fixado, drenagem
+sanitizada contínua e limpeza entre tentativas. Correções ainda não
 revalidadas na GCP. LIVE exige proteção de
 desligamento curta independente do host e ensaio exato do SSH automatizado. A
 proteção recomendada combina timer guest curto e `terminationTime` administrativo
