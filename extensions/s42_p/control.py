@@ -324,6 +324,10 @@ class GcpSessionControl:
         """Prospective subclasses may attest controls visible only while RUNNING."""
         identity(value)
 
+    def running_gate(self, value: dict[str, Any]) -> bool:
+        """Prospective subclasses may wait for derived administrative readiness."""
+        return identity(value) == "RUNNING"
+
     def open(self, stop_deadline_utc: str) -> None:
         require(self.enabled and self.lease is not None and not self.claimed, "OPEN_NOT_AUTHORIZED")
         self.gates()
@@ -343,15 +347,21 @@ class GcpSessionControl:
             while time.monotonic() < boot_until:
                 self.gates()
                 self.guard_alive()
-                state = identity(self.cloud.describe(self.remaining(self.config.command_seconds)))
+                value = self.cloud.describe(self.remaining(self.config.command_seconds))
+                state = identity(value)
                 if state != "TERMINATED" and not self.active_seen:
                     storage.save(
                         self.audit / "active-seen.json", {"lease_sha256": fingerprint(self.lease)}
                     )
                     self.active_seen = True
                 if state == "RUNNING":
-                    break
-                require(state in {"TERMINATED", "PROVISIONING", "STAGING"}, "BOOT_FAILED")
+                    if self.running_gate(value):
+                        break
+                else:
+                    require(
+                        state in {"TERMINATED", "PROVISIONING", "STAGING"},
+                        "BOOT_FAILED",
+                    )
                 time.sleep(min(1, self.remaining(1)))
             else:
                 raise ContractError("BOOT_TIMEOUT")

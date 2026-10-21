@@ -74,7 +74,9 @@ def configured(plan: safety.ShutdownPlan, state: str = "TERMINATED") -> dict[str
         instanceTerminationAction="STOP",
     )
     if state == "RUNNING":
-        value["terminationTimestamp"] = plan.termination_time_utc
+        value["resourceStatus"] = {
+            "scheduling": {"terminationTimestamp": plan.termination_time_utc}
+        }
     return value
 
 
@@ -330,9 +332,65 @@ def test_configured_protection_and_runtime_timestamp_are_reopened(
         guard.verify_configured(configured(plan, "RUNNING"), plan, running=True).state == "RUNNING"
     )
     wrong = configured(plan, "RUNNING")
-    wrong["terminationTimestamp"] = "2030-01-01T13:06:00+00:00"
+    wrong["resourceStatus"]["scheduling"]["terminationTimestamp"] = "2030-01-01T13:06:00+00:00"
     with pytest.raises(ContractError, match="TERMINATION_TIMESTAMP_MISMATCH"):
         guard.verify_configured(wrong, plan, running=True)
+
+
+def test_runtime_timestamp_uses_documented_nested_path_and_normalizes_rfc3339(
+    plan: safety.ShutdownPlan,
+) -> None:
+    value = configured(plan, "RUNNING")
+    value["resourceStatus"]["scheduling"]["terminationTimestamp"] = (
+        "2030-01-01T08:05:00.000000-05:00"
+    )
+    evidence = safety.AdministrativeShutdownGuard().verify_configured(value, plan, running=True)
+    assert evidence.termination_timestamp == "2030-01-01T08:05:00.000000-05:00"
+    assert safety.termination_timestamp_present(value) is True
+
+
+def test_missing_invalid_and_root_level_runtime_timestamps_fail_distinctly(
+    plan: safety.ShutdownPlan,
+) -> None:
+    guard = safety.AdministrativeShutdownGuard()
+    missing = configured(plan, "RUNNING")
+    del missing["resourceStatus"]
+    with pytest.raises(ContractError, match="TERMINATION_TIMESTAMP_NOT_OBSERVED"):
+        guard.verify_configured(missing, plan, running=True)
+
+    root_only = dict(missing, terminationTimestamp=plan.termination_time_utc)
+    with pytest.raises(ContractError, match="TERMINATION_TIMESTAMP_NOT_OBSERVED"):
+        guard.verify_configured(root_only, plan, running=True)
+
+    malformed = configured(plan, "RUNNING")
+    malformed["resourceStatus"]["scheduling"]["terminationTimestamp"] = "not-a-time"
+    with pytest.raises(ContractError, match="TERMINATION_TIMESTAMP_INVALID"):
+        guard.verify_configured(malformed, plan, running=True)
+
+    malformed_structure = configured(plan, "RUNNING")
+    malformed_structure["resourceStatus"] = {"scheduling": []}
+    with pytest.raises(ContractError, match="TERMINATION_TIMESTAMP_INVALID"):
+        guard.verify_configured(malformed_structure, plan, running=True)
+
+
+def test_running_payload_still_rejects_scheduling_action_and_identity_changes(
+    plan: safety.ShutdownPlan,
+) -> None:
+    guard = safety.AdministrativeShutdownGuard()
+    wrong_time = configured(plan, "RUNNING")
+    wrong_time["scheduling"]["terminationTime"] = "2030-01-01T13:06:00+00:00"
+    with pytest.raises(ContractError, match="SCHEDULING_PROTECTION_MISMATCH"):
+        guard.verify_configured(wrong_time, plan, running=True)
+
+    wrong_action = configured(plan, "RUNNING")
+    wrong_action["scheduling"]["instanceTerminationAction"] = "DELETE"
+    with pytest.raises(ContractError, match="SCHEDULING_PROTECTION_MISMATCH"):
+        guard.verify_configured(wrong_action, plan, running=True)
+
+    wrong_identity = configured(plan, "RUNNING")
+    wrong_identity["id"] = "999"
+    with pytest.raises(ContractError, match="RESOURCE_IDENTITY_MISMATCH"):
+        guard.verify_configured(wrong_identity, plan, running=True)
 
 
 def test_rollback_is_only_prepared_after_termination_and_verified_state(
@@ -540,6 +598,44 @@ def test_rehearsal_start_waits_for_approved_absolute_window(
         lambda: datetime(2030, 1, 1, 12, 5, tzinfo=timezone.utc),
     )
     session.start_gate(configured(plan))
+
+
+def test_rehearsal_running_gate_waits_only_for_absent_derived_timestamp(
+    plan: safety.ShutdownPlan, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = object.__new__(rehearsal.GovernedRehearsalControl)
+    session.shutdown_plan = plan
+    session.shutdown_guard = safety.AdministrativeShutdownGuard()
+    session.shutdown_authorization_gate = Mock()
+    session.record = Mock()
+    session.stop_at = datetime(2030, 1, 1, 13, 0, tzinfo=timezone.utc)
+    session.monotonic_end = 600.0
+    monkeypatch.setattr(rehearsal, "utc", lambda: datetime(2030, 1, 1, 12, 30, tzinfo=timezone.utc))
+    monkeypatch.setattr(rehearsal.time, "monotonic", lambda: 0.0)
+
+    missing = configured(plan, "RUNNING")
+    del missing["resourceStatus"]
+    assert session.running_gate(missing) is False
+    first = session.record.call_args.args[1]
+    assert first == {
+        "state": "RUNNING",
+        "identity_validated": True,
+        "field_path": "resourceStatus.scheduling.terminationTimestamp",
+        "present": False,
+        "validation": "PENDING",
+        "code": "TERMINATION_TIMESTAMP_NOT_OBSERVED",
+        "observation": 1,
+        "deadline_seconds": 600,
+    }
+
+    assert session.running_gate(configured(plan, "RUNNING")) is True
+    assert session.record.call_args.args[1]["validation"] == "VERIFIED"
+
+    wrong = configured(plan, "RUNNING")
+    wrong["resourceStatus"]["scheduling"]["terminationTimestamp"] = "2030-01-01T13:06:00Z"
+    with pytest.raises(ContractError, match="TERMINATION_TIMESTAMP_MISMATCH"):
+        session.running_gate(wrong)
+    assert session.record.call_args.args[1]["validation"] == "REJECTED"
 
 
 def test_no_gcloud_or_ssh_process_is_spawned(monkeypatch: pytest.MonkeyPatch) -> None:

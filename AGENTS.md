@@ -10,31 +10,51 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S43-P — THREE SAFETY GATES VERIFIED / CURRENT SCHEDULING READBACK COMPLETE;
-NEW MAINTENANCE APPROVAL PENDING; REHEARSAL AND LIVE BLOCKED:** a auditoria final
-invalidou a proposta cujo `terminationTime` coincidia com o teto de 1200 s. O novo
-contrato reserva dentro do teto 30 s para início do stop GCE e 60 s para confirmação,
-exige atestação guest completa após a instalação e consome a sessão por
-`START_INTENT` atômico antes do start. Readback somente leitura confirmou a VM exata
-TERMINATED e o scheduling vencido esperado; nenhuma autorização foi consumida.
-Historicamente, em 2026-10-21, plano/hash específico aplicou e reabriu
+**S43-P — TERMINATION TIMESTAMP CONTRACT VERIFIED OFFLINE / OPERATIONAL
+REVALIDATION PENDING; REHEARSAL AND LIVE BLOCKED:** a referência REST oficial
+localiza o campo derivado em `resourceStatus.scheduling.terminationTimestamp`; o
+guard procurava incorretamente `terminationTimestamp` na raiz. A correção lê o
+caminho oficial, normaliza representações RFC 3339 equivalentes e distingue
+ausência, formato inválido e valor divergente. Somente ausência pode ser observada
+novamente, dentro do orçamento de boot, deadline e reserva existentes, com
+autorização/watchdog reabertos e antes de SSH. Divergência, invalidez, scheduling
+ou identidade incorretos continuam permanentes. Recibos sanitizados append-only
+registram presença, resultado, contador e tempo restante, nunca payload bruto.
+Testes offline cobrem o controlador real; nenhuma operação cloud foi executada.
+
+Na operação precedente de 2026-10-21, a transição autorizada
+removeu por readback o scheduling anterior e aplicou
+`terminationTime=14:18:30Z`/STOP na VM exata enquanto `TERMINATED`. A única
+inicialização autorizada foi reivindicada por `START_INTENT` e alcançou `RUNNING`,
+mas o guard falhou fechado com `TERMINATION_TIMESTAMP_MISMATCH` antes de qualquer
+SSH. Scheduling, baseline, prazo e ação estavam conformes; como o payload bruto
+`RUNNING` não foi preservado, a evidência não distingue campo ausente de valor
+divergente. Shutdown confirmou `TERMINATED` em 172,999 s; zero geração, zero
+tentativas SSH, nenhuma unidade guest instalada e nenhum ensaio executado. A
+autorização está consumida e não admite retry. O payload bruto `RUNNING` não foi
+preservado, por isso a causa daquela resposta específica além do bug de caminho
+permanece desconhecida; propagação tardia não foi demonstrada. O scheduling da
+sessão permaneceu configurado após o stop e não deve ser removido sem transição
+própria. Nova operação exige plano/hash, prazo e autorização novos. Recibos
+privados permanecem fora do Git.
+
+A auditoria anterior invalidou a proposta cujo `terminationTime` coincidia com o
+teto de 1200 s. O contrato reserva dentro do teto 30 s para início do stop GCE e
+60 s para confirmação, exige atestação guest completa após a instalação e consome
+a sessão por `START_INTENT` atômico antes do start. Historicamente, na primeira
+manutenção de 2026-10-21, plano/hash específico aplicou e reabriu
 `terminationTime=03:12Z`/STOP na VM exata enquanto TERMINATED. Uma única
 inicialização autorizada alcançou STAGING, mas a manutenção abortou antes de SSH
 porque o orquestrador privado tentou sobrescrever recibo imutável de polling.
 Shutdown confirmou TERMINATED em 165,454 s; zero geração, nenhuma unidade guest
-instalada e nenhum ensaio executado. A autorização está consumida e não admite
-retry. Próxima operação exige transição explícita do scheduling expirado, novo
-plano/hash e autorização; primeiro deve instalar/atestar o timer em manutenção
-própria. A causa foi comprovada no heredoc operacional efêmero: o loop reutilizava
+instalada e nenhum ensaio executado. Essa primeira autorização também permanece
+consumida. A causa foi comprovada no heredoc operacional efêmero: o loop reutilizava
 `latest-boot-state.json`. O novo `extensions/s43_p/maintenance.py` usa eventos
 sequenciais exclusivos, reabre o histórico para retomar a sequência e impede novo
-start da mesma sessão. A remoção do scheduling expirado agora exige plano/hash e
-aprovação próprios, em TERMINATED, seguida de readback limpo antes de aplicar outro
-prazo. Nova manutenção permanece apenas preparada e sem autorização; o piloto LIVE
-permanece separado e não autorizado.
+start da mesma sessão. O piloto LIVE continua separado e não autorizado.
 [Contrato e gates](docs/s43-p-independent-shutdown-and-rehearsal-v1.md).
-Gate diagnóstico agora usa aprovação S43 reaberta e incompatível com geração S41;
-`start_not_before` é imposto antes do start. [Evidência](docs/development.md#implantação-administrativa-e-manutenção-abortada--s43-p).
+Gate diagnóstico usa aprovação S43 reaberta e incompatível com geração S41;
+`start_not_before` é imposto antes do start. [Diagnóstico e correção](docs/development.md#contrato-do-terminationtimestamp-corrigido-offline--s43-p).
 
 **S43-P — FINAL OFFLINE READINESS AUDIT IMPLEMENTED; LIVE BLOCKED (histórico):**
 Teto prospectivo S42 ampliado com aprovação por hash; dossiês privados preservados.

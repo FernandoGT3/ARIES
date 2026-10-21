@@ -1500,8 +1500,9 @@ Prioridade/LLM reais continuam lacunas, não falhas ocultas nem sucesso científ
 
 ## ADR-047 — Encerramento independente em camadas e ensaio sem geração
 
-**Status: ACCEPTED para preparação S43-P, 2026-10-20; NOT DEPLOYED / LIVE NOT
-AUTHORIZED.** O watchdog local S42 não sobrevive necessariamente a suspensão,
+**Status: ACCEPTED para preparação S43-P, 2026-10-20; camada administrativa
+EXERCISED, timer guest NOT DEPLOYED, REHEARSAL/LIVE BLOCKED.** O watchdog local S42
+não sobrevive necessariamente a suspensão,
 energia ou rede do host; o timer guest histórico de quatro horas excede a janela e
 não cobre falha total do guest. Adotar três camadas proporcionais: prazo absoluto
 Compute Engine `terminationTime` com `instanceTerminationAction=STOP`, timer guest
@@ -1512,9 +1513,11 @@ Reutilizar `extensions/s42_p/cloud.py` como único boundary GCP. A preparação 
 comando estruturado, nunca o executa implicitamente. Plano e aprovação vinculam
 identidade numérica, selfLink, UTC, janela, reserva, custo, scheduling anterior e
 hashes esperados. Configuração preexistente ou mudança concorrente é NO-GO.
-Readback independente precede start; em RUNNING, conferir também
-`terminationTimestamp`. Ação DELETE é proibida. Rollback só depois de TERMINATED e
-com restauração exata do fingerprint anterior.
+Readback independente precede start; em RUNNING, conferir também o campo REST
+output-only `resourceStatus.scheduling.terminationTimestamp`. Somente ausência
+desse campo pode ser observada novamente dentro do orçamento existente e antes de
+SSH; formato ou valor divergentes falham imediatamente. Ação DELETE é proibida.
+Rollback só depois de TERMINATED e com restauração exata do fingerprint anterior.
 
 Versionar novas unidades guest sem reescrever o timer histórico. `OnBootSec=55min`
 com poweroff oneshot é um teto complementar; prazo administrativo específico pode

@@ -2,8 +2,8 @@
 
 ## Encerramento independente e ensaio sem geração — S43-P
 
-**THREE SAFETY GATES VERIFIED / CURRENT SCHEDULING READBACK COMPLETE; NEW
-MAINTENANCE APPROVAL PENDING; GUEST/REHEARSAL/LIVE BLOCKED.** A extensão
+**TERMINATION TIMESTAMP CONTRACT VERIFIED OFFLINE / OPERATIONAL REVALIDATION
+PENDING; GUEST/REHEARSAL/LIVE BLOCKED.** A extensão
 [S43-P](s43-p-independent-shutdown-and-rehearsal-v1.md) mantém S42 como boundary
 administrativo e acrescenta gates prospectivos sem efeitos ao importar ou testar.
 
@@ -11,6 +11,14 @@ Em 2026-10-21, o comando de scheduling foi executado e reaberto realmente sob pl
 específico. A inicialização única abortou em STAGING antes de SSH por colisão de
 recibo privado; stop confirmou TERMINATED. Nenhum timer guest ou ensaio foi
 executado, e essa autorização não pode ser reutilizada.
+
+Uma segunda manutenção autorizada alcançou RUNNING, mas abortou antes de SSH com
+`TERMINATION_TIMESTAMP_MISMATCH`; stop confirmou novamente TERMINATED, com zero
+geração e sem instalação guest. A auditoria offline posterior comprovou que o
+guard lia o campo derivado na raiz. O schema REST oficial o publica em
+`resourceStatus.scheduling.terminationTimestamp`. O payload bruto histórico não
+foi preservado, portanto não é possível concluir se também houve ausência ou
+propagação tardia naquela resposta.
 
 O orquestrador daquela operação era um heredoc privado: seu polling reutilizava
 `latest-boot-state.json`, embora o storage seja exclusivo. O caminho versionado
@@ -31,7 +39,16 @@ representação de aplicação após identidade/TERMINATED, scheduling anterior 
 fingerprints intactos, prazo GCE válido, ação STOP e autorização exata por hash.
 O comando continua sem execução. Aplicação futura deve ser seguida por `describe`
 independente; `terminationTime`, ação, ausência de duração e propriedades restantes
-devem coincidir. Em RUNNING, `terminationTimestamp` também deve coincidir.
+devem coincidir. Em RUNNING, o output-only
+`resourceStatus.scheduling.terminationTimestamp` também deve coincidir após
+normalização RFC 3339.
+
+Ausência desse campo derivado é o único estado que admite polling administrativo
+adicional. O polling compartilha o orçamento de boot e `stop_at`, reabre
+autorização/watchdog/deadline e permanece antes de SSH. Campo presente inválido ou
+divergente, identidade/scheduling incorretos e payload estruturalmente inválido
+abortam imediatamente. Recibos registram apenas presença, resultado, contador e
+tempo restante; não persistem a resposta administrativa.
 
 Prazo consumido e vencido não é sobrescrito. `SchedulingRecoveryPlan` exige a VM
 TERMINATED, identidade e fingerprints exatos e autorização nova de limpeza. O

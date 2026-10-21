@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
 
 from s39_p import storage
+from s42_p import cloud
 from s43_p import safety
 from s43_p.maintenance import AppendOnlyEventLog, MaintenanceOrchestrator
 
@@ -41,6 +42,7 @@ class Port:
         ssh: list[tuple[bool, str, bool]] | None = None,
         watchdog: list[bool] | None = None,
         authorization: list[bool] | None = None,
+        administrative: list[tuple[bool, bool, str]] | None = None,
         shutdown_state: str = "TERMINATED",
         timer_changes: dict[str, Any] | None = None,
         install_failure: str | None = None,
@@ -49,6 +51,7 @@ class Port:
         self.ssh = iter(ssh or [(True, "READY", False)])
         self.watchdog = iter(watchdog) if watchdog is not None else None
         self.authorization = iter(authorization) if authorization is not None else None
+        self.administrative = iter(administrative or [(True, True, "VERIFIED")])
         self.shutdown_state = shutdown_state
         self.timer_changes = timer_changes or {}
         self.install_failure = install_failure
@@ -74,6 +77,10 @@ class Port:
     def describe_state(self) -> str:
         return next(self.states)
 
+    def administrative_readiness(self, observation: int) -> tuple[bool, bool, str]:
+        assert observation > 0
+        return next(self.administrative)
+
     def ssh_readiness(self, attempt: int) -> tuple[bool, str, bool]:
         del attempt
         return next(self.ssh)
@@ -97,6 +104,87 @@ class Port:
     def shutdown(self) -> str:
         self.shutdowns += 1
         return self.shutdown_state
+
+
+class GuardedPort(Port):
+    def __init__(
+        self,
+        plan: safety.ShutdownPlan,
+        payloads: list[dict[str, Any]],
+        **kwargs: Any,
+    ) -> None:
+        super().__init__(states=["RUNNING"] * len(payloads), **kwargs)
+        self.plan = plan
+        self.payloads = iter(payloads)
+        self.guard = safety.AdministrativeShutdownGuard()
+
+    def administrative_readiness(self, observation: int) -> tuple[bool, bool, str]:
+        assert observation > 0
+        value = next(self.payloads)
+        try:
+            self.guard.verify_configured(value, self.plan, running=True)
+        except ContractError as error:
+            code = str(error)
+            if code in {
+                "TERMINATION_TIMESTAMP_NOT_OBSERVED",
+                "TERMINATION_TIMESTAMP_INVALID",
+                "TERMINATION_TIMESTAMP_MISMATCH",
+            }:
+                return False, safety.termination_timestamp_present(value), code
+            raise
+        return True, True, "VERIFIED"
+
+
+def administrative_instance(
+    plan: safety.ShutdownPlan, timestamp: object = "EXPECTED"
+) -> dict[str, Any]:
+    value: dict[str, Any] = {
+        "name": cloud.INSTANCE,
+        "id": cloud.INSTANCE_ID,
+        "selfLink": cloud.RESOURCE,
+        "zone": f"{cloud.BASE}/zones/{cloud.ZONE}",
+        "status": "RUNNING",
+        "scheduling": {
+            "automaticRestart": True,
+            "onHostMaintenance": "MIGRATE",
+            "provisioningModel": "STANDARD",
+            "terminationTime": plan.termination_time_utc,
+            "instanceTerminationAction": "STOP",
+        },
+    }
+    if timestamp != "ABSENT":
+        value["resourceStatus"] = {
+            "scheduling": {
+                "terminationTimestamp": (
+                    plan.termination_time_utc if timestamp == "EXPECTED" else timestamp
+                )
+            }
+        }
+    return value
+
+
+@pytest.fixture
+def shutdown_plan() -> safety.ShutdownPlan:
+    terminated: dict[str, Any] = {
+        "name": cloud.INSTANCE,
+        "id": cloud.INSTANCE_ID,
+        "selfLink": cloud.RESOURCE,
+        "zone": f"{cloud.BASE}/zones/{cloud.ZONE}",
+        "status": "TERMINATED",
+        "scheduling": {
+            "automaticRestart": True,
+            "onHostMaintenance": "MIGRATE",
+            "provisioningModel": "STANDARD",
+        },
+    }
+    return safety.prepare_shutdown_plan(
+        terminated,
+        prepared_at_utc="2030-01-01T00:00:00Z",
+        start_not_before_utc="2030-01-01T00:00:00Z",
+        termination_time_utc="2030-01-01T01:00:00Z",
+        shutdown_reserve_seconds=300,
+        authorization_reference="TEST_ONLY",
+    )
 
 
 @pytest.fixture
@@ -134,6 +222,128 @@ def test_staging_to_running_to_ssh_ready_uses_unique_ordered_receipts(
     assert result["generation_calls"] == port.generation_calls == 0
     assert result["final_state"] == "TERMINATED"
     assert port.starts == port.shutdowns == port.installs == 1
+
+
+def test_administrative_readiness_waits_for_nested_timestamp_before_ssh(
+    event_log: AppendOnlyEventLog,
+    shutdown_plan: safety.ShutdownPlan,
+) -> None:
+    clock = Clock()
+    port = GuardedPort(
+        shutdown_plan,
+        [
+            administrative_instance(shutdown_plan, "ABSENT"),
+            administrative_instance(shutdown_plan),
+        ],
+    )
+    result = orchestrator(port, event_log, clock).run()
+    readiness = [
+        value["payload"] for value in event_log.events() if value["kind"] == "ADMIN_READINESS"
+    ]
+    assert [value["result"] for value in readiness] == [
+        "TERMINATION_TIMESTAMP_NOT_OBSERVED",
+        "VERIFIED",
+    ]
+    assert [value["present"] for value in readiness] == [False, True]
+    assert result["generation_calls"] == port.generation_calls == 0
+    assert port.starts == port.shutdowns == port.installs == 1
+
+
+def test_missing_administrative_timestamp_until_deadline_never_opens_ssh(
+    event_log: AppendOnlyEventLog,
+    shutdown_plan: safety.ShutdownPlan,
+) -> None:
+    clock = Clock()
+    port = GuardedPort(
+        shutdown_plan,
+        [administrative_instance(shutdown_plan, "ABSENT") for _ in range(40)],
+        ssh=[(True, "READY", False)],
+    )
+    with pytest.raises(ContractError, match="SESSION_DEADLINE"):
+        orchestrator(port, event_log, clock).run()
+    assert port.starts == port.shutdowns == 1
+    assert port.installs == port.generation_calls == 0
+    assert not any(value["kind"] == "SSH_READINESS" for value in event_log.events())
+    assert event_log.latest("SHUTDOWN")["payload"]["state"] == "TERMINATED"
+
+
+@pytest.mark.parametrize(
+    ("timestamp", "code"),
+    [
+        ("2030-01-01T01:01:00Z", "TERMINATION_TIMESTAMP_MISMATCH"),
+        ("not-a-time", "TERMINATION_TIMESTAMP_INVALID"),
+    ],
+)
+def test_invalid_or_divergent_administrative_timestamp_fails_permanently(
+    event_log: AppendOnlyEventLog,
+    shutdown_plan: safety.ShutdownPlan,
+    timestamp: str,
+    code: str,
+) -> None:
+    clock = Clock()
+    port = GuardedPort(
+        shutdown_plan,
+        [administrative_instance(shutdown_plan, timestamp)],
+    )
+    with pytest.raises(ContractError, match=code):
+        orchestrator(port, event_log, clock).run()
+    receipt = event_log.latest("ADMIN_READINESS")["payload"]
+    assert receipt["result"] == code and receipt["present"] is True
+    assert port.starts == port.shutdowns == 1
+    assert port.installs == port.generation_calls == 0
+    assert not any(value["kind"] == "SSH_READINESS" for value in event_log.events())
+
+
+def test_watchdog_loss_during_administrative_polling_stops_without_ssh(
+    event_log: AppendOnlyEventLog,
+    shutdown_plan: safety.ShutdownPlan,
+) -> None:
+    clock = Clock()
+    port = GuardedPort(
+        shutdown_plan,
+        [administrative_instance(shutdown_plan, "ABSENT")],
+        watchdog=[True, True, False],
+    )
+    with pytest.raises(ContractError, match="WATCHDOG_LOST"):
+        orchestrator(port, event_log, clock).run()
+    assert port.starts == port.shutdowns == 1
+    assert port.installs == port.generation_calls == 0
+    assert not any(value["kind"] == "SSH_READINESS" for value in event_log.events())
+
+
+def test_authorization_revocation_during_administrative_polling_stops_without_ssh(
+    event_log: AppendOnlyEventLog,
+    shutdown_plan: safety.ShutdownPlan,
+) -> None:
+    clock = Clock()
+    port = GuardedPort(
+        shutdown_plan,
+        [administrative_instance(shutdown_plan, "ABSENT")],
+        authorization=[True, True, False],
+    )
+    with pytest.raises(ContractError, match="MAINTENANCE_AUTHORIZATION_INVALID"):
+        orchestrator(port, event_log, clock).run()
+    assert port.starts == port.shutdowns == 1
+    assert port.installs == port.generation_calls == 0
+    assert not any(value["kind"] == "SSH_READINESS" for value in event_log.events())
+
+
+def test_admin_readiness_receipt_rejects_arbitrary_or_sensitive_payload(
+    event_log: AppendOnlyEventLog,
+) -> None:
+    with pytest.raises(ContractError, match="MAINTENANCE_EVENT_INVALID"):
+        event_log.append(
+            "ADMIN_READINESS",
+            {
+                "observation": 1,
+                "state": "RUNNING",
+                "field_path": "resourceStatus.scheduling.terminationTimestamp",
+                "present": False,
+                "result": "TERMINATION_TIMESTAMP_NOT_OBSERVED",
+                "deadline_seconds": 10,
+                "raw_payload": "secret",
+            },
+        )
 
 
 def test_resume_derives_next_sequence_and_latest_without_pointer(

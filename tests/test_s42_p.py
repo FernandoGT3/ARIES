@@ -146,6 +146,22 @@ class ReadinessControl(FakeControl):
     open_tunnel = control.GcpSessionControl.open_tunnel
 
 
+class AdministrativeGateControl(FakeControl):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.administrative_observations = 0
+        self.tunnel_opened_after_observation = 0
+
+    def running_gate(self, value):
+        cloud.identity(value)
+        self.administrative_observations += 1
+        return self.administrative_observations >= 2
+
+    def open_tunnel(self, boot_until):
+        self.tunnel_opened_after_observation = self.administrative_observations
+        super().open_tunnel(boot_until)
+
+
 @pytest.fixture
 def setup(env, monkeypatch):
     sha = build(env, session_seconds=180, shutdown_reserve_seconds=60)
@@ -232,6 +248,20 @@ def test_complete_session_and_idempotent_close(setup):
     records = [storage.unseal(p) for p in c.audit.glob("shutdown-*.json")]
     assert records[0]["evidence"]["provenance"] == "SIMULATED"
     assert records[0]["evidence"]["observed_at"]
+
+
+def test_running_administrative_gate_polls_before_opening_tunnel(
+    setup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config, ops, audit, fake = setup
+    session = AdministrativeGateControl(config, ops, audit, enable_mutations=True, cloud=fake)
+    session.preflight()
+    monkeypatch.setattr(control.time, "sleep", lambda _seconds: None)
+    session.open(session.stop_at.isoformat())
+    assert session.administrative_observations == 2
+    assert session.tunnel_opened_after_observation == 2
+    assert fake.actions == ["start"]
+    assert session.close(session.finish_at.isoformat()) == "TERMINATED"
 
 
 def test_defaults_and_live_entry_blocked(setup):

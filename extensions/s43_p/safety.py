@@ -11,6 +11,7 @@ from s41_p.contracts import number, require
 from s42_p.cloud import INSTANCE_ID, RESOURCE, GCloud, identity
 
 from aries.classification.contracts import digest, instant_from_json
+from aries.contracts import ContractError
 from aries.extraction.workflow import file_hash
 from aries.preprocessing.contracts import fingerprint
 
@@ -128,6 +129,15 @@ class SchedulingEvidence:
     termination_timestamp: str | None
 
 
+def termination_timestamp_present(value: dict[str, Any]) -> bool:
+    """Report only field presence at the documented REST path; never return its value."""
+    resource_status = value.get("resourceStatus")
+    if not isinstance(resource_status, dict):
+        return False
+    resource_scheduling = resource_status.get("scheduling")
+    return isinstance(resource_scheduling, dict) and "terminationTimestamp" in resource_scheduling
+
+
 def scheduling_evidence(value: dict[str, Any]) -> SchedulingEvidence:
     state = identity(value)
     raw_scheduling = value.get("scheduling")
@@ -141,8 +151,24 @@ def scheduling_evidence(value: dict[str, Any]) -> SchedulingEvidence:
     baseline = dict(scheduling)
     for key in ("terminationTime", "instanceTerminationAction", "maxRunDuration"):
         baseline.pop(key, None)
-    timestamp = value.get("terminationTimestamp")
-    require(timestamp is None or isinstance(timestamp, str), "SCHEDULING_INVALID")
+    resource_status = value.get("resourceStatus")
+    if resource_status is None:
+        timestamp = None
+    else:
+        require(isinstance(resource_status, dict), "TERMINATION_TIMESTAMP_INVALID")
+        resource_scheduling = resource_status.get("scheduling")
+        if resource_scheduling is None:
+            timestamp = None
+        else:
+            require(
+                isinstance(resource_scheduling, dict),
+                "TERMINATION_TIMESTAMP_INVALID",
+            )
+            timestamp = resource_scheduling.get("terminationTimestamp")
+            require(
+                timestamp is None or isinstance(timestamp, str),
+                "TERMINATION_TIMESTAMP_INVALID",
+            )
     return SchedulingEvidence(
         state,
         fingerprint(scheduling),
@@ -472,8 +498,17 @@ class AdministrativeShutdownGuard:
         )
         if running:
             require(
-                evidence.termination_timestamp is not None
-                and _utc(evidence.termination_timestamp) == _utc(plan.termination_time_utc),
+                evidence.termination_timestamp is not None,
+                "TERMINATION_TIMESTAMP_NOT_OBSERVED",
+            )
+            try:
+                observed_timestamp = instant_from_json(evidence.termination_timestamp).astimezone(
+                    timezone.utc
+                )
+            except ContractError as error:
+                raise ContractError("TERMINATION_TIMESTAMP_INVALID") from error
+            require(
+                observed_timestamp == _utc(plan.termination_time_utc),
                 "TERMINATION_TIMESTAMP_MISMATCH",
             )
         return evidence

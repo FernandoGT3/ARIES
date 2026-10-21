@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-10-21 — S43-P: contrato `terminationTimestamp` alinhado ao GCE
+
+- Corrige a leitura do campo derivado da raiz incorreta para o caminho REST oficial
+  `resourceStatus.scheduling.terminationTimestamp` e aceita representações RFC 3339
+  distintas somente quando representam o mesmo instante.
+- Separa ausência transitória prospectiva, formato inválido e valor divergente;
+  apenas a ausência admite novo polling administrativo dentro do orçamento de boot,
+  antes de SSH e com autorização, watchdog, deadline e reserva revalidados.
+- Acrescenta recibos sanitizados append-only e regressões do controlador real.
+  Nenhuma GCP, SSH, systemd ou inferência foi executada; a manutenção histórica e
+  suas autorizações consumidas permanecem imutáveis.
+
+## 2026-10-21 — S43-P: manutenção protegida abortada antes de SSH
+
+- Executa sob autorizações por hash a transição explícita do scheduling anterior
+  para `terminationTime=14:18:30Z`/STOP, com baseline limpa e readback independente
+  enquanto a VM estava `TERMINATED`.
+- A única inicialização alcançou `RUNNING`, mas o guard falhou fechado com
+  `TERMINATION_TIMESTAMP_MISMATCH` antes de SSH; o recibo disponível não distingue
+  campo ausente de valor divergente no payload administrativo não persistido.
+- O shutdown confirmou `TERMINATED` em 172,999 s. Houve zero tentativas SSH, zero
+  geração e nenhuma instalação guest; ensaio e LIVE continuam bloqueados. Recibos
+  privados permanecem ignorados e a autorização não pode ser reutilizada.
+
 ## 2026-10-21 — S43-P: gates finais de manutenção fechados offline
 
 - Define `maximum_vm_seconds` desde o início mínimo do pedido de start e conserva

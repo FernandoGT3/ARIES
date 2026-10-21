@@ -1,5 +1,37 @@
 # S43-P — encerramento independente e ensaio sem geração v1
 
+## Correção do contrato de prontidão administrativa
+
+A referência REST do Compute Engine separa a configuração solicitada
+`scheduling.terminationTime` do valor derivado output-only
+`resourceStatus.scheduling.terminationTimestamp`. A implementação anterior lia
+`terminationTimestamp` na raiz, caminho inexistente no schema oficial. Fixtures
+com o mesmo erro mascaravam a incompatibilidade. Esse defeito explica por que um
+payload GCE conforme seria visto como ausente; o payload bruto da manutenção
+abortada não foi preservado e não permite afirmar se houve qualquer condição
+adicional naquela leitura.
+
+O guard agora lê somente o caminho oficial e produz três resultados distintos:
+
+- `TERMINATION_TIMESTAMP_NOT_OBSERVED` quando o campo derivado ainda não aparece;
+- `TERMINATION_TIMESTAMP_INVALID` para estrutura ou RFC 3339 inválidos;
+- `TERMINATION_TIMESTAMP_MISMATCH` para instante válido diferente do plano.
+
+Representações com offset ou precisão diferentes são equivalentes somente quando
+normalizam para o mesmo instante UTC. A documentação define o campo ao entrar em
+RUNNING, mas não garante visibilidade atômica na primeira resposta. Por prudência,
+somente `NOT_OBSERVED` admite nova observação, sem criar janela: o mesmo orçamento
+de boot, deadline global e reserva de shutdown continuam vigentes. Autorização e
+watchdog são revalidados em cada ciclo. Nenhum SSH pode começar antes de `VERIFIED`.
+Erros inválidos/divergentes e qualquer mudança de identidade, ação ou scheduling
+continuam permanentes e fail-closed.
+
+O diário append-only aceita `ADMIN_READINESS` com allowlist fixa: estado, caminho,
+presença, resultado, sequência de observação e segundos disponíveis. Timestamp
+observado, resposta completa, credenciais e stderr não são persistidos. Essa
+correção foi verificada somente com respostas REST sintéticas; revalidação
+operacional exige novo plano/hash e autorização.
+
 ## Recuperação append-only após a manutenção abortada
 
 A manutenção de 2026-10-21 foi executada por um heredoc privado efêmero. O loop de
@@ -40,8 +72,9 @@ identidade divergente, mudança concorrente ou ausência de readback bloqueiam a
 transição. O rollback histórico permanece preservado; novos ciclos devem usar o
 procedimento explícito.
 
-**Estado:** ORCHESTRATOR RECOVERED / VERIFIED OFFLINE — NEW MAINTENANCE
-AUTHORIZATION PENDING; GUEST TIMER, REHEARSAL AND LIVE BLOCKED.
+**Estado histórico anterior à segunda manutenção:** ORCHESTRATOR RECOVERED /
+VERIFIED OFFLINE — NEW MAINTENANCE AUTHORIZATION PENDING; GUEST TIMER, REHEARSAL
+AND LIVE BLOCKED.
 
 Auditoria final dos gates em 2026-10-21: a proposta de 1200 s foi invalidada porque
 colocava `terminationTime` exatamente no teto. `maximum_vm_seconds` começa no
@@ -120,7 +153,8 @@ para `aries-llm-dev`, projeto `aries-llm`, zona `us-central1-a` e instance ID
 A documentação Compute Engine determina que uma instância existente deve estar
 parada para atualizar scheduling, que o limite deve ficar entre 30 segundos e 120
 dias e que o início da terminação pode atrasar até 30 segundos. O timestamp
-absoluto é RFC 3339; ao iniciar, `terminationTimestamp` deve refletir o prazo.
+absoluto é RFC 3339; ao iniciar,
+`resourceStatus.scheduling.terminationTimestamp` deve refletir o prazo.
 [Limites de runtime](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime)
 e [referência de set-scheduling](https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/set-scheduling).
 
@@ -167,7 +201,7 @@ administrativa, o readback e seus recibos continuam **NOT PERFORMED**.
 
 Qualquer mudança entre a captura e a aplicação produz
 `SCHEDULING_CONCURRENT_CHANGE`. Após o start, o controle reabre scheduling e exige
-também `terminationTimestamp` igual ao prazo aprovado.
+também `resourceStatus.scheduling.terminationTimestamp` igual ao prazo aprovado.
 
 Rollback nunca ocorre durante estado ativo ou incerto. Depois de `TERMINATED`
 confirmado, o guard pode preparar `--clear-termination-time` e
@@ -257,7 +291,7 @@ sem impô-lo não concede início antecipado.
 
 ### Fase 3 — atestação e readiness
 
-- reabrir `terminationTimestamp` do GCE;
+- reabrir `resourceStatus.scheduling.terminationTimestamp` do GCE antes de SSH;
 - comprovar timer guest, modelo/GGUF, binário, commit do runtime, serviço, memória,
   bind loopback e firewall;
 - consultar `/health` e `/v1/models` com Bearer privado;

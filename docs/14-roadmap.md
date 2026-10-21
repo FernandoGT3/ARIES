@@ -4,8 +4,8 @@
 
 ### S43-P — preparação do piloto operacional
 
-**THREE SAFETY GATES VERIFIED / CURRENT SCHEDULING READBACK COMPLETE — NEW
-MAINTENANCE APPROVAL PENDING; REHEARSAL AND LIVE BLOCKED.**
+**TERMINATION TIMESTAMP CONTRACT VERIFIED OFFLINE / OPERATIONAL REVALIDATION
+PENDING; REHEARSAL AND LIVE BLOCKED.**
 [Contrato e sequência](s43-p-independent-shutdown-and-rehearsal-v1.md): prazo
 administrativo absoluto `terminationTime`/STOP, timer guest de 55 minutos e
 atestação, guardas de concorrência/rollback e ensaio S42 sem geração estão
@@ -13,6 +13,22 @@ implementados e verificados offline. Em 2026-10-21, o scheduling GCE foi aplicad
 reaberto realmente; a manutenção abortou em STAGING antes de SSH por colisão de
 nome de recibo privado imutável. VM retornou a TERMINATED, zero geração; timer guest
 continua não implantado e ensaio não executado.
+
+Uma manutenção posterior, sob novos hashes e autorizações, realizou a transição
+explícita para `terminationTime=14:18:30Z`/STOP, confirmou a proteção em
+`TERMINATED` e consumiu uma única inicialização. Ao alcançar `RUNNING`, o guard
+falhou fechado com `TERMINATION_TIMESTAMP_MISMATCH` antes de SSH. O payload bruto
+não foi preservado, logo o registro não distingue campo ausente de valor divergente.
+STOP confirmou novamente `TERMINATED` em 172,999 s; zero SSH, zero geração e nenhuma
+unidade guest instalada. O scheduling da sessão permaneceu configurado.
+
+Diagnóstico posterior comprovou que o guard lia `terminationTimestamp` na raiz,
+enquanto o schema oficial o publica em
+`resourceStatus.scheduling.terminationTimestamp`. A correção usa o caminho oficial,
+aceita RFC 3339 equivalente e separa ausência, invalidez e divergência. Somente
+ausência admite nova observação no orçamento existente, antes de SSH; demais erros
+falham imediatamente. Essa proteção está verificada apenas offline. O payload bruto
+histórico não existe, portanto eventual atraso de propagação não foi demonstrado.
 
 O defeito de polling foi corrigido em `extensions/s43_p/maintenance.py`: eventos
 sequenciais exclusivos substituem o nome fixo, retomada deriva a próxima sequência,
@@ -29,9 +45,11 @@ não são reutilizáveis e nenhum gate científico foi promovido.
 A validação final exige a tolerância GCE de 30 s e 60 s de confirmação dentro do
 teto da sessão, atestação completa após a instalação do timer e reivindicação
 atômica de `START_INTENT`. A proposta anterior de 1200 s sem margem foi supersedida.
-Readback somente leitura confirmou TERMINATED e o fingerprint esperado do scheduling
-vencido. Próximo checkpoint: revisar os novos hashes privados; nenhuma mutação ou
-autorização foi consumida nesta auditoria.
+Readback somente leitura havia confirmado TERMINATED e o fingerprint esperado do
+scheduling vencido. Esse checkpoint histórico foi seguido pela operação descrita
+acima. Próximo checkpoint: após revisão/publicação da correção, preparar novo
+readback e transição sob plano próprio; somente depois cabe uma nova manutenção sem
+geração. Autorizações consumidas não podem ser reutilizadas.
 
 ### S42-M — fundação multiagente funcional
 

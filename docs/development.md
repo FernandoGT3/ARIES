@@ -1,5 +1,122 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Contrato do terminationTimestamp corrigido offline — S43-P
+
+2026-10-21. Baseline Git
+`ba025a2dacc784da4dab56ba2882c1b53045cea5`, branch `main`, com os cinco
+documentos factuais da manutenção abortada ainda no working tree. Eles foram
+preservados e incorporados a esta correção. A reabertura do inventário privado
+confirmou 34/34 arquivos sem divergência; resultado histórico
+`TERMINATION_TIMESTAMP_MISMATCH`, shutdown `TERMINATED` e zero geração permanecem
+imutáveis. Nenhum `gcloud`, SSH, HTTP, systemd ou recurso cloud foi executado.
+
+A causa de software foi comprovada em `s43_p.safety.scheduling_evidence()`. O
+schema REST do Compute Engine expõe a configuração solicitada em
+`scheduling.terminationTime` e a ação em
+`scheduling.instanceTerminationAction`, mas o valor derivado output-only em
+`resourceStatus.scheduling.terminationTimestamp`. O código e suas fixtures liam
+incorretamente `terminationTimestamp` na raiz. Assim, um payload REST conforme era
+interpretado como ausente. A documentação de limite de runtime informa que o valor
+derivado é definido quando uma VM com limite entra em `RUNNING` e é removido quando
+ela para. Ela não garante visibilidade atômica na primeira leitura. Como o payload
+bruto da sessão não foi preservado, atraso de propagação, ausência real e valor
+divergente naquela leitura continuam hipóteses sem evidência; o bug do caminho é a
+única causa comprovada no software.
+
+A correção usa exclusivamente o caminho oficial. Ausência produz
+`TERMINATION_TIMESTAMP_NOT_OBSERVED`; estrutura ou RFC 3339 inválidos produzem
+`TERMINATION_TIMESTAMP_INVALID`; instante válido diferente produz
+`TERMINATION_TIMESTAMP_MISMATCH`. Offsets e precisão distintos são aceitos somente
+quando normalizam para o mesmo instante UTC. Scheduling solicitado, ação STOP,
+ausência de `maxRunDuration`, identidade e estado continuam validados antes desse
+campo.
+
+No controlador, `RUNNING` agora chama um gate administrativo antes de abrir
+SSH/IAP. Somente `NOT_OBSERVED` permite outra consulta, usando o mesmo orçamento de
+boot e o mesmo `stop_at`; cada ciclo reabre autorização, watchdog e deadline.
+Formato/valor divergentes e qualquer outro erro abortam imediatamente. O
+orquestrador de manutenção registra eventos `ADMIN_READINESS` imutáveis contendo
+somente estado, caminho fixo, presença, resultado, número da observação e segundos
+restantes. Payload administrativo, timestamps observados, stderr e segredos não
+são persistidos. Falha ou esgotamento sempre percorre o shutdown; não existe novo
+start, nova janela, retry de geração ou fallback.
+
+Fontes oficiais consultadas em 2026-10-21:
+[schema REST de Instance](https://docs.cloud.google.com/compute/docs/reference/rest/v1/instances),
+[limite de runtime](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime)
+e [set-scheduling](https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/set-scheduling).
+A correção aplica ADR-047; nenhuma nova decisão arquitetural foi criada.
+
+Validação: **138 testes dirigidos S42/S43** passaram. A primeira suíte completa no
+sandbox aprovou 1902 testes + 82 subtestes e falhou em 54 testes exclusivamente por
+`EPERM` em sockets loopback S36/S38. Repetida com sockets locais permitidos, a suíte
+canônica final aprovou **1957 testes + 82 subtestes**. Ruff check e format (357 arquivos),
+mypy core (141 fontes) e S42/S43 (10 fontes), compileall, 1343 links/âncoras e
+`git diff --check` passaram.
+
+Resultado: **TERMINATION TIMESTAMP CONTRACT VERIFIED OFFLINE — OPERATIONAL
+REVALIDATION PENDING**. O scheduling consumido está vencido; qualquer readback,
+limpeza, aplicação, start ou manutenção futura exige novo dossiê, transição,
+plano/hash, prazo e autorização. Timer guest, ensaio sem geração e LIVE continuam
+bloqueados.
+
+## Transição antecipada e manutenção protegida abortada — S43-P
+
+2026-10-21. Baseline Git `ba025a2dacc784da4dab56ba2882c1b53045cea5`, branch
+`main`, working tree inicialmente limpa e treze commits à frente de `origin/main`.
+A sessão privada `s43-p-maintenance-advance-20261021T134434Z` foi vinculada ao
+dossiê `0c9bf03281859c911d1647d69da7b1c3c3cad156971ffc896a5a84d43b0c773e`,
+ao plano de transição
+`bea9eed3583b72b710e0ab3ee48b0fc16ec4061b0800035461e948ea7ebede61` e ao
+plano de shutdown
+`4531103cf1af99a889275dfb40acb28c279def176212fddf6230876445d7853e`.
+As autorizações independentes limitaram a operação à VM `aries-llm-dev`, instance
+ID `6304499999093095626`, uma inicialização, US$ 1, 1200 s e zero geração,
+retry ou fallback.
+
+O preflight reabriu hashes, software e autorizações e confirmou a VM exata
+`TERMINATED`. Sob a autorização de transição, removeu o scheduling anterior
+`16:18:30Z`/STOP, confirmou a baseline limpa
+`b3427bce8b65a2b6413fdd34685cf9d80b2ef1d5565d8489d97efb50559f0373`
+e aplicou, sem sobrescrita direta, `terminationTime=14:18:30Z`/STOP. Readback
+independente confirmou o novo fingerprint
+`e7b43ef0b23655b986854a0fdb828217322846f333e2d927f1d256e61331f967`
+antes do start. `START_INTENT` foi gravado atomicamente às 14:00:17,608048Z e
+consumiu a autorização única; o provedor aceitou o start às 14:00:21,850582Z.
+
+O watchdog permaneceu `ALIVE` durante o polling de boot. No primeiro readback
+`RUNNING`, às 14:00:46,760536Z, o `AdministrativeShutdownGuard` aceitou a
+identidade, baseline, ação STOP, ausência de `maxRunDuration` e prazo configurado,
+mas rejeitou `terminationTimestamp` com `TERMINATION_TIMESTAMP_MISMATCH`. O contrato
+exige o campo presente e igual ao prazo aprovado. O payload bruto daquele readback
+não foi persistido; portanto, a evidência sustenta **campo ausente ou valor
+divergente**, sem permitir escolher entre as duas causas. A falha ocorreu antes da
+prontidão SSH: tentativas SSH `0`, instalação guest `false`, atestação do timer
+`false` e chamadas de geração `0`.
+
+O cleanup obrigatório solicitou STOP e confirmou administrativamente `TERMINATED`
+para a identidade correta às 14:03:10,606620Z. A duração conservadora entre
+`START_INTENT` e confirmação foi 172,998572 s; os timestamps do provedor indicam
+143,473 s em execução. À tarifa prospectiva de US$ 0,26804568/h, as estimativas de
+compute são US$ 0,01288098 e US$ 0,01068259, respectivamente; faturamento real não
+foi observado. O scheduling `14:18:30Z`/STOP permaneceu configurado após o stop e
+não foi limpo por falta de autorização específica para nova transição.
+
+Os recibos privados append-only foram reabertos. O resumo lógico tem SHA-256
+`2e119cd9a630ebe597d1dffc93a88683f74ff0fea123fe6530b23ea0d75d9857`;
+o arquivo de inventário tem SHA-256
+`5f9d33803a0be732d3efda11bae2f24a2c156fe7f4a34959ece2db1e66b08782`.
+Eles permanecem sob `data/`, ignorados pelo Git, com permissões `0600`. Nenhum
+segredo, payload administrativo bruto ou conteúdo de corpus foi versionado.
+
+Resultado: **ADMINISTRATIVE TRANSITION VERIFIED / PROTECTED MAINTENANCE ABORTED
+BEFORE SSH / VM TERMINATED / GUEST TIMER NOT INSTALLED**. Ensaio sem geração e
+piloto LIVE continuam bloqueados. A próxima etapa deve primeiro determinar offline
+se a expectativa de `terminationTimestamp` corresponde à semântica observável do
+GCE ou se o readback ocorreu cedo demais; qualquer nova operação requer transição,
+plano/hash, prazo e autorização novos. Não houve retry, ensaio, inferência,
+commit, push ou CI remoto nesta operação.
+
 ## Validação final dos gates e readback administrativo — S43-P
 
 2026-10-21. Baseline `cdc2af77044f65eb6dee0b09c84f4f5827104b80`, branch

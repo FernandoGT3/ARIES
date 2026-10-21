@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from datetime import timezone
 from pathlib import Path
 from typing import Any
@@ -12,8 +13,14 @@ from s42_p.cloud import utc
 from s42_p.control import GcpSessionControl
 
 from aries.classification.contracts import instant_from_json
+from aries.contracts import ContractError
 
-from .safety import AdministrativeShutdownGuard, ShutdownPlan, validate_authorization
+from .safety import (
+    AdministrativeShutdownGuard,
+    ShutdownPlan,
+    termination_timestamp_present,
+    validate_authorization,
+)
 
 
 class GovernedRehearsalControl(GcpSessionControl):
@@ -67,6 +74,68 @@ class GovernedRehearsalControl(GcpSessionControl):
 
     def observation_gate(self, value: dict[str, Any]) -> None:
         self.shutdown_guard.verify_configured(value, self.shutdown_plan, running=True)
+
+    def running_gate(self, value: dict[str, Any]) -> bool:
+        """Require the GCE-derived timestamp before any SSH/IAP attempt."""
+        self.shutdown_authorization_gate()
+        observation = getattr(self, "_termination_observation", 0) + 1
+        self._termination_observation = observation
+        try:
+            self.shutdown_guard.verify_configured(value, self.shutdown_plan, running=True)
+        except ContractError as error:
+            code = str(error)
+            present = termination_timestamp_present(value)
+            if code in {
+                "TERMINATION_TIMESTAMP_NOT_OBSERVED",
+                "TERMINATION_TIMESTAMP_INVALID",
+                "TERMINATION_TIMESTAMP_MISMATCH",
+            }:
+                self.record(
+                    "termination-readiness",
+                    {
+                        "state": "RUNNING",
+                        "identity_validated": True,
+                        "field_path": "resourceStatus.scheduling.terminationTimestamp",
+                        "present": present,
+                        "validation": "PENDING" if not present else "REJECTED",
+                        "code": code,
+                        "observation": observation,
+                        "deadline_seconds": max(
+                            0,
+                            int(
+                                min(
+                                    (self.stop_at - utc()).total_seconds(),
+                                    self.monotonic_end - time.monotonic(),
+                                )
+                            ),
+                        ),
+                    },
+                )
+            if code == "TERMINATION_TIMESTAMP_NOT_OBSERVED":
+                return False
+            raise
+        self.record(
+            "termination-readiness",
+            {
+                "state": "RUNNING",
+                "identity_validated": True,
+                "field_path": "resourceStatus.scheduling.terminationTimestamp",
+                "present": True,
+                "validation": "VERIFIED",
+                "code": "VERIFIED",
+                "observation": observation,
+                "deadline_seconds": max(
+                    0,
+                    int(
+                        min(
+                            (self.stop_at - utc()).total_seconds(),
+                            self.monotonic_end - time.monotonic(),
+                        )
+                    ),
+                ),
+            },
+        )
+        return True
 
     def probe(self, full: bool) -> dict[str, Any]:
         expectation = self.shutdown_plan.guest_timer

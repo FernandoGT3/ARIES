@@ -28,6 +28,14 @@ _KINDS = {
     "START_INTENT": {"generation_calls"},
     "START_ACCEPTED": {"operation_state"},
     "BOOT_STATE": {"state"},
+    "ADMIN_READINESS": {
+        "observation",
+        "state",
+        "field_path",
+        "present",
+        "result",
+        "deadline_seconds",
+    },
     "SSH_READINESS": {"attempt", "result", "transient"},
     "WATCHDOG_STATE": {"state"},
     "GUEST_TIMER": {"state", "timer_sha256", "service_sha256"},
@@ -48,6 +56,19 @@ def _validate_payload(kind: str, payload: dict[str, Any]) -> None:
         )
     elif kind in {"BOOT_STATE", "SHUTDOWN"}:
         require(payload["state"] in _STATES, "MAINTENANCE_EVENT_INVALID")
+    elif kind == "ADMIN_READINESS":
+        require(
+            type(payload["observation"]) is int
+            and payload["observation"] > 0
+            and payload["state"] == "RUNNING"
+            and payload["field_path"] == "resourceStatus.scheduling.terminationTimestamp"
+            and type(payload["present"]) is bool
+            and isinstance(payload["result"], str)
+            and bool(_TOKEN.fullmatch(payload["result"]))
+            and type(payload["deadline_seconds"]) is int
+            and payload["deadline_seconds"] >= 0,
+            "MAINTENANCE_EVENT_INVALID",
+        )
     elif kind == "SSH_READINESS":
         require(
             type(payload["attempt"]) is int
@@ -202,6 +223,8 @@ class MaintenancePort(Protocol):
 
     def describe_state(self) -> str: ...
 
+    def administrative_readiness(self, observation: int) -> tuple[bool, bool, str]: ...
+
     def ssh_readiness(self, attempt: int) -> tuple[bool, str, bool]: ...
 
     def install_and_attest_timer(self) -> dict[str, Any]: ...
@@ -256,13 +279,43 @@ class MaintenanceOrchestrator:
             claimed = True  # A start error may still mean that the provider accepted it.
             operation_state = self.port.start()
             self._append("START_ACCEPTED", {"operation_state": operation_state})
+            administrative_observation = 0
             while True:
                 self._gate()
                 state = self.port.describe_state()
                 self._append("BOOT_STATE", {"state": state})
                 if state == "RUNNING":
-                    break
-                require(state in {"TERMINATED", "PROVISIONING", "STAGING"}, "BOOT_FAILED")
+                    administrative_observation += 1
+                    ready, present, result = self.port.administrative_readiness(
+                        administrative_observation
+                    )
+                    self._append(
+                        "ADMIN_READINESS",
+                        {
+                            "observation": administrative_observation,
+                            "state": "RUNNING",
+                            "field_path": "resourceStatus.scheduling.terminationTimestamp",
+                            "present": present,
+                            "result": result,
+                            "deadline_seconds": max(
+                                0,
+                                int(
+                                    (
+                                        self.deadline_utc - self.now().astimezone(timezone.utc)
+                                    ).total_seconds()
+                                ),
+                            ),
+                        },
+                    )
+                    if ready:
+                        require(result == "VERIFIED" and present, "ADMIN_READINESS_INVALID")
+                        break
+                    require(result == "TERMINATION_TIMESTAMP_NOT_OBSERVED", result)
+                else:
+                    require(
+                        state in {"TERMINATED", "PROVISIONING", "STAGING"},
+                        "BOOT_FAILED",
+                    )
                 self.sleep(self.poll_seconds)
             attempt = 0
             while True:
