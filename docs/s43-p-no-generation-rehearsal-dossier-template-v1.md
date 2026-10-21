@@ -27,6 +27,7 @@ versione a cópia preenchida. Este template não representa aprovação.
 | observed_state | REQUIRED — deve ser TERMINATED |
 | prior_scheduling_sha256 | REQUIRED |
 | prior_baseline_scheduling_sha256 | REQUIRED |
+| recovery_plan_sha256 | REQUIRED |
 | concurrent_session_check | REQUIRED |
 
 ## Tempo, custo e limites
@@ -52,6 +53,7 @@ versione a cópia preenchida. Este template não representa aprovação.
 | S41_plan_sha256 | REQUIRED |
 | S42_config_sha256 | REQUIRED |
 | shutdown_plan_sha256 | REQUIRED |
+| local_forward | 127.0.0.1:18080 → 127.0.0.1:8080 |
 | expected_guest_contract | s43-guest-timer-v1 |
 | expected_timer_sha256 | REQUIRED |
 | expected_service_sha256 | REQUIRED |
@@ -71,7 +73,21 @@ registre aqui suas referências de direitos sem incluir conteúdo:
 | --- | --- | --- | --- |
 | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
 
-## Autorização vinculada
+## Autorizações vinculadas
+
+### Recuperação administrativa
+
+| Campo | Valor |
+| --- | --- |
+| approval_schema | s43-expired-scheduling-recovery-approval-v1 |
+| recovery_plan_sha256 | REQUIRED |
+| allow_clear_expired_scheduling | REQUIRED |
+| approved_by/reference/expires_at/revoked | REQUIRED |
+
+Essa aprovação permite somente remover o scheduling consumido em `TERMINATED` e
+confirmar a baseline limpa. Não permite start, SSH ou aplicação do novo prazo.
+
+### Ensaio sem geração
 
 | Campo | Valor |
 | --- | --- |
@@ -84,6 +100,10 @@ registre aqui suas referências de direitos sem incluir conteúdo:
 | allow_start | REQUIRED |
 | allow_stop | REQUIRED |
 | revoked | REQUIRED |
+
+A mesma decisão humana do ensaio também deve produzir a projeção operacional S42,
+vinculada ao hash exato do `Config`, com `allow_start_stop=true`. Essa projeção não
+é uma terceira autorização independente e não amplia o escopo do plano S43.
 
 No `Config` do ensaio, `authorization_path` deve apontar para esta aprovação S43.
 Não criar nem reutilizar aprovação S41 LIVE: o plano e os snapshots S41 são apenas
@@ -100,6 +120,7 @@ referências estruturais reabertas, e o schema S43 deve continuar incompatível 
 - [ ] chave/known_hosts/OS Login/firewall/permissões confirmados;
 - [ ] watchdog local e reserva de shutdown confirmados;
 - [ ] aprovação válida e hash do dossiê conferidos;
+- [ ] recuperação e ensaio aprovados separadamente pelos hashes efetivos;
 - [ ] plano de encerramento e contato operacional disponíveis.
 
 Qualquer caixa ausente determina **NO-GO**.

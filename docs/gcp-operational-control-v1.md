@@ -86,10 +86,12 @@ preflight/open/observe/close; não usa `run_session()`, Classifier ou POST de ge
 O plano e os snapshots S41 permanecem gates estruturais, mas o subclassificador
 substitui apenas o gate de aprovação: reabre a autorização S43 por caminho privado
 em cada verificação. Esse schema não habilita `run_session()` e uma revogação não
-fica escondida em memória. Esse caminho não possui entry point automático.
-Importação e testes continuam sem efeitos. A única alteração GCP posterior é o
-scheduling e o ciclo start/stop abortado registrados acima; systemd e SSH não foram
-alcançados.
+fica escondida em memória. `s43_p.rehearsal_operational` fornece o entrypoint
+concreto, dry-run por padrão, com recuperação administrativa e ensaio como ações
+separadas. Para o ensaio, `Config.local_port=18080` produz o forward
+`127.0.0.1:18080:127.0.0.1:8080`; a prontidão usa somente os dois GETs permitidos
+e registra loading observado ou não observado. Importação e testes continuam sem
+efeitos; execução real ainda depende de dossiê e autorizações novos.
 
 ## Correção de prontidão SSH/IAP — S43-P
 

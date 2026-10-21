@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-21 — S43-P: executor do ensaio sem geração verificado offline
+
+- Acrescenta entrypoint concreto, dry-run por padrão, para recuperação explícita
+  do scheduling consumido e execução separada do ensaio sem geração.
+- Limita o ensaio a túnel loopback local `18080`, `GET /health` e
+  `GET /v1/models`, com Bearer privado, identidade do modelo, timer guest e
+  shutdown verificável; loading 503 é registrado sem fabricar a transição.
+- Testes offline cobrem preparação, hashes, recuperação, readback incerto,
+  scheduling do ensaio e zero geração. O preflight real foi somente leitura;
+  mutações GCP e a sessão operacional aguardam autorizações hash-bound.
+
 ## 2026-10-21 — S43-P: manutenção operacional protegida verificada
 
 - Executa uma única manutenção real pelo adaptador versionado, com scheduling GCE

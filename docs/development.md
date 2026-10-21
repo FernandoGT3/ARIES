@@ -1,5 +1,42 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Executor concreto do ensaio sem geração — S43-P
+
+2026-10-21. Baseline publicada
+`ccc679347b161b18eb006b98c2578fb0c68facff`, branch `main`, working tree
+inicialmente limpa e Quality 39685533604 `completed/success` no mesmo SHA. O
+preflight administrativo somente leitura confirmou projeto/zona/VM e instance ID
+históricos, estado `TERMINATED`, billing ativo, zero operações zonais pendentes,
+OS Login habilitado e o scheduling consumido
+`terminationTime=2026-10-21T20:19:30Z`/STOP ainda preservado. Na VPC ARIES, a
+regra ingress permite somente TCP/22 da faixa IAP; não existe regra para expor
+8080/18080. Saldo exato de créditos e custo faturado continuam não observáveis.
+
+A inspeção encontrou a composição `GovernedRehearsalControl` e
+`run_no_generation_rehearsal()`, mas não um carregador/entrypoint operacional
+versionado. O novo `s43_p.rehearsal_operational` fecha somente essa ligação. O
+modo padrão reabre dossiê, plano de recuperação, plano de shutdown, `Config` e
+fingerprints sem executar processo externo. `--recover-expired-scheduling` limita-se
+à limpeza autorizada e readback da baseline; `--execute-live` aplica/readback do
+novo scheduling e executa o fluxo preflight/open/observe/close existente. As duas
+ações permanecem separadas, desabilitadas por padrão e exigem autorizações privadas.
+
+O novo ensaio fixa `local_port=18080`, encaminhada somente para
+`127.0.0.1:8080` no guest. A prontidão registra de forma sanitizada somente
+`GET /health` e `GET /v1/models`, Bearer aceito, identidade `gpt-oss-20b` e se o
+envelope 503 integral foi observado. Um primeiro HTTP 200 válido resulta em
+`NOT_OBSERVED`, sem reinício para fabricar transição. Nenhum POST, prompt,
+Classifier, `run_session()` ou geração é chamado; o resultado exige
+`generation_calls=0` e shutdown `TERMINATED`.
+
+Os testes offline dirigidos aprovaram 198 casos S37/S42/S43; a nova suíte específica
+aprovou cinco cenários de preparação, recuperação, resposta administrativa incerta,
+aplicação do novo scheduling e bloqueio live padrão. Nenhuma mutação GCP, start,
+SSH/IAP, HTTP ao guest ou inferência ocorreu. Estado: **REHEARSAL RUNNER
+IMPLEMENTED / VERIFIED OFFLINE — OPERATIONAL AUTHORIZATION PENDING**. Próximo passo:
+publicar/validar o código pelo Quality, criar dossiê privado sobre o SHA publicado
+e parar no checkpoint das autorizações de recuperação e ensaio.
+
 ## Manutenção operacional protegida — S43-P
 
 2026-10-21. O adaptador do commit local

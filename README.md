@@ -1,16 +1,20 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
-S43-P — **THREE SAFETY GATES VERIFIED; CURRENT SCHEDULING READBACK COMPLETE; NEW
-MAINTENANCE APPROVAL PENDING**: [contrato](docs/s43-p-independent-shutdown-and-rehearsal-v1.md) mantém
-prazo GCE absoluto com ação STOP, timer guest de 55 minutos e ensaio S42 sem geração.
+S43-P — **MAINTENANCE VERIFIED; NO-GENERATION REHEARSAL RUNNER VERIFIED OFFLINE;
+OPERATIONAL AUTHORIZATION PENDING**: [contrato](docs/s43-p-independent-shutdown-and-rehearsal-v1.md)
+mantém prazo GCE absoluto com ação STOP, timer guest de 55 minutos e ensaio S42
+sem geração. O entrypoint concreto do ensaio separa recuperação administrativa e
+execução, usa somente GET autenticado em loopback e continua dry-run por padrão.
 A primeira manutenção autorizada implantou o scheduling, alcançou STAGING e abortou
 antes de SSH quando um heredoc privado reutilizou um recibo append-only; shutdown
 confirmou TERMINATED e zero geração. O fluxo sanitizado agora registra cada polling
 em evento sequencial exclusivo e trata o scheduling expirado por recuperação
 autorizada separada. A margem administrativa, a atestação pós-instalação e o consumo
 atômico da sessão foram fechados offline; readback somente leitura confirmou
-TERMINATED e o scheduling vencido esperado. Timer guest, ensaio e LIVE continuam
-bloqueados; nenhum novo start, mutação cloud ou autorização consumida ocorreu.
+TERMINATED e o scheduling vencido esperado. O timer guest foi depois instalado e
+atestado em manutenção protegida, encerrada em `TERMINATED`; o scheduling consumido
+permanece configurado. O ensaio e LIVE continuam bloqueados por novo dossiê e
+autorizações; nenhuma nova mutação cloud ocorreu na preparação do executor.
 
 S43-M — **IMPLEMENTED / VERIFIED LOCALLY** — acrescenta
 [agentes contextuais offline](docs/contextual-multiagent-offline-v1.md)

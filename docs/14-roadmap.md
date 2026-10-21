@@ -4,7 +4,8 @@
 
 ### S43-P — preparação do piloto operacional
 
-**OPERATIONAL MAINTENANCE VERIFIED; NO-GENERATION REHEARSAL AND LIVE PENDING.**
+**OPERATIONAL MAINTENANCE VERIFIED; NO-GENERATION REHEARSAL RUNNER VERIFIED
+OFFLINE; OPERATIONAL SESSION AND LIVE PENDING.**
 [Contrato e sequência](s43-p-independent-shutdown-and-rehearsal-v1.md): prazo
 administrativo absoluto `terminationTime`/STOP, timer guest de 55 minutos e
 atestação, guardas de concorrência/rollback e ensaio S42 sem geração estão
@@ -57,6 +58,17 @@ sem reutilizar autorizações consumidas. Só depois cabe avaliar o piloto LIVE.
 Falha mantém NO-GO. Somente depois cabe outro plano/autorização para o piloto LIVE.
 O 503 permanece estrito ao envelope integral; autorizações históricas consumidas
 não são reutilizáveis e nenhum gate científico foi promovido.
+
+O caminho operacional do ensaio agora é versionado em
+`extensions/s43_p/rehearsal_operational.py`, dry-run por padrão. Recuperação do
+scheduling expirado e ensaio são comandos distintos; o segundo aplica/readback do
+novo prazo e compõe `GovernedRehearsalControl` sem `run_session()` ou classificador.
+O túnel novo usa a porta local dedicada 18080 e o registro HTTP aceita somente
+`GET /health` e `GET /v1/models`. Testes offline cobrem hashes, resposta
+administrativa incerta sem retry cego, zero geração e shutdown do fluxo simulado.
+O preflight real de leitura confirmou a VM `TERMINATED`, billing ativo, firewall
+IAP TCP/22 e nenhuma operação zonal pendente; a execução aguarda dossiê e duas
+autorizações hash-bound.
 
 A validação final exige a tolerância GCE de 30 s e 60 s de confirmação dentro do
 teto da sessão, atestação completa após a instalação do timer e reivindicação

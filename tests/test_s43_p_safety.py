@@ -16,6 +16,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
 
+from s37_gcp.config import InferenceError
+from s37_gcp.transport import Reply
 from s41_p import workflow as s41_workflow
 from s42_p import cloud, control, guest
 from s43_p import rehearsal, safety
@@ -636,6 +638,64 @@ def test_rehearsal_running_gate_waits_only_for_absent_derived_timestamp(
     with pytest.raises(ContractError, match="TERMINATION_TIMESTAMP_MISMATCH"):
         session.running_gate(wrong)
     assert session.record.call_args.args[1]["validation"] == "REJECTED"
+
+
+def test_rehearsal_http_uses_only_get_and_records_ready_without_loading(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[tuple[str, str]] = []
+
+    class Transport:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def request(self, method: str, path: str) -> Reply:
+            calls.append((method, path))
+            payload = {"status": "ok"} if path == "/health" else {"data": [{"id": "gpt-oss-20b"}]}
+            return Reply(payload, 0.01, 0.01)
+
+    session = object.__new__(rehearsal.GovernedRehearsalControl)
+    session.config = SimpleNamespace(local_port=18080, api_key_path="TEST_KEY")
+    session.loading_503_observed = False
+    session.http_ready_verified = False
+    session.model_discovery_verified = False
+    session.remaining = Mock(return_value=6)
+    session.record = Mock()
+    monkeypatch.setattr(rehearsal, "HttpTransport", Transport)
+    session.health()
+    assert calls == [("GET", "/health"), ("GET", "/v1/models")]
+    assert session.http_ready_verified is session.model_discovery_verified is True
+    assert session.record.call_args.args[1]["loading_503"] == "NOT_OBSERVED"
+
+
+def test_rehearsal_http_records_strict_loading_without_model_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Transport:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def request(self, method: str, path: str) -> Reply:
+            assert (method, path) == ("GET", "/health")
+            raise InferenceError("MODEL_LOADING")
+
+    session = object.__new__(rehearsal.GovernedRehearsalControl)
+    session.config = SimpleNamespace(local_port=18080, api_key_path="TEST_KEY")
+    session.loading_503_observed = False
+    session.http_ready_verified = False
+    session.model_discovery_verified = False
+    session.remaining = Mock(return_value=6)
+    session.record = Mock()
+    monkeypatch.setattr(rehearsal, "HttpTransport", Transport)
+    with pytest.raises(InferenceError) as error:
+        session.health()
+    assert error.value.code == "MODEL_LOADING"
+    assert session.loading_503_observed is True
+    assert session.record.call_args.args[1] == {
+        "endpoint": "/health",
+        "status": 503,
+        "result": "MODEL_LOADING",
+    }
 
 
 def test_no_gcloud_or_ssh_process_is_spawned(monkeypatch: pytest.MonkeyPatch) -> None:

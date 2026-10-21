@@ -82,6 +82,7 @@ class Config:
     ssh_key_path: str
     api_key_path: str
     software: dict[str, str]
+    local_port: int = 8080
 
     def validate(self) -> None:
         require(
@@ -104,6 +105,10 @@ class Config:
             "OPERATION_TIMEOUT_LIMIT",
         )
         require(type(self.minimum_available_bytes) is int, "MEMORY_LIMIT")
+        require(
+            type(self.local_port) is int and 1024 <= self.local_port <= 65535,
+            "LOCAL_PORT_INVALID",
+        )
         require(self.software == software(), "OPERATIONAL_SOFTWARE_CHANGED")
         require(
             all(
@@ -406,7 +411,7 @@ class GcpSessionControl:
                     "-o",
                     "ServerAliveCountMax=2",
                     "-L",
-                    "127.0.0.1:8080:127.0.0.1:8080",
+                    f"127.0.0.1:{self.config.local_port}:127.0.0.1:8080",
                 ]
             )
             while time.monotonic() < boot_until:
@@ -457,7 +462,11 @@ class GcpSessionControl:
             seconds = min(seconds, deadline - time.monotonic())
         require(seconds >= 2, "HEALTH_DEADLINE")
         timeout = min(1, seconds / 4)
-        settings = Settings(connect_timeout=timeout, read_timeout=timeout)
+        settings = Settings(
+            endpoint=f"http://127.0.0.1:{self.config.local_port}",
+            connect_timeout=timeout,
+            read_timeout=timeout,
+        )
         readiness(HttpTransport(settings, Path(self.config.api_key_path)), settings)
 
     def guest_probe_command(

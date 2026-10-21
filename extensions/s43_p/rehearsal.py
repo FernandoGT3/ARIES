@@ -7,6 +7,8 @@ from datetime import timezone
 from pathlib import Path
 from typing import Any
 
+from s37_gcp.config import InferenceError, Settings
+from s37_gcp.transport import HttpTransport
 from s39_p import storage
 from s41_p.contracts import Observation, require
 from s42_p.cloud import utc
@@ -41,6 +43,9 @@ class GovernedRehearsalControl(GcpSessionControl):
             "REHEARSAL_AUTHORIZATION_PATH_MISMATCH",
         )
         self.shutdown_guard = AdministrativeShutdownGuard(self.cloud)
+        self.loading_503_observed = False
+        self.http_ready_verified = False
+        self.model_discovery_verified = False
 
     def shutdown_authorization_gate(self) -> None:
         value = storage.unseal(self.shutdown_authorization)
@@ -156,6 +161,55 @@ class GovernedRehearsalControl(GcpSessionControl):
         )
         return result
 
+    def health(self, deadline: float | None = None) -> None:
+        """Verify only the two approved GET endpoints and retain sanitized evidence."""
+        seconds = self.remaining(6)
+        if deadline is not None:
+            seconds = min(seconds, deadline - time.monotonic())
+        require(seconds >= 2, "HEALTH_DEADLINE")
+        timeout = min(1, seconds / 4)
+        settings = Settings(
+            endpoint=f"http://127.0.0.1:{self.config.local_port}",
+            connect_timeout=timeout,
+            read_timeout=timeout,
+        )
+        transport = HttpTransport(settings, Path(self.config.api_key_path))
+        try:
+            health = transport.request("GET", "/health").payload
+        except InferenceError as error:
+            if error.code == "MODEL_LOADING":
+                if not self.loading_503_observed:
+                    self.record(
+                        "http-readiness",
+                        {"endpoint": "/health", "status": 503, "result": "MODEL_LOADING"},
+                    )
+                self.loading_503_observed = True
+            raise
+        require(health == {"status": "ok"}, "MODEL_NOT_READY")
+        models = transport.request("GET", "/v1/models").payload
+        require(
+            isinstance(models, dict)
+            and isinstance(models.get("data"), list)
+            and len(models["data"]) == 1
+            and isinstance(models["data"][0], dict)
+            and models["data"][0].get("id") == settings.model,
+            "MODEL_IDENTITY_MISMATCH",
+        )
+        if not self.http_ready_verified:
+            self.record(
+                "http-readiness",
+                {
+                    "endpoint": "/health,/v1/models",
+                    "status": 200,
+                    "result": "READY_AND_MODEL_VERIFIED",
+                    "loading_503": ("OBSERVED" if self.loading_503_observed else "NOT_OBSERVED"),
+                    "authentication": "BEARER_ACCEPTED",
+                    "model": settings.model,
+                },
+            )
+        self.http_ready_verified = True
+        self.model_discovery_verified = True
+
 
 def run_no_generation_rehearsal(control: GovernedRehearsalControl) -> dict[str, Any]:
     """Exercise preflight/open/observe/close only; this module imports no classifier."""
@@ -168,6 +222,11 @@ def run_no_generation_rehearsal(control: GovernedRehearsalControl) -> dict[str, 
         shutdown = control.close(control.shutdown_plan.termination_time_utc)
     require(observed is not None, "REHEARSAL_OBSERVATION_MISSING")
     require(shutdown == "TERMINATED", "REHEARSAL_SHUTDOWN_UNCONFIRMED")
+    require(
+        getattr(control, "http_ready_verified", True)
+        and getattr(control, "model_discovery_verified", True),
+        "REHEARSAL_HTTP_NOT_VERIFIED",
+    )
     return {
         "schema": "s43-no-generation-rehearsal-result-v1",
         "status": "READY_NO_GENERATION",
@@ -177,4 +236,10 @@ def run_no_generation_rehearsal(control: GovernedRehearsalControl) -> dict[str, 
         "observation_evidence": observed.evidence_reference,
         "completed_at": utc().astimezone(timezone.utc).isoformat(),
         "generation_calls": 0,
+        "loading_503": (
+            "OBSERVED" if getattr(control, "loading_503_observed", False) else "NOT_OBSERVED"
+        ),
+        "http_ready": "VERIFIED",
+        "bearer_authentication": "VERIFIED",
+        "model_discovery": "VERIFIED",
     }

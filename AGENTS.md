@@ -10,6 +10,20 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
+**S43-P — NO-GENERATION REHEARSAL RUNNER IMPLEMENTED / VERIFIED OFFLINE;
+OPERATIONAL AUTHORIZATION PENDING:** `s43_p.rehearsal_operational` fornece o
+entrypoint concreto e dry-run por padrão para recuperação explícita do scheduling
+consumido e para o ensaio independente. O caminho usa somente `GET /health` e
+`GET /v1/models`, túnel local dedicado `127.0.0.1:18080`, Bearer privado, sonda
+guest existente e STOP/`TERMINATED`; registra separadamente loading 503 observado
+ou não observado e mantém `generation_calls=0`. Testes offline percorrem preparação,
+recuperação, aplicação do novo scheduling e ensaio por fronteiras simuladas. A
+consulta administrativa atual confirmou a VM exata `TERMINATED`, billing ativo,
+zero operações zonais pendentes e o scheduling consumido
+`2026-10-21T20:19:30Z`/STOP. Nenhuma mutação cloud ocorreu. A sessão real exige
+novo dossiê privado, hashes atuais e duas autorizações independentes antes de
+qualquer limpeza, scheduling ou start.
+
 **S43-P — OPERATIONAL MAINTENANCE VERIFIED / REHEARSAL AND LIVE PENDING:** o
 adaptador concreto foi publicado em commit local `ded1abc` e executado uma única
 vez sob dossiê privado novo. A VM exata alcançou `RUNNING`; o timestamp derivado

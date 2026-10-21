@@ -286,9 +286,10 @@ um plano anterior em vez de fazer a nova unidade herdar sua autorização.
 ## 5. Ensaio operacional sem geração
 
 `run_no_generation_rehearsal()` chama apenas `preflight → open → observe → close`.
-Não chama `run_session()`, não importa classificador e não possui entry point que
-inicie a VM automaticamente. Sua execução futura exige a composição explícita de
-`GovernedRehearsalControl` com mutações habilitadas e aprovações válidas.
+Não chama `run_session()` nem importa classificador. O entrypoint concreto
+`python -m s43_p.rehearsal_operational <diretório-privado>` é dry-run por padrão;
+`--recover-expired-scheduling` e `--execute-live` são mutuamente exclusivos,
+desabilitados por padrão e exigem os respectivos planos e aprovações válidos.
 
 O plano S41 e seus três snapshots são reabertos somente para reaproveitar limites,
 identidades, direitos e gates estruturais do S42. O ensaio não aceita aprovação S41
@@ -299,6 +300,14 @@ cria marcador `used-*` e não concede chamada ao modelo. O resultado registra
 `generation_calls=0`. O gate imediatamente anterior ao start também exige que o
 relógio UTC tenha alcançado `start_not_before_utc`; registrar esse instante no plano
 sem impô-lo não concede início antecipado.
+
+O `Config` do ensaio fixa a porta local 18080, distinta da porta remota 8080.
+O controle HTTP chama exclusivamente `GET /health` e `GET /v1/models`, registra
+somente códigos/estados sanitizados e distingue `OBSERVED` de `NOT_OBSERVED` para
+o loading 503. HTTP 200 imediato é válido e não autoriza reiniciar o serviço para
+forçar a transição. A aprovação operacional S42 e a aprovação S43 são projeções da
+mesma autorização humana de ensaio, vinculadas respectivamente ao hash do `Config`
+e ao hash do `ShutdownPlan`; não constituem uma terceira decisão humana.
 
 ### Fase 0 — implantação protegida
 
@@ -347,8 +356,8 @@ offline. Falta de confirmação é `SHUTDOWN_UNCONFIRMED`, nunca sucesso.
 | --- | --- | --- | --- |
 | HTTP 503 | envelope integral + testes | VERIFIED OFFLINE | abortar readiness desconhecida |
 | Scheduling GCE | aplicação autorizada + readback exato | DEPLOYED / VERIFIED FOR CONSUMED MAINTENANCE PLAN | novo plano exige transição explícita do scheduling expirado |
-| Timer guest | unidade instalada, ativa, habilitada, prazo e hashes | PREPARED / NOT DEPLOYED | não iniciar ensaio |
-| SSH automatizado | configuração S42 exata observada | OPERATIONAL VERIFICATION REQUIRED | encerrar e confirmar stop |
+| Timer guest | unidade instalada, ativa, habilitada, prazo e hashes | DEPLOYED / VERIFIED IN MAINTENANCE; REVALIDATION REQUIRED | não iniciar ensaio |
+| SSH automatizado | configuração S42 exata observada na manutenção | MAINTENANCE VERIFIED / INDEPENDENT REHEARSAL REQUIRED | encerrar e confirmar stop |
 | Guest/readiness | atestação completa, health e modelo | OPERATIONAL VERIFICATION REQUIRED | encerrar e confirmar stop |
 | Ensaio sem geração | recibo reaberto + TERMINATED | NOT EXECUTED | piloto continua bloqueado |
 | Piloto LIVE | plano e autorização posteriores próprios | LIVE NOT AUTHORIZED | zero geração |
@@ -367,12 +376,13 @@ qualidade clínica, prontidão de alerta ou validade científica.
 
 ## 8. Estado final e continuidade
 
-O software está **IMPLEMENTED / VERIFIED OFFLINE**. Scheduling foi implantado e
-reaberto para um plano já consumido; timer continua **NOT DEPLOYED**. A manutenção
-está **ABORTED / TERMINATED CONFIRMED** e o ensaio permanece **NOT EXECUTED**. O
-piloto permanece **LIVE NOT AUTHORIZED / LIVE PENDING**.
+O software do ensaio concreto está **IMPLEMENTED / VERIFIED OFFLINE**. O scheduling
+permanece associado a um plano já consumido. O timer foi implantado e atestado em
+manutenção posterior, encerrada com **TERMINATED CONFIRMED**; deve ser revalidado,
+sem reinstalação, no ensaio. O ensaio permanece **NOT EXECUTED** e o piloto
+permanece **LIVE NOT AUTHORIZED / LIVE PENDING**.
 
 Próxima etapa: preencher um novo dossiê privado, verificar seus valores e obter
-aprovação por hash; implantar e reabrir primeiro as duas proteções sob janela
-própria; somente depois executar um ensaio sem geração. Não combinar automaticamente
-essa etapa com o piloto de três inferências.
+aprovação por hash; recuperar o scheduling consumido, aplicar/readback do novo prazo
+e revalidar o timer existente na sessão própria. Não combinar automaticamente essa
+etapa com o piloto de três inferências.
