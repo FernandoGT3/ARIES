@@ -1,5 +1,55 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Preparação do encerramento independente e pré-ensaio — S43-P
+
+2026-10-20. Baseline inicial `5d99a38173956f9ebf545814d5c73c57f5f7cc49`,
+branch `main`, seis commits à frente de `origin/main` e working tree limpa. A
+consolidação estrita do 503 foi preservada no commit local `ed88565`; a implementação
+das proteções foi registrada em `9d60ce8`. Nenhum push, CI remoto, comando GCP,
+SSH/IAP, systemd guest ou inferência ocorreu.
+
+O contrato de encerramento em [S43-P v1](s43-p-independent-shutdown-and-rehearsal-v1.md)
+prepara três camadas: scheduling GCE absoluto/STOP independente do host/guest; timer
+guest de 55 minutos independente do host/SSH; watchdog local S42 independente do
+worker. Todas continuam complementares. O único sucesso terminal é `TERMINATED`
+observado para a identidade numérica fixada.
+
+`ShutdownPlan` preserva scheduling anterior e baseline por fingerprint, horários
+UTC, reserva de 60–300 s, tolerância documentada de 30 s, autorização e hashes das
+unidades. Configuração preexistente, ação DELETE, prazo inválido, alteração
+concorrente, readback divergente ou autorização incompatível falham antes do start.
+O boundary apenas constrói os comandos. Rollback só é preparado após TERMINATED e
+exige retorno exato ao hash anterior.
+
+As unidades prospectivas usam `OnBootSec=55min` e poweroff oneshot. O probe verifica
+contrato, nomes, active/enabled, prazo monotônico e hashes instalados. Hash local é
+expectativa; não foi observado na VM. O instalador permanece artefato para futura
+manutenção autorizada e protegida pelo prazo GCE.
+
+O ensaio sem geração compõe preflight/open/observe/close S42 sob os novos gates. Não
+usa `run_session()`, não importa Classifier e retorna `generation_calls=0`. Ele ainda
+iniciaria a VM se explicitamente composto com mutações e aprovações reais, portanto
+não foi executado nesta tarefa. O [template de dossiê](s43-p-no-generation-rehearsal-dossier-template-v1.md)
+mantém campos REQUIRED e não inventa aprovador, valor, validade ou evidência.
+
+| Gate | Estado | Evidência offline | Próxima ação |
+| --- | --- | --- | --- |
+| HTTP 503 | VERIFIED OFFLINE | envelope integral e testes S37/S42 | reobservar loading → ready no ensaio |
+| Shutdown administrativo | PREPARED / NOT DEPLOYED | plano, comandos, fingerprints, autorização/readback/rollback testados | novo dossiê; aplicar e reabrir em TERMINATED |
+| Timer guest | PREPARED / NOT DEPLOYED | unidades, instalador, atestação e testes | manutenção protegida; atestar; parar |
+| SSH automatizado | OPERATIONAL VERIFICATION REQUIRED | comando/timeout/cleanup S42 preservados | ensaio sem geração autorizado |
+| Stderr/processos | VERIFIED OFFLINE / EXERCISE PENDING | drenagem, limite e grupos próprios | exercitar sob prazo independente |
+| Ensaio sem geração | NOT EXECUTED | fluxo offline sem classificador | plano/hash e autorização próprios |
+| Piloto LIVE | LIVE NOT AUTHORIZED / PENDING | nenhum resultado novo | somente após ensaio aprovado; sessão separada |
+
+Verificação dirigida final: 180 testes S37/S42/S43 passaram. A primeira suíte completa
+no sandbox aprovou 1860 testes + 82 subtestes e falhou em 54 casos S36/S38 somente
+por `PermissionError` de socket local. Repetida com loopback permitido, aprovou
+**1916 testes + 82 subtestes** em 237,26 s. Ruff check/format (355 arquivos), mypy
+core (141 fontes) e S42/S43 (9 fontes), compileall, shell parse, 1328 links/âncoras e
+`git diff --check` passaram. Estado: **PREPARED / VERIFIED OFFLINE — OPERATIONAL
+DEPLOYMENT AND REHEARSAL PENDING**.
+
 ## Fechamento dos gates técnicos e operacionais — S43-P
 
 2026-10-20. Baseline Git
@@ -101,9 +151,9 @@ executado. Recibos privados e históricos permaneceram fora do Git.
 Correção mínima A: o transporte lê o corpo somente para HTTP 503 em
 `GET /health` e aceita como transitório apenas JSON exato
 `{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}`.
-Esse foi o estado daquele fechamento; a reauditoria subsequente acima preservou
-também as duas estruturas verificadas de compatibilidade. Conteúdo, tipo, leitura
-ou formato divergentes
+Esse é o contrato final. O checkpoint intermediário que aceitou duas estruturas
+adicionais foi posteriormente superado porque não havia evidência versionada delas.
+Conteúdo, tipo, leitura ou formato divergentes
 retornam `HTTP_UNAVAILABLE` permanente; 500, 401/403, health 200 inesperado e
 identidade divergente também não entram no conjunto de repetição. Nenhum POST ou
 retry de geração foi adicionado.

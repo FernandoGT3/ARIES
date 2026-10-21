@@ -4,22 +4,18 @@
 
 ### S43-P — preparação do piloto operacional
 
-FINAL OFFLINE READINESS AUDIT IMPLEMENTED; LIVE BLOCKED BY OPERATIONAL GATES.
-[Dossiê e auditoria](development.md#preparação-operacional--s43-p):
-reutiliza S41/S42, amplia somente o teto operacional prospectivo; 60 minutos
-acumulados e US$ 5 aceitos pelo responsável. Retomada aprovada por hash:
-start/watchdog/stop observados, SSH/IAP retornou 255 antes de guest/geração.
-TERMINATED confirmado; próximo ensaio precisa diagnosticar acesso/prontidão,
-com novo plano e autorização. Nenhum resultado de inferência LIVE ou integração
-LangGraph demonstrado nesta etapa.
-Correção offline posterior reutiliza o orçamento de boot para aguardar SSH/IAP e
-health. Auditoria final restringe retry de HTTP 503 ao envelope `error` integral do
-runtime fixado; o registro sanitizado não contém corpo 503 capaz de sustentar
-formatos alternativos. Demais respostas falham fechado. Stderr é drenado continuamente. LIVE
-exige timer guest curto mais `terminationTime`
-administrativo/STOP, ainda não implantados, e ensaio sem inferência que comprove a
-configuração SSH/IAP automatizada exata. Só depois desses gates cabe elaborar novo
-plano LIVE; planos, hashes e autorizações consumidos não podem ser reutilizados.
+**PREPARED / VERIFIED OFFLINE — OPERATIONAL DEPLOYMENT AND REHEARSAL PENDING.**
+[Contrato e sequência](s43-p-independent-shutdown-and-rehearsal-v1.md): prazo
+administrativo absoluto `terminationTime`/STOP, timer guest de 55 minutos e
+atestação, guardas de concorrência/rollback e ensaio S42 sem geração estão
+implementados com fakes. Nada foi implantado na GCP ou no guest.
+
+Próximo checkpoint: novo dossiê privado e autorização por hash; aplicar/readback do
+scheduling enquanto TERMINATED; instalar e atestar timer em manutenção protegida;
+voltar a TERMINATED; executar sessão própria sem geração e reabrir seus recibos.
+Falha mantém NO-GO. Somente depois cabe outro plano/autorização para o piloto LIVE.
+O 503 permanece estrito ao envelope integral; autorizações históricas consumidas
+não são reutilizáveis e nenhum gate científico foi promovido.
 
 ### S42-M — fundação multiagente funcional
 

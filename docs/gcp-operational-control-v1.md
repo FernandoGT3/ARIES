@@ -1,5 +1,30 @@
 # Controle operacional mínimo GCP — S42-P
 
+## Encerramento independente e ensaio sem geração — S43-P
+
+**PREPARED / VERIFIED OFFLINE; NOT DEPLOYED; LIVE NOT AUTHORIZED.** A extensão
+[S43-P](s43-p-independent-shutdown-and-rehearsal-v1.md) mantém S42 como boundary
+administrativo e acrescenta gates prospectivos sem efeitos ao importar ou testar.
+
+`GCloud.scheduling_command()` e `clear_scheduling_command()` produzem comandos
+estruturados para o recurso fixo. `AdministrativeShutdownGuard` só libera a
+representação de aplicação após identidade/TERMINATED, scheduling anterior limpo,
+fingerprints intactos, prazo GCE válido, ação STOP e autorização exata por hash.
+O comando continua sem execução. Aplicação futura deve ser seguida por `describe`
+independente; `terminationTime`, ação, ausência de duração e propriedades restantes
+devem coincidir. Em RUNNING, `terminationTimestamp` também deve coincidir.
+
+As unidades versionadas `aries-session-stop.timer/service` fixam desligamento
+gracioso em boot + 55 minutos. A sonda prospectiva exige active/enabled,
+`NextElapseUSecMonotonic` dentro do limite e hashes dos arquivos instalados. O timer
+histórico de quatro horas permanece distinto. O instalador novo não foi executado.
+
+`GovernedRehearsalControl` adiciona esses gates aos pontos de preflight, imediatamente
+antes do start e durante observação. `run_no_generation_rehearsal()` usa apenas
+preflight/open/observe/close; não usa `run_session()`, Classifier ou POST de geração.
+Esse caminho não possui entry point automático. Scheduling, systemd, SSH e GCP reais
+continuam sem alteração nesta entrega.
+
 ## Correção de prontidão SSH/IAP — S43-P
 
 Após o ensaio abortado, o controlador deixa de tratar `RUNNING` como prontidão

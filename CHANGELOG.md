@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-20 — S43-P: encerramento independente e pré-ensaio preparados
+
+- Prepara `terminationTime` absoluto com ação STOP no boundary GCP existente,
+  autorização/hash, detecção de concorrência, readback e rollback somente após
+  `TERMINATED`; nenhum comando administrativo é executado implicitamente.
+- Acrescenta timer guest versionado de 55 minutos, instalador para futura manutenção
+  autorizada e atestação de active/enabled, próximo disparo e hashes.
+- Acrescenta ensaio S42 sem geração e template de dossiê. Tudo foi verificado com
+  fakes offline; GCP/systemd reais, ensaio e LIVE permanecem pendentes.
+
 ## 2026-10-20 — S43-P: contrato 503 consolidado no runtime fixado
 
 - A evidência sanitizada versionada registra health 200, sem corpo bruto do 503;

@@ -8,6 +8,10 @@
 - `gcp.sh`: CLI de provisionamento, túnel, bloqueio de rede e desligamento.
 - `guest/setup_vm.sh`: instala/builda `llama.cpp` no commit do S29/S30, cria serviço systemd com chave de API e timer de desligamento.
 - `guest/download_model.sh`: adquire GGUF por revisão fixa e valida SHA-256/tamanho.
+- `guest/systemd/aries-session-stop.*`: proteção prospectiva S43 de 55 minutos;
+  ainda não instalada no guest.
+- `guest/install_s43_safety.sh`: instalador futuro das duas unidades S43; requer
+  janela autorizada e `terminationTime`/STOP já confirmado.
 - `client_test.py`: requisição HTTP compatível com OpenAI, **apenas texto artificial**;
   importá-lo não lê chave nem executa HTTP, e a chamada ocorre somente via CLI.
 
@@ -84,7 +88,10 @@ O firewall de saída é **adicional** ao binding loopback e à autenticação. B
 ```
 
 - O serviço `aries-llm` inicia automaticamente após a VM voltar a ligar, se tiver o modelo válido.
-- Existe um timer para **desligamento 4 horas após o boot**, independentemente de requisições. Para uma sessão longa, use `sudo systemctl disable --now aries-auto-stop.timer` (dentro da VM) e religue o controle depois.
+- Existe um timer histórico para **desligamento 4 horas após o boot**. Não o trate
+  como proteção suficiente nem o desabilite numa sessão S43. O timer prospectivo
+  de 55 minutos permanece NOT DEPLOYED; sua futura instalação deve ocorrer sob o
+  prazo administrativo aprovado e ser seguida por atestação e stop confirmado.
 - `stop` para custo de vCPU/memória; disco persistente, snapshots e eventuais IPs estáticos seguem cobrados. O IP usado aqui é efêmero; a cobrança de IP externo enquanto atribuído deve ser considerada.
 - `delete` APAGA O DISCO de boot e os pesos locais, sem backup. A documentação/artefatos experimentais autorizados devem ser exportados antes; **não publique resultados privados no Git**.
 - Para aumentar RAM: `./gcp.sh stop && ./gcp.sh resize e2-highmem-8 && ./gcp.sh start` (verifique custo/cotas antes).

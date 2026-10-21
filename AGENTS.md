@@ -10,15 +10,15 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S43-P — TECHNICAL GATES CLOSED OFFLINE; LIVE NO-GO:** auditoria posterior ao
-commit `5d99a38` consolidou o 503 transitório de `/health` exclusivamente no envelope
-`error` integral documentado pelo runtime fixado. O registro sanitizado não preserva
-corpo 503 e não sustenta os formatos alternativos; todos eles falham fechado.
-Drenagem, grupos e cleanup permanecem adequados offline. LIVE continua bloqueado:
-ensaio deve provar a configuração SSH automatizada, e encerramento requer timer
-guest curto mais `terminationTime` administrativo com ação STOP, ambos ainda não
-implantados. [Matriz](docs/development.md#fechamento-dos-gates-técnicos-e-operacionais--s43-p).
-Nenhuma GCP, inferência, plano LIVE ou autorização ocorreu nesta auditoria.
+**S43-P — PREPARED / VERIFIED OFFLINE; OPERATIONAL DEPLOYMENT AND REHEARSAL
+PENDING:** contrato 503 estrito preservado. `extensions/s43_p/` prepara prazo GCE
+absoluto/STOP com fingerprints e autorização por hash, timer guest versionado de
+55 minutos e ensaio S42 sem geração. As três camadas são expectativa local: não
+foram implantadas ou observadas na VM. Próxima operação exige dossiê privado novo,
+autorização específica, implantação protegida/readback e ensaio sem geração; o
+piloto LIVE permanece separado e não autorizado.
+[Contrato e gates](docs/s43-p-independent-shutdown-and-rehearsal-v1.md).
+Nenhuma GCP, SSH, systemd real, inferência ou autorização foi consumida nesta etapa.
 
 **S43-P — FINAL OFFLINE READINESS AUDIT IMPLEMENTED; LIVE BLOCKED (histórico):**
 Teto prospectivo S42 ampliado com aprovação por hash; dossiês privados preservados.

@@ -1,0 +1,231 @@
+# S43-P — encerramento independente e ensaio sem geração v1
+
+**Estado:** PREPARED / VERIFIED OFFLINE — OPERATIONAL DEPLOYMENT AND REHEARSAL
+PENDING. **LIVE NOT AUTHORIZED.**
+
+Este contrato prepara as proteções que faltam antes de um novo ensaio operacional
+S43-P. Ele não é um plano executável, não contém aprovação, não implanta systemd,
+não modifica a VM e não autoriza inferência. Os checkpoints e recibos S37–S43
+permanecem imutáveis.
+
+## 1. Escopo e decisões preservadas
+
+A extensão `extensions/s43_p/` compõe S41/S42 sem alterar Classifier,
+ClassificationResult, prompt/parser v2, modelo, runtime ou métodos científicos.
+Ela prepara:
+
+1. um prazo GCE absoluto por `terminationTime` e
+   `instanceTerminationAction=STOP`;
+2. um timer systemd guest relativo ao boot, fixado em 55 minutos;
+3. um ensaio S42 diagnóstico que chega a SSH/IAP, guest probe e readiness, mas não
+   importa classificador nem chama geração.
+
+O watchdog local S42 continua ativo. Cada camada cobre uma falha diferente e
+nenhuma, isoladamente, prova encerramento:
+
+| Camada | Independência | Limite residual |
+| --- | --- | --- |
+| Prazo administrativo GCE | host local e guest | o início do stop pode atrasar até 30 s; exige API de controle disponível e confirmação posterior |
+| Timer guest 55 min | host local, SSH/IAP e processo de inferência | não cobre falha total do guest/systemd; é um teto fixo, não autorização reutilizável |
+| Watchdog S42 | worker principal | depende do host, energia, rede, credenciais e processo local |
+
+O estado seguro final é observado somente quando a instância exata aparece como
+`TERMINATED`. Aceitação de comando, `STOPPING` ou disparo do timer não bastam.
+
+## 2. Contrato HTTP 503 consolidado
+
+No runtime fixado, somente `GET /health`, HTTP 503, Content-Type JSON e o envelope
+exato abaixo produzem `MODEL_LOADING` transitório:
+
+```json
+{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}
+```
+
+Os formatos `{"status":"loading model"}` e
+`{"error":{"message":"Loading model"}}` não possuem evidência versionada do
+runtime aprovado e falham fechado. HTTP 401/403, identidade divergente, corpo
+desconhecido e outros 503 também falham imediatamente. A repetição pertence à
+readiness dentro do mesmo orçamento de boot; não existe retry de geração.
+
+Referência primária do runtime:
+[API endpoints do commit fixado](https://github.com/ggml-org/llama.cpp/blob/d81235049384534c167caea52b85a694f6103d14/tools/server/README.md#api-endpoints).
+
+## 3. Prazo administrativo absoluto
+
+A configuração candidata usa `gcloud compute instances set-scheduling` somente
+para `aries-llm-dev`, projeto `aries-llm`, zona `us-central1-a` e instance ID
+`6304499999093095626`. A ação permitida é exclusivamente `STOP`.
+
+A documentação Compute Engine determina que uma instância existente deve estar
+parada para atualizar scheduling, que o limite deve ficar entre 30 segundos e 120
+dias e que o início da terminação pode atrasar até 30 segundos. O timestamp
+absoluto é RFC 3339; ao iniciar, `terminationTimestamp` deve refletir o prazo.
+[Limites de runtime](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime)
+e [referência de set-scheduling](https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/set-scheduling).
+
+### 3.1 Plano e fingerprint
+
+`ShutdownPlan` registra:
+
+- recurso/selfLink e instance ID fixos;
+- horários UTC de preparação, início mínimo, stop planejado e terminação;
+- janela máxima de 3600 s, reserva de 60–300 s e tolerância documentada de 30 s;
+- hash do scheduling completo anterior e hash de suas propriedades não relacionadas
+  ao limite;
+- referência de autorização vinculada ao hash do plano;
+- nomes, versão e hashes esperados das duas unidades guest.
+
+Um plano só pode nascer de `TERMINATED` e de scheduling sem
+`terminationTime`, `instanceTerminationAction` ou `maxRunDuration`. Configuração
+preexistente exige revisão humana; ela não é sobrescrita.
+
+### 3.2 Aplicação futura
+
+Uma futura ferramenta autorizada deverá executar, nesta ordem:
+
+1. descrever a instância e revalidar identidade numérica, selfLink, estado e o
+   fingerprint integral capturado;
+2. reabrir autorização específica, não revogada, ainda válida e vinculada ao hash;
+3. confirmar prazo futuro, margem, custo e a ação `STOP`;
+4. obter de `AdministrativeShutdownGuard.application_command()` o comando
+   estruturado preparado;
+5. executá-lo explicitamente pelo boundary GCP já existente;
+6. descrever de novo a VM e exigir `terminationTime` exato, ação `STOP`, ausência
+   de `maxRunDuration` e propriedades restantes sem alteração;
+7. apenas então permitir start.
+
+O módulo atual termina no passo 4: construir comandos não os executa. A alteração
+administrativa, o readback e seus recibos continuam **NOT PERFORMED**.
+
+### 3.3 Concorrência e rollback
+
+Qualquer mudança entre a captura e a aplicação produz
+`SCHEDULING_CONCURRENT_CHANGE`. Após o start, o controle reabre scheduling e exige
+também `terminationTimestamp` igual ao prazo aprovado.
+
+Rollback nunca ocorre durante estado ativo ou incerto. Depois de `TERMINATED`
+confirmado, o guard pode preparar `--clear-termination-time` e
+`--clear-instance-termination-action`; a restauração só é aceita se o scheduling
+voltar exatamente ao hash anterior. Uma divergência permanece incidente aberto.
+
+## 4. Timer guest curto
+
+Os artefatos prospectivos são:
+
+- `aries-gcp-endpoint/guest/systemd/aries-session-stop.timer`;
+- `aries-gcp-endpoint/guest/systemd/aries-session-stop.service`;
+- `aries-gcp-endpoint/guest/install_s43_safety.sh`.
+
+O timer usa `OnBootSec=55min`, `AccuracySec=1s`, `RandomizedDelaySec=0` e
+`Persistent=false`; o serviço oneshot solicita `systemctl poweroff`. O teto de 55
+minutos antecede o máximo administrativo histórico de 60 minutos. Um plano menor
+deve manter seu prazo GCE menor; o timer é o teto guest e nunca amplia a autorização.
+
+O instalador é um artefato para uma futura janela autorizada. Ele instala somente
+as duas unidades, recarrega systemd, habilita e inicia o timer, e exibe hashes e o
+próximo disparo. Se o guest já tiver ultrapassado `OnBootSec`, a ativação poderá
+disparar imediatamente; portanto a implantação deve ocorrer sob prazo GCE já
+confirmado e terminar com stop administrativo.
+
+O probe prospectivo falha fechado salvo se comprovar simultaneamente:
+
+- contrato `s43-guest-timer-v1`, nomes e hashes esperados;
+- unidade ativa e habilitada;
+- `NextElapseUSecMonotonic` válido, futuro e no máximo boot + 55 min + 1 s;
+- arquivos instalados iguais aos artefatos versionados.
+
+Os hashes calculados localmente são expectativa de artefato. Somente hashes lidos
+futuramente de `/etc/systemd/system` são evidência do guest. O timer histórico
+`aries-auto-stop.timer` de quatro horas continua registro histórico e não satisfaz
+este gate.
+
+Expectativas desta versão:
+
+- timer: `fed005df1af61896f3e79a72d511091bdf25a73c0763fb4763835192ff5e5c84`;
+- serviço: `e0f79d3d6624c873f7c76f7e72ad626018d713a38a40bf06885cfc45de2fadfe`.
+
+O contrato recalcula esses hashes dos artefatos locais; alterar uma unidade invalida
+um plano anterior em vez de fazer a nova unidade herdar sua autorização.
+
+## 5. Ensaio operacional sem geração
+
+`run_no_generation_rehearsal()` chama apenas `preflight → open → observe → close`.
+Não chama `run_session()`, não importa classificador e não possui entry point que
+inicie a VM automaticamente. Sua execução futura exige a composição explícita de
+`GovernedRehearsalControl` com mutações habilitadas e aprovações válidas.
+
+### Fase 0 — implantação protegida
+
+1. Novo dossiê, plano/hash, orçamento, prazo e autorização específicos.
+2. VM exata confirmada `TERMINATED`; nenhuma sessão concorrente.
+3. Prazo GCE/STOP aplicado e reaberto administrativamente.
+4. Em janela de manutenção própria, instalar o timer sob o prazo GCE, atestá-lo,
+   parar e confirmar `TERMINATED`.
+5. Reabrir offline os recibos. Falha em qualquer item mantém NO-GO.
+
+### Fase 1 — preflight do ensaio
+
+- revalidar plano, direitos, software, orçamento, chave regular/restrita, known
+  host, OS Login, firewall e watchdog;
+- reabrir scheduling em `TERMINATED` e seus fingerprints;
+- reservar shutdown antes do prazo administrativo.
+
+### Fase 2 — start e SSH/IAP
+
+- registrar timestamp antes da solicitação inicial de start;
+- iniciar apenas a VM existente;
+- aguardar `RUNNING` sem tratá-lo como prontidão SSH;
+- usar chave explícita, IAP, `BatchMode=yes`, `StrictHostKeyChecking=yes`,
+  `ConnectTimeout=10`, forward somente loopback e `sudo -n`;
+- manter drenagem sanitizada e grupos próprios já implementados por S42.
+
+### Fase 3 — atestação e readiness
+
+- reabrir `terminationTimestamp` do GCE;
+- comprovar timer guest, modelo/GGUF, binário, commit do runtime, serviço, memória,
+  bind loopback e firewall;
+- consultar `/health` e `/v1/models` com Bearer privado;
+- exigir `gpt-oss-20b` e o contrato 503 estrito quando em loading;
+- não executar POST, geração, classificação ou inferência.
+
+### Fase 4 — encerramento e reabertura
+
+Em sucesso, erro, timeout, watchdog perdido ou interrupção: fechar somente processos
+da sessão, solicitar stop e confirmar `TERMINATED` antes do deadline. Preservar
+recibos privados sanitizados, duração, estados e hashes. Depois, reabrir tudo
+offline. Falta de confirmação é `SHUTDOWN_UNCONFIRMED`, nunca sucesso.
+
+## 6. Gates GO/NO-GO
+
+| Gate | Evidência exigida | Estado atual | Falha |
+| --- | --- | --- | --- |
+| HTTP 503 | envelope integral + testes | VERIFIED OFFLINE | abortar readiness desconhecida |
+| Scheduling GCE | aplicação autorizada + readback exato | PREPARED / NOT DEPLOYED | não iniciar VM |
+| Timer guest | unidade instalada, ativa, habilitada, prazo e hashes | PREPARED / NOT DEPLOYED | não iniciar ensaio |
+| SSH automatizado | configuração S42 exata observada | OPERATIONAL VERIFICATION REQUIRED | encerrar e confirmar stop |
+| Guest/readiness | atestação completa, health e modelo | OPERATIONAL VERIFICATION REQUIRED | encerrar e confirmar stop |
+| Ensaio sem geração | recibo reaberto + TERMINATED | NOT EXECUTED | piloto continua bloqueado |
+| Piloto LIVE | plano e autorização posteriores próprios | LIVE NOT AUTHORIZED | zero geração |
+
+## 7. Dossiê e privacidade
+
+O [template prospectivo](s43-p-no-generation-rehearsal-dossier-template-v1.md)
+possui campos obrigatórios sem valores inventados. Planos executáveis,
+autorizações, caminhos de chaves, fingerprints administrativos observados e
+recibos permanecem em armazenamento privado ignorado pelo Git. O Git contém apenas
+contratos, artefatos esperados e testes sintéticos.
+
+Ensaio sem geração e piloto LIVE são sessões diferentes. O primeiro não concede a
+autorização do segundo. Sucesso técnico não mede accuracy, precision, recall, F1,
+qualidade clínica, prontidão de alerta ou validade científica.
+
+## 8. Estado final e continuidade
+
+O software está **IMPLEMENTED / VERIFIED OFFLINE**. Scheduling e timer estão
+**PREPARED / NOT DEPLOYED**. O ensaio está **OPERATIONAL VERIFICATION REQUIRED / NOT
+EXECUTED**. O piloto permanece **LIVE NOT AUTHORIZED / LIVE PENDING**.
+
+Próxima etapa: preencher um novo dossiê privado, verificar seus valores e obter
+aprovação por hash; implantar e reabrir primeiro as duas proteções sob janela
+própria; somente depois executar um ensaio sem geração. Não combinar automaticamente
+essa etapa com o piloto de três inferências.

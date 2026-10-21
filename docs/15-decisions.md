@@ -1497,3 +1497,35 @@ software correspondente. Edição autorizada do construtor S42 muda seu fingerpr
 recibos históricos permanecem imutáveis e são verificáveis com código publicado.
 Prioridade/LLM reais continuam lacunas, não falhas ocultas nem sucesso científico.
 [Contrato, modos e demonstração](contextual-multiagent-offline-v1.md).
+
+## ADR-047 — Encerramento independente em camadas e ensaio sem geração
+
+**Status: ACCEPTED para preparação S43-P, 2026-10-20; NOT DEPLOYED / LIVE NOT
+AUTHORIZED.** O watchdog local S42 não sobrevive necessariamente a suspensão,
+energia ou rede do host; o timer guest histórico de quatro horas excede a janela e
+não cobre falha total do guest. Adotar três camadas proporcionais: prazo absoluto
+Compute Engine `terminationTime` com `instanceTerminationAction=STOP`, timer guest
+relativo ao boot de 55 minutos e watchdog local existente. `TERMINATED` observado
+administrativamente permanece a única confirmação final.
+
+Reutilizar `extensions/s42_p/cloud.py` como único boundary GCP. A preparação gera
+comando estruturado, nunca o executa implicitamente. Plano e aprovação vinculam
+identidade numérica, selfLink, UTC, janela, reserva, custo, scheduling anterior e
+hashes esperados. Configuração preexistente ou mudança concorrente é NO-GO.
+Readback independente precede start; em RUNNING, conferir também
+`terminationTimestamp`. Ação DELETE é proibida. Rollback só depois de TERMINATED e
+com restauração exata do fingerprint anterior.
+
+Versionar novas unidades guest sem reescrever o timer histórico. `OnBootSec=55min`
+com poweroff oneshot é um teto complementar; prazo administrativo específico pode
+encerrar antes. Atestar active/enabled, próximo disparo monotônico e hashes instalados.
+Hash do repositório é expectativa, nunca evidência de implantação.
+
+O primeiro uso operacional será sessão própria sem geração: reutiliza os gates,
+SSH/IAP, probe e readiness S42, mas não `run_session()` ou Classifier. Implantação
+das proteções ocorre antes e sob plano/autorização próprios. Piloto LIVE exige
+outro plano e outra autorização após o ensaio. Alternativas rejeitadas: confiar
+somente no host; aceitar o timer de quatro horas; usar apenas maxRunDuration contado
+de RUNNING; rollback automático ativo; e combinar ensaio/piloto silenciosamente.
+
+[Contrato, riscos e gates](s43-p-independent-shutdown-and-rehearsal-v1.md).

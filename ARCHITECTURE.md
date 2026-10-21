@@ -1,5 +1,21 @@
 # ARIES Architecture
 
+## S43-P — encerramento independente e ensaio operacional
+
+[Contrato](docs/s43-p-independent-shutdown-and-rehearsal-v1.md), ADR-047:
+`extensions/s43_p/` compõe S42 com gates de scheduling administrativo absoluto,
+atestação do timer guest e fluxo diagnóstico sem geração. O boundary GCP existente
+constrói comandos `terminationTime`/STOP, mas não os executa durante preparação.
+Identidade numérica, fingerprints anterior/baseline, autorização por hash e readback
+impedem sobrescrita ou corrida silenciosa. Rollback só pode ser preparado após
+`TERMINATED` e exige restauração exata.
+
+O timer relativo ao boot de 55 minutos e o watchdog local complementam o prazo GCE;
+nenhuma camada substitui confirmação administrativa de `TERMINATED`. O ensaio
+reutiliza preflight/open/observe/close S42, SSH/IAP estrito e readiness S37, sem
+`run_session()` nem Classifier. Estado: PREPARED / VERIFIED OFFLINE; unidades e
+scheduling NOT DEPLOYED, ensaio NOT EXECUTED e LIVE NOT AUTHORIZED.
+
 ## S43-M — consumidores contextuais experimentais
 
 [Contrato](docs/contextual-multiagent-offline-v1.md), ADR-046: seleção opcional de
