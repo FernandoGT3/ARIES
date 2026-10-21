@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-21 — S43-P: shutdown administrativo implantado; manutenção abortada
+
+- Separa a aprovação do ensaio S43 da autorização S41 LIVE, reabre revogação em
+  cada gate e impõe `start_not_before` imediatamente antes do start.
+- Aplicou e confirmou `terminationTime`/STOP na VM exata sob plano aprovado. A
+  única inicialização chegou a STAGING, mas o fluxo privado abortou antes de SSH ao
+  tentar sobrescrever recibo imutável; nenhum timer guest foi instalado.
+- Shutdown e readback confirmaram `TERMINATED` em 165,454 s, com zero geração e
+  nenhum ensaio. Autorização consumida; retry, ensaio e LIVE continuam bloqueados.
+
 ## 2026-10-20 — S43-P: encerramento independente e pré-ensaio preparados
 
 - Prepara `terminationTime` absoluto com ação STOP no boundary GCP existente,

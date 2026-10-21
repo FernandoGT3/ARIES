@@ -16,6 +16,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
 
+from s41_p import workflow as s41_workflow
 from s42_p import cloud, control, guest
 from s43_p import rehearsal, safety
 
@@ -370,6 +371,62 @@ def test_no_generation_rehearsal_closes_after_open_failure(plan: safety.Shutdown
     with pytest.raises(ContractError, match="TEST_OPEN_FAILURE"):
         rehearsal.run_no_generation_rehearsal(fake)  # type: ignore[arg-type]
     assert fake.calls == ["preflight", "open", "close"]
+
+
+def test_rehearsal_reopens_its_own_authorization_and_observes_revocation(
+    plan: safety.ShutdownPlan, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    approved = authorization(plan)
+    revoked = dict(approved, revoked=True)
+    values = iter((approved, revoked))
+    monkeypatch.setattr(rehearsal.storage, "unseal", lambda _path: next(values))
+    monkeypatch.setattr(
+        rehearsal,
+        "utc",
+        lambda: datetime(2030, 1, 1, 12, 1, tzinfo=timezone.utc),
+    )
+    session = object.__new__(rehearsal.GovernedRehearsalControl)
+    session.shutdown_plan = plan
+    session.shutdown_authorization = Path("data/test-only-authorization.json")
+    session.plan_authorization_gate()
+    with pytest.raises(ContractError, match="SHUTDOWN_AUTHORIZATION_INVALID"):
+        session.plan_authorization_gate()
+
+
+def test_rehearsal_authorization_cannot_authorize_s41_live_generation(
+    plan: safety.ShutdownPlan, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(s41_workflow.storage, "unseal", lambda _path: authorization(plan))
+    with pytest.raises(ContractError, match="INVALID_AUTHORIZATION"):
+        s41_workflow.approval(
+            Path("data/test-only-authorization.json"),
+            "0" * 64,
+            "LIVE",
+            datetime(2030, 1, 1, 12, 1, tzinfo=timezone.utc),
+        )
+
+
+def test_rehearsal_start_waits_for_approved_absolute_window(
+    plan: safety.ShutdownPlan, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(rehearsal.storage, "unseal", lambda _path: authorization(plan))
+    session = object.__new__(rehearsal.GovernedRehearsalControl)
+    session.shutdown_plan = plan
+    session.shutdown_authorization = Path("data/test-only-authorization.json")
+    session.shutdown_guard = safety.AdministrativeShutdownGuard()
+    monkeypatch.setattr(
+        rehearsal,
+        "utc",
+        lambda: datetime(2030, 1, 1, 12, 4, 59, tzinfo=timezone.utc),
+    )
+    with pytest.raises(ContractError, match="SESSION_START_NOT_YET_AUTHORIZED"):
+        session.start_gate(configured(plan))
+    monkeypatch.setattr(
+        rehearsal,
+        "utc",
+        lambda: datetime(2030, 1, 1, 12, 5, tzinfo=timezone.utc),
+    )
+    session.start_gate(configured(plan))
 
 
 def test_no_gcloud_or_ssh_process_is_spawned(monkeypatch: pytest.MonkeyPatch) -> None:

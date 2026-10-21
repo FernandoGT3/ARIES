@@ -4,15 +4,20 @@
 
 ### S43-P — preparação do piloto operacional
 
-**PREPARED / VERIFIED OFFLINE — OPERATIONAL DEPLOYMENT AND REHEARSAL PENDING.**
+**ADMINISTRATIVE SHUTDOWN DEPLOYED / MAINTENANCE ABORTED — REHEARSAL AND LIVE
+BLOCKED.**
 [Contrato e sequência](s43-p-independent-shutdown-and-rehearsal-v1.md): prazo
 administrativo absoluto `terminationTime`/STOP, timer guest de 55 minutos e
 atestação, guardas de concorrência/rollback e ensaio S42 sem geração estão
-implementados com fakes. Nada foi implantado na GCP ou no guest.
+implementados e verificados offline. Em 2026-10-21, o scheduling GCE foi aplicado e
+reaberto realmente; a manutenção abortou em STAGING antes de SSH por colisão de
+nome de recibo privado imutável. VM retornou a TERMINATED, zero geração; timer guest
+continua não implantado e ensaio não executado.
 
-Próximo checkpoint: novo dossiê privado e autorização por hash; aplicar/readback do
-scheduling enquanto TERMINATED; instalar e atestar timer em manutenção protegida;
-voltar a TERMINATED; executar sessão própria sem geração e reabrir seus recibos.
+Próximo checkpoint: após tratar explicitamente o scheduling expirado em TERMINATED,
+novo dossiê/plano/hash e autorização; usar nomes append-only para cada polling;
+instalar e atestar timer em manutenção protegida; voltar a TERMINATED. Não reutilizar
+a autorização consumida. Só depois cabe sessão própria sem geração.
 Falha mantém NO-GO. Somente depois cabe outro plano/autorização para o piloto LIVE.
 O 503 permanece estrito ao envelope integral; autorizações históricas consumidas
 não são reutilizáveis e nenhum gate científico foi promovido.

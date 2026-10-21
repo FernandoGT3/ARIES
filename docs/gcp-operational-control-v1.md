@@ -2,9 +2,15 @@
 
 ## Encerramento independente e ensaio sem geração — S43-P
 
-**PREPARED / VERIFIED OFFLINE; NOT DEPLOYED; LIVE NOT AUTHORIZED.** A extensão
+**ADMINISTRATIVE SHUTDOWN DEPLOYED FOR A CONSUMED PLAN; GUEST/REHEARSAL/LIVE
+BLOCKED.** A extensão
 [S43-P](s43-p-independent-shutdown-and-rehearsal-v1.md) mantém S42 como boundary
 administrativo e acrescenta gates prospectivos sem efeitos ao importar ou testar.
+
+Em 2026-10-21, o comando de scheduling foi executado e reaberto realmente sob plano
+específico. A inicialização única abortou em STAGING antes de SSH por colisão de
+recibo privado; stop confirmou TERMINATED. Nenhum timer guest ou ensaio foi
+executado, e essa autorização não pode ser reutilizada.
 
 `GCloud.scheduling_command()` e `clear_scheduling_command()` produzem comandos
 estruturados para o recurso fixo. `AdministrativeShutdownGuard` só libera a
@@ -22,8 +28,13 @@ histórico de quatro horas permanece distinto. O instalador novo não foi execut
 `GovernedRehearsalControl` adiciona esses gates aos pontos de preflight, imediatamente
 antes do start e durante observação. `run_no_generation_rehearsal()` usa apenas
 preflight/open/observe/close; não usa `run_session()`, Classifier ou POST de geração.
-Esse caminho não possui entry point automático. Scheduling, systemd, SSH e GCP reais
-continuam sem alteração nesta entrega.
+O plano e os snapshots S41 permanecem gates estruturais, mas o subclassificador
+substitui apenas o gate de aprovação: reabre a autorização S43 por caminho privado
+em cada verificação. Esse schema não habilita `run_session()` e uma revogação não
+fica escondida em memória. Esse caminho não possui entry point automático.
+Importação e testes continuam sem efeitos. A única alteração GCP posterior é o
+scheduling e o ciclo start/stop abortado registrados acima; systemd e SSH não foram
+alcançados.
 
 ## Correção de prontidão SSH/IAP — S43-P
 
@@ -266,7 +277,7 @@ não há arquivo de autorização real ou orçamento criado por este incremento.
 
 | Campos | Conteúdo exigido |
 | --- | --- |
-| plan_directory, plan_sha256, authorization_path, mode | Plano S41 reaberto, aprovação do hash/modo e LIVE ou SIMULATED explícito |
+| plan_directory, plan_sha256, authorization_path, mode | No controle S42 padrão: plano S41 reaberto e aprovação S41 do hash/modo. No ensaio S43: mesmo plano estrutural, com `authorization_path` apontando exclusivamente para aprovação S43 do shutdown |
 | resource, instance_id | Identidade exata fixa; não aceita outra VM |
 | firewall_sha256 | Hash canônico da resposta completa de regras, revisada pelo operador |
 | prompt_tokens | Três limites estimados aprovados, alinhados às entradas S41 |

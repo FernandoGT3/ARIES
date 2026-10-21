@@ -1,5 +1,56 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Implantação administrativa e manutenção abortada — S43-P
+
+2026-10-21. Branch `main`, HEAD
+`41e79d5cfc8d3e5fefe1cceef1e26ebb72f36cc9`; working tree continha somente a
+correção dirigida S42/S43 e documentação correspondente. O gate do ensaio passou a
+reabrir aprovação S43 própria, incompatível com `run_session()` S41, e a observar
+revogação em cada verificação. `start_not_before_utc` passou a ser imposto no gate
+imediatamente anterior ao start. Plano, baseline S41 e snapshots continuam sendo
+reabertos estruturalmente; nenhum marcador `used-*`, Classifier ou POST pertence ao
+ensaio. Testes dirigidos: 100 aprovados. Fechamento: Ruff check/format, mypy,
+compileall, 1330 links/âncoras e diff check aprovados; suíte canônica completa com
+**1919 testes e 82 subtestes** aprovados.
+
+O preflight somente leitura confirmou VM `aries-llm-dev`, instance ID
+`6304499999093095626`, `TERMINATED`, OS Login, scheduling sem limite preexistente,
+faturamento ativo, orçamento mensal de R$100 inalterado e regras da VPC da VM com
+SSH de IAP/22 e deny egress. Nenhum túnel, watchdog ou sessão local concorrente.
+Tarifa pública consultada em 2026-10-21: e2-standard-8 em us-central1,
+US$0,26804568/h; estimativa não é faturamento nem considera todos os acessórios.
+
+Dossiê privado `s43-p-maintenance-20261021T023752Z`: hash lógico
+`796313408394dcc0bcd2a21ffdc8a8d384e1a145767848ee7201ccadfdf81a08`; plano
+`ea1eb21723f68b7a2c3fdcfb65e5b07e9f02673fa0f7949b5285444574e984d9`.
+Autorização explícita limitou uma inicialização, US$1, zero geração, stop planejado
+03:07Z, `terminationTime` 03:12Z e confirmação final 03:17Z. Hashes do plano,
+dossiê, HEAD e patch foram reabertos antes da mutação.
+
+O scheduling foi aplicado enquanto TERMINATED e o readback confirmou ação STOP,
+prazo 03:12Z, ausência de `maxRunDuration` e propriedades restantes preservadas.
+Watchdog S42 foi armado. Start foi solicitado às 02:47:07Z; polling observou
+STAGING. Na tentativa seguinte, o orquestrador privado tentou gravar novamente
+`latest-boot-state.json`; o armazenamento append-only recusou a sobrescrita e a
+sessão abortou antes de qualquer SSH. A causa é operacional no script privado:
+polling futuro deve usar nomes únicos, sem enfraquecer a imutabilidade.
+
+O bloco obrigatório de cleanup solicitou stop e confirmou `TERMINATED` às
+02:49:47Z. Duração conservadora do bloco operacional: 165,454297 s; compute
+estimado US$0,01231925, faturamento real UNKNOWN. Readback independente confirmou
+a VM exata TERMINATED e o scheduling ainda ligado ao prazo consumido. Recibos de
+resultado e shutdown têm hashes de arquivo, respectivamente,
+`817ff693be6303858107f660233ee5baab23271ad00cf6fc830c9d4448e32d32` e
+`79472fad14c57b405074228db0b85ed661b89a343cf93f5ae3bada191ba8e949`.
+Watchdog/túneis/processos da sessão não permaneceram ativos.
+
+Resultado: **ADMINISTRATIVE SHUTDOWN DEPLOYED / MAINTENANCE ABORTED / TERMINATED
+CONFIRMED**. Timer guest **NOT INSTALLED**, SSH automatizado **NOT EXERCISED**,
+ensaio **NOT EXECUTED**, geração `0`, LIVE **NOT AUTHORIZED**. A autorização de uma
+inicialização está consumida; não houve retry. Próxima sessão requer, após confirmar
+TERMINATED, transição autorizada do scheduling expirado, novo plano/hash e nova
+autorização. O ensaio não pode preceder uma manutenção guest concluída e atestada.
+
 ## Preparação do encerramento independente e pré-ensaio — S43-P
 
 2026-10-20. Baseline inicial `5d99a38173956f9ebf545814d5c73c57f5f7cc49`,

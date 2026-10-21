@@ -85,6 +85,11 @@ registre aqui suas referências de direitos sem incluir conteúdo:
 | allow_stop | REQUIRED |
 | revoked | REQUIRED |
 
+No `Config` do ensaio, `authorization_path` deve apontar para esta aprovação S43.
+Não criar nem reutilizar aprovação S41 LIVE: o plano e os snapshots S41 são apenas
+referências estruturais reabertas, e o schema S43 deve continuar incompatível com
+`run_session()`.
+
 ## Evidência de implantação antes do GO
 
 - [ ] scheduling anterior inspecionado e sem limite preexistente;

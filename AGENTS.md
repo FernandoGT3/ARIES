@@ -10,15 +10,19 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S43-P — PREPARED / VERIFIED OFFLINE; OPERATIONAL DEPLOYMENT AND REHEARSAL
-PENDING:** contrato 503 estrito preservado. `extensions/s43_p/` prepara prazo GCE
-absoluto/STOP com fingerprints e autorização por hash, timer guest versionado de
-55 minutos e ensaio S42 sem geração. As três camadas são expectativa local: não
-foram implantadas ou observadas na VM. Próxima operação exige dossiê privado novo,
-autorização específica, implantação protegida/readback e ensaio sem geração; o
-piloto LIVE permanece separado e não autorizado.
+**S43-P — ADMINISTRATIVE SHUTDOWN DEPLOYED / MAINTENANCE ABORTED; REHEARSAL AND
+LIVE BLOCKED:** em 2026-10-21, plano/hash específico aplicou e reabriu
+`terminationTime=03:12Z`/STOP na VM exata enquanto TERMINATED. Uma única
+inicialização autorizada alcançou STAGING, mas a manutenção abortou antes de SSH
+porque o orquestrador privado tentou sobrescrever recibo imutável de polling.
+Shutdown confirmou TERMINATED em 165,454 s; zero geração, nenhuma unidade guest
+instalada e nenhum ensaio executado. A autorização está consumida e não admite
+retry. Próxima operação exige transição explícita do scheduling expirado, novo
+plano/hash e autorização; primeiro deve instalar/atestar o timer em manutenção
+própria. O piloto LIVE permanece separado e não autorizado.
 [Contrato e gates](docs/s43-p-independent-shutdown-and-rehearsal-v1.md).
-Nenhuma GCP, SSH, systemd real, inferência ou autorização foi consumida nesta etapa.
+Gate diagnóstico agora usa aprovação S43 reaberta e incompatível com geração S41;
+`start_not_before` é imposto antes do start. [Evidência](docs/development.md#implantação-administrativa-e-manutenção-abortada--s43-p).
 
 **S43-P — FINAL OFFLINE READINESS AUDIT IMPLEMENTED; LIVE BLOCKED (histórico):**
 Teto prospectivo S42 ampliado com aprovação por hash; dossiês privados preservados.

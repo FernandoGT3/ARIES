@@ -6,6 +6,7 @@ from datetime import timezone
 from pathlib import Path
 from typing import Any
 
+from s39_p import storage
 from s41_p.contracts import Observation, require
 from s42_p.cloud import utc
 from s42_p.control import GcpSessionControl
@@ -22,17 +23,29 @@ class GovernedRehearsalControl(GcpSessionControl):
         self,
         *args: Any,
         shutdown_plan: ShutdownPlan,
-        shutdown_authorization: dict[str, Any],
+        shutdown_authorization: Path,
         **kwargs: Any,
     ) -> None:
         super().__init__(*args, **kwargs)
         self.shutdown_plan = shutdown_plan
         self.shutdown_authorization = shutdown_authorization
+        require(
+            Path(self.config.authorization_path).resolve() == shutdown_authorization.resolve(),
+            "REHEARSAL_AUTHORIZATION_PATH_MISMATCH",
+        )
         self.shutdown_guard = AdministrativeShutdownGuard(self.cloud)
 
+    def shutdown_authorization_gate(self) -> None:
+        value = storage.unseal(self.shutdown_authorization)
+        require(isinstance(value, dict), "SHUTDOWN_AUTHORIZATION_INVALID")
+        validate_authorization(value, self.shutdown_plan, utc())
+
+    def plan_authorization_gate(self) -> None:
+        """Use the no-generation S43 grant, never an S41 LIVE inference grant."""
+        self.shutdown_authorization_gate()
+
     def preflight(self) -> Observation:
-        now = utc()
-        validate_authorization(self.shutdown_authorization, self.shutdown_plan, now)
+        self.shutdown_authorization_gate()
         self.shutdown_guard.verify_configured(
             self.cloud.describe(self.config.command_seconds), self.shutdown_plan
         )
@@ -45,7 +58,11 @@ class GovernedRehearsalControl(GcpSessionControl):
         return result
 
     def start_gate(self, value: dict[str, Any]) -> None:
-        validate_authorization(self.shutdown_authorization, self.shutdown_plan, utc())
+        self.shutdown_authorization_gate()
+        require(
+            utc() >= instant_from_json(self.shutdown_plan.start_not_before_utc),
+            "SESSION_START_NOT_YET_AUTHORIZED",
+        )
         self.shutdown_guard.verify_configured(value, self.shutdown_plan)
 
     def observation_gate(self, value: dict[str, Any]) -> None:

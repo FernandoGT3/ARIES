@@ -1,7 +1,13 @@
 # S43-P — encerramento independente e ensaio sem geração v1
 
-**Estado:** PREPARED / VERIFIED OFFLINE — OPERATIONAL DEPLOYMENT AND REHEARSAL
-PENDING. **LIVE NOT AUTHORIZED.**
+**Estado:** ADMINISTRATIVE SHUTDOWN DEPLOYED / MAINTENANCE ABORTED — GUEST TIMER,
+REHEARSAL AND LIVE BLOCKED.
+
+Registro operacional posterior: um plano específico aplicou/readback real do prazo
+GCE/STOP. A única inicialização autorizada chegou a STAGING, mas abortou antes de
+SSH por tentativa de sobrescrever recibo privado imutável. Shutdown confirmou
+TERMINATED; zero geração, timer guest não instalado e ensaio não executado. Esta
+evidência não altera os contratos prospectivos abaixo nem autoriza repetição.
 
 Este contrato prepara as proteções que faltam antes de um novo ensaio operacional
 S43-P. Ele não é um plano executável, não contém aprovação, não implanta systemd,
@@ -154,6 +160,16 @@ Não chama `run_session()`, não importa classificador e não possui entry point
 inicie a VM automaticamente. Sua execução futura exige a composição explícita de
 `GovernedRehearsalControl` com mutações habilitadas e aprovações válidas.
 
+O plano S41 e seus três snapshots são reabertos somente para reaproveitar limites,
+identidades, direitos e gates estruturais do S42. O ensaio não aceita aprovação S41
+LIVE: `authorization_path` aponta para a aprovação S43 vinculada ao
+`ShutdownPlan`, reaberta em cada gate para observar alteração ou revogação. Esse
+schema é rejeitado pelo executor S41 e, portanto, não autoriza `run_session()`, não
+cria marcador `used-*` e não concede chamada ao modelo. O resultado registra
+`generation_calls=0`. O gate imediatamente anterior ao start também exige que o
+relógio UTC tenha alcançado `start_not_before_utc`; registrar esse instante no plano
+sem impô-lo não concede início antecipado.
+
 ### Fase 0 — implantação protegida
 
 1. Novo dossiê, plano/hash, orçamento, prazo e autorização específicos.
@@ -200,7 +216,7 @@ offline. Falta de confirmação é `SHUTDOWN_UNCONFIRMED`, nunca sucesso.
 | Gate | Evidência exigida | Estado atual | Falha |
 | --- | --- | --- | --- |
 | HTTP 503 | envelope integral + testes | VERIFIED OFFLINE | abortar readiness desconhecida |
-| Scheduling GCE | aplicação autorizada + readback exato | PREPARED / NOT DEPLOYED | não iniciar VM |
+| Scheduling GCE | aplicação autorizada + readback exato | DEPLOYED / VERIFIED FOR CONSUMED MAINTENANCE PLAN | novo plano exige transição explícita do scheduling expirado |
 | Timer guest | unidade instalada, ativa, habilitada, prazo e hashes | PREPARED / NOT DEPLOYED | não iniciar ensaio |
 | SSH automatizado | configuração S42 exata observada | OPERATIONAL VERIFICATION REQUIRED | encerrar e confirmar stop |
 | Guest/readiness | atestação completa, health e modelo | OPERATIONAL VERIFICATION REQUIRED | encerrar e confirmar stop |
@@ -221,9 +237,10 @@ qualidade clínica, prontidão de alerta ou validade científica.
 
 ## 8. Estado final e continuidade
 
-O software está **IMPLEMENTED / VERIFIED OFFLINE**. Scheduling e timer estão
-**PREPARED / NOT DEPLOYED**. O ensaio está **OPERATIONAL VERIFICATION REQUIRED / NOT
-EXECUTED**. O piloto permanece **LIVE NOT AUTHORIZED / LIVE PENDING**.
+O software está **IMPLEMENTED / VERIFIED OFFLINE**. Scheduling foi implantado e
+reaberto para um plano já consumido; timer continua **NOT DEPLOYED**. A manutenção
+está **ABORTED / TERMINATED CONFIRMED** e o ensaio permanece **NOT EXECUTED**. O
+piloto permanece **LIVE NOT AUTHORIZED / LIVE PENDING**.
 
 Próxima etapa: preencher um novo dossiê privado, verificar seus valores e obter
 aprovação por hash; implantar e reabrir primeiro as duas proteções sob janela

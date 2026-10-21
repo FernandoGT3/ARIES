@@ -134,6 +134,10 @@ class GcpSessionControl:
         self.checked_at = 0.0
         self.last_observation: Observation | None = None
 
+    def plan_authorization_gate(self) -> None:
+        """Reopen the S41 authorization; diagnostic subclasses may narrow this gate."""
+        approval(Path(self.config.authorization_path), self.config.plan_sha256, self.mode, utc())
+
     def gates(self) -> Limits:
         self.config.validate()
         value, docs = plan.reopen(Path(self.config.plan_directory))
@@ -141,7 +145,7 @@ class GcpSessionControl:
             fingerprint(value) == self.config.plan_sha256 and value["mode"] == self.mode,
             "PLAN_MISMATCH",
         )
-        approval(Path(self.config.authorization_path), self.config.plan_sha256, self.mode, utc())
+        self.plan_authorization_gate()
         ops = storage.unseal(self.ops_approval)
         require(
             set(ops)
