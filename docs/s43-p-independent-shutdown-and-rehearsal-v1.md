@@ -80,6 +80,18 @@ Testes offline percorrem entrypoint, adaptador concreto e orquestrador com apena
 as fronteiras GCP/guest substituídas. Sucesso e falha confirmam recibos, zero
 geração e shutdown. Essa evidência não afirma execução real ou timer instalado.
 
+### Evidência operacional da manutenção
+
+Em 2026-10-21, sessão privada nova executou o adaptador concreto com uma única
+inicialização e zero geração. O guard confirmou
+`resourceStatus.scheduling.terminationTimestamp` na primeira observação em
+`RUNNING`. SSH/IAP apresentou dois estados transitórios sanitizados e ficou pronto
+na terceira tentativa limitada. A instalação e a sonda integral atestaram as duas
+unidades pelos hashes do plano. STOP confirmou `TERMINATED`, reforçado por readback
+administrativo independente; nenhuma operação zonal permaneceu pendente. Os 28
+eventos e seus hashes ficam privados. O scheduling absoluto continua configurado e
+requer transição própria para remoção. O ensaio independente e LIVE não ocorreram.
+
 ## Transição explícita do scheduling expirado
 
 `SchedulingRecoveryPlan` vincula a identidade numérica exata, o hash do plano

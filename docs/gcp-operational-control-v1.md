@@ -2,8 +2,7 @@
 
 ## Encerramento independente e ensaio sem geração — S43-P
 
-**CONCRETE MAINTENANCE ADAPTER IMPLEMENTED / VERIFIED OFFLINE; OPERATIONAL
-EXECUTION PENDING; GUEST/REHEARSAL/LIVE BLOCKED.** A extensão
+**OPERATIONAL MAINTENANCE VERIFIED; REHEARSAL/LIVE PENDING.** A extensão
 [S43-P](s43-p-independent-shutdown-and-rehearsal-v1.md) mantém S42 como boundary
 administrativo e acrescenta gates prospectivos sem efeitos ao importar ou testar.
 
@@ -17,6 +16,14 @@ argumentos estruturados, IAP, BatchMode e host key estrita; somente o instalador
 as duas unidades fixas são transferidos. A sonda completa confirma runtime, modelo,
 binário, segurança e timer. Essa integração está verificada apenas com GCP/guest
 simulados neste checkpoint; não constitui implantação real.
+
+Em sessão independente posterior, o mesmo entrypoint foi executado realmente sob
+novo dossiê privado e limites de 1200 s/US$ 1/uma inicialização/zero geração. O
+readback em `RUNNING` confirmou o timestamp derivado; SSH/IAP ficou pronto na
+terceira tentativa limitada e a sonda integral aprovou modelo, runtime, binário,
+segurança e timer instalado. STOP e readback externo confirmaram `TERMINATED`, sem
+operação pendente. O scheduling absoluto permanece associado à sessão encerrada.
+Esses fatos verificam a manutenção protegida, não o ensaio nem inferência LIVE.
 
 Em 2026-10-21, o comando de scheduling foi executado e reaberto realmente sob plano
 específico. A inicialização única abortou em STAGING antes de SSH por colisão de

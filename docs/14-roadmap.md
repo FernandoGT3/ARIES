@@ -4,15 +4,15 @@
 
 ### S43-P — preparação do piloto operacional
 
-**CONCRETE MAINTENANCE ADAPTER IMPLEMENTED / VERIFIED OFFLINE; OPERATIONAL
-EXECUTION PENDING; REHEARSAL AND LIVE BLOCKED.**
+**OPERATIONAL MAINTENANCE VERIFIED; NO-GENERATION REHEARSAL AND LIVE PENDING.**
 [Contrato e sequência](s43-p-independent-shutdown-and-rehearsal-v1.md): prazo
 administrativo absoluto `terminationTime`/STOP, timer guest de 55 minutos e
 atestação, guardas de concorrência/rollback e ensaio S42 sem geração estão
-implementados e verificados offline. Em 2026-10-21, o scheduling GCE foi aplicado e
-reaberto realmente; a manutenção abortou em STAGING antes de SSH por colisão de
-nome de recibo privado imutável. VM retornou a TERMINATED, zero geração; timer guest
-continua não implantado e ensaio não executado.
+implementados e verificados offline. Na primeira tentativa histórica de 2026-10-21,
+o scheduling GCE foi aplicado e reaberto realmente; a manutenção abortou em STAGING
+antes de SSH por colisão de nome de recibo privado imutável. A VM retornou a
+TERMINATED, zero geração; naquele momento o timer guest não foi implantado e o
+ensaio não foi executado.
 
 Uma manutenção posterior, sob novos hashes e autorizações, realizou a transição
 explícita para `terminationTime=14:18:30Z`/STOP, confirmou a proteção em
@@ -29,6 +29,15 @@ orquestrador a GCloud, guard administrativo, watchdog, SSH/IAP, transferência
 estruturada, instalador guest, sonda e STOP. O fluxo completo passou offline com
 fronteiras simuladas; isso ainda não prova implantação guest ou operação cloud.
 
+Uma sessão posterior sobre o commit local `ded1abc`, com novo dossiê privado,
+executou o adaptador real uma única vez. Scheduling/readback, watchdog,
+`START_INTENT`, `RUNNING`, timestamp derivado, SSH/IAP, instalação/atestação do
+timer e STOP foram comprovados. A terceira tentativa SSH limitada ficou pronta
+após dois estados transitórios; foram 28 eventos, zero falhas, zero geração e
+`TERMINATED` confirmado também por readback independente. O scheduling absoluto
+da sessão permanece configurado. Essa manutenção não é o ensaio independente e
+não autoriza o piloto LIVE.
+
 Diagnóstico posterior comprovou que o guard lia `terminationTimestamp` na raiz,
 enquanto o schema oficial o publica em
 `resourceStatus.scheduling.terminationTimestamp`. A correção usa o caminho oficial,
@@ -42,9 +51,9 @@ sequenciais exclusivos substituem o nome fixo, retomada deriva a próxima sequê
 concorrência e duplicidade falham explicitamente e a mesma sessão não pode iniciar
 duas vezes. O scheduling expirado possui transição própria: plano/hash e aprovação
 para limpar, readback TERMINATED sem proteção e somente então aplicação/readback de
-novo prazo sob outra aprovação. Próximo checkpoint: executar o adaptador concreto
-sob dossiê privado atual, instalar/atestar timer e voltar a TERMINATED. Não
-reutilizar autorizações consumidas. Só depois cabe sessão própria sem geração.
+novo prazo sob outra aprovação. A execução concreta já instalou/atestou o timer e
+voltou a `TERMINATED`. Próximo checkpoint: sessão própria de ensaio sem geração,
+sem reutilizar autorizações consumidas. Só depois cabe avaliar o piloto LIVE.
 Falha mantém NO-GO. Somente depois cabe outro plano/autorização para o piloto LIVE.
 O 503 permanece estrito ao envelope integral; autorizações históricas consumidas
 não são reutilizáveis e nenhum gate científico foi promovido.
@@ -53,10 +62,9 @@ A validação final exige a tolerância GCE de 30 s e 60 s de confirmação dent
 teto da sessão, atestação completa após a instalação do timer e reivindicação
 atômica de `START_INTENT`. A proposta anterior de 1200 s sem margem foi supersedida.
 Readback somente leitura havia confirmado TERMINATED e o fingerprint esperado do
-scheduling vencido. Esse checkpoint histórico foi seguido pela operação descrita
-acima. Próximo checkpoint: após revisão/publicação da correção, preparar novo
-readback e transição sob plano próprio; somente depois cabe uma nova manutenção sem
-geração. Autorizações consumidas não podem ser reutilizadas.
+scheduling vencido. Esse requisito histórico foi depois atendido pela manutenção
+operacional descrita acima. Autorizações consumidas não podem ser reutilizadas; o
+próximo passo permanece o ensaio independente sem geração sob sessão própria.
 
 ### S42-M — fundação multiagente funcional
 

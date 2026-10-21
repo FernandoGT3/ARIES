@@ -1,5 +1,41 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Manutenção operacional protegida — S43-P
+
+2026-10-21. O adaptador do commit local
+`ded1abc70d7a477c2ae3cda9b8979d794e47bfcd` foi executado uma única vez sob o
+dossiê privado `19ba32958c29f0ecb7895f74f20cb7c40327abe8d9b0d2e2eef06bb5bbb3dcba`,
+plano `73b3b4039b92d3423ed72d1a982505b27af690ed8cdfd43615569276b3eab906`
+e autorização `36e9ae759373d6a0f1c870f8b2b5b9bba2b67867a3d1059ca092005921355aa7`.
+O preflight confirmou faturamento ativo, VM/instance ID exatos em `TERMINATED`,
+scheduling limpo, OS Login, chave `0600`, firewall IAP e zero operações pendentes.
+Limites: 1200 s, US$ 1, uma inicialização, zero geração/retry/fallback; inibidor
+local e watchdog S42 permaneceram ativos.
+
+O fluxo registrou `START_INTENT` às 20:01:40 UTC e observou `RUNNING` às 20:02:08.
+`resourceStatus.scheduling.terminationTimestamp` ficou presente e correto na
+primeira observação. O SSH/IAP retornou `SSH_IAP_BACKEND_UNAVAILABLE` e
+`SSH_BANNER_TIMEOUT`, ambos transitórios, antes de `READY` na terceira tentativa
+limitada. O instalador e a sonda integral confirmaram modelo/runtime/binário,
+segurança, estado active/enabled, próximo disparo monotônico e os hashes
+`fed005df...5c84` do timer e `e0f79d3d...adfe` do service.
+
+STOP resultou em `TERMINATED` às 20:05:56 UTC. O readback independente confirmou a
+mesma VM, `TERMINATED`, zero operações pendentes e o scheduling
+`terminationTime=2026-10-21T20:19:30Z`/STOP ainda preservado. A duração entre
+timestamps administrativos de start/stop foi 227,377 s; pela tarifa histórica de
+compute registrada de US$ 0,26804568/h, a estimativa de compute é cerca de
+US$ 0,0169. Custo incremental total e faturado permanecem **NOT OBSERVED**.
+
+Os 28 eventos append-only têm hash lógico
+`def357aaf9ba20267f82ad9163221de1112e7577fd56ebe130cd4740b90eb774`:
+um start intent, um start aceito, uma atestação, um shutdown, zero falhas e zero
+geração. Recibos, caminhos locais e autorização permanecem privados/ignorados;
+nenhum processo da sessão restou ativo. Resultado: **OPERATIONAL PROTECTIONS
+DEPLOYED / MAINTENANCE VERIFIED — NO-GENERATION REHEARSAL AND LIVE PILOT
+PENDING**. Não houve Classifier, inferência, ensaio independente, avaliação
+científica, push ou CI remoto.
+
 ## Adaptador operacional concreto — S43-P
 
 2026-10-21. Baseline `128ac9e4a32f4593f09286585b3aa04b4ee33d35`, branch

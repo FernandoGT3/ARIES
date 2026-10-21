@@ -10,8 +10,19 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S43-P — CONCRETE MAINTENANCE ADAPTER IMPLEMENTED / VERIFIED OFFLINE;
-OPERATIONAL EXECUTION PENDING:** `s43_p.operational.GcpMaintenancePort` conecta o
+**S43-P — OPERATIONAL MAINTENANCE VERIFIED / REHEARSAL AND LIVE PENDING:** o
+adaptador concreto foi publicado em commit local `ded1abc` e executado uma única
+vez sob dossiê privado novo. A VM exata alcançou `RUNNING`; o timestamp derivado
+GCE foi verificado, SSH/IAP estrito ficou pronto na terceira tentativa limitada e
+as unidades `aries-session-stop` foram instaladas e atestadas pelos hashes
+aprovados. STOP confirmou `TERMINATED`; readback independente não encontrou
+operação pendente. Foram 28 eventos append-only, zero falhas e zero geração. O
+scheduling `2026-10-21T20:19:30Z`/STOP permanece configurado e não deve ser limpo
+sem transição própria. Esta evidência fecha a manutenção protegida, mas não executa
+o ensaio independente nem autoriza inferência LIVE. [Evidência](docs/development.md#manutenção-operacional-protegida--s43-p).
+
+**S43-P — HISTORICAL OFFLINE CHECKPOINT — CONCRETE MAINTENANCE ADAPTER
+IMPLEMENTED / VERIFIED OFFLINE:** `s43_p.operational.GcpMaintenancePort` conecta o
 orquestrador append-only às fronteiras existentes de scheduling GCE, start/stop,
 watchdog S42, SSH/IAP estrito, cópia estruturada dos três artefatos guest,
 instalador versionado, sonda/identidade e atestação systemd. O entrypoint
@@ -23,8 +34,8 @@ cloud nova ou implantação guest foi executada neste checkpoint offline. Os NO-
 recibos históricos abaixo permanecem imutáveis; execução real ainda exige artefatos
 privados atuais, scheduling protegido, limites e confirmação final `TERMINATED`.
 
-**S43-P — TERMINATION TIMESTAMP CONTRACT VERIFIED OFFLINE / OPERATIONAL
-REVALIDATION PENDING; REHEARSAL AND LIVE BLOCKED:** a referência REST oficial
+**S43-P — HISTORICAL PRE-OPERATION CHECKPOINT — TERMINATION TIMESTAMP CONTRACT
+VERIFIED OFFLINE:** a referência REST oficial
 localiza o campo derivado em `resourceStatus.scheduling.terminationTimestamp`; o
 guard procurava incorretamente `terminationTimestamp` na raiz. A correção lê o
 caminho oficial, normaliza representações RFC 3339 equivalentes e distingue

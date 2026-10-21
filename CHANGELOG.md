@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-21 — S43-P: manutenção operacional protegida verificada
+
+- Executa uma única manutenção real pelo adaptador versionado, com scheduling GCE
+  absoluto, watchdog, inibidor local, SSH/IAP estrito e zero geração.
+- Confirma em `RUNNING` o timestamp derivado, instala e atesta o timer guest de 55
+  minutos e encerra a VM em `TERMINATED`; readback final não encontra operações
+  pendentes e preserva o scheduling da sessão.
+- Mantém recibos privados fora do Git. O ensaio sem geração e o piloto LIVE
+  continuam pendentes; nenhuma inferência ou promoção científica ocorreu.
+
 ## 2026-10-21 — S43-P: adaptador concreto de manutenção verificado offline
 
 - Implementa `GcpMaintenancePort` e entrypoint dry-run por padrão, conectando o
