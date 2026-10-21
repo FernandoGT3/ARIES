@@ -112,7 +112,13 @@ class HttpTransport:
                                 loading = strict_json(data)
                             except InferenceError:
                                 loading = None
-                            if loading == {"status": "loading model"}:
+                            if loading == {
+                                "error": {
+                                    "code": 503,
+                                    "message": "Loading model",
+                                    "type": "unavailable_error",
+                                }
+                            }:
                                 raise InferenceError("MODEL_LOADING")
                 code = {
                     401: "HTTP_UNAUTHORIZED",

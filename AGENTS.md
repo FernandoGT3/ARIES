@@ -10,7 +10,16 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S43-P — FINAL OFFLINE READINESS AUDIT IMPLEMENTED; LIVE BLOCKED:**
+**S43-P — TECHNICAL GATES CLOSED OFFLINE; LIVE NO-GO:** auditoria posterior ao
+commit `824dd00` corrigiu o 503 transitório de `/health` para o envelope `error`
+exato documentado pelo runtime fixado; o formato legado `status` falha fechado.
+Drenagem, grupos e cleanup permanecem adequados offline. LIVE continua bloqueado:
+ensaio deve provar a configuração SSH automatizada, e encerramento requer timer
+guest curto mais `terminationTime` administrativo com ação STOP, ambos ainda não
+implantados. [Matriz](docs/development.md#fechamento-dos-gates-técnicos-e-operacionais--s43-p).
+Nenhuma GCP, inferência, plano LIVE ou autorização ocorreu nesta auditoria.
+
+**S43-P — FINAL OFFLINE READINESS AUDIT IMPLEMENTED; LIVE BLOCKED (histórico):**
 Teto prospectivo S42 ampliado com aprovação por hash; dossiês privados preservados.
 Ensaio real confirmou start/watchdog/stop, mas SSH/IAP retornou 255 antes de guest
 e geração. VM TERMINATED confirmada, zero chamadas LLM; piloto não iniciado.
@@ -26,7 +35,7 @@ Correção prospectiva posterior aguarda SSH/IAP e health no mesmo orçamento de
 com backoff limitado, falhas permanentes fail-closed e limpeza entre tentativas.
 Somente testes offline; a condição de corrida provável e o reparo ainda exigem
 novo ensaio autorizado. Não houve nova operação GCP ou inferência.
-Auditoria final limita retry de 503 ao payload exato de loading e drena stderr
+Auditoria final limita retry de 503 ao envelope oficial exato de loading e drena stderr
 continuamente, sem persistência bruta. O software pode embasar novo plano, mas LIVE
 permanece bloqueado: timer guest de quatro horas não garante a janela curta e o
 comando SSH automatizado exato ainda requer ensaio operacional sem inferência.

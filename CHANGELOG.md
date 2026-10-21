@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-20 — S43-P: fechamento offline dos gates técnicos e operacionais
+
+- Corrige o único 503 transitório de `/health` para o envelope `error` integral
+  documentado pelo commit fixado do llama.cpp; formato `status`, respostas
+  desconhecidas, autenticação e identidade divergente falham fechado.
+- Define timer guest curto mais `terminationTime` administrativo/STOP como proteção
+  prospectiva em camadas; nenhuma mudança de systemd ou GCP foi executada.
+- Especifica ensaio SSH/IAP equivalente sem geração e confirma que stderr, grupos,
+  cleanup e limites permanecem adequados offline. LIVE continua NO-GO até ensaio e
+  encerramento independente serem implantados e verificados.
+
 ## 2026-10-20 — S43-P: auditoria final offline de prontidão
 
 - HTTP 503 só é repetido quando `/health` retorna o JSON exato de carregamento;

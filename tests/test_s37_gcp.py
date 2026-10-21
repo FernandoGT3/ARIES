@@ -325,24 +325,43 @@ def test_http_failures_no_retry_redirect_or_response_leak(http, status, code):
     conn.close.assert_called_once()
 
 
-def test_health_503_exact_loading_state_is_transient(http):
+def test_health_503_exact_runtime_loading_envelope_is_transient(http):
     client, conn, _, _ = http
     response = conn.getresponse.return_value
     response.status = 503
     response.getheader.return_value = "application/json; charset=utf-8"
-    response.read.return_value = b'{"status":"loading model"}'
+    response.read.return_value = (
+        b'{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}'
+    )
     with pytest.raises(InferenceError) as error:
         client.request("GET", "/health")
     assert error.value.code == "MODEL_LOADING"
     response.read.assert_called_once_with(client.settings.max_response_bytes + 1)
+    response.status = 200
+    response.read.return_value = b'{"status":"ok"}'
+    assert client.request("GET", "/health").payload == {"status": "ok"}
 
 
 @pytest.mark.parametrize(
     "content_type,body",
     [
+        ("application/json", b'{"status":"loading model"}'),
+        ("application/json", b'{"error":{"message":"Loading model"}}'),
+        (
+            "application/json",
+            b'{"error":{"code":503,"message":"Loading model","type":"other"}}',
+        ),
+        (
+            "application/json",
+            b'{"error":{"code":503,"message":"Loading model",'
+            b'"type":"unavailable_error","detail":"unexpected"}}',
+        ),
         ("application/json", b'{"status":"unexpected"}'),
         ("application/json", b"not-json"),
-        ("text/plain", b'{"status":"loading model"}'),
+        (
+            "text/plain",
+            b'{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}',
+        ),
     ],
 )
 def test_health_503_unknown_response_fails_conservatively(http, content_type, body):

@@ -12,7 +12,10 @@ segundos enquanto houver orçamento. Connection refused, timeout de conexão/ban
 e backend IAP indisponível são transitórios. Autenticação, host key, porta local,
 forwarding, diagnóstico inválido ou falha desconhecida interrompem imediatamente.
 No health, somente `GET /health` com HTTP 503, conteúdo JSON e payload exato
-`{"status":"loading model"}` produz `MODEL_LOADING` transitório. Qualquer outro
+`{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}`
+produz `MODEL_LOADING` transitório. Esse é o envelope documentado pelo llama.cpp
+no commit de runtime fixado; `{"status":"loading model"}` não é aceito como
+equivalente. Qualquer outro
 503, HTTP 500, 401/403, payload 200 inesperado ou identidade de modelo divergente
 interrompe imediatamente. Isso não cria retry de geração LLM.
 
@@ -55,6 +58,102 @@ curta independente do host local. A alternativa deve ser aprovada em tarefa pró
 uma possível reutilização proporcional é reconfigurar e verificar prospectivamente
 o timer guest existente para a janela aprovada. Não houve mudança de systemd,
 infraestrutura, IAM ou GCP nesta auditoria.
+
+## Fechamento offline dos gates técnicos — S43-P
+
+A reauditoria de 2026-10-20 partiu do commit
+`824dd00c252ffe73549bef6d7c917a62d36b6f9b`. O runtime fixado
+`d81235049384534c167caea52b85a694f6103d14` documenta para `GET /health`, durante
+o carregamento, HTTP 503 com o envelope `error` completo acima. A biblioteca
+binária preservada contém os marcadores `Loading model` e `unavailable_error`.
+Não existe recibo privado com corpo bruto do 503 anterior, portanto isso comprova
+compatibilidade com o runtime fixado, não qual corpo foi observado naquela sessão.
+[Contrato `/health` do runtime fixado](https://github.com/ggml-org/llama.cpp/blob/d81235049384534c167caea52b85a694f6103d14/tools/server/README.md#api-endpoints).
+
+O transporte agora reconhece somente esse envelope integral, com tipos, chaves e
+valores exatos. Envelope incompleto, chave adicional, tipo de conteúdo divergente,
+o formato legado `status`, 503 desconhecido, 401/403 e identidade divergente falham
+fechado. Apenas readiness pode repetir `MODEL_LOADING` dentro do orçamento de boot;
+POST de geração conserva zero retry.
+
+### Encerramento independente recomendado
+
+O desenho proporcional recomendado possui três camadas:
+
+1. manter supervisor, watchdog destacado e inibidor de suspensão locais;
+2. em tarefa autorizada, substituir o timer guest de quatro horas por proteção curta,
+   vinculada ao plano e anterior à reserva de encerramento administrativo; a sonda
+   deverá verificar atividade e próximo disparo, não apenas uma string estática;
+3. configurar, enquanto a VM estiver `TERMINATED`, `instanceTerminationAction=STOP`
+   com `terminationTime` absoluto igual ao deadline aprovado. Essa é a menor defesa
+   administrativa independente do host e do guest para contar a janela desde o
+   pedido inicial de start.
+
+`maxRunDuration` conta a partir de `RUNNING`, portanto deixa de fora a fase anterior.
+Se for usado em vez de `terminationTime`, essa lacuna e até 30 segundos documentados
+para início do stop automático precisam entrar no orçamento. A configuração de
+limite requer VM desligada e é alteração de scheduling: demanda tarefa, plano e
+autorização próprios. Nada foi aplicado nesta auditoria.
+[Limite de runtime do Compute Engine](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime)
+e [referência `set-scheduling`](https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/set-scheduling).
+
+Riscos residuais: o timer guest não atua se guest/systemd falhar; o stop agendado
+depende do control plane e pode iniciar com atraso; perda local de rede impede a
+confirmação imediata de `TERMINATED`; nenhuma camada garante corte financeiro
+instantâneo. O timer guest deve disparar antes do limite administrativo, deixando
+reserva para desligamento gracioso. A verificação futura deverá ler de volta o
+scheduling, confirmar o timer no guest, provocar o encerramento em ensaio sem
+geração e confirmar administrativamente `TERMINATED`.
+
+### Ensaio de equivalência SSH/IAP sem geração
+
+Não usar `run_session()`. Um driver específico de ensaio deverá chamar os limites
+de `SessionControl` em `try/finally`, sem invocar o classificador, e reproduzir
+exatamente:
+
+1. reabrir plano/hash e autorização próprios; conferir VM/ID/estado e a proteção
+   administrativa absoluta antes do start;
+2. conferir `ssh_key_path` como arquivo regular, sem symlink, owner local e modo
+   restrito; conferir host key conhecida e identidade POSIX do OS Login sem exibir
+   chaves;
+3. executar a sonda fixa com o mesmo `gcloud compute ssh`, IAP, chave explícita,
+   `BatchMode=yes`, `StrictHostKeyChecking=yes` e `sudo -n`;
+4. abrir o mesmo forward `127.0.0.1:8080:127.0.0.1:8080`, com
+   `ExitOnForwardFailure=yes`, keepalive e porta local previamente livre;
+5. fazer GET autenticado com Bearer em `/health` e `/v1/models`; admitir o envelope
+   transitório oficial apenas no orçamento de boot, depois exigir HTTP 200
+   `{"status":"ok"}` e identidade única `gpt-oss-20b`;
+6. comprovar timer guest, watchdog e scheduling administrativo; fechar somente o
+   grupo de processo próprio, solicitar stop e confirmar `TERMINATED`;
+7. guardar apenas recibos privados, hashes e códigos sanitizados.
+
+O ensaio manual anterior não satisfaz essa equivalência. Esse procedimento exige
+novo dossiê e autorização e não foi executado nesta tarefa.
+
+### Processos e cancelamento
+
+A drenagem contínua limita estado a marcadores conhecidos, 64 KiB, contagem e flags;
+a cauda efêmera é apagada. Excesso ou falha de leitura falha fechado. O túnel nasce
+em sessão própria, é encerrado por `killpg`, e a captura é finalizada em substituição,
+deadline, exceção e fechamento. O stop administrativo é tentado mesmo se a limpeza
+local falhar. Nenhuma deficiência adicional justificou refatoração.
+
+O cancelamento S41 durante `open()` continua observado depois que a chamada limitada
+retorna; boot, comandos, watchdog e reserva de shutdown mantêm o limite. Isso é risco
+residual conhecido e deve ser exercitado no ensaio, sem alteração oportunista dos
+contratos S41/S42.
+
+| Gate | Evidência offline | Estado | Risco residual | Decisão |
+| --- | --- | --- | --- | --- |
+| HTTP 503 | Runtime fixado, binário local e testes exatos | CLOSED OFFLINE | Sequência real ainda não reobservada | GO para ensaio sem geração |
+| Encerramento independente | Limitações das camadas identificadas; desenho recomendado | OPEN | Scheduling e timer curto não implantados/verificados | NO-GO LIVE |
+| SSH automatizado | Comando/contratos auditados; procedimento exato definido | OPEN | Equivalência operacional não demonstrada | NO-GO LIVE |
+| Stderr/processos/cancelamento | Testes de drenagem, grupos, deadline e cleanup | CLOSED OFFLINE / OPERATIONAL EXERCISE PENDING | Cancelamento durante `open()` é diferido e limitado | GO para ensaio sem geração |
+
+Sequência futura: implementar e testar offline a nova atestação do timer/scheduling;
+configurar as duas proteções em manutenção autorizada; emitir novo plano/hash para
+ensaio sem geração; demonstrar equivalência SSH e encerramento; somente então criar
+um dossiê LIVE separado. Até lá, o veredito é **NO-GO LIVE**.
 
 ## Revisão prospectiva S43-P — 2026-10-20
 

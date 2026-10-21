@@ -1,5 +1,92 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Fechamento dos gates técnicos e operacionais — S43-P
+
+2026-10-20. Baseline Git
+`824dd00c252ffe73549bef6d7c917a62d36b6f9b`; auditoria e correção exclusivamente
+offline. Nenhum comando GCP, VM, SSH real, endpoint, inferência, provisionamento,
+plano LIVE ou autorização foi executado ou criado. Históricos e recibos privados
+permaneceram imutáveis e fora do Git.
+
+O contrato oficial do llama.cpp no commit de runtime fixado
+`d81235049384534c167caea52b85a694f6103d14` define o carregamento de `GET /health`
+como HTTP 503 e JSON
+`{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}`.
+O binário local preservado contém `Loading model` e `unavailable_error`; nenhum
+recibo anterior preservou o corpo bruto do 503. Assim, a incompatibilidade de
+software foi comprovada e corrigida, enquanto o formato realmente visto na sessão
+anterior continua não demonstrável. O formato antigo `{"status":"loading model"}`
+agora falha fechado, assim como envelopes incompletos/adulterados, 503 desconhecido,
+401/403 e identidade divergente. Readiness pode repetir apenas `MODEL_LOADING`
+dentro da mesma janela de boot; geração permanece sem retry.
+[Fonte do runtime fixado](https://github.com/ggml-org/llama.cpp/blob/d81235049384534c167caea52b85a694f6103d14/tools/server/README.md#api-endpoints).
+
+| Ponto | Evidência concreta | Verificação | Risco residual | Decisão |
+| --- | --- | --- | --- | --- |
+| HTTP 503 | Contrato do runtime, strings do binário e testes do envelope exato | CLOSED OFFLINE | loading → 200 real ainda não repetido | GO somente para ensaio |
+| Watchdog | Guard local e timer guest 4 h auditados; limite administrativo oficial identificado | OPEN | host local e guest podem falhar; proteção curta não implantada | NO-GO LIVE |
+| SSH equivalente | Flags, chave, OS Login, `sudo -n`, forward, Bearer e identidade mapeados | PROCEDURE READY / NOT EXECUTED | combinação automatizada não demonstrada | NO-GO LIVE |
+| Stderr/processos | Drenagem contínua, limite, killpg, cleanup e reserva testados | CLOSED OFFLINE / EXERCISE PENDING | cancelamento durante `open()` é diferido e limitado | GO somente para ensaio |
+
+### Encerramento recomendado
+
+A proteção proporcional possui camadas: conservar supervisor/watchdog/inibidor
+locais; configurar futuramente um timer guest curto e verificável, com disparo antes
+da reserva administrativa; e usar `instanceTerminationAction=STOP` com
+`terminationTime` absoluto no scheduling da VM. O prazo absoluto é a menor proteção
+administrativa independente do notebook e do guest que inclui o tempo desde a
+solicitação inicial de start. `maxRunDuration` inicia em `RUNNING` e, sozinho, não
+satisfaz essa origem temporal. A plataforma documenta ainda que o stop automático
+pode começar até 30 segundos depois do prazo.
+
+O timer guest não cobre falha completa de guest/systemd. O scheduling não substitui
+shutdown gracioso, confirmação de `TERMINATED` nem controle financeiro. A mudança
+administrativa só pode ser feita com a VM desligada e exige autorização própria.
+Nenhum timer, serviço ou recurso foi modificado agora.
+[Documentação Compute Engine](https://docs.cloud.google.com/compute/docs/instances/limit-vm-runtime).
+
+Sequência futura: definir deadline e reserva; implementar offline a atestação do
+próximo disparo do timer e do scheduling; com autorização, configurar scheduling
+enquanto `TERMINATED` e timer guest mais curto; reabrir ambas as evidências; emitir
+plano/hash exclusivo para ensaio sem geração; demonstrar encerramento e equivalência
+SSH; somente depois elaborar outro plano para LIVE.
+
+### Equivalência SSH/IAP futura
+
+O ensaio não deve usar `run_session()` nem classificador. Um driver específico,
+sempre com `try/finally`, deverá reproduzir `GcpSessionControl`: validar arquivo da
+chave sem symlink e com owner/modo restritos, host key conhecida, identidade OS Login,
+IAP, `BatchMode=yes`, `StrictHostKeyChecking=yes`, `ConnectTimeout=10`, sonda fixa
+via `sudo -n`, e forward
+`127.0.0.1:8080:127.0.0.1:8080` com `ExitOnForwardFailure` e keepalive. Pelo túnel,
+deverá chamar `/health` e `/v1/models` com Bearer, aceitar apenas o loading oficial
+transitório e exigir health 200 e identidade única `gpt-oss-20b`. O fechamento deve
+encerrar o grupo próprio, solicitar stop e confirmar `TERMINATED`, produzindo somente
+recibos privados e diagnósticos sanitizados.
+
+### Stderr, processos e cancelamento
+
+`StderrCapture` drena enquanto o SSH vive, preserva apenas marcadores/códigos, flags,
+contagem e cauda efêmera limitada, e falha fechado acima de 64 KiB ou se a drenagem
+falhar. Túnel e watchdog usam sessões de processo próprias; `killpg` não procura ou
+mata processos alheios; captura e túnel são finalizados em retry, timeout, exceção e
+`close()`. Mesmo se a limpeza local falhar, o stop administrativo continua sendo
+tentado. Não se identificou deficiência nova que justificasse refatoração.
+
+O cancelamento solicitado durante `open()` segue diferido até a chamada limitada
+retornar; comando/boot/probe, deadline, watchdog e reserva de shutdown delimitam o
+risco. Esse comportamento deve ser exercitado no ensaio futuro. Não houve alteração
+dos contratos S41/S42.
+
+Verificação: **154 testes dirigidos S37/S42** e **1890 testes da suíte completa**
+aprovaram; a primeira execução integral no sandbox teve exclusivamente 54
+`PermissionError` nos sockets loopback S36/S38 (1836 aprovados), e a repetição com
+loopback local permitido aprovou todos. Ruff check/format verificaram 349 arquivos;
+mypy aprovou 141 fontes canônicas e 13 fontes S37/S42; compileall, 1319
+links/âncoras e `git diff --check` passaram. Estado final: **HTTP 503 E MECANISMOS
+LOCAIS CLOSED OFFLINE; WATCHDOG ADMINISTRATIVO E EQUIVALÊNCIA SSH OPEN; NO-GO
+LIVE**.
+
 ## Auditoria offline final de prontidão e segurança — S43-P
 
 2026-10-20. Baseline Git `107955b3b8528d399528715acfcea0eda4ba2c75`,
@@ -16,7 +103,9 @@ executado. Recibos privados e históricos permaneceram fora do Git.
 
 Correção mínima A: o transporte lê o corpo somente para HTTP 503 em
 `GET /health` e aceita como transitório apenas JSON exato
-`{"status":"loading model"}`. Conteúdo, tipo, leitura ou formato divergentes
+`{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}`.
+O formato `{"status":"loading model"}` aceito naquele fechamento foi corrigido
+pela reauditoria subsequente acima. Conteúdo, tipo, leitura ou formato divergentes
 retornam `HTTP_UNAVAILABLE` permanente; 500, 401/403, health 200 inesperado e
 identidade divergente também não entram no conjunto de repetição. Nenhum POST ou
 retry de geração foi adicionado.

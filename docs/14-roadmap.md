@@ -13,10 +13,12 @@ TERMINATED confirmado; próximo ensaio precisa diagnosticar acesso/prontidão,
 com novo plano e autorização. Nenhum resultado de inferência LIVE ou integração
 LangGraph demonstrado nesta etapa.
 Correção offline posterior reutiliza o orçamento de boot para aguardar SSH/IAP e
-health. Auditoria final restringe retry de HTTP 503 ao estado exato de loading e
-drena stderr continuamente. O software pode embasar novo plano, mas LIVE exige
-proteção de desligamento curta independente do host e ensaio sem inferência que
-comprove a configuração SSH/IAP automatizada exata.
+health. Auditoria final restringe retry de HTTP 503 ao envelope `error` oficial e
+exato de loading; o formato legado `status` falha fechado. Stderr é drenado
+continuamente. LIVE exige timer guest curto mais `terminationTime`
+administrativo/STOP, ainda não implantados, e ensaio sem inferência que comprove a
+configuração SSH/IAP automatizada exata. Só depois desses gates cabe elaborar novo
+plano LIVE; planos, hashes e autorizações consumidos não podem ser reutilizados.
 
 ### S42-M — fundação multiagente funcional
 
