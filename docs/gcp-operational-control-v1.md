@@ -11,14 +11,19 @@ Tentativas SSH transitórias usam espera progressiva de 1, 2, 4 e no máximo 5
 segundos enquanto houver orçamento. Connection refused, timeout de conexão/banner
 e backend IAP indisponível são transitórios. Autenticação, host key, porta local,
 forwarding, diagnóstico inválido ou falha desconhecida interrompem imediatamente.
-Falhas permanentes do health, inclusive autenticação e identidade do modelo,
-também não são repetidas. Isso não cria retry de geração LLM.
+No health, somente `GET /health` com HTTP 503, conteúdo JSON e payload exato
+`{"status":"loading model"}` produz `MODEL_LOADING` transitório. Qualquer outro
+503, HTTP 500, 401/403, payload 200 inesperado ou identidade de modelo divergente
+interrompe imediatamente. Isso não cria retry de geração LLM.
 
-Stderr do processo fica somente em pipe de memória, limitado a 64 KiB depois do
-encerramento; apenas código fixo, número da tentativa e classificação transitória
-são gravados no recibo privado. Cada processo falho é drenado e finalizado antes
-de nova tentativa. Processo ativo é encerrado em deadline, perda do watchdog ou
-qualquer exceção; `close()` mantém stop e confirmação TERMINATED.
+Stderr é drenado continuamente por thread local enquanto o processo existe. A
+captura mantém apenas códigos conhecidos, contagem, indicador de excesso e uma
+cauda temporária mínima para reconhecer marcadores divididos; a cauda é apagada
+ao EOF. Mais de 64 KiB torna o diagnóstico inválido e permanente, mas a drenagem
+continua para evitar bloqueio do pipe. Nenhum texto bruto é retornado ou persistido.
+Cada grupo de processo criado pelo controle é finalizado antes de nova tentativa.
+Processo ativo é encerrado em deadline, perda do watchdog ou exceção; `close()`
+mantém stop e confirmação TERMINATED.
 
 A correção possui somente validação offline. Evidência manual fornecida pelo
 operador sustenta a hipótese de prontidão tardia, mas não substitui novo ensaio
@@ -26,6 +31,30 @@ autorizado. Nenhum start, túnel real, health real ou inferência ocorreu nesta
 alteração.
 [Registro sanitizado do diagnóstico manual](s43-p-manual-ssh-iap-recovery-v1.md)
 distingue as observações posteriores dos recibos e da sessão S43-P abortada.
+
+## Auditoria final offline de prontidão — S43-P
+
+Auditoria de 2026-10-20 separa capacidade de software de evidência operacional:
+
+| Ponto | Resultado | Limite restante |
+| --- | --- | --- |
+| A — HTTP 503 | VERIFIED OFFLINE | Revalidar a sequência real loading → ready no próximo ensaio sem geração |
+| B — watchdog/host | OPERATIONAL VERIFICATION REQUIRED | Watchdog depende do host; timer guest de quatro horas não garante a janela de até 60 minutos |
+| C — SSH automatizado | OPERATIONAL VERIFICATION REQUIRED | Diagnóstico manual não prova a combinação exata de chave, known_hosts, usuário OS Login, `sudo -n`, porta e Bearer usada pelo controle |
+| D — stderr/processos | PARTIALLY VERIFIED | Drenagem, limite, grupos e cleanup são verificados offline; cancelamento solicitado durante `open()` é observado somente depois da chamada limitada, enquanto watchdog/deadline continuam ativos |
+
+O software está apto a embasar a preparação de um novo plano, mas a execução
+LIVE continua bloqueada. Antes de qualquer geração, um ensaio autorizado e sem
+inferência deve usar exatamente o comando automatizado e comprovar: host key
+conhecida sob verificação estrita; chave privada aprovada; identidade OS Login;
+`sudo -n` para a sonda fixa; bind loopback; Bearer autenticado em `/health` e
+`/v1/models`; identidade do modelo; watchdog; stop e `TERMINATED`.
+
+Também é obrigatório escolher e demonstrar uma proteção de desligamento de janela
+curta independente do host local. A alternativa deve ser aprovada em tarefa própria;
+uma possível reutilização proporcional é reconfigurar e verificar prospectivamente
+o timer guest existente para a janela aprovada. Não houve mudança de systemd,
+infraestrutura, IAM ou GCP nesta auditoria.
 
 ## Revisão prospectiva S43-P — 2026-10-20
 

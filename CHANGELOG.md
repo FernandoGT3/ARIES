@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-20 — S43-P: auditoria final offline de prontidão
+
+- HTTP 503 só é repetido quando `/health` retorna o JSON exato de carregamento;
+  respostas desconhecidas, autenticação, servidor e identidade falham fechadas.
+- Stderr de SSH passa a ser drenado continuamente, sem persistência bruta; excesso
+  de 64 KiB falha fechado e não bloqueia o processo. Cleanup cobre todas as trocas.
+- Auditoria registra como gates LIVE a proteção curta independente do host e a
+  equivalência operacional do comando SSH automatizado. Nenhuma operação GCP.
+
 ## 2026-10-20 — S43-P: preservação sanitizada do diagnóstico manual
 
 - Scripts auxiliares de pré-flight e inspeção do guest passam a ser versionados

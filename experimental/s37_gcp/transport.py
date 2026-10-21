@@ -100,6 +100,20 @@ class HttpTransport:
             )
             response = connection.getresponse()
             if response.status != 200:
+                if response.status == 503 and method == "GET" and path == "/health":
+                    content_type = response.getheader("Content-Type", "").split(";")[0].strip()
+                    if content_type == "application/json":
+                        try:
+                            data = response.read(self.settings.max_response_bytes + 1)
+                        except (TimeoutError, OSError, http.client.HTTPException):
+                            raise InferenceError("HTTP_UNAVAILABLE") from None
+                        if len(data) <= self.settings.max_response_bytes and data.strip():
+                            try:
+                                loading = strict_json(data)
+                            except InferenceError:
+                                loading = None
+                            if loading == {"status": "loading model"}:
+                                raise InferenceError("MODEL_LOADING")
                 code = {
                     401: "HTTP_UNAUTHORIZED",
                     403: "HTTP_FORBIDDEN",

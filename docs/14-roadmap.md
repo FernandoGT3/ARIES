@@ -4,7 +4,7 @@
 
 ### S43-P — preparação do piloto operacional
 
-SSH READINESS FIX IMPLEMENTED / VERIFIED OFFLINE; LIVE PENDING.
+FINAL OFFLINE READINESS AUDIT IMPLEMENTED; LIVE BLOCKED BY OPERATIONAL GATES.
 [Dossiê e auditoria](development.md#preparação-operacional--s43-p):
 reutiliza S41/S42, amplia somente o teto operacional prospectivo; 60 minutos
 acumulados e US$ 5 aceitos pelo responsável. Retomada aprovada por hash:
@@ -13,7 +13,10 @@ TERMINATED confirmado; próximo ensaio precisa diagnosticar acesso/prontidão,
 com novo plano e autorização. Nenhum resultado de inferência LIVE ou integração
 LangGraph demonstrado nesta etapa.
 Correção offline posterior reutiliza o orçamento de boot para aguardar SSH/IAP e
-health, com backoff e falhas permanentes fail-closed; validação cloud ainda pendente.
+health. Auditoria final restringe retry de HTTP 503 ao estado exato de loading e
+drena stderr continuamente. O software pode embasar novo plano, mas LIVE exige
+proteção de desligamento curta independente do host e ensaio sem inferência que
+comprove a configuração SSH/IAP automatizada exata.
 
 ### S42-M — fundação multiagente funcional
 

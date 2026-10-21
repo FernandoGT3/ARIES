@@ -1,5 +1,61 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Auditoria offline final de prontidão e segurança — S43-P
+
+2026-10-20. Baseline Git `107955b3b8528d399528715acfcea0eda4ba2c75`,
+após os checkpoints `9e05d1d` e `bb6e517`. A auditoria foi exclusivamente local:
+nenhum comando gcloud, túnel, guest, endpoint, inferência, plano ou autorização foi
+executado. Recibos privados e históricos permaneceram fora do Git.
+
+| Ponto | Implementação existente | Evidência/teste | Lacuna comprovada | Decisão |
+| --- | --- | --- | --- | --- |
+| A — HTTP 503 | Readiness autenticado S37 e janela compartilhada S42 | Transportes simulados e sequência `MODEL_LOADING` → sucesso | Todo 503 era repetido, inclusive resposta desconhecida | VERIFIED OFFLINE após correção |
+| B — watchdog/host | Guard destacado, deadline e stop administrativo; timer guest 4 h | Testes de perda do supervisor e shutdown | Suspensão, energia ou rede do host podem inutilizar guard e supervisor; 4 h excede a janela | OPERATIONAL VERIFICATION REQUIRED; bloqueia LIVE |
+| C — SSH automatizado | IAP, chave explícita, BatchMode, host key estrita, OS Login e `sudo -n` | Construção do comando e gates offline; diagnóstico manual separado | Manual não prova a combinação exata usada pelo executor | OPERATIONAL VERIFICATION REQUIRED |
+| D — stderr/processos | Grupos próprios, cleanup em `finally`, watchdog e stop | Testes de falhas múltiplas, deadline, cancelamento do worker e stderr de 1 MB | Pipe só era lido após exit e podia bloquear; cancelamento durante `open()` permanece diferido e limitado | PARTIALLY VERIFIED após correção |
+
+Correção mínima A: o transporte lê o corpo somente para HTTP 503 em
+`GET /health` e aceita como transitório apenas JSON exato
+`{"status":"loading model"}`. Conteúdo, tipo, leitura ou formato divergentes
+retornam `HTTP_UNAVAILABLE` permanente; 500, 401/403, health 200 inesperado e
+identidade divergente também não entram no conjunto de repetição. Nenhum POST ou
+retry de geração foi adicionado.
+
+Correção mínima D: `Commands.tunnel()` inicia drenagem contínua de stderr. Somente
+códigos fixos, contagem e flags ficam em memória; uma cauda temporária limitada
+permite marcador entre chunks e é apagada ao EOF. Acima de 64 KiB o diagnóstico
+falha fechado, mas o restante continua drenado. `close_tunnel()` encerra apenas o
+grupo criado pelo controle e finaliza a captura nos caminhos de substituição,
+deadline e `close()`. O stop administrativo continua sendo solicitado mesmo se a
+limpeza local falhar.
+
+O watchdog cobre morte do supervisor/worker enquanto host, credenciais e rede
+permanecem disponíveis. `start_new_session=True` não cobre suspensão ou perda física.
+O timer guest de quatro horas é defesa residual, não garantia de sessão de até
+60 minutos. Antes do LIVE é necessário aprovar e demonstrar uma proteção curta
+independente do host, sem escolher silenciosamente entre reconfiguração do timer
+guest e mecanismo cloud equivalente.
+
+Preflight operacional mínimo futuro, sem inferência: conferir identidade e estado
+da VM; chave privada regular e protegida; entrada known_hosts sob strict checking;
+identidade OS Login; executar a sonda fixa somente leitura com os mesmos argumentos
+e `sudo -n`; abrir o mesmo forward loopback; verificar `/health` e `/v1/models`
+com o Bearer aprovado; comprovar watchdog, proteção curta independente, stop e
+`TERMINATED`. O diagnóstico manual anterior não substitui esse ensaio equivalente.
+
+O controlador pode avançar à **preparação** de novo plano/hash. LIVE permanece
+BLOCKED até os gates B/C passarem em ensaio autorizado e a proteção curta
+independente ser comprovada. A preparação futura deverá reabrir as três entradas,
+renovar direitos LIVE, fingerprints, limites e aprovação; esta tarefa não criou
+nenhum desses artefatos.
+
+Verificação final offline: **260 testes direcionados** S37/S41/S42 passaram;
+suíte completa **1886 passed + 82 subtests passed** em 238,75 s, com loopback local
+permitido e rede externa bloqueada. Ruff check e format verificaram 349 arquivos;
+mypy passou em 141 fontes canônicas e 13 fontes S37/S42; compileall de
+src/tests/scripts/demo/experimental/extensions, 1317 links/âncoras e
+`git diff --check` passaram. Nenhuma operação cloud ou inferência ocorreu.
+
 ## Correção offline de prontidão SSH/IAP — S43-P
 
 2026-10-20. **IMPLEMENTED / VERIFIED OFFLINE; LIVE PENDING.** Baseline preservada

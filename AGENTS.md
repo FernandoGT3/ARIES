@@ -10,7 +10,7 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S43-P — SSH READINESS FIX IMPLEMENTED / VERIFIED OFFLINE; LIVE PENDING:**
+**S43-P — FINAL OFFLINE READINESS AUDIT IMPLEMENTED; LIVE BLOCKED:**
 Teto prospectivo S42 ampliado com aprovação por hash; dossiês privados preservados.
 Ensaio real confirmou start/watchdog/stop, mas SSH/IAP retornou 255 antes de guest
 e geração. VM TERMINATED confirmada, zero chamadas LLM; piloto não iniciado.
@@ -26,6 +26,10 @@ Correção prospectiva posterior aguarda SSH/IAP e health no mesmo orçamento de
 com backoff limitado, falhas permanentes fail-closed e limpeza entre tentativas.
 Somente testes offline; a condição de corrida provável e o reparo ainda exigem
 novo ensaio autorizado. Não houve nova operação GCP ou inferência.
+Auditoria final limita retry de 503 ao payload exato de loading e drena stderr
+continuamente, sem persistência bruta. O software pode embasar novo plano, mas LIVE
+permanece bloqueado: timer guest de quatro horas não garante a janela curta e o
+comando SSH automatizado exato ainda requer ensaio operacional sem inferência.
 
 **S43-M — IMPLEMENTED / VERIFIED LOCALLY (SIMULATED offline):**
 [contrato](docs/contextual-multiagent-offline-v1.md),

@@ -1,6 +1,7 @@
 """Authorial fixtures only; no gcloud process, network or inference in control tests."""
 
 import copy
+import io
 import os
 import subprocess
 import sys
@@ -115,6 +116,7 @@ class FakeTunnel:
         self.exit_at = None if duration is None else clock.now + duration
         self.stderr = stderr
         self.returncode = None
+        setattr(self, cloud._CAPTURE_ATTRIBUTE, cloud.StderrCapture(io.BytesIO(stderr)))
 
     def poll(self):
         if self.exit_at is not None and self.clock.now >= self.exit_at:
@@ -183,6 +185,7 @@ def setup(env, monkeypatch):
         },
     )
     monkeypatch.setattr(control, "terminate", Mock())
+    monkeypatch.setattr(control, "close_tunnel", Mock())
     # Default command boundary is forbidden even if a fake is accidentally omitted.
     monkeypatch.setattr(cloud.Commands, "run", Mock(side_effect=AssertionError("NO GCLOUD")))
     monkeypatch.setattr(cloud.Commands, "tunnel", Mock(side_effect=AssertionError("NO SSH")))
@@ -494,13 +497,39 @@ def test_permanent_ssh_failure_does_not_retry(setup, monkeypatch, message, code)
     assert c.cloud.actions == ["start", "stop"] and c.confirmed
 
 
-def test_health_authentication_failure_does_not_retry_tunnel(setup, monkeypatch):
+@pytest.mark.parametrize("code", ["HTTP_UNAUTHORIZED", "HTTP_FORBIDDEN"])
+def test_health_authentication_failure_does_not_retry_tunnel(setup, monkeypatch, code):
     c, _, commands = make_readiness(setup, monkeypatch, [(None, b"")])
     c.preflight()
-    c.health = Mock(side_effect=InferenceError("HTTP_UNAUTHORIZED"))
+    c.health = Mock(side_effect=InferenceError(code))
     with pytest.raises(InferenceError) as error:
         c.open(c.stop_at.isoformat())
-    assert error.value.code == "HTTP_UNAUTHORIZED"
+    assert error.value.code == code
+    assert len(commands.attempts) == 1
+    assert c.cloud.actions == ["start", "stop"] and c.confirmed
+
+
+def test_health_loading_retries_readiness_without_reopening_tunnel(setup, monkeypatch):
+    c, clock, commands = make_readiness(setup, monkeypatch, [(None, b"")])
+    c.preflight()
+    c.health = Mock(side_effect=[InferenceError("MODEL_LOADING"), None, None])
+    c.open(c.stop_at.isoformat())
+    assert c.health.call_count == 3 and clock.now == 1
+    assert len(commands.attempts) == 1 and c.cloud.actions == ["start"]
+    assert c.close(c.finish_at.isoformat()) == "TERMINATED"
+
+
+@pytest.mark.parametrize(
+    "code",
+    ["HTTP_UNAVAILABLE", "HTTP_SERVER_ERROR", "MODEL_NOT_READY", "MODEL_IDENTITY_MISMATCH"],
+)
+def test_unknown_health_failure_does_not_retry(setup, monkeypatch, code):
+    c, _, commands = make_readiness(setup, monkeypatch, [(None, b"")])
+    c.preflight()
+    c.health = Mock(side_effect=InferenceError(code))
+    with pytest.raises(InferenceError) as error:
+        c.open(c.stop_at.isoformat())
+    assert error.value.code == code
     assert len(commands.attempts) == 1
     assert c.cloud.actions == ["start", "stop"] and c.confirmed
 
@@ -533,13 +562,14 @@ def test_failed_tunnels_are_reaped_before_replacement(setup, monkeypatch):
     c.preflight()
     c.health = lambda deadline=None: None
     c.open(c.stop_at.isoformat())
-    reaped = [call.args[0] for call in control.terminate.call_args_list]
+    reaped = [call.args[0] for call in control.close_tunnel.call_args_list]
     assert reaped[:2] == commands.processes[:2]
     assert c.close(c.finish_at.isoformat()) == "TERMINATED"
 
 
 def test_tunnel_command_captures_stderr_only_in_memory(monkeypatch):
     process = Mock()
+    process.stderr = io.BytesIO(b"")
     popen = Mock(return_value=process)
     monkeypatch.setattr(cloud.subprocess, "Popen", popen)
     assert cloud.Commands().tunnel(["ssh", "TEST_ONLY"]) is process
@@ -549,6 +579,20 @@ def test_tunnel_command_captures_stderr_only_in_memory(monkeypatch):
         "stderr": subprocess.PIPE,
         "start_new_session": True,
     }
+    assert isinstance(getattr(process, cloud._CAPTURE_ATTRIBUTE), cloud.StderrCapture)
+
+
+def test_large_tunnel_stderr_is_continuously_drained_and_rejected():
+    process = cloud.Commands().tunnel(
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.stderr.buffer.write(b'x' * 1000000); sys.stderr.flush()",
+        ]
+    )
+    assert process.wait(timeout=5) == 0
+    assert cloud.tunnel_failure(process) == ("SSH_DIAGNOSTIC_INVALID", False)
+    cloud.close_tunnel(process)
 
 
 def test_watchdog_stops_after_supervisor_loss(setup):
@@ -665,7 +709,7 @@ def test_tunnel_cleanup_error_does_not_hide_shutdown(setup, monkeypatch):
     c = make(setup)
     c.preflight()
     c.open(c.stop_at.isoformat())
-    monkeypatch.setattr(control, "terminate", Mock(side_effect=OSError("SECRET")))
+    monkeypatch.setattr(control, "close_tunnel", Mock(side_effect=OSError("SECRET")))
     assert c.close(c.finish_at.isoformat()) == "TERMINATED"
     record = storage.unseal(next(c.audit.glob("shutdown-*.json")))
     assert record["tunnel_cleanup"] == "LOCAL_CLEANUP_FAILED"

@@ -325,6 +325,49 @@ def test_http_failures_no_retry_redirect_or_response_leak(http, status, code):
     conn.close.assert_called_once()
 
 
+def test_health_503_exact_loading_state_is_transient(http):
+    client, conn, _, _ = http
+    response = conn.getresponse.return_value
+    response.status = 503
+    response.getheader.return_value = "application/json; charset=utf-8"
+    response.read.return_value = b'{"status":"loading model"}'
+    with pytest.raises(InferenceError) as error:
+        client.request("GET", "/health")
+    assert error.value.code == "MODEL_LOADING"
+    response.read.assert_called_once_with(client.settings.max_response_bytes + 1)
+
+
+@pytest.mark.parametrize(
+    "content_type,body",
+    [
+        ("application/json", b'{"status":"unexpected"}'),
+        ("application/json", b"not-json"),
+        ("text/plain", b'{"status":"loading model"}'),
+    ],
+)
+def test_health_503_unknown_response_fails_conservatively(http, content_type, body):
+    client, conn, _, _ = http
+    response = conn.getresponse.return_value
+    response.status = 503
+    response.getheader.return_value = content_type
+    response.read.return_value = body
+    with pytest.raises(InferenceError) as error:
+        client.request("GET", "/health")
+    assert error.value.code == "HTTP_UNAVAILABLE"
+    assert "unexpected" not in str(error.value)
+
+
+def test_health_503_unreadable_response_is_not_retried_as_network_timeout(http):
+    client, conn, _, _ = http
+    response = conn.getresponse.return_value
+    response.status = 503
+    response.getheader.return_value = "application/json"
+    response.read.side_effect = TimeoutError()
+    with pytest.raises(InferenceError) as error:
+        client.request("GET", "/health")
+    assert error.value.code == "HTTP_UNAVAILABLE"
+
+
 @pytest.mark.parametrize(
     "phase,error,code",
     [

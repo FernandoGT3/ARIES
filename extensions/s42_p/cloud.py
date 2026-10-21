@@ -6,7 +6,8 @@ import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from threading import Thread
+from typing import Any, BinaryIO, cast
 
 from s37_gcp.transport import strict_json
 from s41_p.contracts import require
@@ -34,6 +35,10 @@ SSH_FAILURE_MARKERS = (
     (b"failed to connect to backend", "SSH_IAP_BACKEND_UNAVAILABLE", True),
 )
 
+SSH_DIAGNOSTIC_LIMIT = 65536
+SSH_MARKER_TAIL = max(len(marker) for marker, _, _ in SSH_FAILURE_MARKERS) - 1
+_CAPTURE_ATTRIBUTE = "_aries_stderr_capture"
+
 
 def utc() -> datetime:
     return datetime.now(timezone.utc)
@@ -50,6 +55,67 @@ def terminate(process: subprocess.Popen[bytes]) -> None:
             process.wait(timeout=1)
         except ProcessLookupError:
             process.wait(timeout=1)
+
+
+class StderrCapture:
+    """Continuously drain SSH stderr and retain only bounded marker state."""
+
+    def __init__(self, stream: BinaryIO) -> None:
+        self.stream = stream
+        self.bytes_seen = 0
+        self.overflow = False
+        self.read_error = False
+        self.matches: set[tuple[str, bool]] = set()
+        self.tail = b""
+        self.thread = Thread(target=self._drain, name="aries-ssh-stderr", daemon=True)
+        self.thread.start()
+
+    def _drain(self) -> None:
+        try:
+            while chunk := self.stream.read(4096):
+                self.bytes_seen += len(chunk)
+                if self.bytes_seen > SSH_DIAGNOSTIC_LIMIT:
+                    self.overflow = True
+                window = (self.tail + chunk).lower()
+                for marker, code, transient in SSH_FAILURE_MARKERS:
+                    if marker in window:
+                        self.matches.add((code, transient))
+                self.tail = window[-SSH_MARKER_TAIL:]
+        except (OSError, ValueError):
+            self.read_error = True
+        finally:
+            self.tail = b""
+            try:
+                self.stream.close()
+            except OSError:
+                self.read_error = True
+
+    def finish(self) -> tuple[str, bool]:
+        self.thread.join(timeout=1)
+        if self.thread.is_alive():
+            try:
+                self.stream.close()
+            except OSError:
+                pass
+            self.thread.join(timeout=1)
+        if self.thread.is_alive() or self.read_error:
+            return "SSH_DIAGNOSTIC_UNAVAILABLE", False
+        if self.overflow:
+            return "SSH_DIAGNOSTIC_INVALID", False
+        for _, code, transient in SSH_FAILURE_MARKERS:
+            if (code, transient) in self.matches:
+                return code, transient
+        return "SSH_FAILURE_UNCLASSIFIED", False
+
+
+def close_tunnel(process: subprocess.Popen[bytes]) -> None:
+    """Terminate an owned SSH process group and finish its diagnostic drain."""
+    try:
+        terminate(process)
+    finally:
+        capture = getattr(process, _CAPTURE_ATTRIBUTE, None)
+        if isinstance(capture, StderrCapture):
+            capture.finish()
 
 
 class Commands:
@@ -79,13 +145,16 @@ class Commands:
 
     def tunnel(self, args: list[str]) -> subprocess.Popen[bytes]:
         try:
-            return subprocess.Popen(
+            process = subprocess.Popen(
                 args,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.PIPE,
                 start_new_session=True,
             )
+            assert process.stderr is not None
+            setattr(process, _CAPTURE_ATTRIBUTE, StderrCapture(cast(BinaryIO, process.stderr)))
+            return process
         except OSError:
             raise ContractError("TUNNEL_UNAVAILABLE") from None
 
@@ -93,17 +162,10 @@ class Commands:
 def tunnel_failure(process: subprocess.Popen[bytes]) -> tuple[str, bool]:
     """Classify a finished SSH attempt without persisting or returning raw stderr."""
     require(process.poll() is not None, "TUNNEL_STILL_RUNNING")
-    try:
-        _, stderr = process.communicate(timeout=1)
-    except (OSError, subprocess.SubprocessError):
+    capture = getattr(process, _CAPTURE_ATTRIBUTE, None)
+    if not isinstance(capture, StderrCapture):
         return "SSH_DIAGNOSTIC_UNAVAILABLE", False
-    if not isinstance(stderr, bytes) or len(stderr) > 65536:
-        return "SSH_DIAGNOSTIC_INVALID", False
-    lowered = stderr.lower()
-    for marker, code, transient in SSH_FAILURE_MARKERS:
-        if marker in lowered:
-            return code, transient
-    return "SSH_FAILURE_UNCLASSIFIED", False
+    return capture.finish()
 
 
 def identity(value: dict[str, Any]) -> str:

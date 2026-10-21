@@ -31,6 +31,7 @@ from .cloud import (
     RESOURCE,
     ZONE,
     GCloud,
+    close_tunnel,
     identity,
     stop_confirm,
     terminate,
@@ -378,7 +379,7 @@ class GcpSessionControl:
                 self.guard_alive()
                 if self.tunnel.poll() is not None:
                     code, transient = tunnel_failure(self.tunnel)
-                    terminate(self.tunnel)
+                    close_tunnel(self.tunnel)
                     self.tunnel = None
                     self.record(
                         "ssh-readiness",
@@ -399,9 +400,7 @@ class GcpSessionControl:
                         "CONNECT_TIMEOUT",
                         "READ_TIMEOUT",
                         "TRANSPORT_FAILED",
-                        "MODEL_NOT_READY",
-                        "HTTP_UNAVAILABLE",
-                        "HTTP_SERVER_ERROR",
+                        "MODEL_LOADING",
                     }:
                         raise
                     time.sleep(min(1, self.remaining(1), max(0, boot_until - time.monotonic())))
@@ -413,7 +412,7 @@ class GcpSessionControl:
             time.sleep(pause)
             delay = min(delay * 2, 5)
         if self.tunnel is not None:
-            terminate(self.tunnel)
+            close_tunnel(self.tunnel)
             self.tunnel = None
         raise ContractError("SSH_READINESS_TIMEOUT")
 
@@ -482,7 +481,7 @@ class GcpSessionControl:
         tunnel_cleanup = "CLOSED_OR_ABSENT"
         if self.tunnel is not None:
             try:
-                terminate(self.tunnel)
+                close_tunnel(self.tunnel)
             except (OSError, subprocess.SubprocessError):
                 # Stopping the VM is still necessary if local tunnel cleanup fails.
                 tunnel_cleanup = "LOCAL_CLEANUP_FAILED"
