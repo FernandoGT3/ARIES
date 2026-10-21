@@ -1,5 +1,43 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Adaptador operacional concreto — S43-P
+
+2026-10-21. Baseline `128ac9e4a32f4593f09286585b3aa04b4ee33d35`, branch
+`main`, inicialmente limpa. O checkpoint privado anterior terminou
+`NO_GO_PRE_START`: a VM permaneceu `TERMINATED`, scheduling limpo, zero mutações,
+zero SSH e zero geração, porque `MaintenancePort` era apenas protocolo. Seus
+recibos e autorização fechada permaneceram imutáveis e fora do Git.
+
+`extensions/s43_p/operational.py` acrescenta `GcpMaintenancePort`,
+`LocalWatchdog`, carregamento/fingerprint dos artefatos e o entrypoint usado por
+`python -m s43_p`. O modo padrão somente prepara e não acessa cloud. Execução real
+exige `--execute-live`, autorização hash-bound, janela com pelo menos 300 s antes
+do stop planejado, orçamento idêntico, software/firewall íntegros, VM exata
+`TERMINATED`, scheduling limpo antes da aplicação e ausência de operação concorrente.
+
+O adaptador aplica/readback do prazo GCE sem retry cego, arma o watchdog S42,
+registra `START_INTENT` no diário antes do start e no lease independente, valida
+`resourceStatus.scheduling.terminationTimestamp` antes de SSH, prova `sudo -n`,
+transfere por SCP/IAP somente o instalador e as duas unidades e executa a sonda
+completa. A atestação exige identidade do modelo/runtime/binário, segurança do
+serviço, timer active/enabled, prazo monotônico e hashes. STOP usa a fronteira
+administrativa e continua disponível sem SSH ou autorização ainda válida.
+
+Os testes novos percorrem o entrypoint, o adaptador concreto e o orquestrador com
+GCP e guest simulados. Cobrem sucesso, resposta incerta sem retry, start incerto,
+timestamp ausente/inválido/divergente, autenticação/host key, instalador, identidade,
+hash do timer, watchdog, revogação, concorrência, janela/reserva, fingerprints,
+identidade da VM e comandos SCP estritos. A regressão dirigida S42/S43 aprovou
+180 testes. A suíte completa aprovou **1980 testes + 82 subtestes**; Ruff
+check/format, mypy canônico (141 fontes) e S42/S43 (12 fontes), compileall, pip
+check, 1345 links/âncoras e `git diff --check` também passaram. Neste checkpoint,
+nenhuma GCP, VM, SSH, systemd ou inferência foi executada.
+
+Resultado: **CONCRETE MAINTENANCE ADAPTER IMPLEMENTED / OFFLINE END-TO-END
+VERIFIED — OPERATIONAL EXECUTION PENDING**. O próximo preflight real deve usar novo
+dossiê privado produzido sobre os hashes atuais; nenhum plano ou autorização
+histórica pode ser reutilizado.
+
 ## Contrato do terminationTimestamp corrigido offline — S43-P
 
 2026-10-21. Baseline Git

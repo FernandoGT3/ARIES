@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-21 — S43-P: adaptador concreto de manutenção verificado offline
+
+- Implementa `GcpMaintenancePort` e entrypoint dry-run por padrão, conectando o
+  diário append-only a scheduling/readback GCE, start único, watchdog S42,
+  prontidão administrativa, SSH/IAP, instalador guest, atestação e shutdown.
+- Acrescenta execução estruturada e sanitizada de SSH/SCP, fingerprints de software,
+  firewall, orçamento, janela e autorização reabertos antes das mutações.
+- Testes de integração percorrem o entrypoint, o adaptador concreto e o orquestrador
+  com GCP/guest simulados, incluindo falhas e STOP obrigatório. Nenhuma operação
+  real, instalação guest, inferência, push ou CI remoto ocorreu neste checkpoint.
+
 ## 2026-10-21 — S43-P: contrato `terminationTimestamp` alinhado ao GCE
 
 - Corrige a leitura do campo derivado da raiz incorreta para o caminho REST oficial

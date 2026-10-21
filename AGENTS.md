@@ -10,6 +10,19 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
+**S43-P — CONCRETE MAINTENANCE ADAPTER IMPLEMENTED / VERIFIED OFFLINE;
+OPERATIONAL EXECUTION PENDING:** `s43_p.operational.GcpMaintenancePort` conecta o
+orquestrador append-only às fronteiras existentes de scheduling GCE, start/stop,
+watchdog S42, SSH/IAP estrito, cópia estruturada dos três artefatos guest,
+instalador versionado, sonda/identidade e atestação systemd. O entrypoint
+`python -m s43_p <private-session-directory>` é dry-run por padrão; mutações
+exigem `--execute-live`, dossiê, plano e autorização hash-bound válidos. Testes
+exercitam o entrypoint, adaptador e orquestrador completos com fronteiras GCP/guest
+simuladas, inclusive resposta incerta, falhas e STOP obrigatório. Nenhuma operação
+cloud nova ou implantação guest foi executada neste checkpoint offline. Os NO-GO e
+recibos históricos abaixo permanecem imutáveis; execução real ainda exige artefatos
+privados atuais, scheduling protegido, limites e confirmação final `TERMINATED`.
+
 **S43-P — TERMINATION TIMESTAMP CONTRACT VERIFIED OFFLINE / OPERATIONAL
 REVALIDATION PENDING; REHEARSAL AND LIVE BLOCKED:** a referência REST oficial
 localiza o campo derivado em `resourceStatus.scheduling.terminationTimestamp`; o

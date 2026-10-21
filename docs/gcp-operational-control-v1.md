@@ -2,10 +2,21 @@
 
 ## Encerramento independente e ensaio sem geração — S43-P
 
-**TERMINATION TIMESTAMP CONTRACT VERIFIED OFFLINE / OPERATIONAL REVALIDATION
-PENDING; GUEST/REHEARSAL/LIVE BLOCKED.** A extensão
+**CONCRETE MAINTENANCE ADAPTER IMPLEMENTED / VERIFIED OFFLINE; OPERATIONAL
+EXECUTION PENDING; GUEST/REHEARSAL/LIVE BLOCKED.** A extensão
 [S43-P](s43-p-independent-shutdown-and-rehearsal-v1.md) mantém S42 como boundary
 administrativo e acrescenta gates prospectivos sem efeitos ao importar ou testar.
+
+`s43_p.operational.GcpMaintenancePort` implementa o protocolo de manutenção por
+composição das fronteiras S42/S43 existentes. O entrypoint
+`python -m s43_p <diretório-privado>` somente reabre e valida artefatos; a opção
+explícita `--execute-live` exige autorização hash-bound, janela/reserva, fingerprint
+de software e firewall, ausência de operações concorrentes e scheduling exato.
+Após `START_INTENT`, qualquer falha percorre STOP e exige `TERMINATED`. SSH/SCP usa
+argumentos estruturados, IAP, BatchMode e host key estrita; somente o instalador e
+as duas unidades fixas são transferidos. A sonda completa confirma runtime, modelo,
+binário, segurança e timer. Essa integração está verificada apenas com GCP/guest
+simulados neste checkpoint; não constitui implantação real.
 
 Em 2026-10-21, o comando de scheduling foi executado e reaberto realmente sob plano
 específico. A inicialização única abortou em STAGING antes de SSH por colisão de

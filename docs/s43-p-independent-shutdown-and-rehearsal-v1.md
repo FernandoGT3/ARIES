@@ -53,8 +53,32 @@ Dois processos não podem obter a mesma sessão: somente um cria `event-000001.j
 uma reabertura ou concorrente falha antes do pedido ao provedor. Depois do start,
 qualquer falha passa pelo shutdown;
 somente `TERMINATED` é confirmação. O componente não importa Classifier nem oferece
-geração. O adapter operacional futuro continua usando os limites, GCloud, SSH/IAP,
-watchdog e atestação existentes; dados privados permanecem fora do Git.
+geração. O adaptador operacional concreto `s43_p.operational.GcpMaintenancePort`
+usa os limites, GCloud, SSH/IAP, watchdog e atestação existentes; dados privados
+permanecem fora do Git.
+
+### Adaptador e entrypoint concretos
+
+O entrypoint versionado `python -m s43_p <diretório-privado>` é somente preparação
+por padrão. `--execute-live` não cria autorização: reabre dossiê, plano e aprovação
+hash-bound, confere fingerprints de software/firewall, orçamento, relógio, reserva,
+identidade, `TERMINATED` e concorrência antes da primeira mutação. Ele aplica o
+scheduling pelo guard, exige readback independente e só então arma o watchdog e
+entrega o controle ao `MaintenanceOrchestrator`.
+
+`GcpMaintenancePort` implementa todos os métodos do protocolo com componentes
+existentes. O start é único; o timestamp derivado precede SSH; o probe `sudo -n`
+prova acesso estrito; SCP por IAP transfere somente instalador e unidades fixas para
+staging derivado do hash do plano. O instalador versionado é executado sem shell
+local livre e a sonda completa confirma modelo, runtime, binário, segurança,
+active/enabled, prazo monotônico e hashes. STOP e confirmação administrativa não
+dependem do SSH. Uma resposta incerta de scheduling admite apenas readback, nunca
+repetição cega. O watchdog independente usa `terminationTime` como fallback e o
+orquestrador continua responsável pelo stop planejado anterior.
+
+Testes offline percorrem entrypoint, adaptador concreto e orquestrador com apenas
+as fronteiras GCP/guest substituídas. Sucesso e falha confirmam recibos, zero
+geração e shutdown. Essa evidência não afirma execução real ou timer instalado.
 
 ## Transição explícita do scheduling expirado
 

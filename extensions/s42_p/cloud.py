@@ -158,6 +158,34 @@ class Commands:
         except OSError:
             raise ContractError("TUNNEL_UNAVAILABLE") from None
 
+    def status(self, args: list[str], timeout: float) -> tuple[bool, str, bool]:
+        """Run one bounded SSH/SCP command and expose only sanitized status."""
+        require(timeout > 0, "COMMAND_DEADLINE")
+        try:
+            process = subprocess.Popen(
+                args,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+            )
+            assert process.stderr is not None
+            capture = StderrCapture(cast(BinaryIO, process.stderr))
+            try:
+                process.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                terminate(process)
+                capture.finish()
+                return False, "SSH_CONNECTION_TIMEOUT", True
+            if process.returncode == 0:
+                code, _ = capture.finish()
+                del code
+                return True, "READY", False
+            code, transient = capture.finish()
+            return False, code, transient
+        except OSError:
+            raise ContractError("CLOUD_COMMAND_UNAVAILABLE_OR_TIMEOUT") from None
+
 
 def tunnel_failure(process: subprocess.Popen[bytes]) -> tuple[str, bool]:
     """Classify a finished SSH attempt without persisting or returning raw stderr."""
@@ -256,6 +284,57 @@ class GCloud:
             "--ssh-flag=-oBatchMode=yes",
             "--ssh-flag=-oConnectTimeout=10",
         ]
+
+    def scp(self, key: Path, sources: list[Path], destination: str, *, recurse: bool) -> list[str]:
+        """Build a strict IAP SCP command for fixed, locally verified artifacts."""
+        require(
+            bool(sources) and all(path.is_file() or path.is_dir() for path in sources),
+            "SCP_SOURCE_INVALID",
+        )
+        require(
+            destination.startswith(f"{INSTANCE}:/tmp/aries-s43-maintenance-"),
+            "SCP_DESTINATION_INVALID",
+        )
+        command = [
+            "gcloud",
+            "compute",
+            "scp",
+            *(str(path) for path in sources),
+            destination,
+            f"--project={PROJECT}",
+            f"--zone={ZONE}",
+            "--tunnel-through-iap",
+            "--quiet",
+            f"--ssh-key-file={key}",
+            "--strict-host-key-checking=yes",
+            "--scp-flag=-oBatchMode=yes",
+            "--scp-flag=-oConnectTimeout=10",
+        ]
+        if recurse:
+            command.append("--recurse")
+        return command
+
+    def operations(self, timeout: float) -> list[dict[str, Any]]:
+        """Return unfinished zonal operations for the fixed project and zone."""
+        value = self.commands.run(
+            [
+                "gcloud",
+                "compute",
+                "operations",
+                "list",
+                f"--project={PROJECT}",
+                f"--filter=zone:({ZONE}) AND status!=DONE",
+                "--quiet",
+                "--format=json",
+            ],
+            timeout,
+        )
+        items = value.get("items", [])
+        require(
+            isinstance(items, list) and all(isinstance(item, dict) for item in items),
+            "CLOUD_RESPONSE_INVALID",
+        )
+        return [dict(item) for item in items]
 
     def scheduling_command(self, termination_time_utc: str, action: str) -> list[str]:
         """Return the only allowed prospective scheduling mutation; do not execute it."""

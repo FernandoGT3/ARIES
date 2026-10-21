@@ -4,8 +4,8 @@
 
 ### S43-P — preparação do piloto operacional
 
-**TERMINATION TIMESTAMP CONTRACT VERIFIED OFFLINE / OPERATIONAL REVALIDATION
-PENDING; REHEARSAL AND LIVE BLOCKED.**
+**CONCRETE MAINTENANCE ADAPTER IMPLEMENTED / VERIFIED OFFLINE; OPERATIONAL
+EXECUTION PENDING; REHEARSAL AND LIVE BLOCKED.**
 [Contrato e sequência](s43-p-independent-shutdown-and-rehearsal-v1.md): prazo
 administrativo absoluto `terminationTime`/STOP, timer guest de 55 minutos e
 atestação, guardas de concorrência/rollback e ensaio S42 sem geração estão
@@ -22,6 +22,13 @@ não foi preservado, logo o registro não distingue campo ausente de valor diver
 STOP confirmou novamente `TERMINATED` em 172,999 s; zero SSH, zero geração e nenhuma
 unidade guest instalada. O scheduling da sessão permaneceu configurado.
 
+O NO-GO pré-start posterior comprovou que `MaintenancePort` ainda não possuía
+implementação operacional concreta. A lacuna foi fechada em
+`extensions/s43_p/operational.py`: o entrypoint dry-run por padrão conecta o
+orquestrador a GCloud, guard administrativo, watchdog, SSH/IAP, transferência
+estruturada, instalador guest, sonda e STOP. O fluxo completo passou offline com
+fronteiras simuladas; isso ainda não prova implantação guest ou operação cloud.
+
 Diagnóstico posterior comprovou que o guard lia `terminationTimestamp` na raiz,
 enquanto o schema oficial o publica em
 `resourceStatus.scheduling.terminationTimestamp`. A correção usa o caminho oficial,
@@ -35,9 +42,9 @@ sequenciais exclusivos substituem o nome fixo, retomada deriva a próxima sequê
 concorrência e duplicidade falham explicitamente e a mesma sessão não pode iniciar
 duas vezes. O scheduling expirado possui transição própria: plano/hash e aprovação
 para limpar, readback TERMINATED sem proteção e somente então aplicação/readback de
-novo prazo sob outra aprovação. Próximo checkpoint: aprovar e executar o novo dossiê
-privado de manutenção, instalar/atestar timer e voltar a TERMINATED. Não reutilizar
-a autorização consumida. Só depois cabe sessão própria sem geração.
+novo prazo sob outra aprovação. Próximo checkpoint: executar o adaptador concreto
+sob dossiê privado atual, instalar/atestar timer e voltar a TERMINATED. Não
+reutilizar autorizações consumidas. Só depois cabe sessão própria sem geração.
 Falha mantém NO-GO. Somente depois cabe outro plano/autorização para o piloto LIVE.
 O 503 permanece estrito ao envelope integral; autorizações históricas consumidas
 não são reutilizáveis e nenhum gate científico foi promovido.

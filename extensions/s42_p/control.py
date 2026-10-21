@@ -41,6 +41,20 @@ from .cloud import (
 )
 
 
+def guest_probe_command(full: bool, timer_expectation: dict[str, Any] | None = None) -> str:
+    """Build the fixed read-only guest probe used by operational adapters."""
+    code = Path(__file__).with_name("guest.py").read_text()
+    arguments = ["full" if full else "quick"]
+    if timer_expectation is not None:
+        arguments.append(json.dumps(timer_expectation, sort_keys=True, separators=(",", ":")))
+    return (
+        "sudo -n python3 -c "
+        + shlex.quote(code)
+        + " "
+        + " ".join(shlex.quote(value) for value in arguments)
+    )
+
+
 def software() -> dict[str, str]:
     return {p.name: file_hash(p) for p in sorted(Path(__file__).parent.glob("*.py"))}
 
@@ -449,16 +463,7 @@ class GcpSessionControl:
     def guest_probe_command(
         self, full: bool, timer_expectation: dict[str, Any] | None = None
     ) -> str:
-        code = Path(__file__).with_name("guest.py").read_text()
-        arguments = ["full" if full else "quick"]
-        if timer_expectation is not None:
-            arguments.append(json.dumps(timer_expectation, sort_keys=True, separators=(",", ":")))
-        return (
-            "sudo -n python3 -c "
-            + shlex.quote(code)
-            + " "
-            + " ".join(shlex.quote(value) for value in arguments)
-        )
+        return guest_probe_command(full, timer_expectation)
 
     def probe(self, full: bool) -> dict[str, Any]:
         command = self.guest_probe_command(full)
