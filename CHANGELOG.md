@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-20 — S43-P: preservação sanitizada do diagnóstico manual
+
+- Scripts auxiliares de pré-flight e inspeção do guest passam a ser versionados
+  com allowlist local; toda saída administrativa, logs e artefatos produzidos
+  continuam privados e ignorados por Git.
+- Síntese documental separa conectividade/serviços validados manualmente do
+  ensaio S43-P abortado e da correção SSH/IAP ainda pendente de revalidação cloud.
+
 ## 2026-10-20 — S43-P: prontidão SSH/IAP corrigida offline
 
 - Estado `RUNNING` deixa de equivaler a SSH pronto: túnel e health compartilham

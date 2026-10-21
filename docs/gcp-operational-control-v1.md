@@ -24,6 +24,8 @@ A correção possui somente validação offline. Evidência manual fornecida pel
 operador sustenta a hipótese de prontidão tardia, mas não substitui novo ensaio
 autorizado. Nenhum start, túnel real, health real ou inferência ocorreu nesta
 alteração.
+[Registro sanitizado do diagnóstico manual](s43-p-manual-ssh-iap-recovery-v1.md)
+distingue as observações posteriores dos recibos e da sessão S43-P abortada.
 
 ## Revisão prospectiva S43-P — 2026-10-20
 

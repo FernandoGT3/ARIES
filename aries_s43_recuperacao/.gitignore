@@ -1,0 +1,6 @@
+# Preserve only reviewed diagnostic instructions. Every produced report is private.
+*
+!.gitignore
+!LEIA-ME.txt
+!01_preflight_readonly.sh
+!02_guest_health_readonly.sh

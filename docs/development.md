@@ -8,6 +8,8 @@ informada pelo operador confirma SSH/IAP, ssh.service, aries-llm.service, health
 HTTP 200 e modelo autenticado após o boot; esta tarefa não repetiu consultas GCP.
 A hipótese de corrida entre RUNNING e sshd pronto permanece a explicação mais
 provável, ainda dependente de revalidação operacional.
+[Síntese sanitizada e limites do diagnóstico manual](s43-p-manual-ssh-iap-recovery-v1.md)
+preservam o contexto sem incorporar os arquivos operacionais privados.
 
 `GcpSessionControl.open()` calcula uma única janela `boot_until`: polling da VM,
 SSH/IAP e health consomem o mesmo `boot_seconds`, limitado pelo deadline global e

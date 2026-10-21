@@ -1,0 +1,34 @@
+ARIES S43-P — recuperação de SSH/IAP
+==================================
+Este pacote contém dois scripts auxiliares de SOMENTE LEITURA. Nenhum deles liga a VM, modifica firewall/IAM, inicia o modelo ou realiza inferências.
+
+Eles não substituem o SessionControl S42-P, os gates S41-P, um plano aprovado ou
+uma autorização operacional. Não os execute como parte de testes do repositório.
+Use-os somente em um contexto operacional autorizado e preserve a saída local como
+privada; sua execução pode consumir cotas de APIs de leitura da GCP.
+
+1) No seu terminal Ubuntu (ou Cloud Shell), execute:
+   chmod +x 01_preflight_readonly.sh 02_guest_health_readonly.sh
+   ./01_preflight_readonly.sh
+
+2) Revise o resumo criado na pasta aries_s43a_... e compartilhe apenas, depois de
+   confirmar que não contém dados desnecessários:
+   RESUMO_PARA_COMPARTILHAR.txt
+
+   Os demais JSONs e .err são locais e podem incluir metadados administrativos,
+   identidades, políticas e logs. O diretório de saída é ignorado por Git. NÃO
+   compartilhe dados brutos, chaves, tokens ou conteúdos de startup-script.
+
+3) O script 02 só deve ser executado DENTRO da VM Ubuntu em novo ensaio aprovado e DEPOIS de acesso SSH validado:
+   ./02_guest_health_readonly.sh
+
+   A saída inclui journal e listeners locais. Sanitizar IPs, identidades e qualquer
+   conteúdo operacional antes de compartilhar; não a versionar diretamente.
+
+4) O script 02 só usa os serviços previstos 'aries-llm.service', 'ssh.service' e os nomes comuns do guest agent. Se um serviço tiver nome diferente, NÃO o crie: verifique o nome real.
+
+5) Não execute 'start', alterações IAM, firewall ou ajustes do systemd sem uma evidência e autorização específica. Controle de custos: gcloud describe e leituras não iniciam Compute; logs e APIs têm possíveis cotas/custos próprios.
+
+6) A ausência de registros seriais no Cloud Logging pode significar logging desligado, falta de permissão ou ausência de registros na janela. Não significa automaticamente que o Ubuntu/sshd falhou.
+
+Identificação esperada: projeto aries-llm, VM aries-llm-dev, zona us-central1-a, ID 6304499999093095626.
