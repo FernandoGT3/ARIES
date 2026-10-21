@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-21 — S43-P: orquestrador append-only recuperado offline
+
+- Substitui o heredoc operacional efêmero por fluxo sanitizado e testável: cada
+  observação gera evento sequencial, exclusivo, reabrível e sem ponteiro `latest`.
+- Cobre concorrência entre processos, retomada, duplicidade, falha de escrita,
+  deadline, watchdog, SSH, shutdown e proibição de reiniciar sessão consumida.
+- Acrescenta recuperação explícita do scheduling expirado, vinculada à identidade,
+  fingerprint e nova aprovação. Nenhuma GCP, SSH, systemd ou inferência foi executada;
+  nova manutenção aguarda autorização.
+
 ## 2026-10-21 — S43-P: shutdown administrativo implantado; manutenção abortada
 
 - Separa a aprovação do ensaio S43 da autorização S41 LIVE, reabre revogação em

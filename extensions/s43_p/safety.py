@@ -16,6 +16,8 @@ from aries.preprocessing.contracts import fingerprint
 
 SCHEMA = "s43-independent-shutdown-v1"
 APPROVAL_SCHEMA = "s43-independent-shutdown-approval-v1"
+RECOVERY_SCHEMA = "s43-expired-scheduling-recovery-v1"
+RECOVERY_APPROVAL_SCHEMA = "s43-expired-scheduling-recovery-approval-v1"
 GUEST_CONTRACT_VERSION = "s43-guest-timer-v1"
 GUEST_TIMER_NAME = "aries-session-stop.timer"
 GUEST_SERVICE_NAME = "aries-session-stop.service"
@@ -218,6 +220,110 @@ class ShutdownPlan:
         return fingerprint(asdict(self))
 
 
+@dataclass(frozen=True)
+class SchedulingRecoveryPlan:
+    """Explicit transition from one consumed, expired scheduling protection."""
+
+    schema: str
+    resource: str
+    instance_id: str
+    prepared_at_utc: str
+    expired_termination_time_utc: str
+    consumed_shutdown_plan_sha256: str
+    observed_scheduling_sha256: str
+    baseline_scheduling_sha256: str
+    authorization_reference: str
+
+    def validate(self, now: datetime | None = None) -> None:
+        require(
+            self.schema == RECOVERY_SCHEMA
+            and self.resource == RESOURCE
+            and self.instance_id == INSTANCE_ID,
+            "RECOVERY_PLAN_IDENTITY_MISMATCH",
+        )
+        prepared = _utc(self.prepared_at_utc)
+        expired = _utc(self.expired_termination_time_utc)
+        require(expired <= prepared, "RECOVERY_SCHEDULING_NOT_EXPIRED")
+        for value in (
+            self.consumed_shutdown_plan_sha256,
+            self.observed_scheduling_sha256,
+            self.baseline_scheduling_sha256,
+        ):
+            digest(value)
+        require(bool(self.authorization_reference.strip()), "RECOVERY_AUTHORIZATION_REQUIRED")
+        if now is not None:
+            current = now.astimezone(timezone.utc)
+            require(current >= prepared and current >= expired, "RECOVERY_PLAN_NOT_YET_VALID")
+
+    @property
+    def sha256(self) -> str:
+        self.validate()
+        return fingerprint(asdict(self))
+
+
+def prepare_scheduling_recovery(
+    value: dict[str, Any],
+    consumed_plan: ShutdownPlan,
+    *,
+    prepared_at_utc: str,
+    authorization_reference: str,
+) -> SchedulingRecoveryPlan:
+    consumed_plan.validate()
+    evidence = scheduling_evidence(value)
+    require(evidence.state == "TERMINATED", "RECOVERY_ACTIVE_INSTANCE_FORBIDDEN")
+    require(
+        evidence.termination_time is not None
+        and _utc(evidence.termination_time) == _utc(consumed_plan.termination_time_utc)
+        and evidence.termination_action == "STOP"
+        and evidence.max_run_duration is None
+        and evidence.baseline_sha256 == consumed_plan.baseline_scheduling_sha256,
+        "RECOVERY_CONSUMED_PLAN_MISMATCH",
+    )
+    plan = SchedulingRecoveryPlan(
+        RECOVERY_SCHEMA,
+        RESOURCE,
+        INSTANCE_ID,
+        prepared_at_utc,
+        consumed_plan.termination_time_utc,
+        consumed_plan.sha256,
+        evidence.scheduling_sha256,
+        evidence.baseline_sha256,
+        authorization_reference,
+    )
+    plan.validate()
+    return plan
+
+
+def validate_recovery_authorization(
+    value: dict[str, Any], plan: SchedulingRecoveryPlan, now: datetime
+) -> None:
+    require(
+        set(value)
+        == {
+            "schema",
+            "recovery_plan_sha256",
+            "approved_by",
+            "reference",
+            "expires_at",
+            "revoked",
+            "allow_clear_expired_scheduling",
+        },
+        "RECOVERY_AUTHORIZATION_INVALID",
+    )
+    plan.validate(now)
+    require(
+        value["schema"] == RECOVERY_APPROVAL_SCHEMA
+        and value["recovery_plan_sha256"] == plan.sha256
+        and value["reference"] == plan.authorization_reference
+        and value["revoked"] is False
+        and value["allow_clear_expired_scheduling"] is True
+        and isinstance(value["approved_by"], str)
+        and bool(value["approved_by"].strip())
+        and now.astimezone(timezone.utc) < _utc(value["expires_at"]),
+        "RECOVERY_AUTHORIZATION_INVALID",
+    )
+
+
 def prepare_shutdown_plan(
     value: dict[str, Any],
     *,
@@ -368,4 +474,37 @@ class AdministrativeShutdownGuard:
             evidence.state == "TERMINATED"
             and evidence.scheduling_sha256 == plan.previous_scheduling_sha256,
             "ROLLBACK_NOT_CONFIRMED",
+        )
+
+    def recovery_command(
+        self,
+        value: dict[str, Any],
+        plan: SchedulingRecoveryPlan,
+        authorization: dict[str, Any],
+        now: datetime,
+    ) -> list[str]:
+        validate_recovery_authorization(authorization, plan, now)
+        evidence = scheduling_evidence(value)
+        require(evidence.state == "TERMINATED", "RECOVERY_ACTIVE_INSTANCE_FORBIDDEN")
+        require(
+            evidence.scheduling_sha256 == plan.observed_scheduling_sha256
+            and evidence.baseline_sha256 == plan.baseline_scheduling_sha256
+            and evidence.termination_time is not None
+            and _utc(evidence.termination_time) == _utc(plan.expired_termination_time_utc)
+            and evidence.termination_action == "STOP"
+            and evidence.max_run_duration is None,
+            "RECOVERY_SCHEDULING_CONCURRENT_CHANGE",
+        )
+        return self.cloud.clear_scheduling_command()
+
+    def verify_recovered(self, value: dict[str, Any], plan: SchedulingRecoveryPlan) -> None:
+        evidence = scheduling_evidence(value)
+        require(
+            evidence.state == "TERMINATED"
+            and evidence.scheduling_sha256 == plan.baseline_scheduling_sha256
+            and evidence.baseline_sha256 == plan.baseline_scheduling_sha256
+            and evidence.termination_time is None
+            and evidence.termination_action is None
+            and evidence.max_run_duration is None,
+            "RECOVERY_NOT_CONFIRMED",
         )

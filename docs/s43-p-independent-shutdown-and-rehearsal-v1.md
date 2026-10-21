@@ -1,7 +1,45 @@
 # S43-P — encerramento independente e ensaio sem geração v1
 
-**Estado:** ADMINISTRATIVE SHUTDOWN DEPLOYED / MAINTENANCE ABORTED — GUEST TIMER,
-REHEARSAL AND LIVE BLOCKED.
+## Recuperação append-only após a manutenção abortada
+
+A manutenção de 2026-10-21 foi executada por um heredoc privado efêmero. O loop de
+boot gravava `latest-boot-state.json` a cada consulta. A primeira observação STAGING
+foi criada com exclusividade; a segunda tentou o mesmo caminho e foi corretamente
+recusada por `storage.save`. O erro ocorreu dentro da mesma sessão, não por resíduo
+anterior. O código efêmero não era `GcpSessionControl.record()`, que já usa UUID.
+
+O caminho prospectivo versionado é `s43_p.maintenance.MaintenanceOrchestrator`.
+`AppendOnlyEventLog` grava `event-NNNNNN.json` por criação atômica exclusiva. Uma
+colisão concorrente reabre todos os envelopes, avança a sequência e nunca ignora um
+evento; `event_id` duplicado, lacuna, envelope inválido ou falha de disco encerram o
+fluxo. O último estado é derivado da sequência, sem arquivo `latest`. Apenas schemas
+de payload sanitizados são aceitos; comandos, stderr e respostas administrativas
+arbitrárias não entram no diário.
+
+O start é consumido ao persistir `START_INTENT`. Uma reabertura da mesma sessão com
+esse evento não inicia novamente. Depois do start, qualquer falha passa pelo shutdown;
+somente `TERMINATED` é confirmação. O componente não importa Classifier nem oferece
+geração. O adapter operacional futuro continua usando os limites, GCloud, SSH/IAP,
+watchdog e atestação existentes; dados privados permanecem fora do Git.
+
+## Transição explícita do scheduling expirado
+
+`SchedulingRecoveryPlan` vincula a identidade numérica exata, o hash do plano
+consumido, o prazo vencido, o fingerprint completo do scheduling observado e seu
+baseline. `recovery_command()` só prepara a limpeza quando a VM está TERMINATED, a
+configuração ainda é idêntica, o prazo está vencido e uma nova autorização específica
+e vigente permite `allow_clear_expired_scheduling`. Não há execução implícita.
+
+Após futura limpeza, `verify_recovered()` exige readback TERMINATED com scheduling
+igual ao baseline e sem `terminationTime`, ação ou `maxRunDuration`. Somente então um
+novo `ShutdownPlan`, com outro prazo e outra autorização, pode ser aplicado e
+reaberto. A autorização consumida não atende o schema de recuperação. VM ativa,
+identidade divergente, mudança concorrente ou ausência de readback bloqueiam a
+transição. O rollback histórico permanece preservado; novos ciclos devem usar o
+procedimento explícito.
+
+**Estado:** ORCHESTRATOR RECOVERED / VERIFIED OFFLINE — NEW MAINTENANCE
+AUTHORIZATION PENDING; GUEST TIMER, REHEARSAL AND LIVE BLOCKED.
 
 Registro operacional posterior: um plano específico aplicou/readback real do prazo
 GCE/STOP. A única inicialização autorizada chegou a STAGING, mas abortou antes de

@@ -4,8 +4,8 @@
 
 ### S43-P — preparação do piloto operacional
 
-**ADMINISTRATIVE SHUTDOWN DEPLOYED / MAINTENANCE ABORTED — REHEARSAL AND LIVE
-BLOCKED.**
+**ORCHESTRATOR RECOVERED / VERIFIED OFFLINE — NEW MAINTENANCE AUTHORIZATION
+PENDING; REHEARSAL AND LIVE BLOCKED.**
 [Contrato e sequência](s43-p-independent-shutdown-and-rehearsal-v1.md): prazo
 administrativo absoluto `terminationTime`/STOP, timer guest de 55 minutos e
 atestação, guardas de concorrência/rollback e ensaio S42 sem geração estão
@@ -14,9 +14,13 @@ reaberto realmente; a manutenção abortou em STAGING antes de SSH por colisão 
 nome de recibo privado imutável. VM retornou a TERMINATED, zero geração; timer guest
 continua não implantado e ensaio não executado.
 
-Próximo checkpoint: após tratar explicitamente o scheduling expirado em TERMINATED,
-novo dossiê/plano/hash e autorização; usar nomes append-only para cada polling;
-instalar e atestar timer em manutenção protegida; voltar a TERMINATED. Não reutilizar
+O defeito de polling foi corrigido em `extensions/s43_p/maintenance.py`: eventos
+sequenciais exclusivos substituem o nome fixo, retomada deriva a próxima sequência,
+concorrência e duplicidade falham explicitamente e a mesma sessão não pode iniciar
+duas vezes. O scheduling expirado possui transição própria: plano/hash e aprovação
+para limpar, readback TERMINATED sem proteção e somente então aplicação/readback de
+novo prazo sob outra aprovação. Próximo checkpoint: aprovar e executar o novo dossiê
+privado de manutenção, instalar/atestar timer e voltar a TERMINATED. Não reutilizar
 a autorização consumida. Só depois cabe sessão própria sem geração.
 Falha mantém NO-GO. Somente depois cabe outro plano/autorização para o piloto LIVE.
 O 503 permanece estrito ao envelope integral; autorizações históricas consumidas

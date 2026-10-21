@@ -10,8 +10,8 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S43-P — ADMINISTRATIVE SHUTDOWN DEPLOYED / MAINTENANCE ABORTED; REHEARSAL AND
-LIVE BLOCKED:** em 2026-10-21, plano/hash específico aplicou e reabriu
+**S43-P — ORCHESTRATOR RECOVERED / VERIFIED OFFLINE; NEW MAINTENANCE AUTHORIZATION
+PENDING; REHEARSAL AND LIVE BLOCKED:** em 2026-10-21, plano/hash específico aplicou e reabriu
 `terminationTime=03:12Z`/STOP na VM exata enquanto TERMINATED. Uma única
 inicialização autorizada alcançou STAGING, mas a manutenção abortou antes de SSH
 porque o orquestrador privado tentou sobrescrever recibo imutável de polling.
@@ -19,7 +19,13 @@ Shutdown confirmou TERMINATED em 165,454 s; zero geração, nenhuma unidade gues
 instalada e nenhum ensaio executado. A autorização está consumida e não admite
 retry. Próxima operação exige transição explícita do scheduling expirado, novo
 plano/hash e autorização; primeiro deve instalar/atestar o timer em manutenção
-própria. O piloto LIVE permanece separado e não autorizado.
+própria. A causa foi comprovada no heredoc operacional efêmero: o loop reutilizava
+`latest-boot-state.json`. O novo `extensions/s43_p/maintenance.py` usa eventos
+sequenciais exclusivos, reabre o histórico para retomar a sequência e impede novo
+start da mesma sessão. A remoção do scheduling expirado agora exige plano/hash e
+aprovação próprios, em TERMINATED, seguida de readback limpo antes de aplicar outro
+prazo. Nova manutenção permanece apenas preparada e sem autorização; o piloto LIVE
+permanece separado e não autorizado.
 [Contrato e gates](docs/s43-p-independent-shutdown-and-rehearsal-v1.md).
 Gate diagnóstico agora usa aprovação S43 reaberta e incompatível com geração S41;
 `start_not_before` é imposto antes do start. [Evidência](docs/development.md#implantação-administrativa-e-manutenção-abortada--s43-p).

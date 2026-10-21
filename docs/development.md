@@ -1,5 +1,49 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Recuperação append-only e transição de scheduling — S43-P
+
+2026-10-21. Baseline `b1bcdc5205332b59aeb29d4474368d26fd712cd8`, branch
+`main`, working tree inicialmente limpa e onze commits à frente de `origin/main`.
+Auditoria do transcript operacional privado localizou a implementação responsável:
+um heredoc Python efêmero, sem arquivo persistido, cuja função de polling chamava
+`storage.save(root/'latest-boot-state.json', ...)` dentro do loop. O recibo preservado
+registra STAGING às 02:47:10Z; a falha preservada ocorreu às 02:47:14Z. Portanto a
+colisão foi intrassessão na segunda observação. `GcpSessionControl.record()` não foi
+a origem: ele cria nomes UUID. `ssh-readiness-{attempt}.json` já variava por tentativa;
+os demais nomes fixos do heredoc eram eventos únicos, mas seriam inseguros em reuso
+da mesma pasta. A sessão inteira já é consumida e não pode ser reaberta para start.
+
+`extensions/s43_p/maintenance.py` materializa o caminho sanitizado. O diário usa
+`event-NNNNNN.json`, envelopes hashados e escrita `O_EXCL`; a sequência é alocada por
+competição no nome fixo do próximo slot e reabertura integral após colisão. Isso
+ordena processos concorrentes sem overwrite. Retomada calcula o próximo número; o
+último estado é derivado dos eventos. IDs duplicados, lacunas, corrupção e falha de
+escrita são explícitos. A allowlist de eventos impede persistência de stderr,
+comandos, segredos ou payload administrativo livre. `START_INTENT` bloqueia novo
+start da sessão, e falhas após essa marca sempre solicitam shutdown; sucesso exige
+TERMINATED. Não existe dependência de classificação ou geração.
+
+`SchedulingRecoveryPlan` acrescenta a transição consumido/vencido → TERMINATED →
+limpeza autorizada → readback limpo. Ela vincula ID da VM, hash do plano anterior e
+fingerprints observado/baseline. Limpeza exige autorização de schema próprio e
+estado exato; não substitui scheduling em um único passo. Só após readback limpo
+cabe outro plano/approval de `terminationTime`/STOP. Nenhum comando foi executado.
+
+Os recibos privados da manutenção abortada foram fingerprintados antes da alteração
+e permaneceram byte a byte intactos. O novo dossiê privado é preparado somente após
+o commit sanitizado, com aprovação pendente; não contém aprovação fictícia. A sessão
+proposta limita-se à recuperação do scheduling, novo prazo, instalação/atestação do
+timer e confirmação TERMINATED. Ensaio sem geração e piloto LIVE permanecem fora.
+
+Validação final: 41 testes S43-P dirigidos aprovados; suíte canônica com **1933
+testes e 82 subtestes** aprovada fora do sandbox. A execução confinada aprovou
+1879 testes e apresentou 54 falhas exclusivamente por `EPERM` nos sockets loopback
+das UIs; a repetição com sockets locais habilitados eliminou todas. Ruff check e
+format (357 arquivos), mypy core (141 fontes) e S43 (4 fontes), compileall, 1334
+links/âncoras e `git diff --check` passaram. Os 23 arquivos do dossiê abortado
+mantiveram os hashes capturados no início; inventário lógico SHA-256
+`64808a5f65b25da9c42c8cd2abd55e61d76d022e1b67ea6186d96cfdded7ec04`.
+
 ## Implantação administrativa e manutenção abortada — S43-P
 
 2026-10-21. Branch `main`, HEAD

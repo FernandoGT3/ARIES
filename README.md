@@ -1,13 +1,14 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
-S43-P — **PREPARED / VERIFIED OFFLINE; OPERATIONAL DEPLOYMENT AND REHEARSAL
-PENDING**: [contrato](docs/s43-p-independent-shutdown-and-rehearsal-v1.md) prepara
-prazo GCE absoluto com ação STOP, timer guest versionado de 55 minutos e ensaio
-S42 sem geração. Identidade, concorrência, autorização, readback e rollback falham
-fechado; nenhuma ferramenta executa essas mutações implicitamente. Os artefatos
-ainda não foram implantados ou observados na VM. O 503 permanece estrito ao envelope
-integral do runtime. Novo dossiê/autorização, implantação protegida e ensaio real
-são obrigatórios antes de qualquer piloto LIVE, que segue não autorizado.
+S43-P — **ORCHESTRATOR RECOVERED / VERIFIED OFFLINE; NEW MAINTENANCE AUTHORIZATION
+PENDING**: [contrato](docs/s43-p-independent-shutdown-and-rehearsal-v1.md) mantém
+prazo GCE absoluto com ação STOP, timer guest de 55 minutos e ensaio S42 sem geração.
+A primeira manutenção autorizada implantou o scheduling, alcançou STAGING e abortou
+antes de SSH quando um heredoc privado reutilizou um recibo append-only; shutdown
+confirmou TERMINATED e zero geração. O fluxo sanitizado agora registra cada polling
+em evento sequencial exclusivo e trata o scheduling expirado por recuperação
+autorizada separada. Timer guest, ensaio e LIVE continuam bloqueados; nenhum novo
+start ou comando cloud ocorreu na correção offline.
 
 S43-M — **IMPLEMENTED / VERIFIED LOCALLY** — acrescenta
 [agentes contextuais offline](docs/contextual-multiagent-offline-v1.md)

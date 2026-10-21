@@ -322,6 +322,92 @@ def test_rollback_is_only_prepared_after_termination_and_verified_state(
     guard.verify_rolled_back(instance(), plan)
 
 
+def recovery_authorization(plan: safety.SchedulingRecoveryPlan) -> dict[str, object]:
+    return {
+        "schema": safety.RECOVERY_APPROVAL_SCHEMA,
+        "recovery_plan_sha256": plan.sha256,
+        "approved_by": "TEST_ONLY",
+        "reference": plan.authorization_reference,
+        "expires_at": "2030-01-02T00:00:00+00:00",
+        "revoked": False,
+        "allow_clear_expired_scheduling": True,
+    }
+
+
+def test_expired_scheduling_recovery_is_explicit_and_requires_new_authorization(
+    plan: safety.ShutdownPlan,
+) -> None:
+    expired = configured(plan)
+    recovery = safety.prepare_scheduling_recovery(
+        expired,
+        plan,
+        prepared_at_utc="2030-01-01T14:00:00+00:00",
+        authorization_reference="TEST_RECOVERY_APPROVAL",
+    )
+    commands = Mock()
+    guard = safety.AdministrativeShutdownGuard(cloud.GCloud(commands))
+    command = guard.recovery_command(
+        expired,
+        recovery,
+        recovery_authorization(recovery),
+        datetime(2030, 1, 1, 14, 1, tzinfo=timezone.utc),
+    )
+    assert "--clear-termination-time" in command
+    assert "--clear-instance-termination-action" in command
+    commands.run.assert_not_called()
+    guard.verify_recovered(instance(), recovery)
+
+
+def test_expired_scheduling_recovery_fails_closed_on_active_or_changed_state(
+    plan: safety.ShutdownPlan,
+) -> None:
+    recovery = safety.prepare_scheduling_recovery(
+        configured(plan),
+        plan,
+        prepared_at_utc="2030-01-01T14:00:00+00:00",
+        authorization_reference="TEST_RECOVERY_APPROVAL",
+    )
+    guard = safety.AdministrativeShutdownGuard()
+    with pytest.raises(ContractError, match="RECOVERY_ACTIVE_INSTANCE_FORBIDDEN"):
+        guard.recovery_command(
+            configured(plan, "RUNNING"),
+            recovery,
+            recovery_authorization(recovery),
+            datetime(2030, 1, 1, 14, 1, tzinfo=timezone.utc),
+        )
+    changed = configured(plan)
+    changed["scheduling"]["automaticRestart"] = False  # type: ignore[index]
+    with pytest.raises(ContractError, match="RECOVERY_SCHEDULING_CONCURRENT_CHANGE"):
+        guard.recovery_command(
+            changed,
+            recovery,
+            recovery_authorization(recovery),
+            datetime(2030, 1, 1, 14, 1, tzinfo=timezone.utc),
+        )
+
+
+def test_expired_scheduling_recovery_rejects_reused_or_fabricated_approval(
+    plan: safety.ShutdownPlan,
+) -> None:
+    recovery = safety.prepare_scheduling_recovery(
+        configured(plan),
+        plan,
+        prepared_at_utc="2030-01-01T14:00:00+00:00",
+        authorization_reference="TEST_RECOVERY_APPROVAL",
+    )
+    now = datetime(2030, 1, 1, 14, 1, tzinfo=timezone.utc)
+    with pytest.raises(ContractError, match="RECOVERY_AUTHORIZATION_INVALID"):
+        safety.AdministrativeShutdownGuard().recovery_command(
+            configured(plan), recovery, authorization(plan), now
+        )
+    rejected = recovery_authorization(recovery)
+    rejected["revoked"] = True
+    with pytest.raises(ContractError, match="RECOVERY_AUTHORIZATION_INVALID"):
+        safety.AdministrativeShutdownGuard().recovery_command(
+            configured(plan), recovery, rejected, now
+        )
+
+
 def test_probe_command_preserves_sudo_and_passes_canonical_expectation(
     plan: safety.ShutdownPlan,
 ) -> None:

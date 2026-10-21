@@ -2,8 +2,8 @@
 
 ## Encerramento independente e ensaio sem geração — S43-P
 
-**ADMINISTRATIVE SHUTDOWN DEPLOYED FOR A CONSUMED PLAN; GUEST/REHEARSAL/LIVE
-BLOCKED.** A extensão
+**ORCHESTRATOR RECOVERED / VERIFIED OFFLINE; NEW MAINTENANCE AUTHORIZATION
+PENDING; GUEST/REHEARSAL/LIVE BLOCKED.** A extensão
 [S43-P](s43-p-independent-shutdown-and-rehearsal-v1.md) mantém S42 como boundary
 administrativo e acrescenta gates prospectivos sem efeitos ao importar ou testar.
 
@@ -12,6 +12,12 @@ específico. A inicialização única abortou em STAGING antes de SSH por colis�
 recibo privado; stop confirmou TERMINATED. Nenhum timer guest ou ensaio foi
 executado, e essa autorização não pode ser reutilizada.
 
+O orquestrador daquela operação era um heredoc privado: seu polling reutilizava
+`latest-boot-state.json`, embora o storage seja exclusivo. O caminho versionado
+`s43_p.maintenance` agora usa um evento sequencial por observação, deriva `latest`
+do diário e bloqueia segundo start após `START_INTENT`. Testes cobrem concorrência,
+retomada, falhas, deadlines, watchdog, SSH e shutdown, sem processo externo.
+
 `GCloud.scheduling_command()` e `clear_scheduling_command()` produzem comandos
 estruturados para o recurso fixo. `AdministrativeShutdownGuard` só libera a
 representação de aplicação após identidade/TERMINATED, scheduling anterior limpo,
@@ -19,6 +25,11 @@ fingerprints intactos, prazo GCE válido, ação STOP e autorização exata por 
 O comando continua sem execução. Aplicação futura deve ser seguida por `describe`
 independente; `terminationTime`, ação, ausência de duração e propriedades restantes
 devem coincidir. Em RUNNING, `terminationTimestamp` também deve coincidir.
+
+Prazo consumido e vencido não é sobrescrito. `SchedulingRecoveryPlan` exige a VM
+TERMINATED, identidade e fingerprints exatos e autorização nova de limpeza. O
+readback posterior deve ser o baseline sem campos de término; somente esse estado
+permite preparar/aplicar um novo `ShutdownPlan`. A transição não concede LIVE.
 
 As unidades versionadas `aries-session-stop.timer/service` fixam desligamento
 gracioso em boot + 55 minutos. A sonda prospectiva exige active/enabled,

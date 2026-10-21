@@ -7,14 +7,21 @@
 atestação do timer guest e fluxo diagnóstico sem geração. O boundary GCP existente
 constrói comandos `terminationTime`/STOP, mas não os executa durante preparação.
 Identidade numérica, fingerprints anterior/baseline, autorização por hash e readback
-impedem sobrescrita ou corrida silenciosa. Rollback só pode ser preparado após
-`TERMINATED` e exige restauração exata.
+impedem sobrescrita ou corrida silenciosa. Scheduling consumido e vencido usa plano
+de recuperação próprio: limpar sob nova aprovação, reabrir TERMINATED/baseline e só
+então aplicar outro prazo sob outro plano.
+
+`maintenance.py` materializa o antigo fluxo operacional efêmero como orquestrador
+injetável sem geração. Cada polling vira recibo `event-NNNNNN.json` criado por
+exclusão; concorrência disputa o próximo slot e reabre o diário, e o estado mais
+recente é derivado sem ponteiro mutável. `START_INTENT` torna a sessão consumida.
 
 O timer relativo ao boot de 55 minutos e o watchdog local complementam o prazo GCE;
 nenhuma camada substitui confirmação administrativa de `TERMINATED`. O ensaio
 reutiliza preflight/open/observe/close S42, SSH/IAP estrito e readiness S37, sem
-`run_session()` nem Classifier. Estado: PREPARED / VERIFIED OFFLINE; unidades e
-scheduling NOT DEPLOYED, ensaio NOT EXECUTED e LIVE NOT AUTHORIZED.
+`run_session()` nem Classifier. Estado: ORCHESTRATOR RECOVERED / VERIFIED OFFLINE;
+scheduling antigo expirado continua implantado, timer/ensaio NOT EXECUTED, nova
+manutenção aguarda autorização e LIVE NOT AUTHORIZED.
 
 ## S43-M — consumidores contextuais experimentais
 
