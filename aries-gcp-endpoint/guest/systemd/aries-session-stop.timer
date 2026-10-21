@@ -1,0 +1,12 @@
+[Unit]
+Description=ARIES short independent safety timer
+
+[Timer]
+OnBootSec=55min
+AccuracySec=1s
+RandomizedDelaySec=0
+Persistent=false
+Unit=aries-session-stop.service
+
+[Install]
+WantedBy=timers.target

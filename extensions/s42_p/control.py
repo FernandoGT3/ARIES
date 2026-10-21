@@ -1,5 +1,6 @@
 """Concrete SessionControl using existing gcloud operations and S37 readiness."""
 
+import json
 import os
 import shlex
 import subprocess
@@ -311,16 +312,22 @@ class GcpSessionControl:
         require(seconds > 0, "SESSION_DEADLINE")
         return seconds
 
+    def start_gate(self, value: dict[str, Any]) -> None:
+        """Prospective subclasses may require additional verified pre-start controls."""
+        identity(value)
+
+    def observation_gate(self, value: dict[str, Any]) -> None:
+        """Prospective subclasses may attest controls visible only while RUNNING."""
+        identity(value)
+
     def open(self, stop_deadline_utc: str) -> None:
         require(self.enabled and self.lease is not None and not self.claimed, "OPEN_NOT_AUTHORIZED")
         self.gates()
         self.guard_alive()
         require(instant_from_json(stop_deadline_utc) >= self.stop_at, "DEADLINE_MISMATCH")
-        require(
-            identity(self.cloud.describe(self.remaining(self.config.command_seconds)))
-            == "TERMINATED",
-            "INSTANCE_ALREADY_IN_USE",
-        )
+        value = self.cloud.describe(self.remaining(self.config.command_seconds))
+        require(identity(value) == "TERMINATED", "INSTANCE_ALREADY_IN_USE")
+        self.start_gate(value)
         storage.save(
             self.audit / "start-intent.json",
             {"lease_sha256": fingerprint(self.lease), "at": utc().isoformat()},
@@ -425,9 +432,22 @@ class GcpSessionControl:
         settings = Settings(connect_timeout=timeout, read_timeout=timeout)
         readiness(HttpTransport(settings, Path(self.config.api_key_path)), settings)
 
-    def probe(self, full: bool) -> dict[str, Any]:
+    def guest_probe_command(
+        self, full: bool, timer_expectation: dict[str, Any] | None = None
+    ) -> str:
         code = Path(__file__).with_name("guest.py").read_text()
-        command = "sudo -n python3 -c " + shlex.quote(code) + (" full" if full else " quick")
+        arguments = ["full" if full else "quick"]
+        if timer_expectation is not None:
+            arguments.append(json.dumps(timer_expectation, sort_keys=True, separators=(",", ":")))
+        return (
+            "sudo -n python3 -c "
+            + shlex.quote(code)
+            + " "
+            + " ".join(shlex.quote(value) for value in arguments)
+        )
+
+    def probe(self, full: bool) -> dict[str, Any]:
+        command = self.guest_probe_command(full)
         return self.cloud.commands.run(
             self.cloud.ssh(Path(self.config.ssh_key_path)) + ["--command=" + command],
             self.remaining(self.config.probe_seconds if full else self.config.command_seconds),
@@ -445,6 +465,7 @@ class GcpSessionControl:
         value = self.cloud.describe(self.remaining(self.config.command_seconds))
         self.shape(value)
         require(identity(value) == "RUNNING", "INSTANCE_NOT_RUNNING")
+        self.observation_gate(value)
         require(
             fingerprint(self.cloud.firewall(self.remaining(self.config.command_seconds)))
             == self.config.firewall_sha256,

@@ -4,7 +4,7 @@ import os
 import signal
 import subprocess
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from threading import Thread
 from typing import Any, BinaryIO, cast
@@ -255,6 +255,26 @@ class GCloud:
             "--strict-host-key-checking=yes",
             "--ssh-flag=-oBatchMode=yes",
             "--ssh-flag=-oConnectTimeout=10",
+        ]
+
+    def scheduling_command(self, termination_time_utc: str, action: str) -> list[str]:
+        """Return the only allowed prospective scheduling mutation; do not execute it."""
+        require(action == "STOP", "TERMINATION_ACTION_FORBIDDEN")
+        try:
+            deadline = datetime.fromisoformat(termination_time_utc.replace("Z", "+00:00"))
+        except ValueError:
+            raise ContractError("TERMINATION_TIME_INVALID") from None
+        require(deadline.utcoffset() == timedelta(0), "UTC_REQUIRED")
+        return self.command("instances", "set-scheduling", INSTANCE) + [
+            f"--termination-time={deadline.astimezone(timezone.utc).isoformat()}",
+            "--instance-termination-action=STOP",
+        ]
+
+    def clear_scheduling_command(self) -> list[str]:
+        """Return rollback command; caller must first prove TERMINATED and ownership."""
+        return self.command("instances", "set-scheduling", INSTANCE) + [
+            "--clear-termination-time",
+            "--clear-instance-termination-action",
         ]
 
 

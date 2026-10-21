@@ -1,0 +1,360 @@
+"""Offline-only tests for S43-P independent shutdown and no-generation rehearsal."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
+
+from s42_p import cloud, control, guest
+from s43_p import rehearsal, safety
+
+from aries.contracts import ContractError
+
+
+def instance(state: str = "TERMINATED") -> dict[str, object]:
+    return {
+        "name": cloud.INSTANCE,
+        "id": cloud.INSTANCE_ID,
+        "selfLink": cloud.RESOURCE,
+        "zone": f"{cloud.BASE}/zones/{cloud.ZONE}",
+        "status": state,
+        "scheduling": {
+            "automaticRestart": True,
+            "onHostMaintenance": "MIGRATE",
+            "provisioningModel": "STANDARD",
+        },
+    }
+
+
+@pytest.fixture
+def plan() -> safety.ShutdownPlan:
+    return safety.prepare_shutdown_plan(
+        instance(),
+        prepared_at_utc="2030-01-01T12:00:00+00:00",
+        start_not_before_utc="2030-01-01T12:05:00+00:00",
+        termination_time_utc="2030-01-01T13:05:00+00:00",
+        shutdown_reserve_seconds=300,
+        authorization_reference="TEST_ONLY_AUTHORIZATION",
+    )
+
+
+def authorization(plan: safety.ShutdownPlan) -> dict[str, object]:
+    return {
+        "schema": safety.APPROVAL_SCHEMA,
+        "plan_sha256": plan.sha256,
+        "approved_by": "TEST_ONLY",
+        "reference": plan.authorization_reference,
+        "expires_at": "2030-01-01T13:10:00+00:00",
+        "revoked": False,
+        "allow_set_scheduling": True,
+        "allow_start": True,
+        "allow_stop": True,
+        "maximum_cost_usd": 1.0,
+    }
+
+
+def configured(plan: safety.ShutdownPlan, state: str = "TERMINATED") -> dict[str, object]:
+    value = instance(state)
+    scheduling = value["scheduling"]
+    assert isinstance(scheduling, dict)
+    scheduling.update(
+        terminationTime=plan.termination_time_utc,
+        instanceTerminationAction="STOP",
+    )
+    if state == "RUNNING":
+        value["terminationTimestamp"] = plan.termination_time_utc
+    return value
+
+
+def test_guest_units_are_versioned_and_fingerprinted() -> None:
+    expected = safety.guest_timer_expectation()
+    expected.validate()
+    assert expected.on_boot_seconds == 3300
+    assert len(expected.timer_sha256) == len(expected.service_sha256) == 64
+    root = Path(__file__).resolve().parents[1]
+    timer = (root / "aries-gcp-endpoint/guest/systemd/aries-session-stop.timer").read_text()
+    service = (root / "aries-gcp-endpoint/guest/systemd/aries-session-stop.service").read_text()
+    assert "OnBootSec=55min" in timer and "Persistent=false" in timer
+    assert "ExecStart=/usr/bin/systemctl poweroff" in service
+
+
+def test_guest_unit_tampering_fails_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    timer = tmp_path / safety.GUEST_TIMER_NAME
+    service = tmp_path / safety.GUEST_SERVICE_NAME
+    timer.write_text("[Timer]\nOnBootSec=4h\n", encoding="utf-8")
+    service.write_text("[Service]\nExecStart=/bin/true\n", encoding="utf-8")
+    monkeypatch.setattr(safety, "_unit_paths", lambda: (timer, service))
+    with pytest.raises(ContractError, match="GUEST_TIMER_UNIT_INVALID"):
+        safety.guest_timer_expectation()
+
+
+def test_guest_probe_attests_active_enabled_timer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    timer = tmp_path / "timer"
+    service = tmp_path / "service"
+    timer.write_bytes(b"timer")
+    service.write_bytes(b"service")
+    expected = {
+        "contract_version": guest.SESSION_TIMER_VERSION,
+        "timer_name": guest.SESSION_TIMER_UNIT,
+        "service_name": guest.SESSION_SERVICE_UNIT,
+        "on_boot_seconds": 3300,
+        "timer_sha256": hashlib.sha256(b"timer").hexdigest(),
+        "service_sha256": hashlib.sha256(b"service").hexdigest(),
+    }
+    monkeypatch.setattr(guest, "SESSION_TIMER", timer)
+    monkeypatch.setattr(guest, "SESSION_SERVICE", service)
+    monkeypatch.setattr(guest, "monotonic_uptime_usec", lambda: 100_000_000)
+
+    def command(args: list[str]) -> str:
+        if args[:2] == ["systemctl", "is-active"]:
+            return "active"
+        if args[:2] == ["systemctl", "is-enabled"]:
+            return "enabled"
+        if args[0] == "busctl":
+            return "t 3300000000"
+        raise AssertionError("UNEXPECTED_COMMAND")
+
+    monkeypatch.setattr(guest, "read_command", command)
+    result = guest.prospective_timer(expected)
+    assert result["guest_timer"] is True
+    assert result["guest_timer_deadline_monotonic_usec"] == 3_300_000_000
+
+
+@pytest.mark.parametrize("failure", ["inactive", "disabled", "late", "missing"])
+def test_guest_timer_divergence_is_not_attested(
+    failure: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    timer = tmp_path / "timer"
+    service = tmp_path / "service"
+    timer.write_bytes(b"timer")
+    service.write_bytes(b"service")
+    expected = {
+        "contract_version": guest.SESSION_TIMER_VERSION,
+        "timer_name": guest.SESSION_TIMER_UNIT,
+        "service_name": guest.SESSION_SERVICE_UNIT,
+        "on_boot_seconds": 3300,
+        "timer_sha256": hashlib.sha256(b"timer").hexdigest(),
+        "service_sha256": hashlib.sha256(b"service").hexdigest(),
+    }
+    if failure == "missing":
+        timer.unlink()
+    monkeypatch.setattr(guest, "SESSION_TIMER", timer)
+    monkeypatch.setattr(guest, "SESSION_SERVICE", service)
+    monkeypatch.setattr(guest, "monotonic_uptime_usec", lambda: 100_000_000)
+
+    def command(args: list[str]) -> str:
+        if args[:2] == ["systemctl", "is-active"]:
+            return "inactive" if failure == "inactive" else "active"
+        if args[:2] == ["systemctl", "is-enabled"]:
+            return "disabled" if failure == "disabled" else "enabled"
+        return "t 3400000000" if failure == "late" else "t 3300000000"
+
+    monkeypatch.setattr(guest, "read_command", command)
+    if failure == "missing":
+        with pytest.raises(FileNotFoundError):
+            guest.prospective_timer(expected)
+    else:
+        assert guest.prospective_timer(expected)["guest_timer"] is False
+
+
+def test_guest_timer_rejects_incompatible_contract() -> None:
+    with pytest.raises(ValueError, match="TIMER_EXPECTATION_INVALID"):
+        guest.prospective_timer({"contract_version": "other"})
+
+
+def test_shutdown_plan_and_command_are_exact_without_execution(plan: safety.ShutdownPlan) -> None:
+    commands = Mock()
+    guard = safety.AdministrativeShutdownGuard(cloud.GCloud(commands))
+    command = guard.application_command(
+        instance(),
+        plan,
+        authorization(plan),
+        datetime(2030, 1, 1, 12, 1, tzinfo=timezone.utc),
+    )
+    assert command[:5] == ["gcloud", "compute", "instances", "set-scheduling", cloud.INSTANCE]
+    assert f"--termination-time={plan.termination_time_utc}" in command
+    assert "--instance-termination-action=STOP" in command
+    assert all("DELETE" not in argument for argument in command)
+    commands.run.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("mutation", "code"),
+    [
+        (("id", "wrong"), "RESOURCE_IDENTITY_MISMATCH"),
+        (("status", "RUNNING"), "INSTANCE_MUST_BE_TERMINATED"),
+    ],
+)
+def test_shutdown_plan_rejects_identity_or_state(mutation: tuple[str, str], code: str) -> None:
+    value = instance()
+    value[mutation[0]] = mutation[1]
+    with pytest.raises(ContractError, match=code):
+        safety.prepare_shutdown_plan(
+            value,
+            prepared_at_utc="2030-01-01T12:00:00+00:00",
+            start_not_before_utc="2030-01-01T12:05:00+00:00",
+            termination_time_utc="2030-01-01T13:05:00+00:00",
+            shutdown_reserve_seconds=300,
+            authorization_reference="TEST_ONLY",
+        )
+
+
+@pytest.mark.parametrize(
+    "field", ["terminationTime", "instanceTerminationAction", "maxRunDuration"]
+)
+def test_preexisting_scheduling_requires_review(field: str) -> None:
+    value = instance()
+    scheduling = value["scheduling"]
+    assert isinstance(scheduling, dict)
+    scheduling[field] = "PREEXISTING"
+    with pytest.raises(ContractError, match="PREEXISTING_SCHEDULING_REVIEW_REQUIRED"):
+        safety.prepare_shutdown_plan(
+            value,
+            prepared_at_utc="2030-01-01T12:00:00+00:00",
+            start_not_before_utc="2030-01-01T12:05:00+00:00",
+            termination_time_utc="2030-01-01T13:05:00+00:00",
+            shutdown_reserve_seconds=300,
+            authorization_reference="TEST_ONLY",
+        )
+
+
+def test_shutdown_plan_rejects_bad_windows_action_and_authorization(
+    plan: safety.ShutdownPlan,
+) -> None:
+    with pytest.raises(ContractError, match="SHUTDOWN_PLAN_EXPIRED"):
+        plan.validate(datetime(2030, 1, 1, 13, 6, tzinfo=timezone.utc))
+    insufficient_stop = (
+        datetime.fromisoformat(plan.termination_time_utc) - timedelta(seconds=30)
+    ).isoformat()
+    with pytest.raises(ContractError, match="SHUTDOWN_PLAN_WINDOW_INVALID"):
+        replace(plan, shutdown_reserve_seconds=30, planned_stop_utc=insufficient_stop).validate()
+    with pytest.raises(ContractError, match="TERMINATION_ACTION_FORBIDDEN"):
+        replace(plan, termination_action="DELETE").validate()
+    bad = authorization(plan)
+    bad["allow_start"] = False
+    with pytest.raises(ContractError, match="SHUTDOWN_AUTHORIZATION_INVALID"):
+        safety.validate_authorization(bad, plan, datetime(2030, 1, 1, 12, 1, tzinfo=timezone.utc))
+    with pytest.raises(ContractError, match="PROVIDER_TERMINATION_WINDOW_INVALID"):
+        safety.AdministrativeShutdownGuard().application_command(
+            instance(),
+            plan,
+            authorization(plan),
+            datetime(2030, 1, 1, 13, 4, 45, tzinfo=timezone.utc),
+        )
+
+
+def test_concurrent_scheduling_change_blocks_application(plan: safety.ShutdownPlan) -> None:
+    value = instance()
+    scheduling = value["scheduling"]
+    assert isinstance(scheduling, dict)
+    scheduling["automaticRestart"] = False
+    with pytest.raises(ContractError, match="SCHEDULING_CONCURRENT_CHANGE"):
+        safety.AdministrativeShutdownGuard().application_command(
+            value,
+            plan,
+            authorization(plan),
+            datetime(2030, 1, 1, 12, 1, tzinfo=timezone.utc),
+        )
+
+
+def test_configured_protection_and_runtime_timestamp_are_reopened(
+    plan: safety.ShutdownPlan,
+) -> None:
+    guard = safety.AdministrativeShutdownGuard()
+    assert guard.verify_configured(configured(plan), plan).termination_action == "STOP"
+    assert (
+        guard.verify_configured(configured(plan, "RUNNING"), plan, running=True).state == "RUNNING"
+    )
+    wrong = configured(plan, "RUNNING")
+    wrong["terminationTimestamp"] = "2030-01-01T13:06:00+00:00"
+    with pytest.raises(ContractError, match="TERMINATION_TIMESTAMP_MISMATCH"):
+        guard.verify_configured(wrong, plan, running=True)
+
+
+def test_rollback_is_only_prepared_after_termination_and_verified_state(
+    plan: safety.ShutdownPlan,
+) -> None:
+    commands = Mock()
+    guard = safety.AdministrativeShutdownGuard(cloud.GCloud(commands))
+    with pytest.raises(ContractError, match="ROLLBACK_ACTIVE_INSTANCE_FORBIDDEN"):
+        guard.rollback_command(configured(plan, "RUNNING"), plan)
+    command = guard.rollback_command(configured(plan), plan)
+    assert "--clear-termination-time" in command
+    assert "--clear-instance-termination-action" in command
+    commands.run.assert_not_called()
+    guard.verify_rolled_back(instance(), plan)
+
+
+def test_probe_command_preserves_sudo_and_passes_canonical_expectation(
+    plan: safety.ShutdownPlan,
+) -> None:
+    session = object.__new__(control.GcpSessionControl)
+    command = session.guest_probe_command(True, plan.guest_timer)
+    assert command.startswith("sudo -n python3 -c ")
+    assert "Bearer " not in command and "secret-value" not in command
+    assert json.dumps(plan.guest_timer, sort_keys=True, separators=(",", ":")) in command
+
+
+class FakeRehearsal:
+    def __init__(self, plan: safety.ShutdownPlan, *, fail_open: bool = False) -> None:
+        self.shutdown_plan = plan
+        self.fail_open = fail_open
+        self.calls: list[str] = []
+
+    def preflight(self) -> SimpleNamespace:
+        self.calls.append("preflight")
+        return SimpleNamespace(evidence_reference="TEST_PREFLIGHT")
+
+    def open(self, deadline: str) -> None:
+        self.calls.append("open")
+        assert deadline == self.shutdown_plan.planned_stop_utc
+        if self.fail_open:
+            raise ContractError("TEST_OPEN_FAILURE")
+
+    def observe(self) -> SimpleNamespace:
+        self.calls.append("observe")
+        return SimpleNamespace(evidence_reference="TEST_OBSERVATION")
+
+    def close(self, deadline: str) -> str:
+        self.calls.append("close")
+        assert deadline == self.shutdown_plan.termination_time_utc
+        return "TERMINATED"
+
+
+def test_no_generation_rehearsal_has_diagnostic_only_flow(plan: safety.ShutdownPlan) -> None:
+    fake = FakeRehearsal(plan)
+    result = rehearsal.run_no_generation_rehearsal(fake)  # type: ignore[arg-type]
+    assert fake.calls == ["preflight", "open", "observe", "close"]
+    assert result["generation_calls"] == 0
+    assert result["shutdown"] == "TERMINATED"
+
+
+def test_no_generation_rehearsal_closes_after_open_failure(plan: safety.ShutdownPlan) -> None:
+    fake = FakeRehearsal(plan, fail_open=True)
+    with pytest.raises(ContractError, match="TEST_OPEN_FAILURE"):
+        rehearsal.run_no_generation_rehearsal(fake)  # type: ignore[arg-type]
+    assert fake.calls == ["preflight", "open", "close"]
+
+
+def test_no_gcloud_or_ssh_process_is_spawned(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        cloud.subprocess,
+        "Popen",
+        Mock(side_effect=AssertionError("NO EXTERNAL PROCESS")),
+    )
+    safety.guest_timer_expectation()
+    cloud.GCloud().scheduling_command("2030-01-01T13:05:00+00:00", "STOP")
+    cloud.GCloud().clear_scheduling_command()

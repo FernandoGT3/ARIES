@@ -10,6 +10,11 @@ from typing import Any
 
 MODEL = Path("/opt/aries/models/gpt-oss-20b-MXFP4.gguf")
 BINARY = Path("/opt/aries/llama.cpp/build/bin/llama-server")
+SESSION_TIMER = Path("/etc/systemd/system/aries-session-stop.timer")
+SESSION_SERVICE = Path("/etc/systemd/system/aries-session-stop.service")
+SESSION_TIMER_UNIT = "aries-session-stop.timer"
+SESSION_SERVICE_UNIT = "aries-session-stop.service"
+SESSION_TIMER_VERSION = "s43-guest-timer-v1"
 
 
 def read_command(args: list[str]) -> str:
@@ -21,7 +26,63 @@ def checksum(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def collect(full: bool) -> dict[str, Any]:
+def monotonic_uptime_usec() -> int:
+    return int(float(Path("/proc/uptime").read_text().split()[0]) * 1_000_000)
+
+
+def prospective_timer(expectation: dict[str, Any]) -> dict[str, Any]:
+    if set(expectation) != {
+        "contract_version",
+        "timer_name",
+        "service_name",
+        "on_boot_seconds",
+        "timer_sha256",
+        "service_sha256",
+    }:
+        raise ValueError("TIMER_EXPECTATION_INVALID")
+    if (
+        expectation["contract_version"] != SESSION_TIMER_VERSION
+        or expectation["timer_name"] != SESSION_TIMER_UNIT
+        or expectation["service_name"] != SESSION_SERVICE_UNIT
+        or type(expectation["on_boot_seconds"]) is not int
+        or not 30 <= expectation["on_boot_seconds"] <= 3600
+    ):
+        raise ValueError("TIMER_EXPECTATION_INVALID")
+    active = read_command(["systemctl", "is-active", SESSION_TIMER_UNIT]) == "active"
+    enabled = read_command(["systemctl", "is-enabled", SESSION_TIMER_UNIT]) == "enabled"
+    bus = read_command(
+        [
+            "busctl",
+            "get-property",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1/unit/aries_2dsession_2dstop_2etimer",
+            "org.freedesktop.systemd1.Timer",
+            "NextElapseUSecMonotonic",
+        ]
+    ).split()
+    if len(bus) != 2 or bus[0] != "t" or not bus[1].isdigit():
+        raise ValueError("TIMER_DEADLINE_INVALID")
+    next_usec = int(bus[1])
+    uptime_usec = monotonic_uptime_usec()
+    expected_usec = expectation["on_boot_seconds"] * 1_000_000
+    valid = (
+        active
+        and enabled
+        and checksum(SESSION_TIMER) == expectation["timer_sha256"]
+        and checksum(SESSION_SERVICE) == expectation["service_sha256"]
+        and uptime_usec < next_usec <= expected_usec + 1_000_000
+    )
+    return {
+        "guest_timer": valid,
+        "guest_timer_contract_version": SESSION_TIMER_VERSION,
+        "guest_timer_deadline_monotonic_usec": next_usec,
+        "guest_timer_on_boot_seconds": expectation["on_boot_seconds"],
+        "guest_timer_sha256": checksum(SESSION_TIMER),
+        "guest_service_sha256": checksum(SESSION_SERVICE),
+    }
+
+
+def collect(full: bool, timer_expectation: dict[str, Any] | None = None) -> dict[str, Any]:
     properties = read_command(
         [
             "systemctl",
@@ -125,12 +186,15 @@ def collect(full: bool) -> dict[str, Any]:
             loaded_binary_sha256=checksum(Path(f"/proc/{pid}/exe")),
             runtime_commit=read_command(["git", "-C", "/opt/aries/llama.cpp", "rev-parse", "HEAD"]),
         )
+    if timer_expectation is not None:
+        result.update(prospective_timer(timer_expectation))
     return result
 
 
 if __name__ == "__main__":
     try:
-        print(json.dumps(collect(sys.argv[1] == "full")))
+        expectation = json.loads(sys.argv[2]) if len(sys.argv) == 3 else None
+        print(json.dumps(collect(sys.argv[1] == "full", expectation)))
     except Exception:
         # Never forward command output, paths from exceptions or key contents.
         print('{"error":"GUEST_CHECK_FAILED"}')

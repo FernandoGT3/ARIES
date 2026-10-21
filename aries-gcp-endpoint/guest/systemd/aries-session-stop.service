@@ -1,0 +1,6 @@
+[Unit]
+Description=Gracefully power off the ARIES experimental VM
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl poweroff
