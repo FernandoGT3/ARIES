@@ -29,6 +29,15 @@ explícito. O retrieval FAISS não é consumido pelo classificador. Próximo pas
 protocolo/dataset científico e avaliadores determinísticos; eventual LangGraph LIVE
 exige conexão control-plane própria e nova autorização.
 
+### Avaliação científica — protocolo preparado
+
+**PREPARED / VERIFIED OFFLINE; NOT PERFORMED.** O protocolo v1 reutiliza os
+contratos humanos e o evaluator v2, define metadata suplementar, controle de
+vazamento, rubricas e métricas por responsabilidade. O gate determinístico evita
+placares sem referência. Próximo marco científico permanece o checkpoint humano do
+guia e a rodada de calibração A/B; corpus adjudicado, agreement, freeze, gold,
+splits e avaliação continuam pendentes.
+
 ### S43-P — preparação do piloto operacional (checkpoint histórico)
 
 **WATCHDOG TEMPORAL CONTRACT CORRECTED; CONCRETE PREFLIGHT VERIFIED OFFLINE;

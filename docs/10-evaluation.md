@@ -1,5 +1,18 @@
 # Avaliação
 
+## Protocolo científico prospectivo S44
+
+O [protocolo v1](scientific-evaluation-protocol-v1.md) consolida a transição entre
+o smoke test LIVE S41 e uma avaliação reprodutível. Reutiliza os contratos de
+anotação/corpus/evaluator existentes e acrescenta apenas metadata suplementar para
+dimensões One Health, entidades e eventos. Estado atual: **PREPARED / VERIFIED
+OFFLINE; DATASET, ANNOTATION AND SCIENTIFIC EVALUATION NOT PERFORMED**.
+
+`evaluate_reference()` impede resultados enganosos: referência não resolvida ou
+erro operacional retorna `NOT_EVALUATED`; fixtures permanecem `ENGINEERING_ONLY`;
+mesmo uma comparação humana válida conserva `publication_claim_allowed=false` até
+os gates metodológicos. As fórmulas v2 abaixo não foram alteradas.
+
 ## S39-P — comparação descritiva de engenharia
 
 A [integração prospectiva](experimental-classifier-comparison-v1.md) compara estado

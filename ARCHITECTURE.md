@@ -31,6 +31,15 @@ continuam em S41/S42/S43. O retrieval FAISS S42 é preservado e validado, com
 `consumed_by_classifier=false`. Assim, `INTEGRATED_OFFLINE` não é apresentado como
 LangGraph LIVE, RAG consumido ou avaliação científica.
 
+## Avaliação científica prospectiva
+
+[Protocolo](docs/scientific-evaluation-protocol-v1.md): a avaliação reutiliza
+`HumanAnnotation`, `Adjudication`, `Corpus` e `relevance-evaluation-v2`. O schema
+suplementar liga metadata AMR/One Health e revisão de entidades/eventos aos IDs
+canônicos, sem duplicar o label de relevância. O gate determinístico recusa
+métricas como conclusão quando faltam referências resolvidas ou há falha
+operacional. Nenhum corpus, anotação ou resultado científico foi criado.
+
 ## S43-P verificado e fronteira histórica do piloto S41 LIVE
 
 O ensaio independente de 22/10/2026 percorreu realmente a composição S43/S42 até

@@ -32,6 +32,13 @@ S32/S33/S34, enquanto irrelevante, abstenção, resposta inválida e falha opera
 param distintamente. FAISS permanece `consumed_by_classifier=false`. Nenhuma rede,
 GCP ou avaliação científica ocorreu. [Contrato](docs/langgraph-classifier-integration-v1.md).
 
+**SCIENTIFIC EVALUATION — PROTOCOL PREPARED / VERIFIED OFFLINE; NOT PERFORMED:**
+[protocolo v1](docs/scientific-evaluation-protocol-v1.md) reutiliza anotações,
+adjudicação, Corpus e evaluator v2. Metadata suplementar não duplica labels.
+`evaluate_reference` retorna NOT_EVALUATED sem referência resolvida ou com erro e
+ENGINEERING_ONLY para fixtures. Nenhum corpus anotado, agreement, freeze, gold,
+split ou métrica científica foi criado.
+
 **S43-P — NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED:** a sessão privada
 `s43-p-no-generation-rehearsal-20261022T153000Z` verificou scheduling, timestamp
 GCE, SSH/IAP, túnel privado, loading 503, health/model discovery autenticados,

@@ -14,6 +14,11 @@ Scientific Evaluation = NOT PERFORMED.**
 Infraestrutura offline implementada em [annotation/](../src/aries/annotation/__init__.py).
 [Reprodução e evidências](development.md#calibração-científica--s15).
 
+O [protocolo científico prospectivo](scientific-evaluation-protocol-v1.md) reutiliza
+estes contratos sem alterar labels, evidências, revisores ou gates. Seu schema
+suplementar referencia HumanAnnotation/Adjudication em vez de criar ground truth
+paralelo. Nenhuma anotação, freeze ou avaliação foi executada por essa preparação.
+
 ## Objetivo e unidade
 
 Obter referência humana auditável para FR-003/RR-003/RR-007/AO-05, independente

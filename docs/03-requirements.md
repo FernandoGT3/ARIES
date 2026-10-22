@@ -26,6 +26,13 @@ fixtures autorais e encerramento `TERMINATED`; não alterou o evaluator ou os
 critérios científicos. FR-003 permanece parcial e RR-003, comparação científica
 RR-006, P4 e P5 não são concluídos por esse smoke test.
 
+## Alcance prospectivo da avaliação S44
+
+RR-003/004/005/006/007, FR-003/004/006/007/008 e NFR-002/004/008 recebem
+[protocolo científico](scientific-evaluation-protocol-v1.md), metadata suplementar
+e gate determinístico sobre o evaluator v2. Estrutura e testes não equivalem a
+dataset, anotação, agreement, freeze, gold, split ou resultado científico.
+
 ## Alcance técnico S39-P
 
 FR-003/010, NFR-001/002/004/005/006/007/008/010 e RR-002/006 recebem
@@ -86,10 +93,10 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 |---|---|---|---|---|---|
 | RR-001 | Manter revisão bibliográfica verificável e limites da evidência. | Fundamentar o problema sem inventar referências. | P0 | Established concept; documentação disponível | S1 pp.2–4,13; AO-01 |
 | RR-002 | Distinguir resultados conceituais de implementação e avaliação empírica. | Representar corretamente TCC I e continuidade no TCC II. | P0 | Required; satisfeito nesta base documental | S1 pp.6,11; S2/S3; AO-02 |
-| RR-003 | Avaliar classificação com conjunto de referência explicitado. | Medir qualidade de triagem. | P0 | Established concept / Planned; métricas detalhadas Proposed | S1 p.5; AO-05 |
-| RR-004 | Avaliar clareza e qualidade/factualidade dos resumos. | Verificar utilidade sem perda de suporte. | P1 | Established concept / Planned; rubrica Proposed | S1 p.5; AO-05 |
-| RR-005 | Avaliar pertinência dos alertas e obter feedback de especialistas quando possível. | Aproximar o protótipo das necessidades do ARIES. | P1 | Established concept / Planned; participação TBD | S1 p.5; AO-05 |
-| RR-006 | Comparar baseline, LLM e RAG quando aplicável, com controle de versões e dados. | Medir contribuição de cada técnica sem presumir benefício. | P1 | Proposed / Planned | Esta consolidação a partir de S2; AO-04/AO-05 |
+| RR-003 | Avaliar classificação com conjunto de referência explicitado. | Medir qualidade de triagem. | P0 | Protocolo/evaluator Prepared; corpus humano adjudicado e avaliação NOT PERFORMED | S1 p.5; S13/S15/S44; AO-05 |
+| RR-004 | Avaliar clareza e qualidade/factualidade dos resumos. | Verificar utilidade sem perda de suporte. | P1 | Rubrica prospectiva Prepared; avaliação NOT PERFORMED | S1 p.5; S44; AO-05 |
+| RR-005 | Avaliar pertinência dos alertas e obter feedback de especialistas quando possível. | Aproximar o protótipo das necessidades do ARIES. | P1 | Rubrica prospectiva Prepared; participação/avaliação NOT PERFORMED | S1 p.5; S44; AO-05 |
+| RR-006 | Comparar baseline, LLM e RAG quando aplicável, com controle de versões e dados. | Medir contribuição de cada técnica sem presumir benefício. | P1 | Protocolo prospectivo Prepared; comparação científica NOT PERFORMED | Esta consolidação a partir de S2; S44; AO-04/AO-05 |
 | RR-007 | Definir corpus, rotulagem, partições e prevenção de vazamento. | Tornar avaliação interpretável e reproduzível. | P0 | Desenho DECIDED S15/S20; seleção S21 IMPLEMENTED; corpus anotado/partições Planned | S2; S15/S20/S21; AO-05 |
 
 ## Open Requirements

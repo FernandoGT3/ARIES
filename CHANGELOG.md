@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-22 — protocolo científico e gate de avaliação preparados
+
+- Reutiliza corpus, anotações/adjudicação e evaluator v2; não cria ground truth
+  paralelo nem altera fórmulas históricas.
+- Acrescenta metadata suplementar versionada para fonte/direitos, grupos/splits,
+  dimensões One Health, entidades, eventos e revisão.
+- Retorna `NOT_EVALUATED` sem referência resolvida ou com erros operacionais,
+  `ENGINEERING_ONLY` para fixtures e comparação humana ainda sujeita aos gates do
+  estudo.
+- Documenta seleção, vazamento, rubricas e métricas por etapa. Dataset, anotação,
+  agreement, freeze, gold, splits e avaliação científica continuam não executados.
+
 ## 2026-10-22 — S44-M integra classificação contratual ao LangGraph
 
 - Injeta `Classifier` na topologia S42 existente, sem criar segundo grafo e sem

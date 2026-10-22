@@ -19,6 +19,13 @@ distinguem relevante, irrelevante, abstenção, resposta inválida e falha opera
 Somente relevante segue aos componentes S32/S33/S34. O FAISS permanece rastreado,
 sem alegar consumo pelo classificador. [Contrato](docs/langgraph-classifier-integration-v1.md).
 
+Avaliação científica — **PROTOCOL PREPARED / NOT PERFORMED**: contratos humanos,
+corpus e evaluator v2 são reutilizados; um gate retorna `NOT_EVALUATED` sem
+referência resolvida ou diante de erro operacional. Metadata suplementar cobre
+One Health, entidades e eventos sem duplicar labels canônicos. Não há corpus
+anotado, métricas científicas, gold ou split novos.
+[Protocolo](docs/scientific-evaluation-protocol-v1.md).
+
 S43-P — **NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED**: a sessão real de
 22/10/2026 realizou uma inicialização protegida, verificou o timestamp administrativo
 GCE, SSH/IAP, túnel loopback, loading HTTP 503, `/health` e `/v1/models` HTTP 200 com

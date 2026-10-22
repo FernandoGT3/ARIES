@@ -17,6 +17,14 @@
 | NFR-002/004/008 | Envelope de execução, `ClassificationResult`, razão, evidência, identidade e rota | [Testes](../tests/test_s44_m.py); relevante/irrelevante/abstenção/inválido/timeout/falha separados |
 | FR-011; RR-006 | Retrieval FAISS S42 preservado | Validado e rastreado, mas `consumed_by_classifier=false`; nenhum benefício RAG alegado |
 
+## Avaliação científica prospectiva / AO-05
+
+| Requisitos | Implementação | Evidência / limite |
+| --- | --- | --- |
+| RR-003/006/007; FR-008; NFR-002/004/008 | [Protocolo v1](scientific-evaluation-protocol-v1.md), contratos humanos existentes e metadata suplementar | Estrutura preparada; dataset/anotação/agreement/freeze/gold/splits não criados |
+| RR-003; FR-003 | [`evaluate_reference`](../src/aries/classification/scientific.py) sobre evaluator v2 | Sem referência ou com erro: `NOT_EVALUATED`; fixtures: `ENGINEERING_ONLY`; sem métricas fictícias |
+| RR-004/005/006 | Rubricas de extração, resumo, prioridade, operação e comparação futura | Pré-especificação documental; nenhuma saída dessas etapas foi cientificamente avaliada |
+
 ## S43-P — preparação operacional / AO-04, AO-05
 
 As linhas desta seção preservam a evolução histórica dos gates; o estado corrente

@@ -1,5 +1,23 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Protocolo de avaliação científica — S44
+
+O protocolo `scientific-evaluation-protocol-v1` foi preparado sem abrir corpus ou
+executar anotação. Ele mantém `HumanAnnotation`/`Adjudication` e `Corpus` como
+fontes canônicas, usando o novo JSON Schema somente para metadata complementar de
+fonte/direitos, vazamento, One Health, entidades, eventos e revisão.
+
+`aries.classification.scientific.evaluate_reference` chama integralmente
+`relevance-evaluation-v2` para validar cobertura, identidades e contratos, mas não
+publica matriz/métricas quando a referência está ausente ou a execução contém erro.
+Fixtures retornam `ENGINEERING_ONLY`; corpus humano resolvido retorna
+`REFERENCE_EVALUATED` com `publication_claim_allowed=false`, pois freeze, acordo,
+splits e demais gates não podem ser inferidos pelo evaluator.
+
+Testes cobrem referência ausente, fixture sintética, referência humana estrutural,
+erro operacional e ausência de label duplicado no schema suplementar. Estado:
+**PROTOCOL PREPARED / VERIFIED OFFLINE; SCIENTIFIC EVALUATION NOT PERFORMED**.
+
 ## Classificação integrada ao LangGraph — S44-M
 
 `extensions/s44_m/graph.py` reutiliza `s42_m.graph.build()` e seus overrides. Não
