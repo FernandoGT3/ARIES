@@ -1,10 +1,13 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
-S43-P — **MAINTENANCE VERIFIED; NO-GENERATION REHEARSAL RUNNER VERIFIED OFFLINE;
-OPERATIONAL AUTHORIZATION PENDING**: [contrato](docs/s43-p-independent-shutdown-and-rehearsal-v1.md)
+S43-P — **REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; CLOUD REVALIDATION
+PENDING**: [contrato](docs/s43-p-independent-shutdown-and-rehearsal-v1.md)
 mantém prazo GCE absoluto com ação STOP, timer guest de 55 minutos e ensaio S42
 sem geração. O entrypoint concreto do ensaio separa recuperação administrativa e
 execução, usa somente GET autenticado em loopback e continua dry-run por padrão.
+O dossiê v2 vincula output privado independente e a projeção temporal faz o plano
+S41 terminar em `terminationTime`, com STOP anterior e confirmação até o teto S43.
+Todos os erros determinísticos são verificados antes de `set-scheduling`.
 A primeira manutenção autorizada implantou o scheduling, alcançou STAGING e abortou
 antes de SSH quando um heredoc privado reutilizou um recibo append-only; shutdown
 confirmou TERMINATED e zero geração. O fluxo sanitizado agora registra cada polling
@@ -13,8 +16,10 @@ autorizada separada. A margem administrativa, a atestação pós-instalação e 
 atômico da sessão foram fechados offline; readback somente leitura confirmou
 TERMINATED e o scheduling vencido esperado. O timer guest foi depois instalado e
 atestado em manutenção protegida, encerrada em `TERMINATED`; o scheduling consumido
-permanece configurado. O ensaio e LIVE continuam bloqueados por novo dossiê e
-autorizações; nenhuma nova mutação cloud ocorreu na preparação do executor.
+permanece configurado. Uma tentativa posterior foi bloqueada antes de start pelos
+defeitos de output/tempo agora corrigidos offline; autorização consumida e recibos
+foram preservados. Novo Recovery Plan, dossiê, publicação/CI e autorizações são
+necessários antes de revalidar cloud. LIVE continua bloqueado.
 
 S43-M — **IMPLEMENTED / VERIFIED LOCALLY** — acrescenta
 [agentes contextuais offline](docs/contextual-multiagent-offline-v1.md)

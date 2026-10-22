@@ -10,6 +10,20 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
+**S43-P — REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; CLOUD REVALIDATION
+PENDING:** a tentativa de 2026-10-22 aplicou scheduling, mas falhou antes de
+`START_INTENT` por output `audit/` dentro do diretório protegido e projeção S41
+90 s posterior aos marcos S43. VM permaneceu `TERMINATED`; zero start/SSH/HTTP/
+geração; autorização consumida e scheduling preservado. O dossiê v2 vincula um
+output privado irmão. Deadline S41 coincide com `terminationTime`, STOP lógico
+com `planned_stop` e confirmação final com o teto S43. Config, autorização,
+diretório, tempos, identidade, baseline, orçamento, concorrência, credenciais e
+firewall agora falham antes de `set-scheduling`. A CLI concreta percorre offline
+scheduling, start único, prontidão, SSH/IAP, dois GETs, timer, STOP e TERMINATED;
+falhas pós-start preservam shutdown. Nenhuma operação cloud ocorreu nesta correção.
+Novo ensaio exige publicação/Quality, Recovery Plan para o scheduling consumido,
+dossiê v2 e novas autorizações. LIVE segue bloqueado.
+
 **S43-P — NO-GENERATION REHEARSAL RUNNER IMPLEMENTED / VERIFIED OFFLINE;
 OPERATIONAL AUTHORIZATION PENDING:** `s43_p.rehearsal_operational` fornece o
 entrypoint concreto e dry-run por padrão para recuperação explícita do scheduling

@@ -1,5 +1,49 @@
 # S43-P — encerramento independente e ensaio sem geração v1
 
+## Integração de preflight e janela temporal S41/S43
+
+A tentativa operacional de 2026-10-22 terminou em `NO_GO_BEFORE_START`. O
+scheduling aprovado foi aplicado, mas nenhum `START_INTENT`, start, SSH, HTTP ou
+geração ocorreu. Dois defeitos de composição foram comprovados: o entrypoint
+escolhia `audit/` dentro do diretório que o próprio contrato de armazenamento
+protegia; e a compatibilidade dos limites S41/S43 era verificada somente depois de
+`set-scheduling` e depois de armar o watchdog. Os recibos privados e a autorização
+consumida permanecem imutáveis.
+
+O dossiê prospectivo v2 vincula um diretório de execução privado irmão. Dossiê,
+planos e aprovações continuam no diretório protegido; lease, auditoria,
+`START_INTENT`, shutdown e resultado nascem somente no diretório de execução, que
+deve ser novo, inexistente e independente. Caminho interno ao dossiê, symlink,
+output existente ou diretório fora de `data/` falham antes de qualquer comando
+mutável. Dossiês v1 históricos continuam legíveis, mas não são reescritos.
+
+A fonte temporal aprovada é o `ShutdownPlan` S43 e o teto do dossiê. A projeção
+possui quatro instantes distintos:
+
+| Marco | Semântica |
+| --- | --- |
+| `start_not_before` | primeiro instante em que `START_INTENT` pode ser criado |
+| `planned_stop` / `stop_at` | início lógico do shutdown solicitado pelo controlador |
+| `terminationTime` / deadline S41 | fallback administrativo absoluto que inicia STOP |
+| teto operacional / `finish_at` | último instante para confirmar `TERMINATED` com sucesso |
+
+O plano estrutural S41 do ensaio deve usar `deadline_utc=terminationTime`,
+`session_seconds=terminationTime-start_not_before` e
+`shutdown_reserve_seconds=terminationTime-planned_stop`. O controle S42 deriva
+`stop_at` do STOP planejado e `finish_at` do teto operacional S43. A janela de
+incidente posterior serve somente a acompanhamento; nunca transforma ausência de
+`TERMINATED` no teto em sucesso. Essa projeção não altera o contrato S41 LIVE de
+geração.
+
+O executor agora cria o controle antes de preparar a mutação e executa, sem gravar
+outputs, hashes, autorizações, Config, plano S41, projeção temporal, output novo,
+identidade, baseline, orçamento, credenciais locais, concorrência e firewall. Só
+depois `AdministrativeShutdownGuard` pode produzir e executar `set-scheduling`.
+Após o readback, o preflight repete os gates sujeitos a mudança, cria o diretório
+de execução e arma o watchdog. Erro determinístico deixa contadores de scheduling,
+start e geração em zero; falha depois de `START_INTENT` mantém STOP e confirmação
+obrigatórios.
+
 ## Correção do contrato de prontidão administrativa
 
 A referência REST do Compute Engine separa a configuração solicitada

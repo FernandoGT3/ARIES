@@ -21,9 +21,13 @@ janela até `terminationTime`, tolerância do provedor e margem de confirmação
 O timer relativo ao boot de 55 minutos e o watchdog local complementam o prazo GCE;
 nenhuma camada substitui confirmação administrativa de `TERMINATED`. O ensaio
 reutiliza preflight/open/observe/close S42, SSH/IAP estrito e readiness S37, sem
-`run_session()` nem Classifier. Estado: THREE SAFETY GATES VERIFIED / CURRENT
-SCHEDULING READBACK COMPLETE; scheduling antigo expirado continua implantado,
-timer/ensaio NOT EXECUTED, nova manutenção aguarda autorização e LIVE NOT AUTHORIZED.
+`run_session()` nem Classifier. O dossiê v2 separa artefatos imutáveis de um output
+privado irmão; a projeção temporal fixa STOP lógico em `planned_stop`, fallback
+GCE no `terminationTime`/deadline S41 e confirmação final no teto S43. Todos os
+gates determinísticos, inclusive output e tempos, precedem `set-scheduling`.
+Estado: REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; a última tentativa real
+terminou antes de start e deixou scheduling consumido, cuja futura limpeza exige
+plano próprio. Nova revalidação cloud e LIVE continuam pendentes.
 
 ## S43-M — consumidores contextuais experimentais
 

@@ -3,19 +3,22 @@
 from __future__ import annotations
 
 import time
-from datetime import timezone
+from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from s37_gcp.config import InferenceError, Settings
 from s37_gcp.transport import HttpTransport
 from s39_p import storage
-from s41_p.contracts import Observation, require
+from s41_p import plan as s41_plan
+from s41_p.contracts import Limits, Observation, require
 from s42_p.cloud import utc
-from s42_p.control import GcpSessionControl
+from s42_p.control import Config, GcpSessionControl
 
 from aries.classification.contracts import instant_from_json
 from aries.contracts import ContractError
+from aries.preprocessing.contracts import fingerprint
 
 from .safety import (
     AdministrativeShutdownGuard,
@@ -23,6 +26,50 @@ from .safety import (
     termination_timestamp_present,
     validate_authorization,
 )
+
+
+@dataclass(frozen=True)
+class RehearsalWindow:
+    """Single temporal projection shared by S41/S42 and the S43 guard."""
+
+    stop_at: datetime
+    termination_at: datetime
+    finish_at: datetime
+
+
+def validate_temporal_projection(
+    limits: Limits, shutdown_plan: ShutdownPlan, success_deadline: datetime
+) -> RehearsalWindow:
+    """Bind S41 limits to the absolute S43 window without changing S41 LIVE."""
+    start = instant_from_json(shutdown_plan.start_not_before_utc)
+    stop = instant_from_json(shutdown_plan.planned_stop_utc)
+    termination = instant_from_json(shutdown_plan.termination_time_utc)
+    finish = success_deadline
+    s41_deadline = instant_from_json(limits.deadline_utc)
+    active_seconds = (termination - start).total_seconds()
+    shutdown_reserve = (termination - stop).total_seconds()
+    require(
+        start < stop < termination < finish
+        and s41_deadline == termination
+        and limits.session_seconds == active_seconds
+        and limits.shutdown_reserve_seconds == shutdown_reserve,
+        "S41_S43_TEMPORAL_PROJECTION_MISMATCH",
+    )
+    return RehearsalWindow(stop, termination, finish)
+
+
+def reopen_temporal_projection(
+    config: Config, shutdown_plan: ShutdownPlan, success_deadline: datetime
+) -> RehearsalWindow:
+    """Reopen the exact S41 plan and validate its projection before cloud mutation."""
+    value, documents = s41_plan.reopen(Path(config.plan_directory))
+    require(
+        len(documents) == 3
+        and value.get("mode") == config.mode
+        and fingerprint(value) == config.plan_sha256,
+        "PLAN_MISMATCH",
+    )
+    return validate_temporal_projection(Limits(**value["limits"]), shutdown_plan, success_deadline)
 
 
 class GovernedRehearsalControl(GcpSessionControl):
@@ -33,11 +80,13 @@ class GovernedRehearsalControl(GcpSessionControl):
         *args: Any,
         shutdown_plan: ShutdownPlan,
         shutdown_authorization: Path,
+        success_deadline: datetime,
         **kwargs: Any,
     ) -> None:
         super().__init__(*args, **kwargs)
         self.shutdown_plan = shutdown_plan
         self.shutdown_authorization = shutdown_authorization
+        self.success_deadline = success_deadline
         require(
             Path(self.config.authorization_path).resolve() == shutdown_authorization.resolve(),
             "REHEARSAL_AUTHORIZATION_PATH_MISMATCH",
@@ -46,6 +95,16 @@ class GovernedRehearsalControl(GcpSessionControl):
         self.loading_503_observed = False
         self.http_ready_verified = False
         self.model_discovery_verified = False
+
+    def session_window(self, limits: Limits) -> tuple[datetime, datetime]:
+        window = validate_temporal_projection(limits, self.shutdown_plan, self.success_deadline)
+        return window.stop_at, window.finish_at
+
+    def validate_before_scheduling(self) -> dict[str, Any]:
+        """Validate the entire deterministic preflight without writes or mutations."""
+        self.shutdown_authorization_gate()
+        _, current, _, _ = self._preflight_checks()
+        return current
 
     def shutdown_authorization_gate(self) -> None:
         value = storage.unseal(self.shutdown_authorization)
@@ -61,13 +120,7 @@ class GovernedRehearsalControl(GcpSessionControl):
         self.shutdown_guard.verify_configured(
             self.cloud.describe(self.config.command_seconds), self.shutdown_plan
         )
-        result = super().preflight()
-        require(
-            self.finish_at <= instant_from_json(self.shutdown_plan.termination_time_utc)
-            and self.stop_at <= instant_from_json(self.shutdown_plan.planned_stop_utc),
-            "SHUTDOWN_PLAN_DOES_NOT_COVER_SESSION",
-        )
-        return result
+        return super().preflight()
 
     def start_gate(self, value: dict[str, Any]) -> None:
         self.shutdown_authorization_gate()
@@ -219,7 +272,7 @@ def run_no_generation_rehearsal(control: GovernedRehearsalControl) -> dict[str, 
         control.open(control.shutdown_plan.planned_stop_utc)
         observed = control.observe()
     finally:
-        shutdown = control.close(control.shutdown_plan.termination_time_utc)
+        shutdown = control.close(control.success_deadline.isoformat())
     require(observed is not None, "REHEARSAL_OBSERVATION_MISSING")
     require(shutdown == "TERMINATED", "REHEARSAL_SHUTDOWN_UNCONFIRMED")
     require(

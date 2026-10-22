@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import shutil
 import sys
 from dataclasses import asdict
@@ -10,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 
@@ -17,11 +19,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "extensions"))
 sys.path.insert(0, str(ROOT / "experimental"))
 
+from s37_gcp.config import MODEL_SHA256, RUNTIME_COMMIT  # noqa: E402
+from s37_gcp.transport import HttpTransport, Reply  # noqa: E402
 from s39_p import storage  # noqa: E402
+from s41_p.contracts import BINARY_SHA256  # noqa: E402
 from s42_p import cloud as cloud_module  # noqa: E402
 from s42_p import control  # noqa: E402
-from s43_p import rehearsal_operational, safety  # noqa: E402
-from test_s41_p import build  # noqa: E402
+from s43_p import rehearsal, rehearsal_operational, safety  # noqa: E402
+from test_s41_p import build, seal_again  # noqa: E402
 from test_s41_p import env as env  # noqa: E402
 
 from aries.contracts import ContractError  # noqa: E402
@@ -47,6 +52,10 @@ def instance(state: str = "TERMINATED") -> dict[str, Any]:
         "selfLink": cloud_module.RESOURCE,
         "zone": f"{cloud_module.BASE}/zones/{cloud_module.ZONE}",
         "status": state,
+        "machineType": f"{cloud_module.BASE}/zones/{cloud_module.ZONE}/machineTypes/e2-standard-8",
+        "disks": [{"type": "PERSISTENT"}],
+        "serviceAccounts": [],
+        "metadata": {"items": [{"key": "enable-oslogin", "value": "TRUE"}]},
         "scheduling": {
             "automaticRestart": True,
             "onHostMaintenance": "MIGRATE",
@@ -76,15 +85,38 @@ class FakeCommands:
                 terminationTime=termination,
                 instanceTerminationAction="STOP",
             )
+        elif any(value.startswith("--command=") for value in args):
+            return {
+                "safe": True,
+                "guest_timer": True,
+                "guest_timer_contract_version": "s43-guest-timer-v1",
+                "guest_timer_on_boot_seconds": 3300,
+                "guest_timer_sha256": safety.guest_timer_expectation().timer_sha256,
+                "guest_service_sha256": safety.guest_timer_expectation().service_sha256,
+                "guest_timer_deadline_monotonic_usec": 3_300_000_000,
+                "model_size": 12109566624,
+                "available_bytes": 8 * 1024**3,
+                "witness": [42, 1, 2, 3, 4, 5, 6],
+                "model_sha256": MODEL_SHA256,
+                "runtime_commit": RUNTIME_COMMIT,
+                "binary_sha256": BINARY_SHA256,
+                "loaded_binary_sha256": BINARY_SHA256,
+            }
         else:
             raise AssertionError(args)
         if self.uncertain:
             raise ContractError("CLOUD_COMMAND_FAILED")
         return {"items": [copy.deepcopy(self.owner.value)]}
 
+    def tunnel(self, args: list[str]) -> Mock:
+        self.calls.append(list(args))
+        process = Mock()
+        process.poll.return_value = None
+        return process
+
 
 class FakeCloud(cloud_module.GCloud):
-    provenance = "SIMULATED"
+    provenance = "GCP_ADMINISTRATIVE"
 
     def __init__(self, value: dict[str, Any]) -> None:
         self.value = copy.deepcopy(value)
@@ -102,17 +134,44 @@ class FakeCloud(cloud_module.GCloud):
         assert timeout > 0
         return {"items": copy.deepcopy(FIREWALL_RULES)}
 
+    def change(self, action: str, timeout: float) -> dict[str, Any]:
+        assert action in {"start", "stop"} and timeout > 0
+        self.commands.calls.append([action])
+        self.value["status"] = "RUNNING" if action == "start" else "TERMINATED"
+        if action == "start":
+            self.value["resourceStatus"] = {
+                "scheduling": {"terminationTimestamp": self.value["scheduling"]["terminationTime"]}
+            }
+        else:
+            self.value.pop("resourceStatus", None)
+        return {"name": f"test-{action}", "status": "DONE"}
+
 
 class FakeRehearsalControl:
-    def __init__(self, *_args: Any, shutdown_plan: safety.ShutdownPlan, **_kwargs: Any) -> None:
+    def __init__(
+        self,
+        *_args: Any,
+        shutdown_plan: safety.ShutdownPlan,
+        success_deadline: datetime,
+        **kwargs: Any,
+    ) -> None:
         self.shutdown_plan = shutdown_plan
+        self.success_deadline = success_deadline
+        self.audit = Path(_args[2])
+        self.cloud = kwargs["cloud"]
         self.loading_503_observed = False
         self.http_ready_verified = True
         self.model_discovery_verified = True
         self.calls: list[str] = []
 
+    def validate_before_scheduling(self) -> dict[str, Any]:
+        self.calls.append("validate_before_scheduling")
+        assert not self.audit.exists()
+        return self.cloud.describe(1)
+
     def preflight(self) -> SimpleNamespace:
         self.calls.append("preflight")
+        storage.create(self.audit)
         return SimpleNamespace(evidence_reference="TEST_PREFLIGHT")
 
     def open(self, deadline: str) -> None:
@@ -125,8 +184,24 @@ class FakeRehearsalControl:
 
     def close(self, deadline: str) -> str:
         self.calls.append("close")
-        assert deadline == self.shutdown_plan.termination_time_utc
+        assert deadline == self.success_deadline.isoformat()
         return "TERMINATED"
+
+
+class OfflineGovernedRehearsalControl(rehearsal.GovernedRehearsalControl):
+    """Real S43/S42 composition with only watchdog replaced by an offline boundary."""
+
+    def arm(self) -> None:
+        assert self.lease is not None
+        storage.save(self.audit / "lease.json", self.lease)
+        self.watchdog = Mock()
+        self.watchdog.poll.return_value = None
+
+
+class FailingAfterStartControl(OfflineGovernedRehearsalControl):
+    def probe(self, full: bool) -> dict[str, Any]:
+        del full
+        raise ContractError("TEST_GUEST_FAILURE")
 
 
 @pytest.fixture
@@ -136,7 +211,7 @@ def rehearsal_environment(env: Path) -> tuple[Path, FakeCloud]:
         mode="LIVE",
         session_seconds=1110,
         shutdown_reserve_seconds=300,
-        deadline_utc=(START + timedelta(minutes=20)).isoformat(),
+        deadline_utc=(START + timedelta(minutes=18, seconds=30)).isoformat(),
     )
     directory = storage.create(env / SESSION)
     clean = instance()
@@ -181,7 +256,7 @@ def rehearsal_environment(env: Path) -> tuple[Path, FakeCloud]:
         cloud_module.INSTANCE_ID,
         cloud_module.firewall_fingerprint(FIREWALL_RULES),
         (1500, 1500, 1500),
-        1.0,
+        0.7,
         "TEST_ESTIMATE",
         "TEST_PERMISSIONS",
         "TEST_GUEST_HISTORY",
@@ -208,6 +283,7 @@ def rehearsal_environment(env: Path) -> tuple[Path, FakeCloud]:
         "shutdown_plan_sha256": plan.sha256,
         "recovery_plan_sha256": recovery_plan.sha256,
         "config_sha256": fingerprint(asdict(config)),
+        "execution": {"directory": str(env / f"{SESSION}-execution")},
         "bounds": {
             "maximum_vm_seconds": 1200,
             "operational_ceiling_utc": (START + timedelta(minutes=20)).isoformat(),
@@ -282,6 +358,7 @@ def test_recovery_then_rehearsal_use_separate_mutations_and_zero_generation(
 ) -> None:
     directory, fake = rehearsal_environment
     monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+    monkeypatch.setattr(rehearsal, "utc", lambda: START)
     recovered = rehearsal_operational.execute_recovery(
         directory, enable_live=True, cloud=fake, now=lambda: START
     )
@@ -368,6 +445,12 @@ def test_wrong_firewall_is_rejected_before_set_scheduling(
     rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     directory, fake = rehearsal_environment
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+    monkeypatch.setattr(rehearsal, "utc", lambda: START)
+    rehearsal_operational.execute_recovery(
+        directory, enable_live=True, cloud=fake, now=lambda: START
+    )
+    mutation_count = len(fake.commands.calls)
     config = storage.unseal(directory / "config.json")
     config["firewall_sha256"] = cloud_module.firewall_fingerprint(
         [{"name": "stale-policy", "priority": 1000}]
@@ -386,17 +469,14 @@ def test_wrong_firewall_is_rejected_before_set_scheduling(
     storage.save(directory / "operations-approval.json", approval)
     for key in ("terminationTime", "instanceTerminationAction", "maxRunDuration"):
         fake.value["scheduling"].pop(key, None)
-    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
-
     with pytest.raises(ContractError, match="FIREWALL_CHANGED"):
         rehearsal_operational.execute_rehearsal(
             directory,
             enable_live=True,
             cloud=fake,
-            control_factory=FakeRehearsalControl,  # type: ignore[arg-type]
         )
 
-    assert not any("set-scheduling" in call for call in fake.commands.calls)
+    assert len(fake.commands.calls) == mutation_count
 
 
 def test_empty_firewall_baseline_is_rejected_as_invalid_config(
@@ -416,3 +496,279 @@ def test_empty_firewall_baseline_is_rejected_as_invalid_config(
 
     with pytest.raises(ContractError, match="FIREWALL_BASELINE_EMPTY"):
         rehearsal_operational.prepare_rehearsal(directory)
+
+
+def test_prepare_cli_validates_independent_output_without_cloud(
+    rehearsal_environment: tuple[Path, FakeCloud], capsys: pytest.CaptureFixture[str]
+) -> None:
+    directory, fake = rehearsal_environment
+    rehearsal_operational.main([str(directory)])
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "READY_FOR_HASH_BOUND_AUTHORIZATION"
+    assert result["execution_directory"].endswith(f"{SESSION}-execution")
+    assert result["cloud_operations"] == result["generation_calls"] == 0
+    assert fake.commands.calls == []
+
+
+def test_legacy_dossier_is_readable_but_cannot_execute(
+    rehearsal_environment: tuple[Path, FakeCloud],
+) -> None:
+    directory, fake = rehearsal_environment
+    dossier = storage.unseal(directory / "dossier.json")
+    dossier["schema"] = rehearsal_operational.LEGACY_DOSSIER_SCHEMA
+    dossier.pop("execution")
+    seal_again(directory / "dossier.json", dossier)
+    prepared = rehearsal_operational.prepare_rehearsal(directory)
+    assert prepared["status"] == "READY_FOR_HASH_BOUND_AUTHORIZATION"
+    with pytest.raises(ContractError, match="REHEARSAL_DOSSIER_VERSION_REQUIRED"):
+        rehearsal_operational.execute_rehearsal(directory, enable_live=True, cloud=fake)
+    assert fake.commands.calls == []
+
+
+def test_output_inside_dossier_fails_before_cloud(
+    rehearsal_environment: tuple[Path, FakeCloud],
+) -> None:
+    directory, fake = rehearsal_environment
+    dossier = storage.unseal(directory / "dossier.json")
+    dossier["execution"] = {"directory": str(directory / "audit")}
+    seal_again(directory / "dossier.json", dossier)
+    with pytest.raises(ContractError, match="OUTPUT_MUST_BE_NEW_AND_INDEPENDENT"):
+        rehearsal_operational.prepare_rehearsal(directory)
+    assert fake.commands.calls == []
+
+
+def test_invalid_execution_directory_type_fails_before_cloud(
+    rehearsal_environment: tuple[Path, FakeCloud],
+) -> None:
+    directory, fake = rehearsal_environment
+    dossier = storage.unseal(directory / "dossier.json")
+    dossier["execution"] = {"directory": ["not", "a", "path"]}
+    seal_again(directory / "dossier.json", dossier)
+    with pytest.raises(ContractError, match="REHEARSAL_DOSSIER_INVALID"):
+        rehearsal_operational.prepare_rehearsal(directory)
+    assert fake.commands.calls == []
+
+
+def test_existing_output_fails_before_cloud(rehearsal_environment: tuple[Path, FakeCloud]) -> None:
+    directory, fake = rehearsal_environment
+    execution = Path(storage.unseal(directory / "dossier.json")["execution"]["directory"])
+    execution.mkdir(mode=0o700)
+    with pytest.raises(ContractError, match="OUTPUT_MUST_BE_NEW_AND_INDEPENDENT"):
+        rehearsal_operational.prepare_rehearsal(directory)
+    assert fake.commands.calls == []
+
+
+def test_temporal_mismatch_fails_before_set_scheduling(
+    rehearsal_environment: tuple[Path, FakeCloud],
+) -> None:
+    directory, fake = rehearsal_environment
+    config = storage.unseal(directory / "config.json")
+    plan_path = Path(config["plan_directory"]) / "plan.json"
+    value = storage.unseal(plan_path)
+    value["limits"]["session_seconds"] = 1200
+    seal_again(plan_path, value)
+    config["plan_sha256"] = fingerprint(value)
+    seal_again(directory / "config.json", config)
+    dossier = storage.unseal(directory / "dossier.json")
+    dossier["config_sha256"] = fingerprint(config)
+    seal_again(directory / "dossier.json", dossier)
+    with pytest.raises(ContractError, match="S41_S43_TEMPORAL_PROJECTION_MISMATCH"):
+        rehearsal_operational.prepare_rehearsal(directory)
+    assert fake.commands.calls == []
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("shutdown_reserve_seconds", 210),
+        ("deadline_utc", (START + timedelta(minutes=20)).isoformat()),
+    ],
+)
+def test_concrete_cli_rejects_independent_s41_deadlines_before_cloud(
+    rehearsal_environment: tuple[Path, FakeCloud],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    field: str,
+    value: object,
+) -> None:
+    directory, fake = rehearsal_environment
+    config = storage.unseal(directory / "config.json")
+    plan_path = Path(config["plan_directory"]) / "plan.json"
+    plan = storage.unseal(plan_path)
+    plan["limits"][field] = value
+    seal_again(plan_path, plan)
+    config["plan_sha256"] = fingerprint(plan)
+    seal_again(directory / "config.json", config)
+    dossier = storage.unseal(directory / "dossier.json")
+    dossier["config_sha256"] = fingerprint(config)
+    seal_again(directory / "dossier.json", dossier)
+    monkeypatch.setattr(rehearsal_operational, "GCloud", lambda: fake)
+    with pytest.raises(SystemExit):
+        rehearsal_operational.main([str(directory), "--execute-live"])
+    result = json.loads(capsys.readouterr().out)
+    assert result["code"] == "S41_S43_TEMPORAL_PROJECTION_MISMATCH"
+    assert fake.commands.calls == []
+    assert not Path(dossier["execution"]["directory"]).exists()
+
+
+def test_missing_rehearsal_authorization_fails_before_mutation(
+    rehearsal_environment: tuple[Path, FakeCloud],
+) -> None:
+    directory, fake = rehearsal_environment
+    (directory / "shutdown-authorization.json").unlink()
+    with pytest.raises(ContractError, match="REHEARSAL_AUTHORIZATION_MISSING"):
+        rehearsal_operational.execute_rehearsal(directory, enable_live=True, cloud=fake)
+    assert fake.commands.calls == []
+
+
+def test_uncertain_scheduling_uses_readback_without_mutation_retry(
+    rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, fake = rehearsal_environment
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+    rehearsal_operational.execute_recovery(
+        directory, enable_live=True, cloud=fake, now=lambda: START
+    )
+    fake.commands.uncertain = True
+    result = rehearsal_operational.execute_rehearsal(
+        directory,
+        enable_live=True,
+        cloud=fake,
+        control_factory=FakeRehearsalControl,  # type: ignore[arg-type]
+    )
+    assert result["status"] == "READY_NO_GENERATION"
+    assert sum("set-scheduling" in call for call in fake.commands.calls) == 2
+
+
+def test_concrete_cli_simulates_full_no_generation_flow(
+    rehearsal_environment: tuple[Path, FakeCloud],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    directory, fake = rehearsal_environment
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+    monkeypatch.setattr(rehearsal, "utc", lambda: START)
+    monkeypatch.setattr(control, "utc", lambda: START)
+    monkeypatch.setattr(cloud_module, "utc", lambda: START)
+    rehearsal_operational.execute_recovery(
+        directory, enable_live=True, cloud=fake, now=lambda: START
+    )
+    http_calls: list[tuple[str, str]] = []
+
+    def request(
+        _self: HttpTransport,
+        method: str,
+        path: str,
+        payload: dict[str, Any] | None = None,
+    ) -> Reply:
+        assert payload is None
+        http_calls.append((method, path))
+        if path == "/health":
+            return Reply({"status": "ok"}, 0.01, 0.01)
+        assert path == "/v1/models"
+        return Reply({"data": [{"id": "gpt-oss-20b"}]}, 0.01, 0.01)
+
+    monkeypatch.setattr(HttpTransport, "request", request)
+    monkeypatch.setattr(control, "close_tunnel", lambda _process: None)
+    monkeypatch.setattr(rehearsal_operational, "GCloud", lambda: fake)
+    monkeypatch.setattr(
+        rehearsal_operational, "GovernedRehearsalControl", OfflineGovernedRehearsalControl
+    )
+    rehearsal_operational.main([str(directory), "--execute-live"])
+    result = json.loads(capsys.readouterr().out)
+    execution = Path(storage.unseal(directory / "dossier.json")["execution"]["directory"])
+    assert result["status"] == "READY_NO_GENERATION"
+    assert result["shutdown"] == "TERMINATED"
+    assert result["generation_calls"] == 0
+    assert {path for method, path in http_calls if method == "GET"} == {
+        "/health",
+        "/v1/models",
+    }
+    assert [call for call in fake.commands.calls if call in [["start"], ["stop"]]] == [
+        ["start"],
+        ["stop"],
+    ]
+    assert fake.value["status"] == "TERMINATED"
+    assert (execution / "start-intent.json").is_file()
+    assert (execution / "rehearsal-result.json").is_file()
+    assert not (directory / "rehearsal-result.json").exists()
+
+
+def test_failure_after_simulated_start_still_stops_and_confirms_terminated(
+    rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, fake = rehearsal_environment
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+    monkeypatch.setattr(rehearsal, "utc", lambda: START)
+    monkeypatch.setattr(control, "utc", lambda: START)
+    monkeypatch.setattr(cloud_module, "utc", lambda: START)
+    rehearsal_operational.execute_recovery(
+        directory, enable_live=True, cloud=fake, now=lambda: START
+    )
+    monkeypatch.setattr(
+        HttpTransport,
+        "request",
+        lambda _self, _method, path, _payload=None: Reply(
+            {"status": "ok"} if path == "/health" else {"data": [{"id": "gpt-oss-20b"}]},
+            0.01,
+            0.01,
+        ),
+    )
+    monkeypatch.setattr(control, "close_tunnel", lambda _process: None)
+    with pytest.raises(ContractError, match="TEST_GUEST_FAILURE"):
+        rehearsal_operational.execute_rehearsal(
+            directory,
+            enable_live=True,
+            cloud=fake,
+            control_factory=FailingAfterStartControl,
+        )
+    assert [call for call in fake.commands.calls if call in [["start"], ["stop"]]] == [
+        ["start"],
+        ["stop"],
+    ]
+    assert fake.value["status"] == "TERMINATED"
+    execution = Path(storage.unseal(directory / "dossier.json")["execution"]["directory"])
+    assert (execution / "start-intent.json").is_file()
+    assert any(execution.glob("shutdown-*.json"))
+
+
+def test_shutdown_failure_is_reported_after_simulated_start(
+    rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, fake = rehearsal_environment
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+    monkeypatch.setattr(rehearsal, "utc", lambda: START)
+    monkeypatch.setattr(control, "utc", lambda: START)
+    rehearsal_operational.execute_recovery(
+        directory, enable_live=True, cloud=fake, now=lambda: START
+    )
+    monkeypatch.setattr(
+        HttpTransport,
+        "request",
+        lambda _self, _method, path, _payload=None: Reply(
+            {"status": "ok"} if path == "/health" else {"data": [{"id": "gpt-oss-20b"}]},
+            0.01,
+            0.01,
+        ),
+    )
+    monkeypatch.setattr(control, "close_tunnel", lambda _process: None)
+
+    def unconfirmed_shutdown(
+        _cloud: FakeCloud, _deadline: datetime, **_kwargs: Any
+    ) -> tuple[str, dict[str, Any]]:
+        fake.commands.calls.append(["stop"])
+        return "SHUTDOWN_UNCONFIRMED", {"state": "RUNNING", "provenance": "SIMULATED"}
+
+    monkeypatch.setattr(control, "stop_confirm", unconfirmed_shutdown)
+    with pytest.raises(ContractError, match="REHEARSAL_SHUTDOWN_UNCONFIRMED"):
+        rehearsal_operational.execute_rehearsal(
+            directory,
+            enable_live=True,
+            cloud=fake,
+            control_factory=OfflineGovernedRehearsalControl,
+        )
+    assert [call for call in fake.commands.calls if call in [["start"], ["stop"]]] == [
+        ["start"],
+        ["stop"],
+    ]
+    assert fake.value["status"] == "RUNNING"

@@ -8,7 +8,7 @@ import sys
 import time
 import uuid
 from dataclasses import asdict, dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from threading import Event
 from typing import Any
@@ -250,6 +250,61 @@ class GcpSessionControl:
         metadata = {x["key"]: x["value"] for x in value.get("metadata", {}).get("items", [])}
         require(metadata.get("enable-oslogin", "").upper() == "TRUE", "OSLOGIN_REQUIRED")
 
+    def session_window(self, limits: Limits) -> tuple[datetime, datetime]:
+        """Return the stop-request and final-confirmation instants.
+
+        S42 keeps the historical S41 calculation by default. Prospective controls
+        may override this hook when an independently approved outer plan is the
+        source of truth for the absolute window.
+        """
+        finish_at = min(
+            instant_from_json(limits.deadline_utc),
+            utc() + timedelta(seconds=limits.session_seconds),
+        )
+        return finish_at - timedelta(seconds=limits.shutdown_reserve_seconds), finish_at
+
+    def _validate_audit_target(self) -> Path:
+        """Validate a new private output without creating it or consuming a session."""
+        target = storage.private(self.audit)
+        protected = tuple(
+            storage.private(path)
+            for path in (Path(self.config.plan_directory), self.ops_approval.parent)
+        )
+        require(
+            target.parent.is_dir()
+            and not target.exists()
+            and all(not target.is_relative_to(path) for path in protected),
+            "OUTPUT_MUST_BE_NEW_AND_INDEPENDENT",
+        )
+        return target
+
+    def _preflight_checks(self) -> tuple[Limits, dict[str, Any], datetime, datetime]:
+        """Run every deterministic/local/admin gate without writes or mutations."""
+        require(self.enabled is True, "CLOUD_MUTATIONS_DISABLED")
+        limits = self.gates()
+        # Validate estimates before arming or opening; historical, not current guest observation.
+        self.observation(self.config.guest_history_evidence, limits)
+        value = self.cloud.describe(self.config.command_seconds)
+        self.shape(value)
+        require(identity(value) == "TERMINATED", "INSTANCE_MUST_BE_TERMINATED")
+        require(
+            firewall_fingerprint(self.cloud.firewall(self.config.command_seconds))
+            == self.config.firewall_sha256,
+            "FIREWALL_CHANGED",
+        )
+        if self.mode == "LIVE":
+            # Constructor validates local key without making a request.
+            HttpTransport(Settings(), Path(self.config.api_key_path))
+            key = Path(self.config.ssh_key_path)
+            require(
+                key.is_file() and not key.is_symlink() and key.stat().st_mode & 0o077 == 0,
+                "SSH_KEY_REQUIRED",
+            )
+        self._validate_audit_target()
+        stop_at, finish_at = self.session_window(limits)
+        require(utc() < stop_at < finish_at, "SESSION_DEADLINE")
+        return limits, value, stop_at, finish_at
+
     def arm(self) -> None:
         assert self.lease is not None
         storage.save(self.audit / "lease.json", self.lease)
@@ -279,34 +334,10 @@ class GcpSessionControl:
         require(self.watchdog is not None and self.watchdog.poll() is None, "WATCHDOG_LOST")
 
     def preflight(self) -> Observation:
-        require(self.enabled is True, "CLOUD_MUTATIONS_DISABLED")
-        limits = self.gates()
-        # Validate estimates before arming or opening; historical, not current guest observation.
-        self.observation(self.config.guest_history_evidence, limits)
-        value = self.cloud.describe(self.config.command_seconds)
-        self.shape(value)
-        require(identity(value) == "TERMINATED", "INSTANCE_MUST_BE_TERMINATED")
-        require(
-            firewall_fingerprint(self.cloud.firewall(self.config.command_seconds))
-            == self.config.firewall_sha256,
-            "FIREWALL_CHANGED",
-        )
-        if self.mode == "LIVE":
-            # Constructor validates local key without making a request.
-            HttpTransport(Settings(), Path(self.config.api_key_path))
-            key = Path(self.config.ssh_key_path)
-            require(
-                key.is_file() and not key.is_symlink() and key.stat().st_mode & 0o077 == 0,
-                "SSH_KEY_REQUIRED",
-            )
+        limits, _, self.stop_at, self.finish_at = self._preflight_checks()
         self.audit = storage.create(
             self.audit, (Path(self.config.plan_directory), self.ops_approval.parent)
         )
-        self.finish_at = min(
-            instant_from_json(limits.deadline_utc),
-            utc() + timedelta(seconds=limits.session_seconds),
-        )
-        self.stop_at = self.finish_at - timedelta(seconds=limits.shutdown_reserve_seconds)
         self.monotonic_end = time.monotonic() + max(0, (self.stop_at - utc()).total_seconds())
         self.lease = {
             "resource": RESOURCE,

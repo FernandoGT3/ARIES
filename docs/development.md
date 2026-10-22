@@ -1,5 +1,54 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Integração definitiva do preflight do ensaio — S43-P
+
+2026-10-22. A sessão privada anterior aplicou
+`terminationTime=2026-10-22T01:33:30Z`/STOP, mas terminou
+`NO_GO_BEFORE_START`. O readback confirmou a VM exata `TERMINATED`, zero operações
+pendentes e ausência de `START_INTENT`, start, SSH, HTTP e geração. O scheduling e
+a autorização ficaram consumidos; recibos privados permanecem imutáveis e fora do
+Git. Nenhuma operação GCP foi executada nesta correção.
+
+A causa A estava na composição de `execute_rehearsal()`: o controle recebia
+`inputs.directory / "audit"`, enquanto `GcpSessionControl.preflight()` protege o
+diretório pai da aprovação contra outputs derivados. A causa B estava na ordem e
+na duplicação temporal: o scheduling era aplicado antes de construir/preflightar o
+controle, e somente depois o S42 calculava `stop_at=01:30`/`finish_at=01:35`, contra
+STOP `01:28:30` e `terminationTime=01:33:30`. Os testes anteriores injetavam um
+`FakeRehearsalControl` que não criava o output nem calculava os deadlines reais.
+
+O dossiê `s43-no-generation-rehearsal-dossier-v2` agora vincula um diretório de
+execução privado irmão, novo e independente. Auditoria, lease, start intent,
+shutdown e resultado ficam nele; o dossiê não recebe outputs da execução. A
+projeção única exige deadline S41 igual a `terminationTime`, duração S41 desde
+`start_not_before` até esse prazo e reserva S41 entre `planned_stop` e
+`terminationTime`. O controle usa `planned_stop` como `stop_at` e o teto S43 como
+`finish_at` para confirmar `TERMINATED`. A janela posterior de incidente não conta
+como sucesso.
+
+Antes de `set-scheduling`, o executor agora valida hashes, autorização, Config,
+plano S41, projeção temporal, output, identidade, baseline, custo, concorrência,
+credenciais e firewall. Depois do readback, os gates mutáveis são repetidos antes
+do start. A CLI concreta, com somente GCP/SSH/HTTP/watchdog substituídos nas
+fronteiras, percorre scheduling, start único, timestamp administrativo, túnel,
+`GET /health`, `GET /v1/models`, sonda/timer, fechamento, STOP e `TERMINATED` com
+zero geração. Regressões cobrem output interno/existente, stop/deadline S41
+incompatíveis, Config/firewall, autorização ausente, resposta de scheduling
+incerta, falha após start e shutdown não confirmado.
+
+Verificação final: **136 testes direcionados** passaram; a suíte canônica passou
+com **2.006 testes + 82 subtestes** em repetição com sockets loopback locais
+permitidos. A tentativa inicial sob sandbox restrito falhou somente nos sockets
+das demos S36/S38. Ruff check/format, mypy canônico e das extensões, compileall,
+links, diff check e todos os gates frontend também passaram. A auditoria do diff
+não encontrou credenciais, chaves, recibos ou artefatos privados.
+
+Estado: **S43-P REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE — CLOUD
+REVALIDATION PENDING**. Continuidade exige publicação e Quality no SHA efetivo,
+novo Recovery Plan para o scheduling consumido, dossiê v2/Config/Shutdown Plan
+ancorados no código publicado e novas aprovações independentes. O piloto LIVE e
+qualquer inferência continuam fora do escopo.
+
 ## Correção da baseline de firewall do ensaio — S43-P
 
 2026-10-21. A sessão privada `s43-p-no-generation-rehearsal-20261022T001500Z`

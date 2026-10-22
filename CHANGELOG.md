@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-10-22 — S43-P: preflight e janela S41/S43 integrados
+
+- Preserva o NO-GO operacional antes de start que revelou output de auditoria sob
+  diretório protegido e deadlines S41 posteriores aos marcos S43 aprovados.
+- Introduz dossiê v2 com output privado irmão e validação de output novo antes de
+  qualquer mutação; resultados e recibos deixam de ser gravados no dossiê.
+- Projeta deadline S41 no `terminationTime`, `stop_at` no STOP planejado e
+  `finish_at` no teto de confirmação S43, sem alterar o contrato S41 LIVE.
+- Antecipa Config, autorização, plano, tempos, diretório, identidade, baseline,
+  custo, concorrência, credenciais e firewall para antes de `set-scheduling`.
+- Exercita a CLI concreta com fronteiras GCP/SSH/HTTP offline: sucesso completo,
+  falhas determinísticas sem mutação, resposta incerta e shutdown após start.
+  Nenhuma operação cloud real ou inferência ocorreu.
+
 ## 2026-10-21 — S43-P: baseline canônica do firewall corrigida
 
 - Centraliza o fingerprint da política completa de firewall, normalizando array e

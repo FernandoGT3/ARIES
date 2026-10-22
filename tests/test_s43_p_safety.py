@@ -508,6 +508,9 @@ def test_probe_command_preserves_sudo_and_passes_canonical_expectation(
 class FakeRehearsal:
     def __init__(self, plan: safety.ShutdownPlan, *, fail_open: bool = False) -> None:
         self.shutdown_plan = plan
+        self.success_deadline = datetime.fromisoformat(plan.termination_time_utc) + timedelta(
+            seconds=90
+        )
         self.fail_open = fail_open
         self.calls: list[str] = []
 
@@ -527,7 +530,7 @@ class FakeRehearsal:
 
     def close(self, deadline: str) -> str:
         self.calls.append("close")
-        assert deadline == self.shutdown_plan.termination_time_utc
+        assert deadline == self.success_deadline.isoformat()
         return "TERMINATED"
 
 

@@ -4,8 +4,8 @@
 
 ### S43-P — preparação do piloto operacional
 
-**OPERATIONAL MAINTENANCE VERIFIED; NO-GENERATION REHEARSAL RUNNER VERIFIED
-OFFLINE; OPERATIONAL SESSION AND LIVE PENDING.**
+**REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; CLOUD REVALIDATION AND LIVE
+PENDING.**
 [Contrato e sequência](s43-p-independent-shutdown-and-rehearsal-v1.md): prazo
 administrativo absoluto `terminationTime`/STOP, timer guest de 55 minutos e
 atestação, guardas de concorrência/rollback e ensaio S42 sem geração estão
@@ -69,6 +69,17 @@ administrativa incerta sem retry cego, zero geração e shutdown do fluxo simula
 O preflight real de leitura confirmou a VM `TERMINATED`, billing ativo, firewall
 IAP TCP/22 e nenhuma operação zonal pendente; a execução aguarda dossiê e duas
 autorizações hash-bound.
+
+Uma sessão seguinte aplicou o scheduling aprovado, mas terminou
+`NO_GO_BEFORE_START`: o output `audit/` estava dentro do diretório protegido e os
+limites S41 calculavam stop/finish 90 s depois dos marcos S43. Não houve
+`START_INTENT`, start, SSH, HTTP ou geração; a autorização e o scheduling ficaram
+consumidos. A correção prospectiva usa dossiê v2 com diretório de execução irmão,
+faz o deadline S41 coincidir com `terminationTime`, deriva o STOP lógico do plano
+S43 e reserva o teto posterior para confirmação de `TERMINATED`. A CLI simulada
+agora percorre o sucesso integral; todas as incompatibilidades determinísticas são
+rejeitadas antes de `set-scheduling`. Próximo checkpoint: publicação/Quality,
+recuperação própria do scheduling vencido e novo dossiê/autorização de ensaio.
 
 A validação final exige a tolerância GCE de 30 s e 60 s de confirmação dentro do
 teto da sessão, atestação completa após a instalação do timer e reivindicação
