@@ -1,6 +1,23 @@
 # S43-P — encerramento independente e ensaio sem geração v1
 
-## Contrato temporal do watchdog validado antes do scheduling
+## Encerramento operacional — 22/10/2026
+
+**NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED.** A sessão
+`s43-p-no-generation-rehearsal-20261022T153000Z` reabriu seus planos e autorizações,
+recuperou o scheduling anterior e aplicou `terminationTime=15:48:30Z`/STOP. Houve
+um único `START_INTENT` e uma única inicialização. O timestamp derivado GCE foi
+verificado, SSH/IAP ficou pronto na terceira tentativa transitória, loading HTTP
+503 foi observado e os dois GETs permitidos terminaram em HTTP 200 autenticado com
+modelo `gpt-oss-20b`.
+
+Modelo, runtime, binário e timer guest foram atestados. STOP confirmou
+`TERMINATED` em 287,434203 s desde o claim; túnel e processos foram encerrados, não
+restou operação zonal pendente e 24 artefatos selados foram reabertos.
+`generation_calls=0`. O scheduling consumido continua configurado e requer plano de
+recuperação próprio. Esta evidência encerra o ensaio, não concede autorização S41,
+não valida classificação e não promove A09 ou qualquer gate científico.
+
+## Contrato temporal do watchdog validado antes do scheduling — checkpoint histórico
 
 A sessão de 2026-10-22 às 10h45 BRT recuperou o scheduling anterior e aplicou
 `terminationTime=14:03:30Z`/STOP, mas terminou em `NO_GO_BEFORE_START` com

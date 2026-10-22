@@ -1,5 +1,62 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Ensaio operacional encerrado e piloto LIVE preparado — S43-P / S41-P
+
+Em 22/10/2026, a sessão privada
+`s43-p-no-generation-rehearsal-20261022T153000Z` foi executada sob os planos e
+autorizações hash-bound aprovados. A recuperação removeu o scheduling anterior e
+confirmou a baseline administrativa limpa. O novo prazo
+`2026-10-22T15:48:30Z`/STOP foi aplicado e reaberto antes de uma única
+inicialização.
+
+O `START_INTENT` foi registrado às `15:30:33.469681Z`. O campo
+`resourceStatus.scheduling.terminationTimestamp` foi validado na primeira
+observação `RUNNING`. As duas primeiras tentativas SSH/IAP retornaram
+`SSH_BANNER_TIMEOUT` transitório; a terceira ficou pronta dentro do orçamento de
+boot aprovado. O endpoint retornou o envelope estrito HTTP 503 de carregamento e,
+depois, HTTP 200 em `/health` e `/v1/models`, com Bearer aceito e identidade única
+`gpt-oss-20b`.
+
+A sonda guest confirmou GGUF
+`27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901`,
+runtime `d81235049384534c167caea52b85a694f6103d14`, binário
+`8b78022d1ac134110e707d87dc9b5087425e32585607ee60474b717759c43cb4` e
+timer `s43-guest-timer-v1` com `OnBootSec=3300` e hashes versionados. STOP foi
+confirmado às `15:35:20.903884Z`: duração conservadora de 287,434203 s desde o
+claim, túnel fechado ou ausente, zero operação zonal pendente e VM exata
+`TERMINATED`. Foram reabertos 24 JSON selados; `generation_calls=0`. O scheduling
+da sessão permaneceu configurado para transição posterior autorizada.
+
+O fechamento operacional não é inferência, acurácia nem avaliação científica. Com
+esse gate concluído, foi preparado localmente o dossiê privado
+`s41-live-pilot-20261023T140000Z`, sem mutação cloud ou geração. Ele reabre a
+admissão/grant S41 anterior, exige exatamente `s37-synthetic-1/2/3`, gera novo plano
+com software atual e combina o workflow S41, adapter/parser S37-v2 e controles
+S42/S43. Configuração prospectiva: `gpt-oss-20b`, `temperature=0`, `seed=37`,
+1024 tokens máximos por saída, 185 s por tentativa, três chamadas, zero retries,
+zero fallback, 27648 tokens reservados, 40 minutos máximos e US$ 1,00 de teto.
+
+A janela proposta é 23/10/2026: início mínimo `14:00Z` (11h BRT), STOP lógico
+`14:33:30Z`, `terminationTime` `14:38:30Z`, teto `14:40Z` e acompanhamento de
+incidente até `14:45Z`. O preflight somente leitura confirmou VM/instance ID exatos
+em `TERMINATED`, scheduling consumido, baseline, firewall canônico, zero operação
+concorrente, billing ativo e arquivos de chave `0600`. O driver privado é dry-run
+por padrão e reutiliza as fronteiras existentes; não há autorização fabricada.
+
+O checkpoint final reabriu o plano e seus fingerprints de software, executou os três
+`PreparedDocument` persistidos pelo adapter/parser v2 com somente o transporte
+externo substituído e validou porta 8080, contrato, limites e projeção temporal.
+O readback administrativo renovado confirmou a mesma VM `TERMINATED`, scheduling
+consumido `15:48:30Z`/STOP, baseline e firewall esperados e zero operação pendente.
+As mudanças versionáveis são exclusivamente documentais e não alteram os hashes do
+dossiê. Nenhum arquivo de autorização ou output experimental foi criado.
+
+Estado: **S43-P VERIFIED — S41 LIVE READY FOR AUTHORIZATION — A09 PENDING REAL
+INFERENCE**. Antes da execução, o responsável deve autorizar separadamente a
+recuperação administrativa e o piloto, adotando os hashes efetivos do Shutdown
+Plan, plano/grant S41 e Config S42. LangGraph LIVE e avaliação científica permanecem
+fora deste incremento.
+
 ## Contrato temporal do watchdog no preflight — S43-P
 
 2026-10-22. A sessão privada das 10h45 BRT recuperou o scheduling consumido e

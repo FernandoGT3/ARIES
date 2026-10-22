@@ -8,6 +8,13 @@ sessão real, autorização humana, limite financeiro aprovado ou controle GCP
 concreto foi criado nesta entrega. Evidências em
 [development.md](development.md#supervisão-prospectiva-offline--s41-p).
 
+Atualização operacional de 22/10/2026: S42 foi implementado e o ensaio S43 sem
+geração verificou VM, shutdown, SSH/IAP, HTTP autenticado, modelo/runtime e timer.
+Um novo dossiê S41 LIVE foi preparado para os mesmos três snapshots e reaberto no
+preflight final com os artefatos efetivos. A execução continua não autorizada até
+aprovação hash-bound da recuperação, do plano/grant,
+do shutdown e da Config operacional; esta atualização não altera o contrato abaixo.
+
 ## Arquitetura e reutilização
 
 `extensions/s41_p/` separa:
@@ -210,17 +217,16 @@ não é sessão real, não tem chave e não gera recibo de observação LIVE.
 | Gate futuro | Responsável / evidência | Estado atual |
 | --- | --- | --- |
 | Código, contratos e regressões | Engenharia; testes/checks locais | Verificado offline |
-| SessionControl concreto limitado, watchdog e shutdown | Operação; implementação revisada e ensaios próprios | Pendente; bloqueia LIVE |
-| Identidade efetiva, readiness, chave, memória e rede privada | Operação; preflight/observações verificáveis | Pendente; sem consulta GCP atual |
-| Direitos prospectivos dos três snapshots exatos | Responsável pelo projeto; evidência/grant específico | Pendente; fixtures não autorizam |
-| Tarifa, margem, orçamento USD e prazos | Responsável financeiro; limites aprovados e evidência | Pendente |
-| Plano/hash, software, política de falha e autorização de uma sessão | Responsável pelo experimento; aprovação específica vigente | Pendente |
+| SessionControl concreto limitado, watchdog e shutdown | Operação; implementação revisada e ensaio S43-P | Verificado operacionalmente sem geração; deve ser reaberto no piloto |
+| Identidade efetiva, readiness, chave, memória e rede privada | Operação; ensaio S43-P e novo preflight somente leitura | Verificado no ensaio; revalidação antes da primeira geração é obrigatória |
+| Direitos prospectivos dos três snapshots exatos | Responsável pelo projeto; grant `b9c06d0...` | Grant reaberto; adoção explícita pelo novo dossiê ainda pendente |
+| Tarifa, margem, orçamento USD e prazos | Responsável financeiro; limites do novo dossiê | Janela/limites preparados; aprovação pendente; faturamento real desconhecido |
+| Plano/hash, software, política de falha e autorização de uma sessão | Responsável pelo experimento; dossiê privado novo | Preparado e reaberto; autorização hash-bound ausente |
 | Avaliação científica | Governança acadêmica/protocolos vigentes | Não iniciada por este incremento |
 
-Próximo passo: implementar/testar o controle operacional em tarefa própria,
-revisar evidências/direitos/limites e só então aprovar plano e sessão específicos.
-Sem qualquer gate obrigatório, manter LIVE NOT AUTHORIZED. Não reutilizar as
-autorizações S37 ou os limites propostos S40 como nova autorização.
+Próximo passo: aprovar separadamente a recuperação do scheduling consumido e a
+sessão LIVE específica, incluindo plano, grant, Config, janela e orçamento. Sem
+essas decisões, manter LIVE NOT AUTHORIZED. Não reutilizar autorizações anteriores.
 
 ## Fronteira científica
 

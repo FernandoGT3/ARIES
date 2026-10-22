@@ -2,7 +2,27 @@
 
 ## Estado e leitura
 
-### S43-P — preparação do piloto operacional
+### S43-P — ensaio operacional encerrado / preparação S41 LIVE
+
+**NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED; S41 LIVE READY FOR
+AUTHORIZATION / A09 PENDING REAL INFERENCE.** A sessão de 22/10/2026 verificou em uma única inicialização
+o scheduling GCE, timestamp derivado, watchdog, SSH/IAP, túnel privado, HTTP 503 de
+loading, health/model discovery autenticados, identidade do modelo/runtime, timer
+guest e STOP/`TERMINATED`. Nenhuma geração ocorreu. Os recibos foram reabertos e o
+scheduling consumido permanece sujeito a recuperação própria.
+
+O próximo incremento operacional já possui dossiê privado prospectivo para os três
+snapshots autorais S37 e reutiliza S41/S42/S43. Mantém três chamadas máximas,
+parâmetros v2, zero retry/fallback, 40 minutos máximos e teto proposto de US$ 1,00.
+Antes de qualquer mutação são necessárias duas decisões independentes: recuperação
+do scheduling consumido; e aprovação do piloto vinculada ao Shutdown Plan, plano e
+grant S41 e Config S42. Depois do piloto, integrar progressivamente ao LangGraph é
+uma tarefa separada. O preflight final dos artefatos efetivos passou com fronteiras
+externas substituídas e novo readback somente leitura. A09 PENDING REAL INFERENCE;
+avaliação científica,
+P5 e gates humanos permanecem inalterados.
+
+### S43-P — preparação do piloto operacional (checkpoint histórico)
 
 **WATCHDOG TEMPORAL CONTRACT CORRECTED; CONCRETE PREFLIGHT VERIFIED OFFLINE;
 CLOUD REVALIDATION AND LIVE PENDING.**

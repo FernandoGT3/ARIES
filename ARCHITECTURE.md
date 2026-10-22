@@ -1,5 +1,27 @@
 # ARIES Architecture
 
+## S43-P verificado e fronteira do piloto S41 LIVE
+
+O ensaio independente de 22/10/2026 percorreu realmente a composição S43/S42 até
+`TERMINATED`, sem chamar o classificador: scheduling absoluto, watchdog, timestamp
+derivado, SSH/IAP, loopback, loading/health autenticado, descoberta de modelo,
+sonda guest e timer foram verificados. A evidência fecha o gate de operabilidade da
+infraestrutura para este ambiente, mas não mede inferência ou ciência.
+
+O piloto preparado reutiliza, sem criar outro pipeline, `s41_p.workflow.run()`, o
+adapter S37-v2 e `GovernedRehearsalControl` sobre o boundary S42. A sequência futura
+é recuperação explícita do scheduling consumido → aplicação/readback de novo
+`terminationTime`/STOP → preflight/watchdog → baseline → no máximo três workers
+LIVE → verificação independente → STOP/`TERMINATED`. O transporte de geração usa a
+porta local 8080 exigida por `Settings`; os snapshots, parâmetros, parser e contratos
+permanecem os já versionados. O dossiê e o driver privados são hash-bound e dry-run
+por padrão. Autorizações de recuperação, shutdown, S41 LIVE/grant e operação S42
+continuam ausentes; integração LangGraph, A09 científico e avaliação permanecem fora.
+O checkpoint final reabriu o plano e seus fingerprints, percorreu os três snapshots
+persistidos pelo adapter/parser v2 com apenas as fronteiras externas substituídas e
+confirmou a projeção temporal única; portanto o piloto está pronto para autorização,
+mas A09 continua pendente de inferência real.
+
 ## S43-P — encerramento independente e ensaio operacional
 
 [Contrato](docs/s43-p-independent-shutdown-and-rehearsal-v1.md), ADR-047:
@@ -25,9 +47,9 @@ reutiliza preflight/open/observe/close S42, SSH/IAP estrito e readiness S37, sem
 privado irmão; a projeção temporal fixa STOP lógico em `planned_stop`, fallback
 GCE no `terminationTime`/deadline S41 e confirmação final no teto S43. Todos os
 gates determinísticos, inclusive output e tempos, precedem `set-scheduling`.
-Estado: REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; a última tentativa real
-terminou antes de start e deixou scheduling consumido, cuja futura limpeza exige
-plano próprio. Nova revalidação cloud e LIVE continuam pendentes.
+Estado histórico deste checkpoint: REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE.
+O ensaio posterior foi concluído conforme a seção atual acima; LIVE permanece
+dependente de plano e autorização próprios.
 
 ## S43-M — consumidores contextuais experimentais
 
@@ -55,10 +77,10 @@ A07/A10/A11. LLM/contexto consumido por agentes e feedback humano permanecem fut
 fixo, gates existentes, watchdog local destacado e polling administrativo de stop.
 [Contrato operacional](docs/gcp-operational-control-v1.md) aplica ADR-044 sem novo
 registro científico, dependência ou infraestrutura. S37/S39/S41 permanecem intactos.
-IMPLEMENTED / VERIFIED OFFLINE; somente leitura real da VM comprovada, ensaio
-operacional pendente e LIVE NOT AUTHORIZED. As lacunas abaixo descrevem S41 na
+IMPLEMENTED e posteriormente verificado operacionalmente pelo ensaio S43 sem
+geração. LIVE requer autorização própria. As lacunas abaixo descrevem S41 na
 entrega original, não ausência do código S42. Risco de perda do host do watchdog
-é explícito; não há garantia absoluta de desligamento/custo.
+continua explícito; as três camadas reduzem o risco sem garantir custo absoluto.
 
 ## S41-P — supervisão prospectiva separada
 
@@ -67,9 +89,10 @@ baseline S12 → worker do adapter v2 → encerramento → recibo privado → re
 [ADR-044](docs/15-decisions.md#adr-044--supervisão-prospectiva-separada-do-registro-s39)
 e [contrato](docs/prospective-live-supervision-v1.md) definem registro próprio,
 LIVE desabilitado por padrão, transporte original e controle operacional por
-interface. Supervisor/timeout/cancelamento testados com simulação; implementação
-GCP de SessionControl e watchdog independente pendentes. Nenhum efeito cloud
-nesta entrega. S39 continua sem LIVE; seus fingerprints/contratos não são alterados.
+interface. Supervisor/timeout/cancelamento foram testados com simulação; o
+SessionControl e o watchdog foram implementados depois em S42 e exercitados sem
+geração em S43. O piloto atual ainda depende de autorização. S39 continua sem
+LIVE; seus fingerprints/contratos não são alterados.
 As lacunas registradas abaixo em S40 descrevem o fechamento documental daquela
 etapa; S41 implementa a integração independente, sem conceder autorização.
 

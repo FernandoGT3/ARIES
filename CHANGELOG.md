@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-10-22 — S43-P encerrado e piloto S41 LIVE pronto para autorização
+
+- Registra o ensaio real independente com uma inicialização, timestamp derivado GCE,
+  SSH/IAP, loading HTTP 503, health/model discovery autenticados, identidade do
+  `gpt-oss-20b`, timer guest e encerramento `TERMINATED` em 287,434 s.
+- Reabre 24 artefatos privados selados, confirma túnel encerrado, zero operações
+  pendentes e `generation_calls=0`; o scheduling consumido permanece protegido.
+- Prepara novo dossiê privado S41 para os três snapshots autorais, preservando
+  adapter/parser v2, parâmetros, limite de três chamadas, zero retry/fallback,
+  orçamento e shutdown. Nenhuma mutação, geração ou autorização foi executada;
+  A09 real continua pendente e não há conclusão científica.
+- Reabre os artefatos efetivos no preflight final, percorre os três snapshots pelo
+  adapter/parser v2 com somente fronteiras externas substituídas e renova o readback
+  administrativo somente leitura; fingerprints e hashes privados permanecem válidos.
+
 ## 2026-10-22 — S43-P: contrato temporal do watchdog corrigido
 
 - Preserva a tentativa real encerrada em `WATCHDOG_NOT_ARMED`: scheduling aplicado,

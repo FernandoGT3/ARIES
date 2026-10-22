@@ -2,9 +2,20 @@
 
 ## Encerramento independente e ensaio sem geração — S43-P
 
-**OPERATIONAL MAINTENANCE VERIFIED; REHEARSAL/LIVE PENDING.** A extensão
+**OPERATIONAL MAINTENANCE AND NO-GENERATION REHEARSAL VERIFIED; LIVE PILOT READY
+FOR AUTHORIZATION / A09 PENDING REAL INFERENCE.** A extensão
 [S43-P](s43-p-independent-shutdown-and-rehearsal-v1.md) mantém S42 como boundary
 administrativo e acrescenta gates prospectivos sem efeitos ao importar ou testar.
+
+Em 22/10/2026, o ensaio independente percorreu realmente o boundary: uma única
+inicialização, timestamp derivado GCE, SSH/IAP pronto na terceira tentativa
+transitória, loading 503, dois GETs autenticados, identidade do modelo/runtime,
+timer guest e STOP confirmado em `TERMINATED`. Nenhuma geração ocorreu. Essa
+evidência substitui o estado histórico de ensaio pendente, sem provar qualidade do
+modelo. O piloto S41 posterior passou pelo preflight final offline com os artefatos
+efetivos, sem mudar seus fingerprints; requer
+recuperação do scheduling consumido e autorizações hash-bound antes de qualquer
+mutação ou POST de geração.
 
 `s43_p.operational.GcpMaintenancePort` implementa o protocolo de manutenção por
 composição das fronteiras S42/S43 existentes. O entrypoint

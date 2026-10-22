@@ -1,6 +1,17 @@
 # Matriz de rastreabilidade
 
+## S43-P encerrado / piloto S41 LIVE pronto para autorização
+
+| Requisito / objetivo | Evidência | Estado e limite |
+| --- | --- | --- |
+| NFR-005/006/007/008/009/010; FR-010; AO-04/05 | [Ensaio real](development.md#ensaio-operacional-encerrado-e-piloto-live-preparado--s43-p--s41-p), controles [S42](gcp-operational-control-v1.md) e [S43](s43-p-independent-shutdown-and-rehearsal-v1.md) | Uma inicialização; GCE/SSH/IAP/HTTP/modelo/timer/STOP verificados; VM `TERMINATED`; zero geração |
+| FR-003; NFR-002/004/005/006/007/008/009/010; AO-04/05 | Plano S41 privado reabre [supervisão](prospective-live-supervision-v1.md) e [parser v2](experimental-gcp-classifier-v2.md) | Três snapshots autorais, três chamadas máximas, zero retry/fallback; preflight efetivo aprovado; LIVE ainda não autorizado |
+| FR-007 / A09 | Inferência real futura, recibos S41 e validação contratual | PENDING REAL INFERENCE; nenhum resultado ou promoção científica nesta preparação |
+
 ## S43-P — preparação operacional / AO-04, AO-05
+
+As linhas desta seção preservam a evolução histórica dos gates; o estado corrente
+e a evidência de encerramento estão na seção imediatamente anterior.
 
 | Requisitos | Alteração | Evidência / limite |
 | --- | --- | --- |

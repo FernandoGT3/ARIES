@@ -10,7 +10,31 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S43-P — WATCHDOG TEMPORAL CONTRACT CORRECTED / CONCRETE PREFLIGHT VERIFIED
+**S43-P — NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED; S41 LIVE READY FOR
+AUTHORIZATION / A09 PENDING REAL INFERENCE:** a sessão privada
+`s43-p-no-generation-rehearsal-20261022T153000Z` recuperou o scheduling anterior,
+aplicou `terminationTime=15:48:30Z`/STOP e realizou uma única inicialização. O
+timestamp derivado GCE foi verificado em `RUNNING`; SSH/IAP ficou pronto na terceira
+tentativa transitória; loading HTTP 503 foi observado antes de `/health` e
+`/v1/models` HTTP 200 autenticados; `gpt-oss-20b`, runtime, GGUF e timer guest foram
+atestados. STOP confirmou `TERMINATED` em 287,434 s desde `START_INTENT`; 24
+artefatos selados foram reabertos, túnel encerrado e `generation_calls=0`. O
+scheduling consumido permanece configurado e exige Recovery Plan próprio.
+
+O piloto S41 foi preparado, sem mutação ou geração, no dossiê privado
+`s41-live-pilot-20261023T140000Z`: exatamente os três snapshots autorais S37,
+adapter/parser v2, `gpt-oss-20b`, `temperature=0`, `seed=37`, máximo 1024 tokens por
+chamada, três chamadas, zero retries/fallback, janela futura e controles S42/S43
+reutilizados. Grant, Recovery Plan, Shutdown Plan, Config e plano S41 possuem hashes
+novos. O preflight final reabriu os artefatos efetivos, percorreu adapter/parser v2
+com as três entradas persistidas e substituiu apenas fronteiras externas; a leitura
+administrativa atual confirmou VM `TERMINATED`, scheduling consumido, firewall e
+zero operação pendente. Execução depende de aprovação específica da recuperação e
+de aprovação LIVE que adote expressamente plano/grant/config/shutdown. A09 segue
+PENDING REAL INFERENCE; qualidade científica, LangGraph LIVE e promoção de gates não
+foram demonstrados.
+
+**S43-P — HISTORICAL CHECKPOINT — WATCHDOG TEMPORAL CONTRACT CORRECTED / CONCRETE PREFLIGHT VERIFIED
 OFFLINE; CLOUD REVALIDATION PENDING:** a sessão de 2026-10-22 às 10h45 BRT
 recuperou o scheduling e aplicou `terminationTime=14:03:30Z`/STOP, mas falhou
 fechada com `WATCHDOG_NOT_ARMED` antes de `START_INTENT`. O lease combinava
@@ -22,7 +46,7 @@ construtor/validador com manutenção e confirma o hash antes de `set-scheduling
 no armamento. Nova sessão exige publicação/Quality, Recovery Plan, dossiê v2,
 janela e autorizações novos. LIVE segue bloqueado.
 
-**S43-P — REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; CLOUD REVALIDATION
+**S43-P — HISTORICAL CHECKPOINT — REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; CLOUD REVALIDATION
 PENDING:** a tentativa de 2026-10-22 aplicou scheduling, mas falhou antes de
 `START_INTENT` por output `audit/` dentro do diretório protegido e projeção S41
 90 s posterior aos marcos S43. VM permaneceu `TERMINATED`; zero start/SSH/HTTP/
@@ -36,7 +60,7 @@ falhas pós-start preservam shutdown. Nenhuma operação cloud ocorreu nesta cor
 Novo ensaio exige publicação/Quality, Recovery Plan para o scheduling consumido,
 dossiê v2 e novas autorizações. LIVE segue bloqueado.
 
-**S43-P — NO-GENERATION REHEARSAL RUNNER IMPLEMENTED / VERIFIED OFFLINE;
+**S43-P — HISTORICAL CHECKPOINT — NO-GENERATION REHEARSAL RUNNER IMPLEMENTED / VERIFIED OFFLINE;
 OPERATIONAL AUTHORIZATION PENDING:** `s43_p.rehearsal_operational` fornece o
 entrypoint concreto e dry-run por padrão para recuperação explícita do scheduling
 consumido e para o ensaio independente. O caminho usa somente `GET /health` e

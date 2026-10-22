@@ -1,6 +1,24 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
-S43-P — **REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; CLOUD REVALIDATION
+S43-P — **NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED**: a sessão real de
+22/10/2026 realizou uma inicialização protegida, verificou o timestamp administrativo
+GCE, SSH/IAP, túnel loopback, loading HTTP 503, `/health` e `/v1/models` HTTP 200 com
+Bearer, identidade `gpt-oss-20b`, runtime/pesos e timer guest. STOP e readback
+independente confirmaram `TERMINATED`; foram zero gerações. Os recibos privados foram
+reabertos e permanecem fora do Git. O scheduling consumido continua configurado e
+só pode ser removido por recuperação autorizada.
+
+S41-P — **LIVE PILOT READY FOR AUTHORIZATION / A09 PENDING REAL INFERENCE**: um novo dossiê privado
+fixa para 23/10/2026 às 11h BRT exatamente os três snapshots sintéticos autorais,
+adapter/parser v2, até três chamadas, zero retries/fallback, parâmetros históricos,
+janela de 40 minutos e teto proposto de US$ 1,00. Plano S41, grant, Config e planos
+de recuperação/shutdown possuem hashes próprios; nenhuma autorização, mutação cloud
+ou geração foi criada por essa preparação. O preflight final com os artefatos
+efetivos e fronteiras externas substituídas passou; a VM segue `TERMINATED`.
+Sucesso operacional não será evidência de qualidade científica e A09 permanece
+pendente de inferência real autorizada.
+
+Registro histórico S43-P — **REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; CLOUD REVALIDATION
 PENDING**: [contrato](docs/s43-p-independent-shutdown-and-rehearsal-v1.md)
 mantém prazo GCE absoluto com ação STOP, timer guest de 55 minutos e ensaio S42
 sem geração. O entrypoint concreto do ensaio separa recuperação administrativa e
@@ -34,19 +52,21 @@ Demonstração e reabertura privadas, sem LLM/GCP ou avaliação científica; co
 recuperado não é injetado na baseline. Publicação `7ee3285`, Quality 39349243927
 success. Instalação/comandos e limites no contrato.
 
-S42-P — **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED** — acrescenta
+S42-P — **IMPLEMENTED / OPERATIONALLY VERIFIED THROUGH S43-P; LIVE AUTHORIZATION
+PENDING** — acrescenta
 [controle operacional mínimo GCP](docs/gcp-operational-control-v1.md) à interface
 S41: identidade exata, preflight, watchdog separado e shutdown verificável.
-Consulta real confirmou VM TERMINATED; start/stop/guest não foram ensaiados.
-Aprovações e validação operacional continuam pendentes para S43-P. S42-M é
+O ensaio S43-P posterior verificou start/stop/guest/SSH/HTTP sem geração.
+Aprovação específica continua pendente para o piloto LIVE. S42-M é
 independente. [Auditoria e checks](docs/development.md#controle-operacional-mínimo--s42-p).
 Os estados de entrega abaixo permanecem históricos.
 
-S41-P — **IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED** — acrescenta
+S41-P — **IMPLEMENTED / PILOT READY FOR AUTHORIZATION; A09 PENDING REAL INFERENCE** — acrescenta
 [supervisão prospectiva](docs/prospective-live-supervision-v1.md) em extensão
 independente: plano/direitos/autorização, baseline original, adapter v2, limites,
-cancelamento e recibos reabertos sem análise. Testes exclusivamente sintéticos;
-controle operacional GCP, direitos/limites reais e autorização de sessão pendentes.
+cancelamento e recibos reabertos sem análise. Testes offline e ensaio operacional
+sem geração concluídos; direitos/grant, limites e planos foram preparados, mas a
+autorização LIVE continua pendente.
 S39, S40 e resultados científicos conservam seus estados históricos.
 [Verificação e lacunas](docs/development.md#supervisão-prospectiva-offline--s41-p).
 
