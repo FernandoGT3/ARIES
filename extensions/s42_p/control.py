@@ -40,6 +40,7 @@ from .cloud import (
     tunnel_failure,
     utc,
 )
+from .watchdog import build_lease, validate_lease
 
 
 def guest_probe_command(full: bool, timer_expectation: dict[str, Any] | None = None) -> str:
@@ -149,6 +150,7 @@ class GcpSessionControl:
         self.tunnel: subprocess.Popen[bytes] | None = None
         self.watchdog: subprocess.Popen[bytes] | None = None
         self.lease: dict[str, Any] | None = None
+        self.validated_watchdog_lease_sha256: str | None = None
         self.claimed = self.confirmed = False
         self.active_seen = False
         self.witness: list[int] | None = None
@@ -263,6 +265,21 @@ class GcpSessionControl:
         )
         return finish_at - timedelta(seconds=limits.shutdown_reserve_seconds), finish_at
 
+    def watchdog_window(self, stop_at: datetime, finish_at: datetime) -> tuple[datetime, datetime]:
+        """Return the independent watchdog deadline and confirmation ceiling."""
+        return stop_at, finish_at
+
+    def watchdog_lease(self, stop_at: datetime, finish_at: datetime) -> dict[str, Any]:
+        """Build the exact lease later persisted and passed to the watchdog."""
+        watchdog_stop, watchdog_finish = self.watchdog_window(stop_at, finish_at)
+        return build_lease(
+            provenance=self.cloud.provenance,
+            config_sha256=fingerprint(asdict(self.config)),
+            plan_sha256=self.config.plan_sha256,
+            stop_at=watchdog_stop,
+            finish_at=watchdog_finish,
+        )
+
     def _validate_audit_target(self) -> Path:
         """Validate a new private output without creating it or consuming a session."""
         target = storage.private(self.audit)
@@ -278,7 +295,9 @@ class GcpSessionControl:
         )
         return target
 
-    def _preflight_checks(self) -> tuple[Limits, dict[str, Any], datetime, datetime]:
+    def _preflight_checks(
+        self,
+    ) -> tuple[Limits, dict[str, Any], datetime, datetime, dict[str, Any]]:
         """Run every deterministic/local/admin gate without writes or mutations."""
         require(self.enabled is True, "CLOUD_MUTATIONS_DISABLED")
         limits = self.gates()
@@ -302,10 +321,38 @@ class GcpSessionControl:
             )
         self._validate_audit_target()
         stop_at, finish_at = self.session_window(limits)
-        require(utc() < stop_at < finish_at, "SESSION_DEADLINE")
-        return limits, value, stop_at, finish_at
+        current = utc()
+        require(current < stop_at < finish_at, "SESSION_DEADLINE")
+        require(
+            (stop_at - current).total_seconds() >= self.config.boot_seconds,
+            "SESSION_RESERVE_INSUFFICIENT",
+        )
+        lease = self.watchdog_lease(stop_at, finish_at)
+        return limits, value, stop_at, finish_at, lease
+
+    def confirm_watchdog_lease_before_scheduling(self) -> None:
+        """Rebuild and compare the frozen lease immediately before cloud mutation."""
+        require(
+            self.validated_watchdog_lease_sha256 is not None,
+            "WATCHDOG_LEASE_NOT_PREFLIGHTED",
+        )
+        lease = self.watchdog_lease(self.stop_at, self.finish_at)
+        require(
+            self.validated_watchdog_lease_sha256 == fingerprint(lease),
+            "WATCHDOG_LEASE_CHANGED_AFTER_PREFLIGHT",
+        )
+
+    def validate_watchdog_lease_for_arm(self) -> None:
+        """Reject any divergence from the lease validated before scheduling."""
+        assert self.lease is not None
+        validate_lease(self.lease)
+        require(
+            self.validated_watchdog_lease_sha256 == fingerprint(self.lease),
+            "WATCHDOG_LEASE_CHANGED_AFTER_PREFLIGHT",
+        )
 
     def arm(self) -> None:
+        self.validate_watchdog_lease_for_arm()
         assert self.lease is not None
         storage.save(self.audit / "lease.json", self.lease)
         root = Path(__file__).resolve().parents[2]
@@ -334,20 +381,19 @@ class GcpSessionControl:
         require(self.watchdog is not None and self.watchdog.poll() is None, "WATCHDOG_LOST")
 
     def preflight(self) -> Observation:
-        limits, _, self.stop_at, self.finish_at = self._preflight_checks()
+        limits, _, self.stop_at, self.finish_at, lease = self._preflight_checks()
+        lease_sha256 = fingerprint(lease)
+        if self.validated_watchdog_lease_sha256 is not None:
+            require(
+                self.validated_watchdog_lease_sha256 == lease_sha256,
+                "WATCHDOG_LEASE_CHANGED_AFTER_PREFLIGHT",
+            )
+        self.validated_watchdog_lease_sha256 = lease_sha256
         self.audit = storage.create(
             self.audit, (Path(self.config.plan_directory), self.ops_approval.parent)
         )
         self.monotonic_end = time.monotonic() + max(0, (self.stop_at - utc()).total_seconds())
-        self.lease = {
-            "resource": RESOURCE,
-            "instance_id": INSTANCE_ID,
-            "provenance": self.cloud.provenance,
-            "config_sha256": fingerprint(asdict(self.config)),
-            "plan_sha256": self.config.plan_sha256,
-            "stop_at": self.stop_at.isoformat(),
-            "finish_at": self.finish_at.isoformat(),
-        }
+        self.lease = lease
         try:
             self.arm()
             evidence = self.record(

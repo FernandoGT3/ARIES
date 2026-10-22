@@ -4,8 +4,8 @@
 
 ### S43-P — preparação do piloto operacional
 
-**REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; CLOUD REVALIDATION AND LIVE
-PENDING.**
+**WATCHDOG TEMPORAL CONTRACT CORRECTED; CONCRETE PREFLIGHT VERIFIED OFFLINE;
+CLOUD REVALIDATION AND LIVE PENDING.**
 [Contrato e sequência](s43-p-independent-shutdown-and-rehearsal-v1.md): prazo
 administrativo absoluto `terminationTime`/STOP, timer guest de 55 minutos e
 atestação, guardas de concorrência/rollback e ensaio S42 sem geração estão
@@ -14,6 +14,15 @@ o scheduling GCE foi aplicado e reaberto realmente; a manutenção abortou em ST
 antes de SSH por colisão de nome de recibo privado imutável. A VM retornou a
 TERMINATED, zero geração; naquele momento o timer guest não foi implantado e o
 ensaio não foi executado.
+
+A tentativa de 2026-10-22 às 10h45 BRT recuperou o scheduling e aplicou o novo
+prazo, mas falhou antes de `START_INTENT` porque o watchdog recebeu 390 s entre o
+STOP principal e o teto, acima de seu limite de 300 s. A VM permaneceu
+`TERMINATED`; zero start, SSH, HTTP e geração. A correção offline mantém o STOP
+principal em `planned_stop`, projeta o watchdog em `terminationTime` até o teto
+(90 s no caso observado) e valida o lease exato duas vezes antes de
+`set-scheduling`. O mesmo construtor serve ao ensaio e à manutenção. Próxima
+operação depende de publicação/Quality e nova recuperação, dossiê e autorizações.
 
 Uma manutenção posterior, sob novos hashes e autorizações, realizou a transição
 explícita para `terminationTime=14:18:30Z`/STOP, confirmou a proteção em

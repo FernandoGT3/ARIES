@@ -25,10 +25,12 @@ from s39_p import storage  # noqa: E402
 from s41_p.contracts import BINARY_SHA256  # noqa: E402
 from s42_p import cloud as cloud_module  # noqa: E402
 from s42_p import control  # noqa: E402
+from s42_p import watchdog as watchdog_module  # noqa: E402
 from s43_p import rehearsal, rehearsal_operational, safety  # noqa: E402
 from test_s41_p import build, seal_again  # noqa: E402
 from test_s41_p import env as env  # noqa: E402
 
+from aries.classification.contracts import instant_from_json  # noqa: E402
 from aries.contracts import ContractError  # noqa: E402
 from aries.extraction.workflow import file_hash  # noqa: E402
 from aries.preprocessing.contracts import fingerprint  # noqa: E402
@@ -169,6 +171,9 @@ class FakeRehearsalControl:
         assert not self.audit.exists()
         return self.cloud.describe(1)
 
+    def confirm_watchdog_lease_before_scheduling(self) -> None:
+        self.calls.append("confirm_watchdog_lease_before_scheduling")
+
     def preflight(self) -> SimpleNamespace:
         self.calls.append("preflight")
         storage.create(self.audit)
@@ -192,6 +197,7 @@ class OfflineGovernedRehearsalControl(rehearsal.GovernedRehearsalControl):
     """Real S43/S42 composition with only watchdog replaced by an offline boundary."""
 
     def arm(self) -> None:
+        self.validate_watchdog_lease_for_arm()
         assert self.lease is not None
         storage.save(self.audit / "lease.json", self.lease)
         self.watchdog = Mock()
@@ -202,6 +208,50 @@ class FailingAfterStartControl(OfflineGovernedRehearsalControl):
     def probe(self, full: bool) -> dict[str, Any]:
         del full
         raise ContractError("TEST_GUEST_FAILURE")
+
+
+class LegacyWatchdogWindowControl(OfflineGovernedRehearsalControl):
+    """Reproduce the 390-second lease rejected in the pre-scheduling gate."""
+
+    def watchdog_window(self, stop_at: datetime, finish_at: datetime) -> tuple[datetime, datetime]:
+        return stop_at, finish_at
+
+
+class DivergentWatchdogLeaseControl(OfflineGovernedRehearsalControl):
+    """Return a different valid lease when the pre-scheduling confirmation repeats."""
+
+    lease_builds = 0
+
+    def watchdog_lease(self, stop_at: datetime, finish_at: datetime) -> dict[str, Any]:
+        lease = super().watchdog_lease(stop_at, finish_at)
+        self.lease_builds += 1
+        if self.lease_builds > 1:
+            lease["config_sha256"] = "f" * 64
+        return lease
+
+
+class WatchdogNotReadyControl(OfflineGovernedRehearsalControl):
+    def arm(self) -> None:
+        self.validate_watchdog_lease_for_arm()
+        self.watchdog = Mock()
+        self.watchdog.poll.return_value = 1
+        raise ContractError("WATCHDOG_NOT_ARMED")
+
+
+class WatchdogLeaseChangesAtArmControl(OfflineGovernedRehearsalControl):
+    """Change the effective lease after scheduling but before watchdog delivery."""
+
+    def arm(self) -> None:
+        assert self.lease is not None
+        self.lease = {**self.lease, "config_sha256": "f" * 64}
+        super().arm()
+
+
+class WatchdogDiesBeforeStartControl(OfflineGovernedRehearsalControl):
+    def arm(self) -> None:
+        super().arm()
+        assert self.watchdog is not None
+        self.watchdog.poll.return_value = 1
 
 
 @pytest.fixture
@@ -577,6 +627,122 @@ def test_temporal_mismatch_fails_before_set_scheduling(
     assert fake.commands.calls == []
 
 
+def test_legacy_390_second_watchdog_window_fails_before_set_scheduling(
+    rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, fake = rehearsal_environment
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+    monkeypatch.setattr(rehearsal, "utc", lambda: START)
+    monkeypatch.setattr(control, "utc", lambda: START)
+    rehearsal_operational.execute_recovery(
+        directory, enable_live=True, cloud=fake, now=lambda: START
+    )
+    mutation_count = len(fake.commands.calls)
+
+    with pytest.raises(ContractError, match="WATCHDOG_DEADLINE"):
+        rehearsal_operational.execute_rehearsal(
+            directory,
+            enable_live=True,
+            cloud=fake,
+            control_factory=LegacyWatchdogWindowControl,
+        )
+
+    assert len(fake.commands.calls) == mutation_count
+    assert [call for call in fake.commands.calls if call in [["start"], ["stop"]]] == []
+    assert not Path(storage.unseal(directory / "dossier.json")["execution"]["directory"]).exists()
+
+
+def test_corrected_watchdog_window_is_90_seconds_and_keeps_early_main_stop(
+    rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, fake = rehearsal_environment
+    monkeypatch.setattr(rehearsal, "utc", lambda: START)
+    monkeypatch.setattr(control, "utc", lambda: START)
+    inputs = rehearsal_operational._load_inputs(  # noqa: SLF001 - contract regression
+        directory, required_authorizations=frozenset({"shutdown"})
+    )
+    session = OfflineGovernedRehearsalControl(
+        inputs.config,
+        inputs.operations_approval,
+        inputs.execution_directory,
+        shutdown_plan=inputs.plan,
+        shutdown_authorization=inputs.shutdown_authorization,
+        success_deadline=inputs.success_deadline,
+        enable_mutations=True,
+        cloud=fake,
+    )
+    session.validate_before_scheduling()
+    lease = session.watchdog_lease(session.stop_at, session.finish_at)
+
+    assert session.stop_at == START + timedelta(minutes=13, seconds=30)
+    assert instant_from_json(lease["stop_at"]) == START + timedelta(minutes=18, seconds=30)
+    assert instant_from_json(lease["finish_at"]) == START + timedelta(minutes=20)
+    assert (
+        instant_from_json(lease["finish_at"]) - instant_from_json(lease["stop_at"])
+    ).total_seconds() == 90
+    assert fake.commands.calls == []
+
+
+def test_watchdog_lease_divergence_fails_before_set_scheduling(
+    rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, fake = rehearsal_environment
+    DivergentWatchdogLeaseControl.lease_builds = 0
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+    monkeypatch.setattr(rehearsal, "utc", lambda: START)
+    monkeypatch.setattr(control, "utc", lambda: START)
+    rehearsal_operational.execute_recovery(
+        directory, enable_live=True, cloud=fake, now=lambda: START
+    )
+    mutation_count = len(fake.commands.calls)
+
+    with pytest.raises(ContractError, match="WATCHDOG_LEASE_CHANGED_AFTER_PREFLIGHT"):
+        rehearsal_operational.execute_rehearsal(
+            directory,
+            enable_live=True,
+            cloud=fake,
+            control_factory=DivergentWatchdogLeaseControl,
+        )
+
+    assert len(fake.commands.calls) == mutation_count
+    assert [call for call in fake.commands.calls if call in [["start"], ["stop"]]] == []
+
+
+def test_watchdog_finish_beyond_confirmation_ceiling_is_rejected() -> None:
+    with pytest.raises(ContractError, match="WATCHDOG_DEADLINE"):
+        watchdog_module.build_lease(
+            provenance="GCP_ADMINISTRATIVE",
+            config_sha256="0" * 64,
+            stop_at=START,
+            finish_at=START + timedelta(seconds=301),
+        )
+
+
+def test_rehearsal_too_close_to_planned_stop_fails_before_set_scheduling(
+    rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, fake = rehearsal_environment
+    too_late = START + timedelta(minutes=8, seconds=31)
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: too_late)
+    monkeypatch.setattr(rehearsal, "utc", lambda: too_late)
+    monkeypatch.setattr(control, "utc", lambda: too_late)
+    rehearsal_operational.execute_recovery(
+        directory, enable_live=True, cloud=fake, now=lambda: too_late
+    )
+    mutation_count = len(fake.commands.calls)
+
+    with pytest.raises(ContractError, match="SESSION_RESERVE_INSUFFICIENT"):
+        rehearsal_operational.execute_rehearsal(
+            directory,
+            enable_live=True,
+            cloud=fake,
+            control_factory=OfflineGovernedRehearsalControl,
+        )
+
+    assert len(fake.commands.calls) == mutation_count
+    assert [call for call in fake.commands.calls if call in [["start"], ["stop"]]] == []
+
+
 @pytest.mark.parametrize(
     ("field", "value"),
     [
@@ -692,6 +858,88 @@ def test_concrete_cli_simulates_full_no_generation_flow(
     assert (execution / "start-intent.json").is_file()
     assert (execution / "rehearsal-result.json").is_file()
     assert not (directory / "rehearsal-result.json").exists()
+    lease = storage.unseal(execution / "lease.json")
+    assert instant_from_json(lease["stop_at"]) == START + timedelta(minutes=18, seconds=30)
+    assert instant_from_json(lease["finish_at"]) == START + timedelta(minutes=20)
+
+
+def test_watchdog_not_ready_blocks_start_after_scheduling(
+    rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, fake = rehearsal_environment
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+    monkeypatch.setattr(rehearsal, "utc", lambda: START)
+    monkeypatch.setattr(control, "utc", lambda: START)
+    rehearsal_operational.execute_recovery(
+        directory, enable_live=True, cloud=fake, now=lambda: START
+    )
+    mutation_count = len(fake.commands.calls)
+
+    with pytest.raises(ContractError, match="WATCHDOG_NOT_ARMED"):
+        rehearsal_operational.execute_rehearsal(
+            directory,
+            enable_live=True,
+            cloud=fake,
+            control_factory=WatchdogNotReadyControl,
+        )
+
+    assert len(fake.commands.calls) == mutation_count + 1
+    assert [call for call in fake.commands.calls if call in [["start"], ["stop"]]] == []
+    execution = Path(storage.unseal(directory / "dossier.json")["execution"]["directory"])
+    assert not (execution / "start-intent.json").exists()
+
+
+def test_watchdog_lease_change_at_arm_is_rejected_before_delivery_or_start(
+    rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, fake = rehearsal_environment
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+    monkeypatch.setattr(rehearsal, "utc", lambda: START)
+    monkeypatch.setattr(control, "utc", lambda: START)
+    rehearsal_operational.execute_recovery(
+        directory, enable_live=True, cloud=fake, now=lambda: START
+    )
+    mutation_count = len(fake.commands.calls)
+
+    with pytest.raises(ContractError, match="WATCHDOG_LEASE_CHANGED_AFTER_PREFLIGHT"):
+        rehearsal_operational.execute_rehearsal(
+            directory,
+            enable_live=True,
+            cloud=fake,
+            control_factory=WatchdogLeaseChangesAtArmControl,
+        )
+
+    assert len(fake.commands.calls) == mutation_count + 1
+    assert [call for call in fake.commands.calls if call in [["start"], ["stop"]]] == []
+    execution = Path(storage.unseal(directory / "dossier.json")["execution"]["directory"])
+    assert not (execution / "lease.json").exists()
+    assert not (execution / "start-intent.json").exists()
+
+
+def test_watchdog_death_before_start_blocks_start(
+    rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, fake = rehearsal_environment
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+    monkeypatch.setattr(rehearsal, "utc", lambda: START)
+    monkeypatch.setattr(control, "utc", lambda: START)
+    rehearsal_operational.execute_recovery(
+        directory, enable_live=True, cloud=fake, now=lambda: START
+    )
+    mutation_count = len(fake.commands.calls)
+
+    with pytest.raises(ContractError, match="WATCHDOG_LOST"):
+        rehearsal_operational.execute_rehearsal(
+            directory,
+            enable_live=True,
+            cloud=fake,
+            control_factory=WatchdogDiesBeforeStartControl,
+        )
+
+    assert len(fake.commands.calls) == mutation_count + 1
+    assert [call for call in fake.commands.calls if call in [["start"], ["stop"]]] == []
+    execution = Path(storage.unseal(directory / "dossier.json")["execution"]["directory"])
+    assert not (execution / "start-intent.json").exists()
 
 
 def test_failure_after_simulated_start_still_stops_and_confirms_terminated(

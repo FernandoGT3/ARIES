@@ -297,6 +297,7 @@ def execute_rehearsal(
         cloud=boundary,
     )
     current = control.validate_before_scheduling()
+    control.confirm_watchdog_lease_before_scheduling()
     authorization = storage.unseal(inputs.shutdown_authorization)
     command = guard.application_command(current, inputs.plan, authorization, utc())
     try:

@@ -6,8 +6,9 @@ and network. Existing guest four-hour timer is an additional, slower safeguard.
 
 import sys
 import time
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 from s39_p import storage
 from s41_p.contracts import require
@@ -17,22 +18,60 @@ from aries.preprocessing.contracts import fingerprint
 
 from .cloud import INSTANCE_ID, RESOURCE, GCloud, stop_confirm, utc
 
+MAX_CONFIRMATION_SECONDS = 300
 
-def watch(directory: Path, expected_hash: str, cloud: GCloud | None = None) -> str:
-    lease = storage.unseal(directory / "lease.json")
+
+def build_lease(
+    *,
+    provenance: str,
+    config_sha256: str,
+    stop_at: datetime,
+    finish_at: datetime,
+    plan_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Build and validate the exact lease consumed by the detached watchdog."""
+    lease: dict[str, Any] = {
+        "resource": RESOURCE,
+        "instance_id": INSTANCE_ID,
+        "provenance": provenance,
+        "config_sha256": config_sha256,
+        "stop_at": stop_at.isoformat(),
+        "finish_at": finish_at.isoformat(),
+    }
+    if plan_sha256 is not None:
+        lease["plan_sha256"] = plan_sha256
+    validate_lease(lease)
+    return lease
+
+
+def validate_lease(
+    lease: dict[str, Any], expected_hash: str | None = None, *, require_real_cloud: bool = False
+) -> tuple[datetime, datetime]:
+    """Validate identity and timing before arming or accepting a watchdog lease."""
     require(
-        fingerprint(lease) == expected_hash
-        and lease["resource"] == RESOURCE
-        and lease["instance_id"] == INSTANCE_ID,
+        expected_hash is None or fingerprint(lease) == expected_hash,
         "WATCHDOG_LEASE_MISMATCH",
     )
     require(
-        cloud is not None or lease["provenance"] == "GCP_ADMINISTRATIVE",
+        lease.get("resource") == RESOURCE and lease.get("instance_id") == INSTANCE_ID,
+        "WATCHDOG_LEASE_MISMATCH",
+    )
+    require(
+        not require_real_cloud or lease.get("provenance") == "GCP_ADMINISTRATIVE",
         "REAL_WATCHDOG_REQUIRES_GCP_LEASE",
     )
-    deadline = instant_from_json(lease["stop_at"])
-    finish = instant_from_json(lease["finish_at"])
-    require(deadline < finish <= deadline + timedelta(minutes=5), "WATCHDOG_DEADLINE")
+    deadline = instant_from_json(lease.get("stop_at"))
+    finish = instant_from_json(lease.get("finish_at"))
+    require(
+        deadline < finish <= deadline + timedelta(seconds=MAX_CONFIRMATION_SECONDS),
+        "WATCHDOG_DEADLINE",
+    )
+    return deadline, finish
+
+
+def watch(directory: Path, expected_hash: str, cloud: GCloud | None = None) -> str:
+    lease = storage.unseal(directory / "lease.json")
+    deadline, finish = validate_lease(lease, expected_hash, require_real_cloud=cloud is None)
     until = time.monotonic() + max(0, (deadline - utc()).total_seconds())
     storage.save(
         directory / "watchdog-ready.json",

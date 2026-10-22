@@ -10,6 +10,18 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
+**S43-P — WATCHDOG TEMPORAL CONTRACT CORRECTED / CONCRETE PREFLIGHT VERIFIED
+OFFLINE; CLOUD REVALIDATION PENDING:** a sessão de 2026-10-22 às 10h45 BRT
+recuperou o scheduling e aplicou `terminationTime=14:03:30Z`/STOP, mas falhou
+fechada com `WATCHDOG_NOT_ARMED` antes de `START_INTENT`. O lease combinava
+`planned_stop` com o teto, intervalo de 390 s acima do limite S42 de 300 s. VM
+permaneceu `TERMINATED`; zero start/SSH/HTTP/geração; autorizações e scheduling
+consumidos. A correção offline mantém o STOP principal antecipado, alinha o
+watchdog independente em `terminationTime` até o teto (90 s), compartilha o mesmo
+construtor/validador com manutenção e confirma o hash antes de `set-scheduling` e
+no armamento. Nova sessão exige publicação/Quality, Recovery Plan, dossiê v2,
+janela e autorizações novos. LIVE segue bloqueado.
+
 **S43-P — REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; CLOUD REVALIDATION
 PENDING:** a tentativa de 2026-10-22 aplicou scheduling, mas falhou antes de
 `START_INTENT` por output `audit/` dentro do diretório protegido e projeção S41

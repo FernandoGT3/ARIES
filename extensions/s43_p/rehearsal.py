@@ -100,10 +100,19 @@ class GovernedRehearsalControl(GcpSessionControl):
         window = validate_temporal_projection(limits, self.shutdown_plan, self.success_deadline)
         return window.stop_at, window.finish_at
 
+    def watchdog_window(self, stop_at: datetime, finish_at: datetime) -> tuple[datetime, datetime]:
+        """Keep normal STOP early while the guard waits for the GCE fallback."""
+        del stop_at, finish_at
+        return (
+            instant_from_json(self.shutdown_plan.termination_time_utc),
+            self.success_deadline,
+        )
+
     def validate_before_scheduling(self) -> dict[str, Any]:
         """Validate the entire deterministic preflight without writes or mutations."""
         self.shutdown_authorization_gate()
-        _, current, _, _ = self._preflight_checks()
+        _, current, self.stop_at, self.finish_at, lease = self._preflight_checks()
+        self.validated_watchdog_lease_sha256 = fingerprint(lease)
         return current
 
     def shutdown_authorization_gate(self) -> None:

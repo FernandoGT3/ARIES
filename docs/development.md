@@ -1,5 +1,44 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Contrato temporal do watchdog no preflight — S43-P
+
+2026-10-22. A sessão privada das 10h45 BRT recuperou o scheduling consumido e
+aplicou `terminationTime=14:03:30Z`/STOP, mas o processo watchdog recusou o lease
+antes de `START_INTENT`. O lease combinava `stop_at=13:58:30Z` com
+`finish_at=14:05Z`: 390 s contra o máximo S42 de 300 s. O readback final confirmou
+a VM exata `TERMINATED`, zero operações pendentes, zero start/SSH/HTTP/geração e
+somente o lease append-only no output privado. As autorizações foram consumidas e
+o scheduling permaneceu configurado.
+
+A causa estava na reutilização direta de `GcpSessionControl.stop_at`, que representa
+o STOP normal antecipado, como deadline do watchdog independente. O adaptador de
+manutenção já usava corretamente `terminationTime`. A correção centraliza construção
+e validação em `s42_p.watchdog`: o controlador principal mantém `planned_stop`, o
+watchdog S43 usa `terminationTime` e seu `finish_at` continua no teto rígido. O
+intervalo efetivo corrigido é 90 s; o limite de 300 s permanece inalterado.
+
+O preflight concreto constrói esse mesmo lease antes de `set-scheduling`, grava seu
+hash em memória e o reconstrói para confirmação imediatamente antes da mutação. O
+armamento valida novamente conteúdo e hash. Uma janela histórica de 390 s, lease
+divergente, teto posterior a 300 s ou menos de 300 s até o STOP principal falham
+sem scheduling, start ou geração. Depois do scheduling, ausência de `ready` ou morte
+do watchdog continuam bloqueando `START_INTENT`; falha simulada pós-start ainda
+executa STOP e confirma `TERMINATED`.
+
+Regressões específicas e o fluxo concreto ponta a ponta passaram em **195 testes
+S42/S43**. A suíte canônica aprovou **2.014 testes + 82 subtestes** com sockets
+loopback locais permitidos; a execução confinada anterior havia falhado somente em
+54 casos HTTP S36/S38 por `PermissionError` ambiental. Ruff check/format aprovou
+362 arquivos, mypy aprovou 141 fontes canônicas e 13 fontes das extensões,
+compileall passou, 1.355 links/âncoras locais ficaram sem problemas e os gates
+frontend aprovaram 93 testes, typecheck, lint, format e build de 2.139 módulos.
+`git diff --check` e a auditoria de segredos/artefatos privados também passaram.
+Nenhuma operação GCP, SSH/IAP ou inferência ocorreu nesta correção.
+
+Estado: **S43-P WATCHDOG TEMPORAL CONTRACT CORRECTED — CONCRETE PREFLIGHT VERIFIED
+OFFLINE — CLOUD OPERATION PENDING**. Nova sessão exige publicação/Quality, Recovery
+Plan para o scheduling consumido, novo dossiê v2, janela e autorizações independentes.
+
 ## Integração definitiva do preflight do ensaio — S43-P
 
 2026-10-22. A sessão privada anterior aplicou

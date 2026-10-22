@@ -18,8 +18,6 @@ from s37_gcp.config import MODEL_SHA256, RUNTIME_COMMIT
 from s39_p import storage
 from s41_p.contracts import BINARY_SHA256, require
 from s42_p.cloud import (
-    INSTANCE_ID,
-    RESOURCE,
     GCloud,
     firewall_fingerprint,
     identity,
@@ -28,6 +26,7 @@ from s42_p.cloud import (
     utc,
 )
 from s42_p.control import guest_probe_command
+from s42_p.watchdog import build_lease
 
 from aries.classification.contracts import digest, instant_from_json
 from aries.contracts import ContractError
@@ -340,11 +339,9 @@ class GcpMaintenancePort:
             key.is_file() and not key.is_symlink() and key.stat().st_mode & 0o077 == 0,
             "SSH_KEY_REQUIRED",
         )
-        lease = {
-            "resource": RESOURCE,
-            "instance_id": INSTANCE_ID,
-            "provenance": self.cloud.provenance,
-            "config_sha256": fingerprint(
+        lease = build_lease(
+            provenance=self.cloud.provenance,
+            config_sha256=fingerprint(
                 {
                     "dossier_sha256": self.inputs.dossier_sha256,
                     "plan_sha256": self.plan.sha256,
@@ -353,9 +350,9 @@ class GcpMaintenancePort:
             ),
             # The main orchestrator stops by planned_stop. The independent local
             # watchdog is the later fallback aligned with the GCE termination time.
-            "stop_at": self.plan.termination_time_utc,
-            "finish_at": self.inputs.success_deadline.isoformat(),
-        }
+            stop_at=instant_from_json(self.plan.termination_time_utc),
+            finish_at=self.inputs.success_deadline,
+        )
         self.watchdog.arm(lease)
         self.prepared = True
 

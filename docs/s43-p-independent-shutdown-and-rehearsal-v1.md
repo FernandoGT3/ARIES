@@ -1,5 +1,33 @@
 # S43-P — encerramento independente e ensaio sem geração v1
 
+## Contrato temporal do watchdog validado antes do scheduling
+
+A sessão de 2026-10-22 às 10h45 BRT recuperou o scheduling anterior e aplicou
+`terminationTime=14:03:30Z`/STOP, mas terminou em `NO_GO_BEFORE_START` com
+`WATCHDOG_NOT_ARMED`. A VM permaneceu `TERMINATED`; não houve `START_INTENT`,
+start, SSH, HTTP ou geração. O lease usava o STOP principal `13:58:30Z` como
+deadline do watchdog e o teto `14:05Z` como confirmação, intervalo de 390 s que o
+contrato S42 limita a 300 s. Autorizações e scheduling dessa sessão permanecem
+consumidos e os recibos privados não são reescritos.
+
+Os dois controles agora preservam semânticas distintas. O controlador principal
+continua com `stop_at=planned_stop`, enquanto o watchdog independente usa
+`stop_at=terminationTime` e `finish_at=hard_success_deadline`; no caso observado,
+o intervalo passa a 90 s. O GCE mantém o mesmo `terminationTime` absoluto com ação
+STOP. O limite interno de 300 s do watchdog não foi ampliado.
+
+`s42_p.watchdog.build_lease()` é a construção canônica compartilhada pelo ensaio e
+pelo adaptador de manutenção. O mesmo `validate_lease()` roda durante o preflight,
+na confirmação imediatamente anterior a `set-scheduling`, antes do armamento e no
+processo destacado. O hash validado é comparado ao lease reconstruído e ao lease
+entregue ao processo. Prazo inválido, divergência ou reserva insuficiente falham
+antes da mutação; o armamento real ainda precisa produzir `watchdog-ready.json` e
+permanecer vivo antes de `START_INTENT`.
+
+Essa correção foi verificada somente offline com o entrypoint concreto e fronteiras
+externas simuladas. Nova execução requer publicação/Quality, recuperação própria do
+scheduling consumido, dossiê v2 e autorizações novas; não autoriza piloto LIVE.
+
 ## Integração de preflight e janela temporal S41/S43
 
 A tentativa operacional de 2026-10-22 terminou em `NO_GO_BEFORE_START`. O

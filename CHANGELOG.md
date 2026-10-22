@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-10-22 — S43-P: contrato temporal do watchdog corrigido
+
+- Preserva a tentativa real encerrada em `WATCHDOG_NOT_ARMED`: scheduling aplicado,
+  VM `TERMINATED` e zero start, SSH, HTTP ou geração.
+- Separa o STOP normal em `planned_stop` do watchdog de contingência em
+  `terminationTime`, mantendo o teto posterior e o limite interno de 300 segundos.
+- Centraliza construção/validação do lease, compara seu hash antes do scheduling e
+  novamente no armamento, e rejeita divergência ou reserva insuficiente sem mutação.
+- Testa o entrypoint concreto, janela histórica de 390 s, janela válida de 90 s,
+  perda do watchdog e shutdown pós-start somente com fronteiras externas simuladas.
+  Nenhuma operação cloud ou inferência ocorreu nesta correção.
+
 ## 2026-10-22 — S43-P: preflight e janela S41/S43 integrados
 
 - Preserva o NO-GO operacional antes de start que revelou output de auditoria sob
