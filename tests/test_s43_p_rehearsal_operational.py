@@ -30,6 +30,14 @@ from aries.preprocessing.contracts import fingerprint  # noqa: E402
 
 START = datetime(2030, 1, 1, 12, 0, tzinfo=timezone.utc)
 SESSION = "s43-p-no-generation-test"
+FIREWALL_RULES = [
+    {"name": "allow-iap-ssh", "priority": 1000},
+    {"name": "deny-other-ingress", "priority": 2000},
+    {"name": "default-allow-icmp", "priority": 65534},
+    {"name": "default-allow-internal", "priority": 65534},
+    {"name": "default-allow-rdp", "priority": 65534},
+    {"name": "default-allow-ssh", "priority": 65534},
+]
 
 
 def instance(state: str = "TERMINATED") -> dict[str, Any]:
@@ -89,6 +97,10 @@ class FakeCloud(cloud_module.GCloud):
     def operations(self, timeout: float) -> list[dict[str, Any]]:
         assert timeout > 0
         return []
+
+    def firewall(self, timeout: float) -> dict[str, Any]:
+        assert timeout > 0
+        return {"items": copy.deepcopy(FIREWALL_RULES)}
 
 
 class FakeRehearsalControl:
@@ -167,7 +179,7 @@ def rehearsal_environment(env: Path) -> tuple[Path, FakeCloud]:
         "LIVE",
         cloud_module.RESOURCE,
         cloud_module.INSTANCE_ID,
-        fingerprint({"items": [{"name": "test-iap-ssh"}]}),
+        cloud_module.firewall_fingerprint(FIREWALL_RULES),
         (1500, 1500, 1500),
         1.0,
         "TEST_ESTIMATE",
@@ -322,4 +334,85 @@ def test_rehearsal_requires_dedicated_local_port(
     (directory / "config.json").unlink()
     storage.save(directory / "config.json", value)
     with pytest.raises(ContractError, match="REHEARSAL_ARTIFACT_HASH_MISMATCH"):
+        rehearsal_operational.prepare_rehearsal(directory)
+
+
+def test_firewall_fingerprint_normalizes_array_wrapper_and_order() -> None:
+    reversed_rules = list(reversed(FIREWALL_RULES))
+    expected = cloud_module.firewall_fingerprint(FIREWALL_RULES)
+    assert cloud_module.firewall_fingerprint({"items": reversed_rules}) == expected
+
+
+@pytest.mark.parametrize("value", [[], {"items": []}])
+def test_firewall_fingerprint_rejects_empty_policy(value: object) -> None:
+    with pytest.raises(ContractError, match="FIREWALL_POLICY_EMPTY"):
+        cloud_module.firewall_fingerprint(value)
+
+
+def test_firewall_fingerprint_detects_add_remove_and_change() -> None:
+    original = cloud_module.firewall_fingerprint(FIREWALL_RULES)
+    assert cloud_module.firewall_fingerprint(FIREWALL_RULES[:1]) != original
+    assert (
+        cloud_module.firewall_fingerprint(
+            [FIREWALL_RULES[0], {**FIREWALL_RULES[1], "priority": 2001}]
+        )
+        != original
+    )
+    assert (
+        cloud_module.firewall_fingerprint([*FIREWALL_RULES, {"name": "new-rule", "priority": 3000}])
+        != original
+    )
+
+
+def test_wrong_firewall_is_rejected_before_set_scheduling(
+    rehearsal_environment: tuple[Path, FakeCloud], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, fake = rehearsal_environment
+    config = storage.unseal(directory / "config.json")
+    config["firewall_sha256"] = cloud_module.firewall_fingerprint(
+        [{"name": "stale-policy", "priority": 1000}]
+    )
+    storage.save(directory / "config-bad.json", config)
+    dossier = storage.unseal(directory / "dossier.json")
+    dossier["config_sha256"] = fingerprint(config)
+    storage.save(directory / "dossier-bad.json", dossier)
+    (directory / "config.json").unlink()
+    (directory / "dossier.json").unlink()
+    (directory / "config-bad.json").rename(directory / "config.json")
+    (directory / "dossier-bad.json").rename(directory / "dossier.json")
+    approval = storage.unseal(directory / "operations-approval.json")
+    approval["config_sha256"] = fingerprint(config)
+    (directory / "operations-approval.json").unlink()
+    storage.save(directory / "operations-approval.json", approval)
+    for key in ("terminationTime", "instanceTerminationAction", "maxRunDuration"):
+        fake.value["scheduling"].pop(key, None)
+    monkeypatch.setattr(rehearsal_operational, "utc", lambda: START)
+
+    with pytest.raises(ContractError, match="FIREWALL_CHANGED"):
+        rehearsal_operational.execute_rehearsal(
+            directory,
+            enable_live=True,
+            cloud=fake,
+            control_factory=FakeRehearsalControl,  # type: ignore[arg-type]
+        )
+
+    assert not any("set-scheduling" in call for call in fake.commands.calls)
+
+
+def test_empty_firewall_baseline_is_rejected_as_invalid_config(
+    rehearsal_environment: tuple[Path, FakeCloud],
+) -> None:
+    directory, _ = rehearsal_environment
+    config = storage.unseal(directory / "config.json")
+    config["firewall_sha256"] = fingerprint([])
+    storage.save(directory / "config-empty.json", config)
+    dossier = storage.unseal(directory / "dossier.json")
+    dossier["config_sha256"] = fingerprint(config)
+    storage.save(directory / "dossier-empty.json", dossier)
+    (directory / "config.json").unlink()
+    (directory / "dossier.json").unlink()
+    (directory / "config-empty.json").rename(directory / "config.json")
+    (directory / "dossier-empty.json").rename(directory / "dossier.json")
+
+    with pytest.raises(ContractError, match="FIREWALL_BASELINE_EMPTY"):
         rehearsal_operational.prepare_rehearsal(directory)

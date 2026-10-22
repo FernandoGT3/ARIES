@@ -11,7 +11,7 @@ from typing import Any, Callable, cast
 
 from s39_p import storage
 from s41_p.contracts import require
-from s42_p.cloud import GCloud, utc
+from s42_p.cloud import GCloud, firewall_fingerprint, utc
 from s42_p.control import Config
 
 from aries.classification.contracts import instant_from_json
@@ -123,8 +123,9 @@ def _load_inputs(directory: Path, *, require_authorizations: bool) -> RehearsalI
         and 0 < float(maximum_cost_usd) <= 1.0,
         "REHEARSAL_BUDGET_INVALID",
     )
+    maximum_cost = float(cast(int | float, maximum_cost_usd))
     require(
-        config.cost_bound_usd <= float(maximum_cost_usd),
+        config.cost_bound_usd <= maximum_cost,
         "REHEARSAL_BUDGET_MISMATCH",
     )
     validate_maintenance_window(plan, cast(int, maximum_vm_seconds))
@@ -166,7 +167,7 @@ def _load_inputs(directory: Path, *, require_authorizations: bool) -> RehearsalI
         success_deadline,
         incident_deadline,
         cast(int, maximum_vm_seconds),
-        float(maximum_cost_usd),
+        maximum_cost,
     )
 
 
@@ -232,8 +233,11 @@ def execute_rehearsal(
     require(not boundary.operations(COMMAND_SECONDS), "CONCURRENT_OPERATION")
     authorization = storage.unseal(inputs.shutdown_authorization)
     guard = AdministrativeShutdownGuard(boundary)
-    command = guard.application_command(
-        boundary.describe(COMMAND_SECONDS), inputs.plan, authorization, utc()
+    current = boundary.describe(COMMAND_SECONDS)
+    command = guard.application_command(current, inputs.plan, authorization, utc())
+    require(
+        firewall_fingerprint(boundary.firewall(COMMAND_SECONDS)) == inputs.config.firewall_sha256,
+        "FIREWALL_CHANGED",
     )
     try:
         boundary.commands.run(command, COMMAND_SECONDS)

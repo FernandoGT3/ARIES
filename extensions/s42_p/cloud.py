@@ -13,6 +13,7 @@ from s37_gcp.transport import strict_json
 from s41_p.contracts import require
 
 from aries.contracts import ContractError
+from aries.preprocessing.contracts import fingerprint
 
 PROJECT = "aries-llm"
 ZONE = "us-central1-a"
@@ -38,6 +39,18 @@ SSH_FAILURE_MARKERS = (
 SSH_DIAGNOSTIC_LIMIT = 65536
 SSH_MARKER_TAIL = max(len(marker) for marker, _, _ in SSH_FAILURE_MARKERS) - 1
 _CAPTURE_ATTRIBUTE = "_aries_stderr_capture"
+
+
+def firewall_fingerprint(value: object) -> str:
+    """Fingerprint the complete, non-empty policy independent of response shape/order."""
+    if isinstance(value, dict):
+        require(set(value) == {"items"}, "FIREWALL_POLICY_INVALID")
+        rules = value["items"]
+    else:
+        rules = value
+    require(isinstance(rules, list) and bool(rules), "FIREWALL_POLICY_EMPTY")
+    require(all(isinstance(rule, dict) for rule in rules), "FIREWALL_POLICY_INVALID")
+    return fingerprint({"items": sorted(rules, key=fingerprint)})
 
 
 def utc() -> datetime:

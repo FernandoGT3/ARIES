@@ -336,7 +336,7 @@ não há arquivo de autorização real ou orçamento criado por este incremento.
 | --- | --- |
 | plan_directory, plan_sha256, authorization_path, mode | No controle S42 padrão: plano S41 reaberto e aprovação S41 do hash/modo. No ensaio S43: mesmo plano estrutural, com `authorization_path` apontando exclusivamente para aprovação S43 do shutdown |
 | resource, instance_id | Identidade exata fixa; não aceita outra VM |
-| firewall_sha256 | Hash canônico da resposta completa de regras, revisada pelo operador |
+| firewall_sha256 | Hash canônico da política completa e não vazia do projeto, normalizada por `firewall_fingerprint`; filtros por VPC não são aceitos como substituto |
 | prompt_tokens | Três limites estimados aprovados, alinhados às entradas S41 |
 | cost_bound_usd, cost_evidence | Estimativa conservadora completa e referência da metodologia/tarifa aprovada |
 | permissions_evidence, guest_history_evidence | Evidências revisadas; referências não são prova automática |
@@ -370,9 +370,11 @@ Não é medição de guest. `open()` só termina após verificação atual; `obs
 então referencia o recibo medido. Ausência de evidência bloqueia a progressão.
 
 Revisar regras aplicáveis, inclusive políticas hierárquicas, antes de aprovar o
-hash do firewall. S42 compara o snapshot de regras, não implementa um avaliador
-completo de políticas IAM/rede. Reordenação ou alteração da resposta bloqueia
-conservadoramente até revisão. Nenhuma política é modificada.
+hash do firewall. S42 compara a listagem completa do projeto, não implementa um
+avaliador completo de políticas IAM/rede. Array e wrapper `items`, bem como a ordem
+das regras, convergem para a mesma projeção. Conjunto vazio é baseline inválida;
+adição, remoção ou mudança bloqueia conservadoramente até revisão. Nenhuma política
+é modificada.
 
 ## Fluxo operacional implementado
 

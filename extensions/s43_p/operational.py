@@ -17,7 +17,16 @@ from typing import Any, Callable, Protocol, cast
 from s37_gcp.config import MODEL_SHA256, RUNTIME_COMMIT
 from s39_p import storage
 from s41_p.contracts import BINARY_SHA256, require
-from s42_p.cloud import INSTANCE_ID, RESOURCE, GCloud, identity, stop_confirm, terminate, utc
+from s42_p.cloud import (
+    INSTANCE_ID,
+    RESOURCE,
+    GCloud,
+    firewall_fingerprint,
+    identity,
+    stop_confirm,
+    terminate,
+    utc,
+)
 from s42_p.control import guest_probe_command
 
 from aries.classification.contracts import digest, instant_from_json
@@ -294,7 +303,8 @@ class GcpMaintenancePort:
         )
         require(not self.cloud.operations(self.command_seconds), "CONCURRENT_OPERATION")
         require(
-            fingerprint(self.cloud.firewall(self.command_seconds)) == self.inputs.firewall_sha256,
+            firewall_fingerprint(self.cloud.firewall(self.command_seconds))
+            == self.inputs.firewall_sha256,
             "FIREWALL_CHANGED",
         )
         authorization = self._authorization()

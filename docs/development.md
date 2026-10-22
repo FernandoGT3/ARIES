@@ -1,5 +1,38 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Correção da baseline de firewall do ensaio — S43-P
+
+2026-10-21. A sessão privada `s43-p-no-generation-rehearsal-20261022T001500Z`
+recuperou o scheduling consumido e aplicou o novo prazo, mas falhou fechada com
+`FIREWALL_CHANGED` antes de `START_INTENT`. A VM permaneceu `TERMINATED`; houve
+zero start, SSH, HTTP e geração. A autorização foi consumida e os recibos privados
+permanecem imutáveis. O scheduling dessa sessão permaneceu configurado.
+
+A causa foi a preparação manual: `gcloud compute firewall-rules list` com filtro
+`network:aries-vpc` retornou `[]`, cujo fingerprint foi colocado na Config. O
+executor consultava corretamente a listagem completa do projeto, com seis regras.
+Não houve evidência de mudança real de firewall. `s42_p.cloud.firewall_fingerprint`
+agora é a única projeção canônica: aceita array ou `{"items": [...]}`, ordena as
+regras pelo conteúdo, rejeita conjunto vazio e produz o mesmo hash no planejador e
+nos controles S42/S43.
+
+O executor do ensaio agora comprova identidade, baseline limpa, autorização,
+concorrência e firewall completo antes de `set-scheduling`. O preflight S42 mantém
+a mesma verificação imediatamente antes do start e `observe()` a repete enquanto
+`RUNNING`. Uma baseline vazia resulta em `FIREWALL_BASELINE_EMPTY`; divergência de
+uma política não vazia resulta em `FIREWALL_CHANGED`. Testes dirigidos confirmam
+normalização, ordem, seis regras, adição/remoção/mudança e ausência de mutação em
+falha. Os testes direcionados passaram em **146 casos**. A suíte completa passou
+em repetição fora da restrição ambiental de sockets locais: **1993 testes + 82
+subtestes**; a primeira execução restrita teve 54 `PermissionError` somente nas
+demos S36/S38. Ruff, format, mypy canônico e das extensões, compileall, links,
+diff check e todos os gates frontend passaram. Nenhuma operação GCP ocorreu nesta
+correção offline.
+
+Estado: **FIREWALL FINGERPRINT PLAN DEFECT CORRECTED OFFLINE — NEW REHEARSAL
+PLANNING PENDING**. Publicação e CI, se necessários antes da próxima operação,
+permanecem em checkpoint próprio.
+
 ## Executor concreto do ensaio sem geração — S43-P
 
 2026-10-21. Baseline publicada

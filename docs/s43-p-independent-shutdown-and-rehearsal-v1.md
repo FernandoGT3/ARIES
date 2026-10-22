@@ -66,6 +66,13 @@ identidade, `TERMINATED` e concorrência antes da primeira mutação. Ele aplica
 scheduling pelo guard, exige readback independente e só então arma o watchdog e
 entrega o controle ao `MaintenanceOrchestrator`.
 
+O executor independente do ensaio reabre ainda a Config e calcula, pela mesma
+função usada por S42, o fingerprint da listagem completa e não vazia de regras do
+projeto. Esse gate ocorre antes de `set-scheduling`; o preflight mantém a
+revalidação imediatamente anterior ao start. Respostas em array e wrapper `items`
+são normalizadas e ordenadas. Filtro manual que resulte em `[]` é erro de plano,
+não evidência válida de uma política sem regras.
+
 `GcpMaintenancePort` implementa todos os métodos do protocolo com componentes
 existentes. O start é único; o timestamp derivado precede SSH; o probe `sudo -n`
 prova acesso estrito; SCP por IAP transfere somente instalador e unidades fixas para

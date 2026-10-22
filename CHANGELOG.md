@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-21 — S43-P: baseline canônica do firewall corrigida
+
+- Centraliza o fingerprint da política completa de firewall, normalizando array e
+  wrapper `items`, ordenando regras e rejeitando conjuntos vazios como baseline.
+- Move a comparação para antes de `set-scheduling` no executor do ensaio e mantém
+  a revalidação S42 antes do start e durante a observação.
+- Preserva a tentativa real encerrada com `FIREWALL_CHANGED`, zero start e zero
+  geração. Nenhuma nova operação GCP foi executada durante a correção.
+
 ## 2026-10-21 — S43-P: executor do ensaio sem geração verificado offline
 
 - Acrescenta entrypoint concreto, dry-run por padrão, para recuperação explícita

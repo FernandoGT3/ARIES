@@ -24,6 +24,14 @@ zero operações zonais pendentes e o scheduling consumido
 novo dossiê privado, hashes atuais e duas autorizações independentes antes de
 qualquer limpeza, scheduling ou start.
 
+Tentativa posterior falhou fechada antes de `START_INTENT`: o planejador manual
+gravou o hash de `[]` após filtro de VPC vazio, enquanto o executor observou a
+política completa do projeto. VM `TERMINATED`, zero start/SSH/HTTP/geração;
+autorizações consumidas e scheduling preservado. A correção local centraliza a
+projeção canônica não vazia e antecipa o gate para antes de `set-scheduling`, com
+revalidação antes do start. Nova sessão depende de publicação/CI quando aplicável,
+novo dossiê e novas autorizações.
+
 **S43-P — OPERATIONAL MAINTENANCE VERIFIED / REHEARSAL AND LIVE PENDING:** o
 adaptador concreto foi publicado em commit local `ded1abc` e executado uma única
 vez sob dossiê privado novo. A VM exata alcançou `RUNNING`; o timestamp derivado

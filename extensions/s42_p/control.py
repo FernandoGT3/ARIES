@@ -33,6 +33,7 @@ from .cloud import (
     ZONE,
     GCloud,
     close_tunnel,
+    firewall_fingerprint,
     identity,
     stop_confirm,
     terminate,
@@ -92,6 +93,10 @@ class Config:
         require(self.mode in {"LIVE", "SIMULATED"}, "MODE_MISMATCH")
         for sha in (self.plan_sha256, self.firewall_sha256):
             digest(sha)
+        require(
+            self.firewall_sha256 not in {fingerprint([]), fingerprint({"items": []})},
+            "FIREWALL_BASELINE_EMPTY",
+        )
         for n in (
             self.command_seconds,
             self.boot_seconds,
@@ -282,7 +287,7 @@ class GcpSessionControl:
         self.shape(value)
         require(identity(value) == "TERMINATED", "INSTANCE_MUST_BE_TERMINATED")
         require(
-            fingerprint(self.cloud.firewall(self.config.command_seconds))
+            firewall_fingerprint(self.cloud.firewall(self.config.command_seconds))
             == self.config.firewall_sha256,
             "FIREWALL_CHANGED",
         )
@@ -495,7 +500,7 @@ class GcpSessionControl:
         require(identity(value) == "RUNNING", "INSTANCE_NOT_RUNNING")
         self.observation_gate(value)
         require(
-            fingerprint(self.cloud.firewall(self.remaining(self.config.command_seconds)))
+            firewall_fingerprint(self.cloud.firewall(self.remaining(self.config.command_seconds)))
             == self.config.firewall_sha256,
             "FIREWALL_CHANGED",
         )
