@@ -2,25 +2,22 @@
 
 ## Estado e leitura
 
-### S43-P — ensaio operacional encerrado / preparação S41 LIVE
+### S41-P — piloto LIVE concluído / validação científica pendente
 
-**NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED; S41 LIVE READY FOR
-AUTHORIZATION / A09 PENDING REAL INFERENCE.** A sessão de 22/10/2026 verificou em uma única inicialização
-o scheduling GCE, timestamp derivado, watchdog, SSH/IAP, túnel privado, HTTP 503 de
-loading, health/model discovery autenticados, identidade do modelo/runtime, timer
-guest e STOP/`TERMINATED`. Nenhuma geração ocorreu. Os recibos foram reabertos e o
-scheduling consumido permanece sujeito a recuperação própria.
+**LIVE PILOT COMPLETE / VERIFIED; A09 REAL INFERENCE EVIDENCE VERIFIED /
+SCIENTIFIC VALIDATION PENDING.** A sessão de 22/10/2026 reutilizou S41/S42/S43,
+adapter/parser S37-v2 e exatamente os três snapshots sintéticos autorais. Produziu
+três `ClassificationResult` válidos (`relevant`, `irrelevant`, `relevant`), com
+três chamadas, zero retry, fallback ou erro operacional. Modelo, runtime,
+parâmetros, evidências e tokens foram reabertos nos recibos privados.
 
-O próximo incremento operacional já possui dossiê privado prospectivo para os três
-snapshots autorais S37 e reutiliza S41/S42/S43. Mantém três chamadas máximas,
-parâmetros v2, zero retry/fallback, 40 minutos máximos e teto proposto de US$ 1,00.
-Antes de qualquer mutação são necessárias duas decisões independentes: recuperação
-do scheduling consumido; e aprovação do piloto vinculada ao Shutdown Plan, plano e
-grant S41 e Config S42. Depois do piloto, integrar progressivamente ao LangGraph é
-uma tarefa separada. O preflight final dos artefatos efetivos passou com fronteiras
-externas substituídas e novo readback somente leitura. A09 PENDING REAL INFERENCE;
-avaliação científica,
-P5 e gates humanos permanecem inalterados.
+As inferências somaram 115,747 s em 401,312 s de workflow. Os 285,565 s restantes
+são envelope operacional agregado; a janela observada entre loading 503 e readiness
+200 foi 65,601 s e não deve ser generalizada como todo o carregamento. STOP confirmou
+`TERMINATED`; o scheduling consumido `20:53:30Z`/STOP permanece configurado. A
+execução não cria ground truth nem métricas. Próximo incremento: integrar o
+classificador contratual ao LangGraph offline e preparar corpus/protocolo de
+avaliação antes de qualquer afirmação científica.
 
 ### S43-P — preparação do piloto operacional (checkpoint histórico)
 

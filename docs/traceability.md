@@ -1,12 +1,13 @@
 # Matriz de rastreabilidade
 
-## S43-P encerrado / piloto S41 LIVE pronto para autorização
+## S41-P LIVE encerrado / evidência A09 real
 
 | Requisito / objetivo | Evidência | Estado e limite |
 | --- | --- | --- |
-| NFR-005/006/007/008/009/010; FR-010; AO-04/05 | [Ensaio real](development.md#ensaio-operacional-encerrado-e-piloto-live-preparado--s43-p--s41-p), controles [S42](gcp-operational-control-v1.md) e [S43](s43-p-independent-shutdown-and-rehearsal-v1.md) | Uma inicialização; GCE/SSH/IAP/HTTP/modelo/timer/STOP verificados; VM `TERMINATED`; zero geração |
-| FR-003; NFR-002/004/005/006/007/008/009/010; AO-04/05 | Plano S41 privado reabre [supervisão](prospective-live-supervision-v1.md) e [parser v2](experimental-gcp-classifier-v2.md) | Três snapshots autorais, três chamadas máximas, zero retry/fallback; preflight efetivo aprovado; LIVE ainda não autorizado |
-| FR-007 / A09 | Inferência real futura, recibos S41 e validação contratual | PENDING REAL INFERENCE; nenhum resultado ou promoção científica nesta preparação |
+| NFR-005/006/007/008/009/010; FR-010; AO-04/05 | [Ensaio S43](development.md#ensaio-operacional-encerrado-e-piloto-live-preparado--s43-p--s41-p), controles [S42](gcp-operational-control-v1.md) e [S43](s43-p-independent-shutdown-and-rehearsal-v1.md) | Infraestrutura previamente verificada sem geração e reutilizada no piloto; VM final `TERMINATED` |
+| FR-003; NFR-002/004/005/006/007/008/009/010; AO-04/05 | [Supervisão S41](prospective-live-supervision-v1.md), [parser v2](experimental-gcp-classifier-v2.md) e [fechamento](development.md#piloto-live-concluído--s41-p--a09) | Três snapshots autorais, três resultados válidos, 4.326/510 tokens, zero retry/fallback/erro; recibos privados reabertos |
+| FR-007 / gate histórico A09 | Recibo S41 LIVE e validação contratual | REAL INFERENCE EVIDENCE VERIFIED; não equivale a validação científica do agente de priorização A09 |
+| RR-003/006/007; FR-008 | Ausência de referência humana e avaliação no recibo | SCIENTIFIC VALIDATION PENDING; sem accuracy, precision, recall, F1, gold, split ou aprovação humana |
 
 ## S43-P — preparação operacional / AO-04, AO-05
 
@@ -51,7 +52,7 @@ Seções anteriores abaixo conservam lacunas/estados de seus próprios fechament
 | Requisitos | Implementação | Evidência / limite |
 | --- | --- | --- |
 | FR-003/010; NFR-001/002/004/010; RR-002/006 | [Extensão independente](../extensions/s41_p/workflow.py), planos e reabertura S12/v2 | [Contrato](prospective-live-supervision-v1.md); mesma entrada, métodos independentes; nenhuma avaliação científica |
-| NFR-005/006/007/008/009 | Grant por artefato, autorização/hash, limites, cancelamento e interface de encerramento | [Testes offline](../tests/test_s41_p.py); controle GCP real não implementado, LIVE NOT AUTHORIZED |
+| NFR-005/006/007/008/009 | Grant por artefato, autorização/hash, limites, cancelamento e interface de encerramento | [Testes](../tests/test_s41_p.py) e piloto posterior; controle S42/S43 e LIVE verificados para três fixtures autorais, sem avaliação científica |
 | AO-05 e governança | Separação entre simulação, engenharia e proposta de estudo | [Registro](development.md#supervisão-prospectiva-offline--s41-p); S15/S17/S24/S25 e gates preservados |
 
 ## S40-P — plano prospectivo / AO-04, AO-05

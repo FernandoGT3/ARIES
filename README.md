@@ -1,5 +1,17 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+S41-P — **LIVE PILOT COMPLETE / VERIFIED**; A09 — **REAL INFERENCE EVIDENCE
+VERIFIED / SCIENTIFIC VALIDATION PENDING**: a sessão controlada de 22/10/2026
+executou o `gpt-oss-20b` sobre exatamente três snapshots sintéticos autorais pelo
+adapter/parser S37-v2. Foram três contratos válidos (`relevant`, `irrelevant`,
+`relevant`), zero retries/fallback/erros operacionais, 4.326 tokens de entrada e
+510 de saída. As inferências somaram 115,747 s em 401,312 s de workflow; os
+285,565 s restantes são o envelope agregado de inicialização, transporte,
+verificações e encerramento. A observação 503→200 durou 65,601 s, mas não mede
+todo o carregamento. STOP e readback independente confirmaram `TERMINATED`.
+Recibos e respostas permanecem privados. Esta evidência confirma inferência real
+e conformidade contratual; não é ground truth, acurácia nem validação científica.
+
 S43-P — **NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED**: a sessão real de
 22/10/2026 realizou uma inicialização protegida, verificou o timestamp administrativo
 GCE, SSH/IAP, túnel loopback, loading HTTP 503, `/health` e `/v1/models` HTTP 200 com
@@ -7,16 +19,6 @@ Bearer, identidade `gpt-oss-20b`, runtime/pesos e timer guest. STOP e readback
 independente confirmaram `TERMINATED`; foram zero gerações. Os recibos privados foram
 reabertos e permanecem fora do Git. O scheduling consumido continua configurado e
 só pode ser removido por recuperação autorizada.
-
-S41-P — **LIVE PILOT READY FOR AUTHORIZATION / A09 PENDING REAL INFERENCE**: um novo dossiê privado
-fixa para 23/10/2026 às 11h BRT exatamente os três snapshots sintéticos autorais,
-adapter/parser v2, até três chamadas, zero retries/fallback, parâmetros históricos,
-janela de 40 minutos e teto proposto de US$ 1,00. Plano S41, grant, Config e planos
-de recuperação/shutdown possuem hashes próprios; nenhuma autorização, mutação cloud
-ou geração foi criada por essa preparação. O preflight final com os artefatos
-efetivos e fronteiras externas substituídas passou; a VM segue `TERMINATED`.
-Sucesso operacional não será evidência de qualidade científica e A09 permanece
-pendente de inferência real autorizada.
 
 Registro histórico S43-P — **REHEARSAL PREFLIGHT INTEGRATION VERIFIED OFFLINE; CLOUD REVALIDATION
 PENDING**: [contrato](docs/s43-p-independent-shutdown-and-rehearsal-v1.md)
@@ -52,21 +54,21 @@ Demonstração e reabertura privadas, sem LLM/GCP ou avaliação científica; co
 recuperado não é injetado na baseline. Publicação `7ee3285`, Quality 39349243927
 success. Instalação/comandos e limites no contrato.
 
-S42-P — **IMPLEMENTED / OPERATIONALLY VERIFIED THROUGH S43-P; LIVE AUTHORIZATION
-PENDING** — acrescenta
+S42-P — **IMPLEMENTED / OPERATIONALLY VERIFIED THROUGH S43-P AND S41 LIVE** — acrescenta
 [controle operacional mínimo GCP](docs/gcp-operational-control-v1.md) à interface
 S41: identidade exata, preflight, watchdog separado e shutdown verificável.
-O ensaio S43-P posterior verificou start/stop/guest/SSH/HTTP sem geração.
-Aprovação específica continua pendente para o piloto LIVE. S42-M é
+O ensaio S43-P verificou start/stop/guest/SSH/HTTP sem geração e o piloto S41
+reutilizou o controle sob autorização consumida. Qualquer futura sessão LIVE
+exige nova aprovação específica. S42-M é
 independente. [Auditoria e checks](docs/development.md#controle-operacional-mínimo--s42-p).
 Os estados de entrega abaixo permanecem históricos.
 
-S41-P — **IMPLEMENTED / PILOT READY FOR AUTHORIZATION; A09 PENDING REAL INFERENCE** — acrescenta
+S41-P — **LIVE PILOT COMPLETE / VERIFIED; SCIENTIFIC VALIDATION PENDING** — acrescenta
 [supervisão prospectiva](docs/prospective-live-supervision-v1.md) em extensão
 independente: plano/direitos/autorização, baseline original, adapter v2, limites,
-cancelamento e recibos reabertos sem análise. Testes offline e ensaio operacional
-sem geração concluídos; direitos/grant, limites e planos foram preparados, mas a
-autorização LIVE continua pendente.
+cancelamento e recibos reabertos sem análise. O piloto LIVE posterior usou os três
+snapshots autorais e encerrou `TERMINATED`; seus rótulos continuam resultados
+experimentais, sem referência humana ou métricas científicas.
 S39, S40 e resultados científicos conservam seus estados históricos.
 [Verificação e lacunas](docs/development.md#supervisão-prospectiva-offline--s41-p).
 

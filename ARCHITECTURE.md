@@ -1,6 +1,22 @@
 # ARIES Architecture
 
-## S43-P verificado e fronteira do piloto S41 LIVE
+## S41-P LIVE verificado e fronteira científica
+
+O piloto controlado de 22/10/2026 percorreu o fluxo existente
+`s41_p.workflow.run()` → adapter/parser S37-v2 → três resultados S12 → recibo
+privado → STOP/`TERMINATED`. Foram três chamadas sobre fixtures autorais, sem retry
+ou fallback. Modelo, runtime, parâmetros, tokens, latências, evidências literais e
+hashes de resultado estão nos recibos privados reabertos. O scheduling consumido
+permanece configurado e não é alterado por este checkpoint offline.
+
+Esta execução verifica o plano de controle e a inferência real isolada. Ela não
+integra LIVE ao LangGraph, não valida a correção científica dos rótulos e não
+promove os resultados a ground truth. O estado é `S41-P LIVE PILOT COMPLETE /
+VERIFIED` e `A09 REAL INFERENCE EVIDENCE VERIFIED / SCIENTIFIC VALIDATION PENDING`;
+o nome A09 deste gate histórico não equivale a validar cientificamente o agente de
+priorização A09 da topologia funcional.
+
+## S43-P verificado e fronteira histórica do piloto S41 LIVE
 
 O ensaio independente de 22/10/2026 percorreu realmente a composição S43/S42 até
 `TERMINATED`, sem chamar o classificador: scheduling absoluto, watchdog, timestamp
@@ -8,7 +24,7 @@ derivado, SSH/IAP, loopback, loading/health autenticado, descoberta de modelo,
 sonda guest e timer foram verificados. A evidência fecha o gate de operabilidade da
 infraestrutura para este ambiente, mas não mede inferência ou ciência.
 
-O piloto preparado reutiliza, sem criar outro pipeline, `s41_p.workflow.run()`, o
+O piloto executado reutilizou, sem criar outro pipeline, `s41_p.workflow.run()`, o
 adapter S37-v2 e `GovernedRehearsalControl` sobre o boundary S42. A sequência futura
 é recuperação explícita do scheduling consumido → aplicação/readback de novo
 `terminationTime`/STOP → preflight/watchdog → baseline → no máximo três workers
@@ -16,11 +32,10 @@ LIVE → verificação independente → STOP/`TERMINATED`. O transporte de gera�
 porta local 8080 exigida por `Settings`; os snapshots, parâmetros, parser e contratos
 permanecem os já versionados. O dossiê e o driver privados são hash-bound e dry-run
 por padrão. Autorizações de recuperação, shutdown, S41 LIVE/grant e operação S42
-continuam ausentes; integração LangGraph, A09 científico e avaliação permanecem fora.
-O checkpoint final reabriu o plano e seus fingerprints, percorreu os três snapshots
-persistidos pelo adapter/parser v2 com apenas as fronteiras externas substituídas e
-confirmou a projeção temporal única; portanto o piloto está pronto para autorização,
-mas A09 continua pendente de inferência real.
+foram vinculadas ao plano privado e consumidas. Integração LangGraph LIVE e avaliação
+científica permanecem fora. O checkpoint final reabriu plano, fingerprints, recibos
+e resultados sem reescrevê-los; A09 possui evidência de inferência real, com
+validação científica ainda pendente.
 
 ## S43-P — encerramento independente e ensaio operacional
 
@@ -91,8 +106,9 @@ e [contrato](docs/prospective-live-supervision-v1.md) definem registro próprio,
 LIVE desabilitado por padrão, transporte original e controle operacional por
 interface. Supervisor/timeout/cancelamento foram testados com simulação; o
 SessionControl e o watchdog foram implementados depois em S42 e exercitados sem
-geração em S43. O piloto atual ainda depende de autorização. S39 continua sem
-LIVE; seus fingerprints/contratos não são alterados.
+geração em S43. O primeiro piloto LIVE foi depois executado sob autorização privada
+específica e encerrado em `TERMINATED`. S39 continua sem LIVE; seus
+fingerprints/contratos não são alterados.
 As lacunas registradas abaixo em S40 descrevem o fechamento documental daquela
 etapa; S41 implementa a integração independente, sem conceder autorização.
 

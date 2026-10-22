@@ -19,12 +19,12 @@ Lacunas abaixo em S41 registram seu fechamento anterior.
 
 ## Alcance técnico S41-P
 
-FR-003/010, NFR-001/002/004/005/006/007/008/009/010 e RR-002/006 recebem
+FR-003/010, NFR-001/002/004/005/006/007/008/009/010 e RR-002/006 receberam
 [integração prospectiva e supervisão](prospective-live-supervision-v1.md) em extensão
-independente. Plano/direitos/autorização, limites e encerramento são verificados
-offline com fixtures; controle GCP concreto e aprovação LIVE permanecem pendentes.
-Não altera os contratos históricos, o evaluator ou os critérios científicos.
-Não conclui FR-003, RR-003, comparação científica RR-006, P4 ou P5.
+independente. O piloto posterior verificou três inferências LIVE contratuais sobre
+fixtures autorais e encerramento `TERMINATED`; não alterou o evaluator ou os
+critérios científicos. FR-003 permanece parcial e RR-003, comparação científica
+RR-006, P4 e P5 não são concluídos por esse smoke test.
 
 ## Alcance técnico S39-P
 
@@ -53,7 +53,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 |---|---|---|---|---|---|
 | FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Parcialmente Implemented: PubMed em P2-01 e RSS 2.0 em P2-02; demais integrações Planned | S1 pp.4–7; S9/S10; AO-03 |
 | FR-002 | Limpar, deduplicar, padronizar e tratar tradução dos textos quando necessário. | Reduzir ruído e heterogeneidade preservando o original. | P0 | Parcialmente Implemented em P3-01; limpeza conservadora, replay e metadata de idioma; tradução/detecção futuras | S1 pp.7,10; S11; AO-03/AO-04 |
-| FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Parcialmente Implemented: baseline/contratos experimentais S12; validação científica pendente | S1 pp.5,7; S12; AO-04 |
+| FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Parcialmente Implemented: baseline/contratos S12 e três inferências S41 LIVE válidas sobre fixtures autorais; validação científica pendente | S1 pp.5,7; S12/S41; AO-04 |
 | FR-004 | Extrair entidades e eventos candidatos com evidência textual. | Representar patógeno, doença, lugar, data e evento sem inventar fatos. | P0 | Parcialmente Implemented na trilha funcional S32-P; regras limitadas, avaliação científica pendente | S1 pp.5,7; S32-P/ADR-039; AO-04 |
 | FR-005 | Normalizar entidades preservando a menção original e ambiguidades. | Associar variantes sem apagar evidência. | P1 | Established concept / Planned | S1 p.7; AO-04 |
 | FR-006 | Gerar resumos rastreáveis e qualificados. | Apoiar leitura e avaliação dos documentos. | P1 | Parcialmente Implemented em S33-P: baseline extrativa, qualidade científica não avaliada | S1 pp.5,7; [S33-P](functional-summarization-v1.md); AO-04/AO-05 |
@@ -72,7 +72,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 | NFR-001 | Separar coleta, preparação, análise e persistência por contratos. | Permitir testes e substituições locais. | P0 | Established concept; contratos Proposed | S1 pp.7,10; S2; AO-02 |
 | NFR-002 | Rastrear resultado até fonte, trecho, versão e execução. | Tornar classificações e alertas verificáveis. | P0 | Required by current task / Planned | S1 p.11; S2; AO-05 |
 | NFR-003 | Repetir ingestão/tarefa sem multiplicar a mesma entidade ou entrega. | Suportar retries e retomadas. | P0 | Implemented no replay documental local; demais entregas Planned | S2 solicita idempotência; regra detalhada aqui; AO-03 |
-| NFR-004 | Registrar versões de modelos, prompts, dados e configuração. | Reproduzir e comparar experimentos. | P0 | Proposed / Planned | S2; AO-05 |
+| NFR-004 | Registrar versões de modelos, prompts, dados e configuração. | Reproduzir e comparar experimentos. | P0 | Parcialmente Implemented: recibos experimentais versionam snapshots, modelo, runtime, prompt/configuração e resultados; protocolo científico pendente | S2; S37/S41; AO-05 |
 | NFR-005 | Tratar falhas com estado explícito e retries limitados. | Impedir perda silenciosa e ciclos infinitos. | P0 | Proposed / Planned | S1 p.10; S2; AO-02 |
 | NFR-006 | Manter segredos fora do código e limitar acesso aos dados. | Evitar exposição em repositório, logs e integrações. | P0 | Required by current task / Planned | S2; AO-02 |
 | NFR-007 | Respeitar condições de coleta, uso, retenção e redistribuição. | Viabilizar uso responsável das fontes. | P0 | Proposed / Planned; condições Open | S2/S4; AO-03 |

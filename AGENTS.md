@@ -10,29 +10,25 @@ Implemente incrementos verificáveis, preserve fontes e evidências, mantenha m�
 
 ## Current Project Status
 
-**S43-P — NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED; S41 LIVE READY FOR
-AUTHORIZATION / A09 PENDING REAL INFERENCE:** a sessão privada
-`s43-p-no-generation-rehearsal-20261022T153000Z` recuperou o scheduling anterior,
-aplicou `terminationTime=15:48:30Z`/STOP e realizou uma única inicialização. O
-timestamp derivado GCE foi verificado em `RUNNING`; SSH/IAP ficou pronto na terceira
-tentativa transitória; loading HTTP 503 foi observado antes de `/health` e
-`/v1/models` HTTP 200 autenticados; `gpt-oss-20b`, runtime, GGUF e timer guest foram
-atestados. STOP confirmou `TERMINATED` em 287,434 s desde `START_INTENT`; 24
-artefatos selados foram reabertos, túnel encerrado e `generation_calls=0`. O
-scheduling consumido permanece configurado e exige Recovery Plan próprio.
+**S41-P — LIVE PILOT COMPLETE / VERIFIED; A09 — REAL INFERENCE EVIDENCE
+VERIFIED / SCIENTIFIC VALIDATION PENDING:** a sessão privada
+`s41-live-pilot-20261022T201500Z` executou exatamente os três snapshots autorais
+S37 pelo `s41_p.workflow.run()` e adapter/parser v2. Foram três chamadas LIVE,
+resultados `relevant`/`irrelevant`/`relevant`, zero retry/fallback/erro operacional,
+4.326 tokens de entrada e 510 de saída. As inferências somaram 115,747 s dentro de
+401,312 s de workflow; o restante é envelope operacional agregado, e somente
+65,601 s foram observados entre loading 503 e readiness 200. STOP/readback
+confirmaram a VM exata `TERMINATED`; recibos privados foram reabertos e permanecem
+fora do Git. O scheduling consumido `2026-10-22T20:53:30Z`/STOP continua
+configurado e não deve ser alterado sem Recovery Plan próprio. Esta evidência fecha
+inferência real e conformidade contratual, não ground truth, qualidade científica,
+LangGraph LIVE ou promoção do agente A09 de priorização.
 
-O piloto S41 foi preparado, sem mutação ou geração, no dossiê privado
-`s41-live-pilot-20261023T140000Z`: exatamente os três snapshots autorais S37,
-adapter/parser v2, `gpt-oss-20b`, `temperature=0`, `seed=37`, máximo 1024 tokens por
-chamada, três chamadas, zero retries/fallback, janela futura e controles S42/S43
-reutilizados. Grant, Recovery Plan, Shutdown Plan, Config e plano S41 possuem hashes
-novos. O preflight final reabriu os artefatos efetivos, percorreu adapter/parser v2
-com as três entradas persistidas e substituiu apenas fronteiras externas; a leitura
-administrativa atual confirmou VM `TERMINATED`, scheduling consumido, firewall e
-zero operação pendente. Execução depende de aprovação específica da recuperação e
-de aprovação LIVE que adote expressamente plano/grant/config/shutdown. A09 segue
-PENDING REAL INFERENCE; qualidade científica, LangGraph LIVE e promoção de gates não
-foram demonstrados.
+**S43-P — NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED:** a sessão privada
+`s43-p-no-generation-rehearsal-20261022T153000Z` verificou scheduling, timestamp
+GCE, SSH/IAP, túnel privado, loading 503, health/model discovery autenticados,
+`gpt-oss-20b`, runtime/GGUF, timer guest e STOP. Foram zero gerações. Esse marco
+operacional precedeu e protegeu o piloto S41, mas não constitui evidência científica.
 
 **S43-P — HISTORICAL CHECKPOINT — WATCHDOG TEMPORAL CONTRACT CORRECTED / CONCRETE PREFLIGHT VERIFIED
 OFFLINE; CLOUD REVALIDATION PENDING:** a sessão de 2026-10-22 às 10h45 BRT

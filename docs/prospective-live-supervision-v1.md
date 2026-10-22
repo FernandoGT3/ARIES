@@ -1,6 +1,13 @@
-# S41-P — comparação prospectiva e supervisão offline
+# S41-P — comparação prospectiva e supervisão LIVE controlada
 
-**IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.** Este contrato aplica o
+**LIVE PILOT COMPLETE / VERIFIED; SCIENTIFIC VALIDATION PENDING.** Em 22/10/2026,
+o fluxo abaixo foi executado com autorização específica sobre os três snapshots
+autorais. O recibo privado reaberto registra três chamadas, três resultados S12
+válidos, zero retry/fallback/erro operacional e encerramento `TERMINATED`. Essa
+evidência posterior não reescreve o contrato originalmente entregue nem converte
+os rótulos do modelo em referência científica.
+
+**Estado da entrega original: IMPLEMENTED / VERIFIED OFFLINE; LIVE NOT AUTHORIZED.** Este contrato aplica o
 [planejamento S40-P](experimental-llm-live-pilot-plan-v1.md) em extensão independente,
 por [ADR-044](15-decisions.md#adr-044--supervisão-prospectiva-separada-do-registro-s39).
 Há um caminho para o transporte HTTP original, bloqueado por padrão. Nenhuma
@@ -8,12 +15,13 @@ sessão real, autorização humana, limite financeiro aprovado ou controle GCP
 concreto foi criado nesta entrega. Evidências em
 [development.md](development.md#supervisão-prospectiva-offline--s41-p).
 
-Atualização operacional de 22/10/2026: S42 foi implementado e o ensaio S43 sem
+Atualização operacional histórica de 22/10/2026: S42 foi implementado e o ensaio S43 sem
 geração verificou VM, shutdown, SSH/IAP, HTTP autenticado, modelo/runtime e timer.
 Um novo dossiê S41 LIVE foi preparado para os mesmos três snapshots e reaberto no
 preflight final com os artefatos efetivos. A execução continua não autorizada até
-aprovação hash-bound da recuperação, do plano/grant,
-do shutdown e da Config operacional; esta atualização não altera o contrato abaixo.
+aprovação hash-bound da recuperação, do plano/grant, do shutdown e da Config
+operacional. Essas aprovações foram depois concedidas e consumidas pelo piloto
+concluído; não são reutilizáveis. Esta atualização não altera o contrato abaixo.
 
 ## Arquitetura e reutilização
 

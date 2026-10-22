@@ -1,5 +1,42 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Piloto LIVE concluído — S41-P / A09
+
+Em 22/10/2026, o verificador independente reabriu sem mutação a sessão privada
+`s41-live-pilot-20261022T201500Z`. O plano S41, grant prospectivo, Config S42,
+Shutdown Plan e driver corresponderam aos hashes aprovados. O recibo lógico
+`1029e7b2edb1313d478cdbe163565404059aa3cb8bf0715cc1f60f2ea109fb0f`, o
+fingerprint semântico do recibo
+`acd6a47df3d2efd6a8f0be194aadd3adbbdb15ef81f5f218c2bd67c5e9361093` e o
+postflight `59c69e75551bef4cad14c84c6b9f10dcf557a3717a01279ef97281fb49dfffe7`
+foram revalidados. Respostas e recibos completos continuam privados.
+
+O workflow usou `gpt-oss-20b`, runtime llama.cpp
+`d81235049384534c167caea52b85a694f6103d14`, `temperature=0`, `seed=37` e
+máximo de 1.024 tokens por saída. Executou somente `s37-synthetic-1/2/3`, uma vez
+cada, pelo adapter/parser S37-v2. Os estados foram `SUCCEEDED`; os rótulos foram
+`relevant`, `irrelevant`, `relevant`, com uma evidência literal válida por resultado.
+As latências individuais foram 65,367 s, 17,895 s e 32,485 s. O consumo foi
+1.436/155, 1.440/170 e 1.450/185 tokens de prompt/saída: 4.326/510 no total.
+Não houve retry, fallback, abstenção, resposta inválida ou erro operacional.
+
+O workflow durou 401,312 s, enquanto as inferências somaram 115,747 s. A diferença
+calculada de 285,565 s representa conjuntamente boot, prontidão, transporte,
+verificações, baseline, persistência e encerramento; não é atribuída integralmente
+a carregamento. A primeira observação do envelope estrito HTTP 503 até o readiness
+HTTP 200 observado durou 65,601 s, medida mais estreita que também não separa todas
+as fases internas do runtime.
+
+O postflight confirmou três chamadas, STOP, `TERMINATED`, zero operação pendente e
+scheduling consumido `2026-10-22T20:53:30Z`/STOP. Não há watchdog ou túnel ativo.
+O scheduling permanece configurado e não foi limpo neste checkpoint offline.
+
+Estado: **S41-P LIVE PILOT COMPLETE / VERIFIED** e **A09 REAL INFERENCE EVIDENCE
+VERIFIED / SCIENTIFIC VALIDATION PENDING**. A09 é o gate histórico de evidência
+real; não significa que o agente funcional A09 de priorização foi cientificamente
+validado. As três fixtures não são corpus, gold standard ou avaliação; não existem
+accuracy, precision, recall, F1, aprovação humana ou conclusão epidemiológica.
+
 ## Ensaio operacional encerrado e piloto LIVE preparado — S43-P / S41-P
 
 Em 22/10/2026, a sessão privada
@@ -51,8 +88,8 @@ consumido `15:48:30Z`/STOP, baseline e firewall esperados e zero operação pend
 As mudanças versionáveis são exclusivamente documentais e não alteram os hashes do
 dossiê. Nenhum arquivo de autorização ou output experimental foi criado.
 
-Estado: **S43-P VERIFIED — S41 LIVE READY FOR AUTHORIZATION — A09 PENDING REAL
-INFERENCE**. Antes da execução, o responsável deve autorizar separadamente a
+Estado naquele checkpoint: **S43-P VERIFIED — S41 LIVE READY FOR AUTHORIZATION —
+A09 PENDING REAL INFERENCE**. Antes da execução, o responsável deveria autorizar separadamente a
 recuperação administrativa e o piloto, adotando os hashes efetivos do Shutdown
 Plan, plano/grant S41 e Config S42. LangGraph LIVE e avaliação científica permanecem
 fora deste incremento.

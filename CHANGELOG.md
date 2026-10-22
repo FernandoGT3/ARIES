@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-10-22 — S41-P LIVE concluído e evidência A09 verificada
+
+- Reabre plano, recibo lógico/semântico, seis tentativas, postflight e auditoria
+  privada do primeiro piloto S41 sem modificar os artefatos históricos.
+- Confirma três inferências reais e três `ClassificationResult` válidos sobre as
+  fixtures autorais S37: `relevant`, `irrelevant`, `relevant`, com zero retry,
+  fallback ou erro operacional.
+- Registra 4.326 tokens de entrada, 510 de saída, 115,747 s de inferência e
+  401,312 s de workflow; os 285,565 s restantes permanecem envelope operacional
+  agregado. A transição observada 503→200 (65,601 s) não é tratada como todo o
+  tempo de carregamento.
+- Confirma STOP, `TERMINATED`, zero operação pendente e scheduling consumido ainda
+  configurado. Respostas, recibos e dados privados permanecem fora do Git.
+- Fecha apenas a evidência técnica de inferência real. Ground truth, métricas,
+  validação científica, integração LangGraph LIVE e gates humanos continuam
+  pendentes.
+
 ## 2026-10-22 — S43-P encerrado e piloto S41 LIVE pronto para autorização
 
 - Registra o ensaio real independente com uma inicialização, timestamp derivado GCE,
