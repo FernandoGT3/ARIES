@@ -1,5 +1,25 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Classificação integrada ao LangGraph — S44-M
+
+`extensions/s44_m/graph.py` reutiliza `s42_m.graph.build()` e seus overrides. Não
+existe outro `StateGraph`: preparação, retrieval, extração, resumo, prioridade e
+validação continuam componentes históricos. A camada irmã evita alterar os
+fingerprints dos bundles S42-M/S43-M.
+
+Os testes executam o `LlamaClassifier`, prompt e parser S37-v2 sobre os três
+snapshots exatos, trocando somente a fronteira HTTP por `SyntheticTransport`.
+O primeiro caso relevante percorre S32/S33/S34; o segundo irrelevante e o terceiro
+abstido param antes dessas etapas. Casos inválido, timeout e falha inesperada não
+viram rótulos. O validador reabre linhagem, retrieval, identidades, hash, rota e
+resultados downstream sem chamar executores.
+
+O retrieval FAISS continua em sua posição, porém o envelope registra
+`retrieval_consumed=false`. Proveniência LIVE é rejeitada: este incremento não abre
+GCP, túnel ou endpoint e não substitui `s41_p.workflow.run()`. Estado:
+**LANGGRAPH CLASSIFICATION INTEGRATED OFFLINE / LIVE NOT EXECUTED IN GRAPH /
+SCIENTIFIC VALIDATION PENDING**.
+
 ## Piloto LIVE concluído — S41-P / A09
 
 Em 22/10/2026, o verificador independente reabriu sem mutação a sessão privada

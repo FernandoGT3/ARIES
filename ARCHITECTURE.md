@@ -16,6 +16,21 @@ VERIFIED` e `A09 REAL INFERENCE EVIDENCE VERIFIED / SCIENTIFIC VALIDATION PENDIN
 o nome A09 deste gate histórico não equivale a validar cientificamente o agente de
 priorização A09 da topologia funcional.
 
+## S44-M — classificador contratual no LangGraph
+
+[Contrato](docs/langgraph-classifier-integration-v1.md): uma camada irmã injeta o
+protocolo `Classifier` nos overrides da topologia S42, mantendo um único
+`StateGraph`. O nó registra o `ClassificationResult` e um envelope de execução;
+somente `relevant` avança aos componentes existentes de extração, sumarização e
+priorização. `irrelevant`, abstenção, resposta inválida e erro operacional são
+estados distintos e não produzem evidência científica implícita.
+
+Os testes usam o `LlamaClassifier` e parser S37-v2 com transporte simulado. S44
+rejeita proveniência LIVE porque não possui o plano de controle: sessões reais
+continuam em S41/S42/S43. O retrieval FAISS S42 é preservado e validado, com
+`consumed_by_classifier=false`. Assim, `INTEGRATED_OFFLINE` não é apresentado como
+LangGraph LIVE, RAG consumido ou avaliação científica.
+
 ## S43-P verificado e fronteira histórica do piloto S41 LIVE
 
 O ensaio independente de 22/10/2026 percorreu realmente a composição S43/S42 até

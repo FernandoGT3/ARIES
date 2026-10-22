@@ -9,6 +9,14 @@
 | FR-007 / gate histórico A09 | Recibo S41 LIVE e validação contratual | REAL INFERENCE EVIDENCE VERIFIED; não equivale a validação científica do agente de priorização A09 |
 | RR-003/006/007; FR-008 | Ausência de referência humana e avaliação no recibo | SCIENTIFIC VALIDATION PENDING; sem accuracy, precision, recall, F1, gold, split ou aprovação humana |
 
+## S44-M — classificação no LangGraph / AO-04, AO-05
+
+| Requisitos | Implementação | Evidência / limite |
+| --- | --- | --- |
+| FR-003/004/006/007; NFR-001/002/004/005/008/010 | [`s44_m.graph`](../extensions/s44_m/graph.py) injeta `Classifier` no grafo S42 e reutiliza S32/S33/S34 | [Contrato](langgraph-classifier-integration-v1.md); transporte simulado, LangGraph LIVE não executado |
+| NFR-002/004/008 | Envelope de execução, `ClassificationResult`, razão, evidência, identidade e rota | [Testes](../tests/test_s44_m.py); relevante/irrelevante/abstenção/inválido/timeout/falha separados |
+| FR-011; RR-006 | Retrieval FAISS S42 preservado | Validado e rastreado, mas `consumed_by_classifier=false`; nenhum benefício RAG alegado |
+
 ## S43-P — preparação operacional / AO-04, AO-05
 
 As linhas desta seção preservam a evolução histórica dos gates; o estado corrente

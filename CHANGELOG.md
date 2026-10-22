@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-22 — S44-M integra classificação contratual ao LangGraph
+
+- Injeta `Classifier` na topologia S42 existente, sem criar segundo grafo e sem
+  modificar os módulos fingerprintados S42-M/S43-M.
+- Exercita `LlamaClassifier` e parser S37-v2 com transporte simulado; registra
+  proveniência, identidade esperada, telemetria, evidências e hash S12.
+- Encaminha somente `relevant` aos componentes S32/S33/S34. Irrelevante,
+  abstenção, resposta inválida, timeout e erro operacional permanecem distintos.
+- Mantém o retrieval FAISS validado com `consumed_by_classifier=false` e rejeita
+  alegação LIVE no grafo offline. Nenhuma rede, GCP ou avaliação científica.
+
 ## 2026-10-22 — S41-P LIVE concluído e evidência A09 verificada
 
 - Reabre plano, recibo lógico/semântico, seis tentativas, postflight e auditoria

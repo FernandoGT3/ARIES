@@ -24,6 +24,14 @@ configurado e não deve ser alterado sem Recovery Plan próprio. Esta evidência
 inferência real e conformidade contratual, não ground truth, qualidade científica,
 LangGraph LIVE ou promoção do agente A09 de priorização.
 
+**S44-M — LANGGRAPH CLASSIFICATION INTEGRATED OFFLINE / LIVE IN GRAPH NOT
+EXECUTED:** `extensions/s44_m/` injeta o `Classifier` na topologia S42 existente,
+sem segundo grafo e sem alterar fingerprints S42/S43. Testes atravessam
+`LlamaClassifier`/parser v2 com transporte SIMULATED; relevante segue para
+S32/S33/S34, enquanto irrelevante, abstenção, resposta inválida e falha operacional
+param distintamente. FAISS permanece `consumed_by_classifier=false`. Nenhuma rede,
+GCP ou avaliação científica ocorreu. [Contrato](docs/langgraph-classifier-integration-v1.md).
+
 **S43-P — NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED:** a sessão privada
 `s43-p-no-generation-rehearsal-20261022T153000Z` verificou scheduling, timestamp
 GCE, SSH/IAP, túnel privado, loading 503, health/model discovery autenticados,

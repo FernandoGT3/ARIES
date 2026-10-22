@@ -19,6 +19,16 @@ execução não cria ground truth nem métricas. Próximo incremento: integrar o
 classificador contratual ao LangGraph offline e preparar corpus/protocolo de
 avaliação antes de qualquer afirmação científica.
 
+### S44-M — integração incremental no LangGraph
+
+**INTEGRATED OFFLINE / LIVE IN LANGGRAPH NOT EXECUTED.** A interface `Classifier`
+agora substitui o nó de classificação da topologia S42 por override, usando
+adapter/parser S37-v2 nos testes e somente transporte simulado. Relevantes seguem
+às etapas históricas S32/S33/S34; irrelevantes, abstenções e falhas param com estado
+explícito. O retrieval FAISS não é consumido pelo classificador. Próximo passo:
+protocolo/dataset científico e avaliadores determinísticos; eventual LangGraph LIVE
+exige conexão control-plane própria e nova autorização.
+
 ### S43-P — preparação do piloto operacional (checkpoint histórico)
 
 **WATCHDOG TEMPORAL CONTRACT CORRECTED; CONCRETE PREFLIGHT VERIFIED OFFLINE;

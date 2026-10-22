@@ -12,6 +12,13 @@ todo o carregamento. STOP e readback independente confirmaram `TERMINATED`.
 Recibos e respostas permanecem privados. Esta evidência confirma inferência real
 e conformidade contratual; não é ground truth, acurácia nem validação científica.
 
+S44-M — **LANGGRAPH CLASSIFICATION INTEGRATED OFFLINE / LIVE NOT EXECUTED IN
+GRAPH**: a interface `Classifier` foi injetada na topologia S42 existente. Os testes
+percorrem adapter/parser S37-v2 com transporte simulado, preservam evidências e
+distinguem relevante, irrelevante, abstenção, resposta inválida e falha operacional.
+Somente relevante segue aos componentes S32/S33/S34. O FAISS permanece rastreado,
+sem alegar consumo pelo classificador. [Contrato](docs/langgraph-classifier-integration-v1.md).
+
 S43-P — **NO-GENERATION REHEARSAL VERIFIED / VM TERMINATED**: a sessão real de
 22/10/2026 realizou uma inicialização protegida, verificou o timestamp administrativo
 GCE, SSH/IAP, túnel loopback, loading HTTP 503, `/health` e `/v1/models` HTTP 200 com
