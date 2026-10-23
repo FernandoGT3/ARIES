@@ -1,8 +1,13 @@
 """Classifier-in-LangGraph integration with external boundaries replaced offline."""
 
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
 from s37_gcp.config import Settings
 from s37_gcp.synthetic import CASES, documents
 from s37_gcp_v2.adapter import LlamaClassifier
@@ -127,3 +132,95 @@ def test_tests_use_classifier_protocol_without_cloud_or_http(monkeypatch):
         "technical_validation",
         "__end__",
     }
+
+
+@pytest.mark.parametrize(
+    "component,method,stage_name",
+    [
+        ("RuleExtractor", "extract", "extraction"),
+        ("ExtractiveBaseline", "summarize", "summarization"),
+        ("ConservativePrioritizer", "assess", "prioritization"),
+    ],
+)
+def test_downstream_failure_is_auditable(monkeypatch, component, method, stage_name):
+    def fail(*args, **kwargs):
+        raise RuntimeError("private text must not be logged")
+
+    monkeypatch.setattr(getattr(graph, component), method, fail)
+    value = run(1)
+    assert value["failed"]
+    assert value["row"]["analysis"]["stages"][stage_name]["status"] == "FAILED"
+    raw, ref, _ = source(1)
+    graph.validate(value, raw, ref)
+    assert "private text" not in repr(value["errors"])
+
+
+def test_preparation_failure_is_auditable(monkeypatch):
+    def fail(*args, **kwargs):
+        raise RuntimeError("preparation unavailable")
+
+    raw, ref, _ = source(1)
+    monkeypatch.setattr(base_graph.Preprocessor, "prepare", fail)
+    value = graph.execute(raw, ref, classifier())
+    assert value["failed"]
+    assert value["trace"] == ["preparation", "technical_validation"]
+    graph.validate(value, raw, ref)
+
+
+def test_failure_state_tampering_rejected():
+    value = run(1, "invalid")
+    value["row"]["classification_execution"]["status"] = "SUCCEEDED"
+    raw, ref, _ = source(1)
+    with pytest.raises(ContractError, match="INVALID_FAILURE_STATE"):
+        graph.validate(value, raw, ref)
+
+
+@pytest.mark.parametrize(
+    "index,scenario,pending",
+    [
+        (1, "standard", False),
+        (2, "standard", False),
+        (3, "standard", True),
+        (1, "invalid", True),
+        (1, "timeout", True),
+    ],
+)
+def test_persistence_reopens_without_reinvocation(tmp_path, monkeypatch, index, scenario, pending):
+    from s44_m.persistence import persist
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data").mkdir()
+    raw, ref, prepared = source(index)
+    instance = classifier(scenario)
+    folder = tmp_path / "data" / "attempt"
+    value = persist(folder, raw, ref, instance, prepared=prepared)
+    assert value["review"]["status"] == ("PENDING" if pending else "NOT_REQUIRED")
+    assert value["review"]["human_decision"] is None
+    monkeypatch.setattr(instance, "classify", lambda *a: pytest.fail("reinvoked"))
+    assert persist(folder, raw, ref, instance, prepared=prepared) == value
+    changed = {**ref, "selection_key": "different"}
+    with pytest.raises(ContractError, match="ATTEMPT_PLAN_MISMATCH"):
+        persist(folder, raw, changed, instance, prepared=prepared)
+    (folder / "result.json").unlink()
+    with pytest.raises(ContractError):
+        persist(folder, raw, ref, instance, prepared=prepared)
+
+
+def test_persistence_rejects_different_scenario_and_rehashed_review(tmp_path, monkeypatch):
+    import json
+
+    from s39_p.storage import seal, unseal
+    from s44_m.persistence import persist, reopen
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data").mkdir()
+    raw, ref, prepared = source(1)
+    folder = tmp_path / "data" / "attempt"
+    value = persist(folder, raw, ref, classifier(), prepared=prepared)
+    with pytest.raises(ContractError, match="ATTEMPT_PLAN_MISMATCH"):
+        persist(folder, raw, ref, classifier("invalid"), prepared=prepared)
+    altered = unseal(folder / "result.json")
+    altered["review"]["human_decision"] = "approved"
+    (folder / "result.json").write_text(json.dumps(seal(altered)))
+    with pytest.raises(ContractError, match="REVIEW_MISMATCH"):
+        reopen(folder, raw, ref, value["plan_sha256"])

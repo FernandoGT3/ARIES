@@ -61,3 +61,37 @@ Os testes cobrem relevante, irrelevante, abstenção, resposta inválida, timeou
 falha inesperada, adulteração de rota e bloqueio de proveniência LIVE. Não há rede,
 GCP, geração real, persistência de corpus, alerta autorizado ou avaliação
 científica neste incremento.
+
+## S45-D — exceções e persistência privada
+
+A auditoria reproduziu um defeito S44: após falha de extração, a validação tentava
+abrir um resultado nulo. O validador agora aceita somente a etapa falha explícita,
+revalida todos os predecessores bem-sucedidos e exige dependentes SKIPPED. Também
+preserva a falha de preparação e rejeita incoerências de status/identidade.
+Nenhum nó ou aresta foi acrescentado ao StateGraph S42.
+
+[persistence.py](../extensions/s44_m/persistence.py) compõe `execute` com o storage
+privado S39/S37. O plano é gravado exclusivamente antes da execução. Seu hash liga
+raw, referência, prepared, classificador, cenário sintético e software; é também
+execution_id. Um resultado concluído é reaberto e validado, nunca executado de
+novo. Diretório incompleto ou plano diferente falha fechado e exige revisão do
+operador; não há retry automático após crash. A criação exclusiva do diretório
+impede dois executores de adquirirem a mesma tentativa. Isso não promete execução
+exactly-once distribuída ou recuperação automática de disco parcial.
+
+A API persistida aceita somente `LlamaClassifier` v2 com `SyntheticTransport`
+concreto; não aceita transporte HTTP real. Cenários distintos têm planos distintos.
+O `Classifier` injetável da API de grafo permanece um port de confiança do chamador,
+não uma sandbox de transporte. Testes bloqueiam rede externamente.
+
+O registro de revisão mantém execução, documento, referência preparada disponível,
+modelo esperado, proveniência, evidências, motivo e status PENDING/NOT_REQUIRED.
+Abstenção gera SEMANTIC_REVIEW; falhas geram TECHNICAL_FAILURE. Irrelevante mantém
+seu resultado auditável sem processamento posterior. `human_decision=null` e
+`scientific_validation=NOT_PERFORMED`; não é HumanAnnotation nem validação A07.
+
+Uso offline: `persist(private_directory, raw, reference, classifier,
+prepared=prepared)`; inputs autorizados e armazenamento sob `data/` ignorado.
+`reopen(directory, raw, reference, expected_plan)` valida sem classifier, grafo,
+retriever ou nova geração. Não usar esse bundle como formato S35/S38: a identidade
+experimental permanece distinta e nenhuma UI foi alterada.

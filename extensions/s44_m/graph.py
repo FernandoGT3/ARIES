@@ -14,6 +14,7 @@ from typing import Any
 from langsmith import tracing_context
 from s37_gcp.config import MODEL_SHA256, RUNTIME_COMMIT
 from s37_p.workflow import context as admission_context
+from s37_p.workflow import failed_preparation
 from s42_m.graph import GraphState, build, initial
 from s42_m.retrieval import Retriever
 from s42_m.retrieval import validate as validate_retrieval
@@ -120,6 +121,7 @@ def execute(
     prepared: PreparedDocument | None = None,
     retriever: Retriever | None = None,
     provenance: str = "SIMULATED",
+    execution_id: str = "s44-offline",
 ) -> GraphState:
     """Run one document through the existing graph with an injected classifier."""
     if provenance not in PROVENANCE:
@@ -137,6 +139,14 @@ def execute(
             if not isinstance(result, ClassificationResult):
                 raise ContractError("CLASSIFIER_RESULT_REQUIRED")
             result.validate(document)
+            if (
+                result.classifier_id != classifier.classifier_id
+                or result.classifier_version != classifier.version
+                or result.configuration_version != classifier.configuration_version
+                or result.task_version != classifier.task_version
+                or result.label_guide_version != classifier.label_guide_version
+            ):
+                raise ContractError("CLASSIFIER_IDENTITY_MISMATCH")
             row["analysis"]["stages"]["classification"] = stage(result.to_mapping())
             if result.decision == Decision.ABSTAINED:
                 route, status = "STOP_ABSTAINED", "ABSTAINED"
@@ -263,7 +273,7 @@ def execute(
         overrides["preparation"] = _preparation(prepared)
     with tracing_context(enabled=False):
         value: GraphState = build(search, overrides=overrides).invoke(
-            initial(raw, reference, "s44-offline", SCHEMA), config={"recursion_limit": 16}
+            initial(raw, reference, execution_id, SCHEMA), config={"recursion_limit": 16}
         )
     return value
 
@@ -271,6 +281,19 @@ def execute(
 def validate(state: Mapping[str, Any], raw: RawDocument, reference: dict[str, Any]) -> None:
     """Reparse contracts and routes without calling a graph, classifier or retriever."""
     row = state["row"]
+    if row["prepared"] is None:
+        expected = initial(raw, reference, state["execution_id"], SCHEMA)["row"]
+        expected["analysis"] = failed_preparation(reference)
+        expected["analysis"]["stages"]["preparation"] = stage(None, "PREPARATION_FAILED_OR_INVALID")
+        if (
+            row != expected
+            or state["failed"] is not True
+            or set(state["errors"]) != {"preparation"}
+        ):
+            raise ContractError("INVALID_PREPARATION_FAILURE")
+        if state["trace"] not in (["preparation"], ["preparation", "technical_validation"]):
+            raise ContractError("INVALID_FAILURE_TRACE")
+        return
     if set(row) != {"selection_key", "prepared", "analysis", "classification_execution"}:
         raise ContractError("INVALID_ROW_FIELDS")
     if row["selection_key"] != reference["selection_key"]:
@@ -311,6 +334,15 @@ def validate(state: Mapping[str, Any], raw: RawDocument, reference: dict[str, An
         raise ContractError("INVALID_CLASSIFICATION_EXECUTION")
     stages = analysis.stages
     if execution["route"] == "STOP_FAILURE":
+        if (
+            execution["status"] not in {"INVALID_RESPONSE", "OPERATIONAL_ERROR"}
+            or not isinstance(execution["error_code"], str)
+            or not execution["error_code"]
+            or execution["result_sha256"] is not None
+            or state["failed"] is not True
+            or "classification" not in state["errors"]
+        ):
+            raise ContractError("INVALID_FAILURE_STATE")
         if stages["classification"] != stage(None, "CLASSIFICATION_FAILED_OR_INVALID"):
             raise ContractError("INVALID_CLASSIFICATION_FAILURE")
         if any(
@@ -338,15 +370,54 @@ def validate(state: Mapping[str, Any], raw: RawDocument, reference: dict[str, An
         if result.label == Label.RELEVANT
         else "STOP_IRRELEVANT"
     )
+    if (
+        execution["status"]
+        != ("ABSTAINED" if result.decision == Decision.ABSTAINED else "SUCCEEDED")
+        or execution["error_code"] is not None
+    ):
+        raise ContractError("INVALID_SUCCESS_STATE")
     if execution["route"] != expected_route:
         raise ContractError("CLASSIFICATION_ROUTE_MISMATCH")
     if expected_route != "FORWARD_RELEVANT":
+        if state["failed"] is not False:
+            raise ContractError("INVALID_SUCCESS_STATE")
         if any(
             stages[name] != stage(None)
             for name in ("extraction", "summarization", "prioritization")
         ):
             raise ContractError("STOPPED_DOCUMENT_ADVANCED")
         return
+    downstream_names = ("extraction", "summarization", "prioritization")
+    failures = [name for name in downstream_names if stages[name]["status"] == "FAILED"]
+    if failures:
+        if len(failures) != 1 or state["failed"] is not True:
+            raise ContractError("INVALID_DOWNSTREAM_FAILURE")
+        name = failures[0]
+        index = downstream_names.index(name)
+        if (
+            stages[name] != stage(None, name.upper() + "_FAILED_OR_INVALID")
+            or name not in state["errors"]
+        ):
+            raise ContractError("INVALID_DOWNSTREAM_FAILURE")
+        if any(stages[n] != stage(None) for n in downstream_names[index + 1 :]):
+            raise ContractError("DEPENDENT_STAGE_EXECUTED")
+        if index >= 1:
+            extraction = ExtractionResult.from_mapping(stages["extraction"]["result"])
+            extraction.validate(document, result)
+        if index >= 2:
+            summary = SummaryResult.from_mapping(stages["summarization"]["result"])
+            summary.validate(document, result, extraction, authorized=True)
+        expected_trace = [
+            "preparation",
+            "retrieval",
+            "classification",
+            *downstream_names[: index + 1],
+        ]
+        if state["trace"] not in (expected_trace, [*expected_trace, "technical_validation"]):
+            raise ContractError("INVALID_FAILURE_TRACE")
+        return
+    if state["failed"] is not False:
+        raise ContractError("INVALID_SUCCESS_STATE")
     extraction = ExtractionResult.from_mapping(stages["extraction"]["result"])
     extraction.validate(document, result)
     summary = SummaryResult.from_mapping(stages["summarization"]["result"])
