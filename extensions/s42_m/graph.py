@@ -4,7 +4,7 @@ from collections.abc import Callable, Mapping
 from copy import deepcopy
 from dataclasses import asdict
 from time import perf_counter
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 from langchain_core.runnables import RunnableLambda
 from langgraph.graph import END, START, StateGraph
@@ -35,6 +35,7 @@ ORDER = (
 
 
 class GraphState(TypedDict):
+    normalization: NotRequired[dict[str, Any]]
     raw: RawDocument
     reference: dict[str, Any]
     execution_id: str
@@ -72,6 +73,7 @@ def build(
     retriever: Retriever | None = None,
     *,
     overrides: Mapping[str, Callable[[GraphState], dict[str, Any]]] | None = None,
+    after_extraction: Callable[[GraphState], dict[str, Any]] | None = None,
 ) -> Any:
     """S43 injects nodes into this topology; the default S42 behavior is unchanged."""
     overrides = dict(overrides or {})
@@ -154,15 +156,19 @@ def build(
             )
         return {"trace": [*state["trace"], "technical_validation"]}
 
+    order = list(ORDER)
+    if after_extraction is not None:
+        order.insert(order.index("extraction") + 1, "normalization")
+        overrides["normalization"] = after_extraction
     graph = StateGraph(GraphState)
-    for name in ORDER:
+    for name in order:
         graph.add_node(name, overrides.get(name, node(name)))
     graph.add_node(
         "technical_validation", RunnableLambda(overrides.get("technical_validation", technical))
     )
     graph.add_edge(START, ORDER[0])
-    for index, name in enumerate(ORDER):
-        following = ORDER[index + 1] if index + 1 < len(ORDER) else "technical_validation"
+    for index, name in enumerate(order):
+        following = order[index + 1] if index + 1 < len(order) else "technical_validation"
         graph.add_conditional_edges(
             name,
             lambda state: "failed" if state["failed"] else "next",

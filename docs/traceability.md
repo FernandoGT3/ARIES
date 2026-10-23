@@ -1,5 +1,23 @@
 # Matriz de rastreabilidade
 
+## Integração S47
+
+| Responsabilidade | Implementação/evidência | Alcance |
+|---|---|---|
+| Admissão/direitos/lineage | s47.workflow.admission, testes S47 | Artefato exato, validade, finalidade; demonstração autoral |
+| A04/A05/A06/A08 | Grafo S42/S44, baseline S11/S12/S32/S33 | Integração offline; falhas e dependentes explícitos |
+| A07 | s47.normalization, hook após extração | Cinco identidades locais; sem ontologia/ciência |
+| A09 | s47.priority + S34 | Score histórico ou revisão com null; alert_authorized=false |
+| Persistência/consulta | s47.workflow.reopen, CLI, demo | Hashes e reabertura em outro processo sem agentes |
+
+[Contrato e matriz completa](s47-offline-integration-v1.md). Recuperação lexical
+não consumida; Protocolo A metodologicamente autorizado, sem execução; B condicional.
+Evidência S41 LIVE e ensaio S43 históricos não foram recriados ou reinterpretados.
+FR-002/003/004/006/007/009/010 recebem integração; FR-005 recebe implementação
+lexical parcial. NFR-001/002/003/004/005/006/007/010 recebem evidência local de
+contratos, idempotência, proveniência, falhas e privacidade. FR-011 semântico e
+RR-003 científico não são concluídos; estes resultados são engenharia.
+
 ## S45 — consolidação offline e checkpoint humano
 
 Preparação do [guia](s45-relevance-guide-checkpoint.md),

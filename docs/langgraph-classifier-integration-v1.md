@@ -1,5 +1,10 @@
 # S44-M — classificação contratual no LangGraph existente
 
+Extensão prospectiva [S47](s47-offline-integration-v1.md): execução explícita
+RULE_BASELINE exige o tipo baseline exato; normalização é opt-in e validada à parte.
+Defaults SIMULATED/HISTORICAL_REPLAY e persistência sintética histórica preservados.
+Não há novo transporte LIVE. Resultados anteriores exigem software original.
+
 **INTEGRATED OFFLINE / LIVE IN LANGGRAPH NOT EXECUTED / SCIENTIFICALLY NOT
 EVALUATED.** Esta extensão injeta a interface `Classifier` no `StateGraph` S42 já
 publicado. Ela não cria outro orquestrador, não abre sessão GCP e não altera os
@@ -33,6 +38,13 @@ implementações existentes.
 | `abstained` | `STOP_ABSTAINED` | Permanecem `SKIPPED`; não vira irrelevante |
 | Resposta inválida | `STOP_FAILURE` / `INVALID_RESPONSE` | Falha explícita; nenhum rótulo |
 | Timeout/transporte/executor | `STOP_FAILURE` / `OPERATIONAL_ERROR` | Falha explícita; nenhum rótulo |
+
+Essa política pertence ao ramo S44 e antecede S47; não altera o default S42, no
+qual irrelevância e abstenção seguem pela sequência histórica. As duas rotas S44
+pulam componentes downstream, mas não têm o mesmo significado: abstenção permanece
+incerteza e cria revisão semântica PENDING; irrelevância mantém resultado auditável
+sem revisão automática. Executar A06/A08 após abstenção neste ramo exigiria decisão
+metodológica própria. S47 apenas reutiliza essas rotas.
 
 Cada resultado preserva `PreparedReference`, razão, spans literais, identidade do
 classificador/configuração e hash S12. O envelope S44 acrescenta proveniência,

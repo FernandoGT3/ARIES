@@ -1,5 +1,15 @@
 # Requisitos
 
+## Alcance implementado S47
+
+[Integração offline S47](s47-offline-integration-v1.md) demonstra os componentes
+determinísticos conectados por LangGraph, admissão com direitos por artefato,
+lineage, A07 lexical complementar, A09 conservador/encaminhamento sem alerta,
+persistência e consulta sem execução de agentes. Verificação de engenharia com
+fixtures autorais; requisitos de validação científica, dados reais autorizados,
+RAG semântico, autenticação/feedback do portal e operação LIVE não são concluídos
+por essa evidência. Os checkpoints abaixo preservam o contexto histórico S45.
+
 ## S45 — consolidação offline e checkpoint humano
 
 Preparação do [guia](s45-relevance-guide-checkpoint.md),
@@ -77,7 +87,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 | FR-002 | Limpar, deduplicar, padronizar e tratar tradução dos textos quando necessário. | Reduzir ruído e heterogeneidade preservando o original. | P0 | Parcialmente Implemented em P3-01; limpeza conservadora, replay e metadata de idioma; tradução/detecção futuras | S1 pp.7,10; S11; AO-03/AO-04 |
 | FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Parcialmente Implemented: baseline/contratos S12, três inferências S41 LIVE válidas e integração LangGraph S44 offline sobre fixtures autorais; validação científica pendente | S1 pp.5,7; S12/S41/S44; AO-04 |
 | FR-004 | Extrair entidades e eventos candidatos com evidência textual. | Representar patógeno, doença, lugar, data e evento sem inventar fatos. | P0 | Parcialmente Implemented na trilha funcional S32-P; regras limitadas, avaliação científica pendente | S1 pp.5,7; S32-P/ADR-039; AO-04 |
-| FR-005 | Normalizar entidades preservando a menção original e ambiguidades. | Associar variantes sem apagar evidência. | P1 | Established concept / Planned | S1 p.7; AO-04 |
+| FR-005 | Normalizar entidades preservando a menção original e ambiguidades. | Associar variantes sem apagar evidência. | P1 | Parcialmente Implemented em S47: vocabulário lexical local, referências preservadas; cobertura biomédica e validação científica pendentes | S1 p.7; S47; AO-04 |
 | FR-006 | Gerar resumos rastreáveis e qualificados. | Apoiar leitura e avaliação dos documentos. | P1 | Parcialmente Implemented em S33-P: baseline extrativa, qualidade científica não avaliada | S1 pp.5,7; [S33-P](functional-summarization-v1.md); AO-04/AO-05 |
 | FR-007 | Propor prioridade usando fonte, localização, patógeno e impacto One Health. | Organizar candidatos à atenção de pesquisadores. | P1 | Parcialmente Implemented em S34-P: triagem por evidência AMR; ponderação multidimensional/política operacional Open | S1 p.5; [S34-P](functional-prioritization-v1.md); AO-05 |
 | FR-008 | Validar/revisar resultados e permitir feedback humano. | Reduzir erros, sobretudo em alertas relevantes para saúde. | P0 | Established concept / Planned; política Open | S1 pp.7,10; S2; AO-05 |

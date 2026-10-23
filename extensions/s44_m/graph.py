@@ -1,11 +1,11 @@
 """Inject a contractual Classifier into the existing S42 StateGraph.
 
 This module never opens a cloud session or network connection.  LIVE remains an
-S41/S42/S43 control-plane responsibility; this offline integration accepts only
-explicit SIMULATED or HISTORICAL_REPLAY provenance.
+S41/S42/S43 control-plane responsibility. S47 adds explicit RULE_BASELINE execution
+without changing the historical SIMULATED/HISTORICAL_REPLAY defaults.
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from copy import deepcopy
 from dataclasses import asdict
 from time import perf_counter
@@ -19,6 +19,7 @@ from s42_m.graph import GraphState, build, initial
 from s42_m.retrieval import Retriever
 from s42_m.retrieval import validate as validate_retrieval
 
+from aries.classification import RuleBaselineClassifier
 from aries.classification.contracts import (
     ClassificationError,
     ClassificationResult,
@@ -39,7 +40,7 @@ from aries.summarization.contracts import SummaryResult
 
 from . import SCHEMA
 
-PROVENANCE = {"SIMULATED", "HISTORICAL_REPLAY"}
+PROVENANCE = {"SIMULATED", "HISTORICAL_REPLAY", "RULE_BASELINE"}
 ROUTES = {"FORWARD_RELEVANT", "STOP_IRRELEVANT", "STOP_ABSTAINED", "STOP_FAILURE"}
 INVALID_RESPONSE_CODES = {
     "INVALID_JSON",
@@ -122,10 +123,13 @@ def execute(
     retriever: Retriever | None = None,
     provenance: str = "SIMULATED",
     execution_id: str = "s44-offline",
+    after_extraction: Callable[[GraphState], dict[str, Any]] | None = None,
 ) -> GraphState:
     """Run one document through the existing graph with an injected classifier."""
     if provenance not in PROVENANCE:
         raise ContractError("OFFLINE_PROVENANCE_REQUIRED")
+    if provenance == "RULE_BASELINE" and type(classifier) is not RuleBaselineClassifier:
+        raise ContractError("EXACT_BASELINE_REQUIRED")
     search = retriever or Retriever()
 
     def classification(state: GraphState) -> dict[str, Any]:
@@ -259,7 +263,7 @@ def execute(
         return apply
 
     def technical(state: GraphState) -> dict[str, Any]:
-        validate(state, raw, reference)
+        validate(state, raw, reference, allow_normalization=after_extraction is not None)
         return {"trace": [*state["trace"], "technical_validation"]}
 
     overrides = {
@@ -272,14 +276,24 @@ def execute(
     if prepared is not None:
         overrides["preparation"] = _preparation(prepared)
     with tracing_context(enabled=False):
-        value: GraphState = build(search, overrides=overrides).invoke(
-            initial(raw, reference, execution_id, SCHEMA), config={"recursion_limit": 16}
-        )
+        value: GraphState = build(
+            search, overrides=overrides, after_extraction=after_extraction
+        ).invoke(initial(raw, reference, execution_id, SCHEMA), config={"recursion_limit": 16})
     return value
 
 
-def validate(state: Mapping[str, Any], raw: RawDocument, reference: dict[str, Any]) -> None:
+def validate(
+    state: Mapping[str, Any],
+    raw: RawDocument,
+    reference: dict[str, Any],
+    *,
+    allow_normalization: bool = False,
+) -> None:
     """Reparse contracts and routes without calling a graph, classifier or retriever."""
+    if allow_normalization:
+        state = {**state, "trace": [s for s in state["trace"] if s != "normalization"]}
+    elif "normalization" in state["trace"] or "normalization" in state:
+        raise ContractError("NORMALIZATION_NOT_ENABLED")
     row = state["row"]
     if row["prepared"] is None:
         expected_row = initial(raw, reference, state["execution_id"], SCHEMA)["row"]
@@ -356,6 +370,10 @@ def validate(state: Mapping[str, Any], raw: RawDocument, reference: dict[str, An
     result = ClassificationResult.from_mapping(stages["classification"]["result"])
     result.validate(document)
     identity = execution["classifier"]
+    if execution["provenance"] == "RULE_BASELINE" and identity != _classifier_identity(
+        RuleBaselineClassifier()
+    ):
+        raise ContractError("EXACT_BASELINE_REQUIRED")
     if (
         result.result_sha256 != execution["result_sha256"]
         or result.classifier_id != identity["classifier_id"]

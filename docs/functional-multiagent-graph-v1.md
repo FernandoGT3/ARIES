@@ -1,5 +1,9 @@
 # S42-M — grafo funcional offline
 
+Extensão prospectiva [S47](s47-offline-integration-v1.md): o mesmo construtor admite
+hook `after_extraction` opcional para A07, sem mudar ordem/defaults históricos.
+Admissão governada S47 é independente da allowlist autoral do runner S42.
+
 **PUBLISHED / CI VERIFIED** no escopo sintético offline; LIVE NOT AUTHORIZED.
 Publicação `7ee328574faaaad6811d6476fea2d7497b9603f4`, Quality 39349243927 success.
 
@@ -65,6 +69,10 @@ Campos de domínio contêm métodos, evidências, offsets e hashes dos contratos
 Não há retry, checkpoint de retomada automática, fallback nem execução paralela de
 documentos. Recuperação operacional significa preservar tentativa interrompida e
 criar execução independente; não retomar silenciosamente um arquivo parcial.
+
+Esta política é o default S42. S44 introduziu prospectivamente rotas explícitas
+que param após irrelevância ou abstenção; [S47](s47-offline-integration-v1.md)
+reutiliza S44 sem modificar o comportamento histórico descrito nesta seção.
 
 ## Recuperação local e limites
 

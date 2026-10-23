@@ -1,5 +1,109 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Integração funcional end-to-end offline — S47
+
+Baseline auditada `main`, HEAD e referência local origin/main
+`ecac8108abc3246b33ddb78280b47baa5292beca`, divergência local 0/0, índice e árvore
+inicialmente limpos. Não houve fetch, commit, push ou CI remoto. S46 foi consultado
+como auditoria na conversa, com inspeção adicional dos componentes reais.
+[Contrato e matriz de integração](s47-offline-integration-v1.md).
+
+Entregas: admissão por RawDocument/RightsRecord/validade/finalidade; baseline real
+no StateGraph S42/S44; A07 opcional após extração, sem alterar S32; A09 conserva S34
+e encaminha experimental válido sem score; envelopes privados exclusivos e CLI.
+Defaults históricos mantidos. Teste da entrega mínima desativa A07. A persistência
+S44/S45 não foi liberada para entradas não sintéticas. Nenhuma dependência nova.
+
+Demonstração final executada:
+
+```sh
+PYTHONPATH=src:extensions:experimental .venv/bin/python -m s47.demo data/s47-demo-20261023-final-v3
+```
+
+Foram três textos artificiais criados para esta tarefa, com direitos autorais de
+engenharia registrados prospectivamente, validade explícita e sem redistribuição.
+Não são os oito documentos funcionais, os 60 científicos ou os probes LIVE S37.
+Não houve aquisição ou processamento de conteúdo real. Resultados:
+
+| Entrada autoral | Estado | Rota | Prioridade |
+|---|---|---|---|
+| 1 | COMPLETE | FORWARD_RELEVANT | S34_COMPATIBLE, 1 |
+| 2 | COMPLETE | STOP_IRRELEVANT | NOT_RELEVANT, null |
+| 3 | COMPLETE | FORWARD_RELEVANT | S34_COMPATIBLE, 1 |
+
+Todos `alert_authorized=false`, `retrieval_consumed=false`. Distribuição de labels
+não é avaliação científica. A07 é lexical limitado; não há política ordinal nova
+para extração experimental. Resultados e recibos permanecem privados e ignorados.
+Diretórios 0700 e arquivos 0600 foram observados. O demo reabriu os três bundles em
+processos independentes com spies que impedem preparação, execução do grafo,
+classificação, extração, sumarização, normalização, priorização e recuperação.
+Hashes de plan/result/receipt antes e depois foram idênticos; também foi feita
+reabertura independente pelo validador final.
+
+SHA-256 do arquivo privado de demonstração final:
+`eb68da9f6a9d87a4369d8eb8fcdc1ed665eec7b16cf844538e9530ccf4fe05dd`.
+Hashes lógicos dos três resultados:
+
+- `9513ea3bae8c076221b3595b06f2abd287fa0b6e8e4afc56e7e7081c76955d62`
+- `81fd17bf94d99ce78ccc47e98256fadf2aac5cef02eca23d351d02c5c8f52ef9`
+- `6afd848b54146afe3a9a617c04336a92cd4669c41ede398a0bf6f66a2aa2e80f`
+
+As demonstrações intermediárias v1/v2 também permanecem privadas e intactas. Os
+ajustes posteriores de validação opt-in e auditoria sanitizada alteraram software;
+portanto seus fingerprints diferem dos finais. Não se substituiu histórico.
+
+A07 foi exercitado dentro do grafo final: 2 menções NORMALIZED, 2 UNKNOWN,
+2 INCOMPATIBLE e 0 AMBIGUOUS. O estado AMBIGUOUS possui regressão própria; entradas
+históricas não foram alteradas para fabricar cobertura. Falha controlada de A07
+produz PARTIAL e preserva A06/A08/S34.
+
+Auditoria final do roteamento confirmou que S42 default prossegue após classificação
+válida, inclusive irrelevant/abstained. S44 já havia introduzido STOP_IRRELEVANT e
+STOP_ABSTAINED; S47 reutiliza essas rotas sem mudar S42. Abstenção é incerteza e
+permanece revisão semântica PENDING, não evidência negativa. Executar downstream
+após abstenção em S44/S47 continua decisão metodológica pendente.
+
+Consulta operacional exige direitos vigentes e bloqueia expiração/revogação
+declarada. A nova projeção `audit` preserva hashes/status/proveniência sem retornar
+conteúdo; software divergente exige verificador original e não recebe falsa
+revalidação atual. Testes cobrem expiração, revogação e software histórico.
+
+Verificação direcionada ampliada, cobrindo admissão, direitos/hash, expiração,
+falhas de preparação/classificação/extração/resumo/prioridade, estados de A07,
+Unicode/qualificadores, identidades, rejeição LIVE, plano divergente, proveniência
+adulterada, incompletos, concorrência e segunda execução sem agentes. S47 + S44:
+S42/S44/S47: 80 passed. Suíte completa final:
+**2085 passed, 82 subtests passed em 223,57 s** com autoload de plugins desabilitado.
+
+Ruff check/format, mypy core (142 arquivos) e mypy explícito S42/S44/S47
+(14 arquivos, follow-imports=silent), compileall, pip check e links executados.
+Pip informou apenas cache indisponível no sandbox, sem dependências quebradas.
+Pytest completo requer permissão para servidores loopback históricos e foi
+executado fora dessa restrição; testes continuam bloqueando rede externa.
+Frontend e CI não alterados. Não se reabre S41 com novos fingerprints nem se
+alega revalidação operacional/cloud dos históricos nesta tarefa.
+
+Consulta real `python -m s47 query` também passou, com comparação de hashes antes
+e depois. Auditoria dos 22 arquivos modificados/novos não encontrou caminhos
+privados nem padrões de credenciais; recibos da demonstração estão ignorados.
+Core, experimental/modelos, configuração, S41-P/S42-P/S43-P/S43-M/S45, frontend e
+infraestrutura não possuem diff. Não foi feita nova auditoria integral dos bancos
+privados históricos, tampouco qualquer escrita neles. Índice vazio; 14 arquivos
+modificados e 8 novos antes do commit, HEAD preservado. Quatro entregas PASS no alcance autoral
+offline descrito, sem reivindicar dados reais ou avaliação científica.
+
+Frontend final: 93 testes em 6 arquivos, typecheck, ESLint, Prettier e build Vite
+aprovados. O workflow Quality foi auditado localmente e não contém deploy ou
+operação GCP. O contrato S47 novo passou no Prettier. Os demais documentos
+históricos modificados já retornavam não conformidade no conteúdo do HEAD; não
+foram reformatados integralmente para evitar diff cosmético. Links e Markdown
+estrutural foram validados pelo checker local; contagem final no fechamento Git.
+
+Guia NOT FROZEN; AWAITING_HUMAN_CHECKPOINT; SCIENTIFIC EVALUATION NOT PERFORMED.
+Protocolo A autorizado metodologicamente conforme instrução, sem execução aqui;
+B condicional. Dados reais PENDING — RIGHTS/INPUTS NOT VERIFIED. S48/S49/S50/S51
+continuam etapas distintas, sem início automático.
+
 ## Auditoria final integrada — S45-F
 
 Baseline main/HEAD `297c30d2c63bed447d5ceabc737bbac18ef36f8e`, origin/main

@@ -1,5 +1,18 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+## S47 — esteira integrada offline
+
+[S47](docs/s47-offline-integration-v1.md) conecta admissão com direitos, preparação,
+LangGraph existente, baseline, extração, normalização lexical limitada A07,
+resumo, prioridade S34 e consulta privada sem reprocessamento. A CLI e a
+demonstração reproduzível estão no contrato. Somente fixtures autorais demonstradas;
+documentos reais aguardam direitos/entradas verificados. Não há nova inferência,
+avaliação científica, alerta autorizado ou mudança no frontend. A publicação deve
+ser comprovada pelo recibo Quality do SHA exato, sem reescrever esta evidência local.
+Consulta de conteúdo exige autorização vigente; auditoria sanitizada preserva
+hashes/status após expiração ou revogação declarada. Abstenção não vira irrelevância.
+Os checkpoints S45 abaixo conservam seu estado histórico anterior à publicação S45-F.
+
 ## S45 — consolidação offline e checkpoint humano
 
 Preparação do [guia](docs/s45-relevance-guide-checkpoint.md),

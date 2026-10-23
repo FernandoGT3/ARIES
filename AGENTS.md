@@ -1,5 +1,17 @@
 # ARIES Agent Instructions
 
+## S47 — integração funcional offline prospectiva
+
+[Contrato S47](docs/s47-offline-integration-v1.md): admissão por artefato e direitos,
+baseline real no mesmo LangGraph S42/S44, A07 lexical opcional, A09 conservador ou
+encaminhamento sem score, persistência privada e CLI read-only. Demonstração autoral
+offline; dados reais PENDING — RIGHTS/INPUTS NOT VERIFIED. Sem LIVE, coleta, cloud,
+feedback humano ou promoção científica. O estado de publicação depende do recibo
+Git/Quality do SHA exato; este texto não o antecipa.
+Guia NOT FROZEN; Protocolo A autorizado metodologicamente conforme instrução do
+responsável, ainda não executado; Protocolo B condicional. Registros abaixo são
+históricos: a baseline Git S47 já contém a consolidação S45-F em `ecac8108`.
+
 ## S45 — consolidação offline e checkpoint humano
 
 Preparação do [guia](docs/s45-relevance-guide-checkpoint.md),

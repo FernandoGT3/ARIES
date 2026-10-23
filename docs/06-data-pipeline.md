@@ -1,5 +1,13 @@
 # Pipeline de dados
 
+## Ramo prospectivo S47 offline
+
+Admissão explícita RawDocument/RightsRecord → preparação S11 → grafo S42/S44 →
+recuperação lexical não consumida → baseline → extração → A07 opcional → resumo →
+S34 → envelope privado exclusivo → CLI read-only. [Contrato](s47-offline-integration-v1.md).
+A07 não altera PreparedDocument nem extração; falhas/ausências são preservadas.
+Não há aquisição de rede ou reprocessamento na consulta; S35/S37 históricos intactos.
+
 ## Ramo funcional S42-M
 
 Admissão autoral S37 revalidada → grafo com preparação S11 → recuperação FAISS →

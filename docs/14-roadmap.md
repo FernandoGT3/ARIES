@@ -1,5 +1,19 @@
 # Roadmap
 
+## Continuidade S46 → S47–S51
+
+[S47](s47-offline-integration-v1.md): integração offline implementada, A07 lexical
+limitado e A09 compatível/encaminhamento, demonstrados com fixtures autorais e
+consulta sem reprocessamento. Dados reais PENDING — RIGHTS/INPUTS NOT VERIFIED.
+Publicação é comprovada pelo recibo externo do SHA/Quality correspondente. S45-F
+já integra a baseline; estados S45 abaixo são históricos.
+
+Próximos incrementos: S48 RAG semântico; S49 LLM LIVE no grafo com autorização
+própria; S50 portal/feedback; S51 avaliação exploratória Protocolo A. Autorização
+metodológica A não substitui direitos individuais ou autorização operacional.
+B permanece condicional. Não promover P4/P5, freeze, calibração humana ou A09
+científico a partir desta integração de engenharia.
+
 ## S45 — consolidação offline e checkpoint humano
 
 Preparação do [guia](s45-relevance-guide-checkpoint.md),

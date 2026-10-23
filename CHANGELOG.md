@@ -1,5 +1,14 @@
 # Changelog
 
+## S47 — integração funcional offline
+
+- Admissão prospectiva por RawDocument/RightsRecord, validade e finalidade local.
+- Reutilização do StateGraph S42/S44 com baseline explícita e A07 lexical opt-in.
+- A09 preserva S34 e encaminha extrações experimentais válidas sem score/alerta.
+- Persistência privada exclusiva, consulta CLI e reabertura sem agentes em outro processo.
+- Demonstração autoral; dados reais, LIVE no grafo e ciência não executados.
+- [Contrato, limites e comandos](docs/s47-offline-integration-v1.md).
+
 ## S45-F — auditoria final offline
 
 - Reabertura privada vincula a proveniência do resultado ao plano; regressão

@@ -1,5 +1,20 @@
 # ARIES Architecture
 
+## S47 — composição prospectiva no mesmo StateGraph
+
+[Contrato S47](docs/s47-offline-integration-v1.md) reutiliza S42/S44 com hook opt-in
+após extração. A07 produz resultado complementar; A08/S34 mantêm seus inputs.
+Proveniência RULE_BASELINE exige classificador baseline exato, distinto de
+SIMULATED/HISTORICAL_REPLAY. Persistência S47 usa envelopes S39/exclusividade S37,
+pois persistência S44/S45 permanece restrita ao transporte sintético. CLI read-only,
+sem segunda API, grafo ou índice. Recuperação lexical não consumida; A09 experimental
+encaminha revisão com score null. Sem nova política científica ou ADR de plataforma.
+S42 default continua após classificação válida; o ramo S44/S47 possui rotas
+distintas STOP_IRRELEVANT e STOP_ABSTAINED, esta última mantendo revisão semântica.
+Consulta de conteúdo exige direitos vigentes; auditoria histórica sanitizada não
+reexibe conteúdo expirado/revogado.
+Registros S45 abaixo são históricos; a baseline já inclui S45-F publicado.
+
 ## S45 — consolidação offline e checkpoint humano
 
 Preparação do [guia](docs/s45-relevance-guide-checkpoint.md),

@@ -1,5 +1,13 @@
 # Sistema de agentes
 
+## S47 — A07 lexical e encaminhamento A09
+
+[S47](s47-offline-integration-v1.md) introduz nó A07 opcional no grafo existente,
+após A06, sem modificar evidências ou os contratos de A08/S34. Vocabulário local
+limitado, estados NORMALIZED/UNKNOWN/AMBIGUOUS/INCOMPATIBLE. A09 experimental
+estruturalmente válido é consultivo, NEEDS_HUMAN_REVIEW, sem score ou alerta.
+O runner integrado usa somente baseline determinística; agentes LIVE permanecem futuros.
+
 ## S42-M — primeira orquestração funcional
 
 [LangGraph offline](functional-multiagent-graph-v1.md) executa nós A04 preparação,
