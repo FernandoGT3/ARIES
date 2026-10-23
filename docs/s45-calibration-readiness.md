@@ -74,3 +74,17 @@ prospectiva sobre essa compatibilidade; nenhuma alteração de limiar foi feita.
 Os testes sintéticos exercitam preparação, bloqueios de autorização, separação de
 slots, respostas pendentes, histórico, fechamento e agreement de engenharia.
 A infraestrutura está preparada para revisão; não há autorização de entrega.
+
+## Esclarecimento de compatibilidade — auditoria S45-F
+
+A restrição v2/v3 está em `agreement().calibration_gate`, não em `close_round`.
+Portanto, não impede receber os dois passes nem fechar operacionalmente A/B com
+respostas completas e válidas, após liberação humana. Impede promover essa ponte
+a `PASSED`, mesmo quando os limiares forem atingidos. `needs_review` permite
+fechamento da submissão, mas continua sem referência resolvida; não autoriza freeze.
+
+O menor ajuste futuro, caso se deseje promover a calibração, é uma decisão
+prospectiva explícita e um gate específico que verifique o vínculo S21/S24/S45 e
+mantenha os limiares existentes. Não renomear este manifesto como v2/v3 nem alterar
+o gate histórico. Essa decisão não é necessária para publicar a infraestrutura
+ou revisar o guia, mas deve preceder qualquer alegação de calibração aprovada.

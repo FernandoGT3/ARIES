@@ -1,5 +1,14 @@
 # Changelog
 
+## S45-F — auditoria final offline
+
+- Reabertura privada vincula a proveniência do resultado ao plano; regressão
+  reproduzida com envelope recalculado, sem alterar registros históricos.
+- Corrigida tipagem do validador S44; testes adicionais de valores ausentes,
+  concorrência local, exclusividade e rejeição de transporte não sintético.
+- Compatibilidade operacional A/B distinta do gate científico legado; auditoria em
+  [s45-final-audit](docs/s45-final-audit.md). Revisão humana permanece pendente.
+
 ## 2026-10-22 — S45, consolidação offline e preparação humana
 
 - Preserva guia v1 e prepara matriz de decisões sem freeze.

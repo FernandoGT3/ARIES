@@ -224,3 +224,94 @@ def test_persistence_rejects_different_scenario_and_rehashed_review(tmp_path, mo
     (folder / "result.json").write_text(json.dumps(seal(altered)))
     with pytest.raises(ContractError, match="REVIEW_MISMATCH"):
         reopen(folder, raw, ref, value["plan_sha256"])
+
+
+@pytest.mark.parametrize(
+    "stage_name,component,method",
+    [
+        ("extraction", "RuleExtractor", "extract"),
+        ("summarization", "ExtractiveBaseline", "summarize"),
+        ("prioritization", "ConservativePrioritizer", "assess"),
+    ],
+)
+def test_missing_downstream_result_preserves_valid_predecessors(
+    monkeypatch, stage_name, component, method
+):
+    monkeypatch.setattr(getattr(graph, component), method, lambda *a, **k: None)
+    value = run(1)
+    stages = value["row"]["analysis"]["stages"]
+    names = ["extraction", "summarization", "prioritization"]
+    index = names.index(stage_name)
+    assert all(stages[n]["status"] == "SUCCEEDED" for n in names[:index])
+    assert stages[stage_name]["status"] == "FAILED"
+    assert all(stages[n]["status"] == "SKIPPED" for n in names[index + 1 :])
+    assert stages["classification"]["result"]["label"] == "relevant"
+    raw, ref, _ = source(1)
+    graph.validate(value, raw, ref)
+
+
+@pytest.mark.parametrize("field,value", [("provenance", "HISTORICAL_REPLAY")])
+def test_persistence_rejects_resealed_provenance(tmp_path, monkeypatch, field, value):
+    import json
+
+    from s39_p.storage import seal, unseal
+    from s44_m.persistence import persist, reopen, review
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data").mkdir()
+    raw, ref, prepared = source(1)
+    folder = tmp_path / "data" / "attempt"
+    saved = persist(folder, raw, ref, classifier(), prepared=prepared)
+    altered = unseal(folder / "result.json")
+    altered["state"]["row"]["classification_execution"][field] = value
+    altered["review"] = review(altered["state"])
+    (folder / "result.json").write_text(json.dumps(seal(altered)))
+    with pytest.raises(ContractError, match="ATTEMPT_PROVENANCE_MISMATCH"):
+        reopen(folder, raw, ref, saved["plan_sha256"])
+
+
+def test_concurrent_attempt_has_only_one_executor(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    from s44_m import persistence
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data").mkdir()
+    raw, ref, prepared = source(1)
+    folder = tmp_path / "data" / "attempt"
+    entered, release = Event(), Event()
+    original = persistence.execute
+    calls = []
+
+    def controlled(*args, **kwargs):
+        calls.append(1)
+        entered.set()
+        assert release.wait(10)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(persistence, "execute", controlled)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(persistence.persist, folder, raw, ref, classifier(), prepared=prepared)
+        try:
+            assert entered.wait(10)
+            with pytest.raises(ContractError):
+                persistence.persist(folder, raw, ref, classifier(), prepared=prepared)
+        finally:
+            release.set()
+        result = future.result(timeout=10)
+    assert len(calls) == 1
+    monkeypatch.setattr(persistence, "execute", lambda *a, **k: pytest.fail("graph reinvoked"))
+    assert persistence.persist(folder, raw, ref, classifier(), prepared=prepared) == result
+    assert folder.stat().st_mode & 0o777 == 0o700
+    assert all(p.stat().st_mode & 0o777 == 0o600 for p in folder.iterdir())
+
+
+def test_persistence_rejects_non_synthetic_transport(tmp_path):
+    from s44_m.persistence import persist
+
+    raw, ref, prepared = source(1)
+    instance = classifier()
+    instance.transport = object()
+    with pytest.raises(ContractError, match="SYNTHETIC_TRANSPORT_REQUIRED"):
+        persist(tmp_path / "attempt", raw, ref, instance, prepared=prepared)

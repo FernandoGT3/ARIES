@@ -95,3 +95,12 @@ prepared=prepared)`; inputs autorizados e armazenamento sob `data/` ignorado.
 `reopen(directory, raw, reference, expected_plan)` valida sem classifier, grafo,
 retriever ou nova geração. Não usar esse bundle como formato S35/S38: a identidade
 experimental permanece distinta e nenhuma UI foi alterada.
+
+### Auditoria S45-F
+
+A reabertura privada exige também igualdade de proveniência entre plano e
+resultado. Recalcular o envelope não permite trocar SIMULATED por HISTORICAL_REPLAY.
+Os hashes detectam corrupção e os vínculos detectam inconsistências; não são
+assinaturas nem protegem contra um operador capaz de substituir todo o conjunto.
+Uma execução concorrente sobre diretório incompleto falha sem reinvocar o grafo.
+A exclusividade é local por diretório, não exactly-once distribuído.

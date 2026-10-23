@@ -12,6 +12,9 @@ A publicação dos três commits predecessores foi suspensa ao reproduzir uma fa
 S44; correções S45 ficam locais para revisão e nova autorização de publicação.
 S41 LIVE histórico preservado; nenhuma operação cloud nova.
 
+Auditoria [S45-F](docs/s45-final-audit.md): vínculo de proveniência, tipagem e
+regressões consolidados para publicação. Revisão humana continua pendente.
+
 
 ## Project Context
 

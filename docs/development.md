@@ -1,5 +1,45 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Auditoria final integrada — S45-F
+
+Baseline main/HEAD `297c30d2c63bed447d5ceabc737bbac18ef36f8e`, origin/main
+`82c43d645bd8c413741b96c08a2357d68858ee19`, fetch realizado e divergência 0/8.
+[Relatório completo](s45-final-audit.md) lista os oito commits, arquivos, matriz,
+limites científicos e custódia privada. Working tree inicialmente limpa.
+
+A regressão reproduziu aceitação indevida de proveniência HISTORICAL_REPLAY em
+resultado re-selado de plano SIMULATED; comparação explícita corrige o vínculo.
+Mypy adicional encontrou reutilização de variável com tipos incompatíveis em
+technical_validation, corrigida sem alteração de comportamento. Retornos ausentes
+nas três etapas downstream, concorrência e transporte não sintético têm testes
+adicionais. Históricos e contratos anteriores não foram reescritos.
+
+Reabertura S21–S25 confirmou 60/60, margens 36/24 e 21/18/15/6 e manifesto S45
+idêntico (preparation SHA-256
+`5e29699ddd5b7babe22de89982120ba1f685317f921a9f815c867b38b5031413`).
+S41 inspect passou com os arquivos originais conferidos pelo mapa do plano,
+reconstruídos do Git. O mapa atual só acrescenta scientific.py e seu schema;
+nenhum arquivo histórico desse mapa mudou. Os 24 envelopes S43 foram reabertos
+com hashes íntegros, readiness verificada, zero geração e shutdown TERMINATED.
+Nenhuma evidência administrativa atual foi consultada nem inferida.
+
+Verificação final: 2048 testes + 82 subtestes passaram em 251,07 s; 29 testes
+S44/S45 direcionados passaram. Ruff check/format, mypy padrão (142 arquivos),
+`MYPYPATH=src:extensions:experimental .venv/bin/mypy extensions/s44_m extensions/s45`
+(5 arquivos), compileall de src/tests/scripts/extensions/experimental, 1407 links
+e git diff --check passaram. Frontend: 93 testes em 6 arquivos, typecheck, lint,
+format e build aprovados. A primeira solicitação de permissão para pytest expirou
+na revisão automática antes de executar; a repetição autorizada permitiu os testes
+HTTP loopback. Não foi falha de código nem consulta externa. O workflow remoto
+Quality foi apenas inspecionado e permanece sem deploy/mutações GCP.
+
+**GO_FOR_PUBLICATION_APPROVAL para o conjunto corrigido**, incluindo o diff S45-F.
+Os oito commits isolados não incluem estas duas correções. HEAD não mudou;
+nenhum novo commit, push ou CI remoto foi realizado. Índice vazio e correções
+locais disponíveis para revisão. Guia NOT FROZEN, AWAITING_HUMAN_CHECKPOINT;
+publicação não autoriza calibração, anotação, acordo humano ou promoção científica.
+
+
 ## Consolidação e calibração inicial — S45
 
 ### Auditoria e publicação

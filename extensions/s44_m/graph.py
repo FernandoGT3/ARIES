@@ -282,11 +282,13 @@ def validate(state: Mapping[str, Any], raw: RawDocument, reference: dict[str, An
     """Reparse contracts and routes without calling a graph, classifier or retriever."""
     row = state["row"]
     if row["prepared"] is None:
-        expected = initial(raw, reference, state["execution_id"], SCHEMA)["row"]
-        expected["analysis"] = failed_preparation(reference)
-        expected["analysis"]["stages"]["preparation"] = stage(None, "PREPARATION_FAILED_OR_INVALID")
+        expected_row = initial(raw, reference, state["execution_id"], SCHEMA)["row"]
+        expected_row["analysis"] = failed_preparation(reference)
+        expected_row["analysis"]["stages"]["preparation"] = stage(
+            None, "PREPARATION_FAILED_OR_INVALID"
+        )
         if (
-            row != expected
+            row != expected_row
             or state["failed"] is not True
             or set(state["errors"]) != {"preparation"}
         ):

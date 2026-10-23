@@ -66,6 +66,8 @@ def reopen(
         raise ContractError("ATTEMPT_IDENTITY_MISMATCH")
     if plan["raw_sha256"] != raw_fingerprint(raw) or plan["reference"] != reference:
         raise ContractError("ATTEMPT_SOURCE_MISMATCH")
+    if state["row"]["classification_execution"]["provenance"] != plan["provenance"]:
+        raise ContractError("ATTEMPT_PROVENANCE_MISMATCH")
     validate(state, raw, reference)
     document = PreparedDocument.from_mapping(state["row"]["prepared"])
     PreparedReference.from_mapping(plan["prepared"]).validate(document)
