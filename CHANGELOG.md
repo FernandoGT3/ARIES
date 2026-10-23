@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-22 — S45, consolidação offline e preparação humana
+
+- Preserva guia v1 e prepara matriz de decisões sem freeze.
+- Reabre os 60 S21/S24; ponte explícita para contratos humanos existentes, sem entrega ou anotação.
+- Corrige falhas downstream/preparação S44 e acrescenta persistência privada idempotente e pendências de revisão.
+- Especifica consumo contextual reutilizando S42/S43 e comparação RAG futura.
+- Suspende publicação dos três predecessores por falha reproduzida na auditoria; nenhum push/CI novo.
+
 ## 2026-10-22 — protocolo científico e gate de avaliação preparados
 
 - Reutiliza corpus, anotações/adjudicação e evaluator v2; não cria ground truth

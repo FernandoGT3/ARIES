@@ -1,5 +1,20 @@
 # Roadmap
 
+## S45 — consolidação offline e checkpoint humano
+
+Preparação do [guia](s45-relevance-guide-checkpoint.md),
+[calibração](s45-calibration-readiness.md) e
+[consumo contextual](s45-rag-consumption-plan.md). S44 preserva falhas por
+etapa e encaminhamentos privados idempotentes, sem outro grafo. Os 60 candidatos
+foram reabertos; nenhuma anotação, adjudicação, agreement ou avaliação científica
+foi executada. Guia NOT FROZEN; AWAITING_HUMAN_CHECKPOINT.
+A publicação dos três commits predecessores foi suspensa ao reproduzir uma falha
+S44; correções S45 ficam locais para revisão e nova autorização de publicação.
+S41 LIVE histórico preservado; nenhuma operação cloud nova.
+
+FR-003/FR-004/FR-006/FR-007, NFR-002/004/005/007 e RR-002/007 avançam no alcance de engenharia; RR-003 científico continua pendente. P4 parcial e P5 não iniciado.
+
+
 ## Estado e leitura
 
 ### S41-P — piloto LIVE concluído / validação científica pendente

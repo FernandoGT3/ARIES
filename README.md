@@ -1,5 +1,18 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+## S45 — consolidação offline e checkpoint humano
+
+Preparação do [guia](docs/s45-relevance-guide-checkpoint.md),
+[calibração](docs/s45-calibration-readiness.md) e
+[consumo contextual](docs/s45-rag-consumption-plan.md). S44 preserva falhas por
+etapa e encaminhamentos privados idempotentes, sem outro grafo. Os 60 candidatos
+foram reabertos; nenhuma anotação, adjudicação, agreement ou avaliação científica
+foi executada. Guia NOT FROZEN; AWAITING_HUMAN_CHECKPOINT.
+A publicação dos três commits predecessores foi suspensa ao reproduzir uma falha
+S44; correções S45 ficam locais para revisão e nova autorização de publicação.
+S41 LIVE histórico preservado; nenhuma operação cloud nova.
+
+
 S41-P — **LIVE PILOT COMPLETE / VERIFIED**; A09 — **REAL INFERENCE EVIDENCE
 VERIFIED / SCIENTIFIC VALIDATION PENDING**: a sessão controlada de 22/10/2026
 executou o `gpt-oss-20b` sobre exatamente três snapshots sintéticos autorais pelo

@@ -1,5 +1,104 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Consolidação e calibração inicial — S45
+
+### Auditoria e publicação
+
+Baseline local `81b7051880ade40a2e27d0393e2c40b31537e5b4`, branch main limpa,
+três commits à frente após `git fetch origin`; remoto
+`82c43d645bd8c413741b96c08a2357d68858ee19`. Ordem confirmada:
+`6eeac93` (fechamento S41), `d16e15e` (S44), `81b7051` (protocolo científico).
+Revisão de caminhos/blobs dos três commits não encontrou arquivos privados,
+credenciais reconhecíveis, bancos ou modelos. Quality mantém jobs Python/frontend,
+sem deploy ou comando de mutação GCP. O teste padrão bloqueia rede externa.
+
+**S45-A PUBLICATION BLOCKED:** um teste exploratório offline injetou falha no
+extrator S44 e reproduziu `ContractError: extraction: contrato inválido` no nó
+technical_validation, que tentava abrir o resultado nulo. Em conformidade com o
+gate da tarefa, nenhum dos três commits foi publicado. A correção abaixo integra
+S45-D local; a autorização original não é estendida automaticamente aos commits
+novos. Não houve push, CI remoto, rebase, squash ou alteração de commits antigos.
+
+### Históricos e preparação humana
+
+TCC I local consultado: arquitetura em camadas, RAG e agentes nas pp.7–9. As
+implementações S42/S43 são reutilizadas sem criar outro StateGraph.
+`load_source` S25 percorreu verificadores S24/S23/S22/S21, direitos internos,
+proveniência, hashes e grupos; reabriu 60 candidatos acessíveis/60 componentes,
+36 PubMed/24 ECDC e margens 21/18/15/6. Nenhum texto/ID selecionado entrou no Git.
+
+A preparação privada S45 contém novo CandidateManifest contratual e plano ligado
+aos artefatos históricos. Hash da preparação:
+`5e29699ddd5b7babe22de89982120ba1f685317f921a9f815c867b38b5031413`.
+Status AWAITING_HUMAN_CHECKPOINT. Não é aprovação, pacote entregue, resposta ou
+corpus adjudicado. Direitos locais não substituem reconferência de revogações
+antes da entrega. Disponibilidade atual A/B e liberação institucional não foram
+presumidas. A ponte v2 explícita preserva o checkpoint S24 PENDING, usa
+HumanAnnotation/PreparedReference/EvidenceSpan e valida respostas fornecidas;
+fechamento/agreement/consenso/evaluator continuam os existentes.
+
+[Guia e decisões](s45-relevance-guide-checkpoint.md),
+[contrato de preparação](s45-calibration-readiness.md). Guia v1 inalterado,
+NOT FROZEN; nenhum agreement real, adjudicação, gold, split ou avaliação científica.
+O gate legado de calibração não aprova automaticamente o novo manifesto v1;
+compatibilidade da liberação para o principal exige checkpoint próprio.
+
+Reabertura S41 com software atual falhou `PLAN_SOFTWARE_OR_POLICY_MISMATCH`:
+apenas `src/aries/classification/scientific.py` e
+`config/scientific-evaluation-metadata-v1.schema.json` foram acrescentados pelo
+commit científico; nenhum arquivo do mapa original foi alterado. Para distinguir
+versão de corrupção, o verificador original foi reconstituído em diretório
+temporário a partir de `82c43d6`, cada arquivo conferido contra o hash do plano,
+e executado com rede bloqueada sobre os mesmos recibos privados. Reabertura
+independente passou: COMPLETE, três chamadas históricas, TERMINATED. Não houve
+regeneração de resultados nem alteração do plano para contornar o fingerprint.
+Esse procedimento histórico não autoriza nova execução com software antigo.
+
+### Implementação e limites
+
+S45-D corrige validação de falhas de preparação/extração/resumo/prioridade,
+verifica identidade do Classifier antes de aceitar resposta e preserva estados
+sem fabricar labels. Persistência exclusiva S39/S37, plano vinculado e reabertura
+sem reinvocação; abstenção e falhas geram pendências técnicas/semânticas, nunca
+aprovação humana. Cenário, snapshot, referência e software compõem identidade da
+tentativa. Diretório incompleto exige revisão; sem retry automático.
+A API persistida aceita somente transporte sintético concreto. O grafo injetável
+continua confiando no Classifier fornecido pelo chamador e não é sandbox.
+
+S45-E [especifica consumo e comparação RAG](s45-rag-consumption-plan.md) por
+interfaces S42/S43 existentes, com controle negativo e separação entre documento
+e contexto. Testes percorrem FAISS/montagem reais, transporte simulado. S44
+continua retrieval_consumed=false; nenhum benefício científico foi inferido.
+Índice real sem vazamento e autorização LIVE seguem pendentes.
+
+### Validação e continuidade
+
+A primeira suíte completa encontrou 54 falhas de PermissionError em sockets
+loopback S36/S38, com 1972 testes e 82 subtestes aprovados. Reexecução fora dessa
+restrição mantém os mocks offline; nenhuma consulta GCP, SSH ou inferência real.
+Frontend: 93 testes (6 arquivos), typecheck, lint, format e build aprovados.
+Regressões direcionadas finais: 23 testes S44/S45 aprovados, incluindo falhas
+por etapa, reabertura idempotente, corrupção rehasheada, bloqueios de autorização,
+separação A/B, fechamento incompleto e contexto ausente/adulterado.
+
+Suíte completa final: **2042 testes + 82 subtestes aprovados** em 251,97 s.
+Ruff check e format: 377 arquivos conformes; mypy configurado: 142 arquivos de
+src sem erros; compileall em src/tests/scripts/extensions/experimental aprovado;
+1403 links/âncoras locais sem problemas; git diff --check aprovado.
+O mypy configurado não cobre integralmente as extensões; seus contratos foram
+exercitados pelos testes, não por uma alegação de cobertura estática total.
+
+Commits locais separados: `757a7d4` (B/guia), `ebf7277` (C/calibração),
+`921ef59` (D/falhas e persistência), `ac1cac9` (E/contexto). O fechamento documental
+é registrado separadamente. Todos aguardam revisão; nenhum CI remoto foi disparado.
+
+S45 permanece local para revisão. Próximos checkpoints: publicação do conjunto
+corrigido sob autorização própria; decisão humana sobre guia e liberação A/B;
+curadoria de grupos/índice e protocolo contextual antes de avaliação real.
+Nenhuma operação cloud ocorreu; TERMINATED é evidência histórica S41, não uma
+nova leitura administrativa. Scheduling consumido foi preservado.
+
+
 ## Protocolo de avaliação científica — S44
 
 O protocolo `scientific-evaluation-protocol-v1` foi preparado sem abrir corpus ou
