@@ -1,5 +1,19 @@
 # ARIES Agent Instructions
 
+## S48 — recuperação semântica e consumo contextual offline
+
+[Contrato S48](docs/s48-semantic-rag-v1.md), ADR-048: embeddings reais locais
+MiniLM/ONNX (384 dimensões), FAISS semântico e hooks do mesmo grafo S42; mensagens e
+parsers S43, rotas S44, A07/A09 S47. Acesso textual instrumentado A05/A06/A08 em
+SIMULATED, distinto de compreensão generativa. Direitos prospectivos por artefato,
+recibos privados e reabertura independente sem análise. Demonstração autoral A/B/C
+com repetição; baseline histórica intacta. IMPLEMENTED / VERIFIED LOCALLY; o estado
+de publicação depende do recibo externo do SHA/Quality correspondente. Nenhuma GCP
+ou geração LIVE. S49 convergência generativa,
+S50 portal, S51 Protocolo A; direitos reais e governança humana ainda pendentes.
+Guia NOT FROZEN; avaliação científica NOT PERFORMED. Os registros seguintes
+preservam os estados históricos, inclusive ausência de embeddings em S42/S43.
+
 ## S47 — integração funcional offline prospectiva
 
 [Contrato S47](docs/s47-offline-integration-v1.md): admissão por artefato e direitos,

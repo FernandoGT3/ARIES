@@ -1,5 +1,14 @@
 # Requisitos
 
+## Evidência incremental S48
+
+[Contrato S48](s48-semantic-rag-v1.md): FR-011 recebe recuperação semântica real
+local, com embeddings/FAISS e consumo contextual de engenharia em A05/A06/A08.
+Não completa geração aumentada real ou validação científica de FR-011.
+FR-003/004/006/007/010, NFR-002/004/005/007/010 recebem evidência adicional de
+integração, direitos, identidade, falhas e reabertura. A09 experimental permanece
+sem score; alert_authorized=false. RR-003 e gates científicos não são promovidos.
+
 ## Alcance implementado S47
 
 [Integração offline S47](s47-offline-integration-v1.md) demonstra os componentes

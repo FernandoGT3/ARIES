@@ -8,11 +8,17 @@ consulta sem reprocessamento. Dados reais PENDING — RIGHTS/INPUTS NOT VERIFIED
 Publicação é comprovada pelo recibo externo do SHA/Quality correspondente. S45-F
 já integra a baseline; estados S45 abaixo são históricos.
 
-Próximos incrementos: S48 RAG semântico; S49 LLM LIVE no grafo com autorização
-própria; S50 portal/feedback; S51 avaliação exploratória Protocolo A. Autorização
+[S48](s48-semantic-rag-v1.md): RAG semântico IMPLEMENTED / VERIFIED LOCALLY,
+embeddings reais e consumo contextual SIMULATED. Publicação depende do recibo
+externo do SHA/Quality correspondente.
+Próximos incrementos: S49 LLM LIVE no grafo com autorização própria;
+S50 portal/feedback; S51 avaliação exploratória Protocolo A. Autorização
 metodológica A não substitui direitos individuais ou autorização operacional.
 B permanece condicional. Não promover P4/P5, freeze, calibração humana ou A09
 científico a partir desta integração de engenharia.
+
+Demonstração com documentos reais autorizados permanece marco de conclusão
+funcional do TCC II; nenhuma admissão real é inferida da demo autoral S48.
 
 ## S45 — consolidação offline e checkpoint humano
 

@@ -1,5 +1,18 @@
 # Matriz de rastreabilidade
 
+## Integração semântica S48
+
+| Capacidade/requisito | Implementação e verificação | Limite |
+|---|---|---|
+| FR-011, recuperação semântica | s48.embedding/retrieval; pesos reais e demo | Três fontes autorais; sem avaliação científica |
+| FR-003/004/006, contexto | s48.graph + build S42 + request/parse S43 | SIMULATED; acesso textual instrumentado |
+| FR-005/007, normalização/prioridade | A07/A09 S47 reutilizados | Lexical limitado; revisão sem score |
+| FR-010, NFR-005/007/010 | governance/workflow, testes de adulteração/direitos | Grants locais; revogação informada pelo chamador |
+| NFR-002/004, reprodução | demo/reopen e sentinelas em outro processo | Sem exactly-once distribuído |
+
+[AC01–AC12 e contratos](s48-semantic-rag-v1.md#aceitação-e-limites).
+Históricos S41/S43/S47 preservados; geração no grafo e RR-003 científico pendentes.
+
 ## Integração S47
 
 | Responsabilidade | Implementação/evidência | Alcance |

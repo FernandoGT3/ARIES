@@ -1532,3 +1532,28 @@ somente no host; aceitar o timer de quatro horas; usar apenas maxRunDuration con
 de RUNNING; rollback automático ativo; e combinar ensaio/piloto silenciosamente.
 
 [Contrato, riscos e gates](s43-p-independent-shutdown-and-rehearsal-v1.md).
+
+
+## ADR-048 — Embeddings locais e envelope semântico S48
+
+**Status: ACCEPTED para o incremento S48, 2026-10-23.** A tarefa exige embeddings
+reais locais e permite aquisição após verificar permissões/licença. Selecionar
+sentence-transformers/all-MiniLM-L6-v2 na revisão
+`1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, export ONNX oficial, CPU, dimensão
+384, média por attention mask e L2 conforme módulos declarados do modelo.
+Licença Apache-2.0; artefatos e runtimes fixados. Não assumir qualidade biomédica
+ou multilíngue; BioBERT/SciBERT não são substitutos automáticos de sentence embeddings.
+
+Reutilizar FAISS IndexFlatIP e build S42, sem segundo grafo. Preservar lexical,
+baselines e parsers históricos. Envelope privado S48 associa fontes/direitos,
+chunks/vetores, query, mensagens, acesso textual e saídas SIMULATED. Grant explícito
+S48 não modifica RightsRecord nem autorizações históricas. Não carregar índices
+binários/pickle não confiáveis; JSON limitado e verificado, índice em memória.
+
+Alternativas não adotadas: framework de embeddings maior sem necessidade,
+novo serviço vetorial, aquisição de corpus, consumo generativo implícito e falsa
+identidade baseline. O impedimento de download no escopo S43-M permanece histórico;
+a aquisição S48 é prospectiva e não concede autorização generativa/cloud.
+Consequências: duas dependências diretas novas, pesos privados separados, teste real
+opt-in, limites de inglês/contexto e verificador correspondente ao software.
+[Seleção, contratos, testes e riscos](s48-semantic-rag-v1.md).

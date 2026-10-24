@@ -1,5 +1,15 @@
 # Sistema de agentes
 
+## Integração contextual S48
+
+[S48](s48-semantic-rag-v1.md) substitui prospectivamente o nó retrieval por
+embeddings reais/FAISS no mesmo grafo S42. A04 reutiliza S11; A05/A06/A08 usam
+mensagens e parser S43 com consumo textual instrumentado SIMULATED. Irrelevância,
+abstenção e falha param distintamente conforme S44. A07 lexical S47 é opcional;
+A09 encaminha resultados experimentais para revisão, sem score/alerta autorizado.
+Contexto recuperado, incluído, acessado e citado são eventos diferentes. Nenhuma
+capacidade generativa ou benefício científico é inferido desses eventos.
+
 ## S47 — A07 lexical e encaminhamento A09
 
 [S47](s47-offline-integration-v1.md) introduz nó A07 opcional no grafo existente,

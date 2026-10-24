@@ -1,5 +1,17 @@
 # Estratégia de RAG
 
+## Estado atual S48
+
+[Contrato S48](s48-semantic-rag-v1.md), ADR-048: recuperação semântica real
+implementada localmente com MiniLM ONNX e FAISS IndexFlatIP, índice privado separado
+do lexical histórico. Três consultas autorais e controles demonstram consumo
+textual determinístico pelos consumidores experimentais, sem geração LIVE.
+Configuração S48: dimensão 384/L2, sentenças até 450 caracteres sem overlap,
+query integral até 256 tokens, top_k até 3, contexto padrão 1.200 caracteres.
+Os itens propostos abaixo continuam referentes ao desenho geral/produção e aos
+estados anteriores; não revogam essa implementação restrita. Ainda faltam corpus
+real autorizado, consumo generativo S49 e avaliação científica da recuperação.
+
 ## Papel e status
 
 S1, pp.4,7–9, incorpora recuperação semântica/RAG à arquitetura conceitual. O texto prevê embeddings de documentos coletados e consulta a contexto antes de tarefas de análise. No fechamento S8 não havia índice implementado; FAISS era TARGET-PROTOTYPE e LangChain TARGET-CANDIDATE quando útil. **S42-M implementa recuperação lexical FAISS sobre quatro fragmentos autorais**, conforme [contrato](functional-multiagent-graph-v1.md). Não indexa corpus real, não usa modelo de embeddings nem injeta contexto na baseline. Geração aumentada, recuperação semântica profunda e backend de produção continuam futuros/OPEN.

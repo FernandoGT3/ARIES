@@ -1,5 +1,104 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## S48 — recuperação semântica e consumo offline
+
+**IMPLEMENTED / VERIFIED LOCALLY — GENERATIVE LIVE NOT EXECUTED.**
+Baseline `main`/referência local origin/main:
+`e24663dfd0c94cba3b5c6ba04f4532f456072732`, árvore/índice inicialmente limpos.
+[Contrato S48](s48-semantic-rag-v1.md) e ADR-048. Pesos não existiam localmente;
+licença Apache-2.0/model card e revisão oficial foram verificados antes da aquisição
+autorizada. ONNX MiniLM 90.405.214 bytes, revisão
+`1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, SHA-256
+`6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452`.
+Tokenizer/configs também fixados; runtime CPU local, nenhuma geração remota ou GCP.
+
+### Evidência da demonstração
+
+Diretório privado ignorado `data/s48-demo-verified-20261023`, três fontes autorais,
+cinco chunks e três queries com paráfrase, One Health e negação. Três controles
+baseline, nove condições B/vazio/falha e três repetições B: 12 bundles S48.
+Mesmo snapshot preparado dentro de cada comparação. B e repetição COMPLETE;
+vazio COMPLETE com zero acesso; falha de recuperação FAILED/STOP_FAILURE com
+consumidores SKIPPED. Baseline com retrieval_consumed=false. Resultados experimentais
+seguem revisão sem score, alert_authorized=false. Nenhum gold ou métrica científica.
+
+| Query autoral | Top-1 similaridade observada | Caracteres acessados por A05/A06/A08 em B | Vazio |
+|---|---|---|---|
+| Germes resistem aos medicamentos (paráfrase inglesa) | 0,780977 | 167 cada | 0 |
+| Vigilância integra pacientes/animais/rios | 0,622765 | 194 cada | 0 |
+| Resistência não detectada em E. coli | 0,597652 | 167 cada | 0 |
+
+Scores são produtos internos, não probabilidades. No segundo exemplo, o fragmento
+One Health ficou em segundo lugar (0,441628), evidência que não deve ser omitida
+ou reinterpretada como ranking cientificamente ideal. Qualificador de negação
+permanece no documento e evento extraído; embedding não resolve sozinho a negação.
+
+Hash físico `demonstration.json`:
+`2948372e87f5bd94e83d557f8dbee7cd4199d159a091a0454438e39f081c8611`.
+Repetição B: hash lógico idêntico para cada snapshot. Os 12 bundles foram reabertos
+em outro processo com sentinelas proibindo preparação, embeddings, FAISS, grafo,
+retriever e consumidores. Resultados iguais e hashes físicos inalterados.
+Observação local: carga do encoder 0,256 s, construção do índice 0,019 s,
+demo 9,226 s, pico RSS do processo principal 269.848 KiB (Linux; não inclui soma
+simultânea dos subprocessos). Não são benchmark ou garantia para outra máquina.
+
+Tentativas privadas preliminares foram preservadas. A primeira revelou comparação
+direta de tuple/list após JSON, corrigida por projeção canônica; a segunda detectou
+retorno ausente introduzido durante essa correção. Ambas falharam localmente, sem
+sobrescrever arquivos. Demonstrações seguintes passaram. A versão final adicionou
+apenas a anotação de fronteira para onnxruntime sem stubs, e a demo acima foi
+executada novamente com seu fingerprint efetivo. Não regenerou históricos S41–S47.
+O ORT emitiu aviso de impossibilidade de persistir identificador de telemetria no
+sandbox; eventos são desativados antes da criação da sessão, sem habilitar acesso
+à rede ou alterar diretórios externos.
+
+### Validações locais
+
+Comandos:
+
+```sh
+ARIES_S48_MODEL=data/s48-model-minilm-1110a243 PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+MYPYPATH=src:extensions:experimental .venv/bin/mypy --follow-imports=silent extensions/s48 extensions/s44_m extensions/s47 extensions/s43_m extensions/s42_m
+.venv/bin/python -m compileall -q src tests scripts extensions experimental
+.venv/bin/python -m pip check
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+Testes direcionados finais S48/S42/S43/S44/S47: **146 passaram em 18,76 s**,
+incluindo injection no documento e hash/symlink. Teste real do encoder é opt-in; vetores sintéticos de testes de falhas
+não foram usados como evidência de recuperação semântica.
+
+A primeira suíte no sandbox teve 2.067 passes, 82 subtestes e 54 falhas de
+PermissionError em sockets locais dos históricos S36/S38. Mesma suíte repetida
+fora dessa restrição, sem remover testes ou alterar históricos: **2.121 testes e
+82 subtestes passaram em 228,78 s**, incluindo o teste com pesos reais. A única
+alteração posterior de código foi a anotação de importação sem stubs, coberta
+novamente pelos 146 testes direcionados e pela demonstração final.
+
+Ruff check/format aprovados (396 arquivos); mypy núcleo 142 arquivos e extensão
+explícita 28 arquivos aprovados. onnxruntime não distribui py.typed/stubs; somente
+sua importação possui ignore[import-untyped], sem desativar tipagem da extensão.
+Compileall, pip check, 1.441 links/âncoras sem problemas e git diff --check
+aprovados. Markdown novo parseado e formatado com Prettier. Auditoria do diff e
+dos arquivos novos não encontrou credenciais, pesos, bancos ou recibos. Frontend inalterado, mas verificado: 93 testes,
+typecheck, lint, format:check e build aprovados; nenhum deploy ou CI remoto.
+
+### Preservação e continuidade
+
+Implementações src/, experimental/, extensões anteriores, config, frontend e
+workflows permanecem sem alterações. Modelos, índices, snapshots, respostas e
+recibos novos ficam em data/ ignorado; nenhum corpus privado anterior foi indexado.
+Índice Git vazio, nenhum commit/push/tag/CI remoto. Sem operação administrativa GCP,
+SSH ou inferência generativa. Mantidos guia NOT FROZEN, calibração humana pendente,
+Protocolo A autorizado metodologicamente/não executado, B condicional e estados
+SCI-Q01–Q09/P4/P5. S49 convergência generativa, S50 portal, S51 avaliação, além de
+demonstração futura com fontes reais sob direitos verificados.
+
+
 ## Integração funcional end-to-end offline — S47
 
 Baseline auditada `main`, HEAD e referência local origin/main

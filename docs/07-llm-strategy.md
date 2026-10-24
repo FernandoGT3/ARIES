@@ -1,5 +1,14 @@
 # Estratégia de LLM e PLN
 
+## Encoder local S48 e fronteira generativa
+
+[S48](s48-semantic-rag-v1.md) usa all-MiniLM-L6-v2/ONNX fixado para embeddings
+reais locais de 384 dimensões. É encoder de sentenças, não chamada generativa.
+Mensagens/parsers S43 são preservados; consumidores A05/A06/A08 SIMULATED têm
+acesso ao texto comprovado por instrumentação. Isso não comprova compreensão por
+LLM real nem desempenho. S49 deverá integrar executor generativo autorizado ao
+mesmo grafo; modelos/runtime e recibos LIVE S37/S41 não foram alterados.
+
 ## S42-M — orquestração antes da convergência LLM
 
 LangGraph passa a CONFIRMED no protótipo funcional offline, por ADR-045.

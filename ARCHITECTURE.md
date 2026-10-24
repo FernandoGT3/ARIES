@@ -1,5 +1,17 @@
 # ARIES Architecture
 
+## Especialização prospectiva S48
+
+[Contrato S48](docs/s48-semantic-rag-v1.md) e
+[ADR-048](docs/15-decisions.md#adr-048--embeddings-locais-e-envelope-semântico-s48):
+encoder local ONNX MiniLM fixado, índice FAISS IndexFlatIP semântico com manifesto
+próprio e overrides do construtor S42. Não há segundo StateGraph. Mensagens/parser
+S43, roteamento S44, normalização/encaminhamento S47 são reutilizados. Evidência
+literal do documento continua separada de contexto complementar e consumo textual
+instrumentado. Envelope privado S48 admite apenas consumidores SIMULATED;
+retrieval semântico real não implica geração LIVE ou avaliação científica.
+Históricos lexicais, baseline e fingerprints anteriores permanecem preservados.
+
 ## S47 — composição prospectiva no mesmo StateGraph
 
 [Contrato S47](docs/s47-offline-integration-v1.md) reutiliza S42/S44 com hook opt-in

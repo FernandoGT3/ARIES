@@ -1,5 +1,17 @@
 # Changelog
 
+## S48 — recuperação semântica funcional
+
+- Encoder CPU MiniLM ONNX fixado, chunking rastreável, índice e busca FAISS semânticos.
+- Integração nos hooks S42 com mensagens/parsers S43, rotas S44 e componentes S47;
+  consumo textual instrumentado, controles negativos e evidências literais separadas.
+- Grants por artefato, envelopes privados exclusivos, consulta e auditoria sanitizada.
+- Demonstração autoral real, repetição lógica, reabertura independente e regressões.
+- ADR-048, contrato e rastreabilidade; nenhuma geração LIVE ou avaliação científica.
+
+Detalhes em [contrato S48](docs/s48-semantic-rag-v1.md) e
+[verificação](docs/development.md#s48--recuperação-semântica-e-consumo-offline).
+
 ## S47 — integração funcional offline
 
 - Admissão prospectiva por RawDocument/RightsRecord, validade e finalidade local.

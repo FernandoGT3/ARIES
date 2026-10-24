@@ -1,5 +1,17 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+## S48 — integração semântica local
+
+[Recuperação semântica S48](docs/s48-semantic-rag-v1.md) implementada e verificada
+localmente: MiniLM/ONNX real → FAISS → contexto rastreável → consumidores
+experimentais no mesmo LangGraph → persistência e consulta independente.
+[Reprodução e limites](docs/s48-semantic-rag-v1.md#reprodução-local): pesos privados
+fixados, três consultas autorais, baseline/controles e reabertura sem processamento.
+Consumo contextual é determinístico offline; geração LLM no grafo e benefício
+científico não foram demonstrados. O estado de publicação depende do recibo externo
+do SHA/Quality correspondente; S49/S50/S51 permanecem futuros. Guia NOT FROZEN,
+calibração humana pendente, avaliação científica não realizada.
+
 ## S47 — esteira integrada offline
 
 [S47](docs/s47-offline-integration-v1.md) conecta admissão com direitos, preparação,

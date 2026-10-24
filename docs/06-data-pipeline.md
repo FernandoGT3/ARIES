@@ -1,5 +1,16 @@
 # Pipeline de dados
 
+## Caminho prospectivo S48
+
+Admissão/grant S48 → snapshot S11 → chunks literais → embeddings MiniLM CPU →
+FAISS semântico → mensagens S43 → mesmos nós LangGraph → validação → envelope
+privado → consulta. [Contrato e limites](s48-semantic-rag-v1.md).
+Direitos são revalidados antes de indexação, consulta, consumo e exibição;
+expiração/revogação permite somente auditoria sanitizada. Queries preservam o
+snapshot integral. Reabertura usa vetores persistidos para conferir ranking e
+contratos, sem preparação, embeddings, FAISS ou agentes. Sem coleta nova ou
+indexação automática de corpus histórico.
+
 ## Ramo prospectivo S47 offline
 
 Admissão explícita RawDocument/RightsRecord → preparação S11 → grafo S42/S44 →
