@@ -1,5 +1,34 @@
 # Requisitos
 
+## Fechamento operacional S49 v5
+
+NFR-002/004/005/007/010 receberam nova evidência de fail-closed e shutdown, mas
+FR-003/004/006 não avançaram: o wrapper efêmero falhou no filho antes do transporte,
+A05=`EXECUTOR_FAILED` e A06/A08=`SKIPPED`. A exigência prospectiva do entrypoint
+versionável bloqueia a mesma classe de erro antes de mutações. RR-003 e avaliação
+científica permanecem pendentes.
+
+## Evidência incremental S49
+
+Na sessão v4, FR-003 recebeu uma chamada A05 LIVE e FR-011 recebeu evidência de
+contexto efetivamente enviado. A resposta violou NFR-002/004 ao citar identidade
+contextual inexistente; foi rejeitada, e FR-004/006 (A06/A08) não executaram.
+NFR-005/007/010 confirmaram interrupção e `TERMINATED`. A correção v2 torna a
+allowlist explícita no prompt e antes do POST, preservando rejeição estrita no
+parser. Sua verificação é offline e não completa FR-003/004/006 ou RR-003 LIVE.
+
+[Contrato S49](s49-generative-convergence-v1.md): FR-003/004/006/011 recebem portas
+generativas e validação contextual offline no grafo existente; FR-005/007 preservam
+A07 lexical e A09 sem pontuação experimental. FR-010 e NFR-002/004/005/007/010
+recebem envelope, grant prospectivo, limites e reabertura. A tentativa LIVE de
+24/10 abortou em A05 antes de resposta confirmada, com A06/A08 `SKIPPED` e shutdown
+`TERMINATED`; portanto LIVE no grafo e RR-003
+científico permanecem pendentes, sem inferir qualidade das fixtures.
+A recuperação offline posterior comprova NFR-002/004/005/007/010 no boundary de
+processo: importação sem efeitos, target serializável, lifecycle `spawn`/IPC S41,
+falhas explícitas, exclusividade e reabertura independente. Essa evidência é
+SIMULATED e não completa geração LIVE nem RR-003.
+
 ## Evidência incremental S48
 
 [Contrato S48](s48-semantic-rag-v1.md): FR-011 recebe recuperação semântica real

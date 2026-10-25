@@ -2,17 +2,21 @@
 
 ## Escopo e estado
 
-**IMPLEMENTED / VERIFIED LOCALLY — REAL LOCAL EMBEDDINGS / SIMULATED CONSUMERS.**
+**PUBLISHED / CI VERIFIED — REAL LOCAL EMBEDDINGS / SIMULATED CONSUMERS.**
 S48 especializa a recuperação no grafo existente; não executa modelo generativo,
 cloud, corpus científico, feedback humano ou avaliação. A aceitação é de engenharia.
 A demonstração usa somente textos autorais novos. Guia NOT FROZEN, calibração humana
 pendente, Protocolo A metodologicamente autorizado mas não executado, B condicional.
 A09 experimental encaminha para revisão, sem score e com `alert_authorized=false`.
 
-Baseline auditada: `main`, HEAD e referência local `origin/main`
-`e24663dfd0c94cba3b5c6ba04f4532f456072732`, árvore e índice inicialmente limpos.
-Não foi feita nova consulta de CI remoto. O Quality S47 informado pelo responsável
-é 40004463875. Não foi encontrado o PDF original do TCC I no repositório; a ligação
+O fechamento local foi produzido sobre a baseline auditada
+`e24663dfd0c94cba3b5c6ba04f4532f456072732`, com árvore e índice inicialmente
+limpos. A publicação posterior foi confirmada no commit
+`1a339819383fab8bb90aa1146a2faec5859112ae`: o
+[Quality 40048511800](https://github.com/FernandoGT3/ARIES/actions/runs/40048511800),
+acionado por `push` em `main`, terminou `completed/success`, com jobs `quality` e
+`frontend` aprovados. Essa evidência de engenharia não altera os limites científicos
+abaixo. Não foi encontrado o PDF original do TCC I no repositório; a ligação
 conceitual usa [fontes documentadas](00-context-sources.md), especialmente S1 pp.7–9.
 
 ## Matriz de reutilização

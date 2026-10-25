@@ -1,5 +1,30 @@
 # Estratégia de LLM e PLN
 
+## Contrato de referência contextual S49 v2
+
+O prompt S49 apresenta `allowed_context_references` como pares exatos e ordena
+copiá-los sem cálculo, abreviação ou substituição. `[]` continua válido quando
+nenhum trecho foi consultado. Essa orientação reduz a ambiguidade comprovada na
+sessão v4; não autoriza correção automática. O parser ainda rejeita qualquer par
+fora da allowlist e o grafo interrompe dependentes. A eficácia com o modelo real
+permanece pendente de nova sessão autorizada.
+
+## Integração prospectiva S49
+
+[S49](s49-generative-convergence-v1.md) conecta mensagens contextuais S43/S48 ao
+transporte gpt-oss-20b e parser S37-v2, com validadores A06/A08 próprios. Mesmo
+modelo/parâmetros, protocolo contextual prospectivo; A08 seleciona frases literais.
+Supervisão S41 e controle S42/S43 reutilizados; SIMULATED validado. A tentativa
+LIVE v3 de 24/10 falhou no worker A05 antes de resposta confirmada e encerrou em
+`TERMINATED`; geração no grafo continua pendente.
+Gravações S41 de classificação isolada não são replay compatível com esse envelope.
+
+A correção interna não altera modelo, prompt, parser ou parâmetros. Um bootstrap
+import safe elimina a reexecução do controlador em filhos `spawn`; o executor
+offline de comprovação usa a mesma fronteira S41, mas cria somente respostas
+SIMULATED, com `usage=null` e `endpoint_sent=false`. Ele não é fallback do caminho
+LIVE e não pode ser citado como inferência do `gpt-oss-20b`.
+
 ## Encoder local S48 e fronteira generativa
 
 [S48](s48-semantic-rag-v1.md) usa all-MiniLM-L6-v2/ONNX fixado para embeddings

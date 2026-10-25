@@ -1,6 +1,65 @@
 # Changelog
 
+## 2026-10-25 — S49 v5 abortado e gate do entrypoint
+
+- Recuperação, start único, SSH/IAP, readiness e shutdown foram observados; VM
+  `TERMINATED` confirmada por supervisor e readback independente.
+- Wrapper efêmero reimportado pelo `spawn` falhou antes do transporte: A05
+  `EXECUTOR_FAILED`, A06/A08 `SKIPPED`, sem resposta, usage, retry ou fallback.
+- Execução LIVE agora exige `python -m s49.operational_driver` antes de qualquer
+  mutação, prevenindo recorrência por wrappers não versionados.
+
+## 2026-10-24 — referência contextual S49 v2 após LIVE parcial
+
+- Sessão v4 executou uma chamada A05 LIVE com contexto enviado, mas rejeitou o par
+  contextual inexistente; A06/A08 ficaram `SKIPPED` e a VM foi confirmada
+  `TERMINATED`, sem retry ou fallback.
+- Envelope agora expõe allowlist canônica e exige cópia literal de `id`/`sha256`;
+  gate pré-POST e parser continuam fail-closed, sem reparo heurístico.
+- Testes cobrem referências válidas/inválidas, rota completa, subprocesso `spawn`,
+  IPC e HTTP loopback reais. Correção verificada somente offline; nova sessão exige
+  fingerprints, planos e autorizações novos.
+
+## 2026-10-24 — recuperação offline do worker S49
+
+- Confirmada a causa da falha v3: o wrapper privado executava o fluxo operacional
+  durante a reimportação feita por `multiprocessing spawn`.
+- Adicionado bootstrap versionável protegido por `__main__`, sem valores privados
+  embutidos; preflight e execução continuam nas fronteiras S49 existentes.
+- Prova offline usa `spawn`/Pipe/cancelamento reais do S41 com executor SIMULATED:
+  A05/A06/A08, A07/A09, persistência e reabertura independente foram validados.
+- Falhas de importação, pickle, processo, IPC, timeout, cancelamento, resposta e
+  exclusividade permanecem fail closed. Nenhuma operação cloud ou geração LIVE.
+
+## 2026-10-24 — tentativa S49 LIVE abortada com shutdown confirmado
+
+- Sessão supervisionada recuperou o scheduling, iniciou uma vez e atravessou
+  S48 retrieval/contexto no mesmo LangGraph.
+- Um slot A05 foi consumido, mas o worker falhou por reimportação do driver privado
+  no `multiprocessing spawn`; nenhuma resposta ou envio ao endpoint foi confirmado.
+  A05 ficou `OPERATIONAL_ERROR`; A06/A08, `SKIPPED`; zero retry/fallback.
+- Supervisor e readback administrativo independente confirmaram a VM exata
+  `TERMINATED`, zero operações pendentes e recibos privados íntegros.
+- S49 LIVE permanece não comprovado; nenhuma publicação, CI ou promoção científica.
+
+## S49 — convergência generativa offline
+
+- Auditoria final: consulta distingue grafo e shutdown supervisor, com revalidação
+  de observações/tempo/contagem e resultados por agente. Dossiê prospectivo v2,
+  hashes anteriores obsoletos, autorizações ainda pendentes.
+
+- Portas tipadas A05/A06/A08 no mesmo grafo, com parser e transporte históricos.
+- Workload/worker prospectivos no supervisor S41 e gates S42/S43 reutilizados.
+- Proveniência de contexto enviado, respostas, uso de tokens e recibos separados.
+- Seleção literal de resumo, encaminhamento sem score e consulta sem reexecução.
+- Demonstração com embeddings reais, regressões e dossiê LIVE pendente de aprovação.
+- ADR-049; sem geração real, commit, push ou CI remoto nesta etapa.
+
 ## S48 — recuperação semântica funcional
+
+- Publicação confirmada no commit
+  `1a339819383fab8bb90aa1146a2faec5859112ae`; Quality 40048511800
+  `completed/success`, com jobs `quality` e `frontend` aprovados.
 
 - Encoder CPU MiniLM ONNX fixado, chunking rastreável, índice e busca FAISS semânticos.
 - Integração nos hooks S42 com mensagens/parsers S43, rotas S44 e componentes S47;

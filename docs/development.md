@@ -1,8 +1,275 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## S49 — tentativa LIVE v5 abortada antes do transporte
+
+Em 2026-10-25, a sessão privada `s49-live-graph-20261025T160000Z-v5` executou
+recovery autorizado, baseline limpa, GCE STOP, watchdog, `START_INTENT` e uma
+única inicialização. `resourceStatus.scheduling.terminationTimestamp` foi
+validado; SSH/IAP ficou pronto na terceira tentativa limitada. `/health` observou
+503 oficial de loading e depois 200; `/v1/models` autenticado confirmou
+`gpt-oss-20b`.
+
+O operador iniciou o fluxo por `/tmp/s49_preflight_and_execute.py --execute`, que
+chamava o código versionável mas não possuía guarda `__main__`. O filho `spawn`
+reimportou o wrapper e repetiu `execute`; o gate `OUTPUT_MUST_BE_NEW_AND_INDEPENDENT`
+falhou corretamente antes do `HttpTransport`. A05 persistiu
+`OPERATIONAL_ERROR/EXECUTOR_FAILED`, A06/A08 `SKIPPED`; um slot lógico, zero
+resposta, usage, retry ou fallback. Não há evidência de POST ao modelo.
+
+O supervisor terminou `ABORTED/GRAPH_INCOMPLETE`, `calls=1`, em 348,891 s. Seu
+recibo lógico é `789c6d8f227625145023c98a2c9de95401d32a7ed51ad1bd1c18a6bb2a7d5519`.
+STOP confirmou `TERMINATED` às 16:06:25 UTC; readback independente confirmou a
+instância `6304499999093095626`, scheduling `16:38:30Z`/STOP e zero operações
+pendentes. Recibos privados foram reabertos sem reexecução.
+
+Correção mínima: `s49.operational.execute` agora exige que o processo principal
+seja `s49.operational_driver` antes do preflight/mutações. Testes rejeitam `None`,
+`__main__` e wrapper privado, aceitando somente o entrypoint versionável. A sessão
+v5 e suas autorizações estão consumidas. Não houve nova tentativa.
+
+## S49 — falha contextual LIVE v4 e correção prospectiva offline
+
+Em 2026-10-24, a sessão privada `s49-live-graph-20261024T183500Z-v4`
+executou o entrypoint versionável e uma chamada A05 LIVE. S48 recuperou dois chunks,
+ambos foram incluídos e enviados ao endpoint; `gpt-oss-20b` respondeu em 124,806 s
+com 2.646 tokens de prompt e 298 de completion. O modelo retornou um par contextual
+que não era nenhum dos pares permitidos nem outro campo/hash dos chunks. O parser
+reproduziu `INVALID_CONTEXT_REFERENCE`; A05 persistiu
+`INVALID_RESPONSE/RESPONSE_REJECTED`, A06/A08 `SKIPPED`, grafo
+`GRAPH_INCOMPLETE`, sessão `ABORTED`. Não houve retry/fallback. STOP e readback
+independente confirmaram a VM exata `TERMINATED`, zero operações pendentes.
+
+A identidade documental e a estrutura externa da classificação estavam presentes;
+o transporte preservou a resposta. Logo, não houve erro de serialização nem
+referência originada do índice. O fato comprovado é invenção/recomputação de um
+par pelo modelo. O motivo interno não é observável. O prompt anterior mostrava os
+pares dentro dos objetos completos de chunk e usava uma instrução genérica; essa
+ambiguidade de apresentação é a hipótese operacional corrigida.
+
+Patch mínimo:
+
+- contrato `s49-exact-context-reference-v2`;
+- `allowed_context_references` como projeção canônica `[{id,sha256}]` no envelope;
+- instrução de cópia literal, sem cálculo/substituição, permitindo `[]`;
+- recomposição e comparação da allowlist antes de qualquer POST;
+- parser estrito existente preservado, sem fuzzy match, descarte ou reparo.
+
+Validação offline: referências válidas aceitas; desconhecidas, ID/hash divergentes,
+duplicadas, ausentes, incompletas e malformadas rejeitadas; allowlist adulterada
+bloqueada antes da geração. `LiveExecutor`, worker `spawn`/IPC, `HttpTransport`,
+completion e parser atravessaram servidor HTTP somente loopback com allowlist não
+vazia. A rota completa A05→A06→A08, offsets, negação, irrelevância, abstenção,
+falhas/downstream `SKIPPED`, persistência exclusiva e reabertura permaneceram
+válidos. Suíte S49: **67 passed**. Regressão S41–S49: **487 passed, 1 skipped**
+(modelo local opt-in). Suíte canônica: **2.187 passed, 1 skipped e 82 subtests**.
+Esses testes usam respostas controladas e não são evidência de nova inferência LIVE.
+
+Ruff check/format (410 arquivos), mypy canônico (142 fontes), mypy S49 (11
+fontes), compileall, pip check, 1.459 links/âncoras e `git diff --check` passaram.
+Uma invocação suplementar de mypy sobre todas as extensões em conjunto apontou
+somente `unused-ignore` preexistente em `s48.embedding` para o import sem stubs de
+onnxruntime; S49 não apresentou erro e o comentário não foi removido fora do escopo.
+
+Nenhum artefato v4 foi alterado. O novo software/prompt muda fingerprints; dossiê,
+planos e autorizações v4 estão consumidos e não podem ser reutilizados. O scheduling
+consumido permanece configurado e exige Recovery Plan próprio. Nesta correção não
+houve GCP, SSH/IAP, geração, commit, push ou CI remoto. Estado:
+**CONTEXT REFERENCE FIX VERIFIED OFFLINE / READY FOR NEW LIVE AUTHORIZATION**.
+
+## S49 — tentativa LIVE supervisionada abortada
+
+**ABORTED / GRAPH_INCOMPLETE — SHUTDOWN VERIFIED / LIVE GENERATION NOT VERIFIED.**
+Em 24/10/2026, a sessão privada `s49-live-graph-20261024T163000Z-v3` foi executada
+sob dossiê e autorizações hash-bound. A recuperação administrativa terminou às
+16:27:08 UTC; o workflow iniciou às 16:30:40 e encerrou às 16:35:34 UTC, em
+293,566 s. Houve uma inicialização e um slot de chamada consumido, sem retry.
+
+O StateGraph executou preparação e retrieval S48. Dois chunks autorais foram
+incluídos na mensagem A05, com contexto SHA-256
+`2073ee3b15c145d7a1740611db51fb7bc11291031551514ac2b7a45c93ab6f55`.
+O processo `spawn` reimportou o driver efêmero privado sem guarda de entrypoint e
+tentou novamente o preflight; o gate de exclusividade rejeitou corretamente o
+diretório de auditoria já criado. O worker terminou antes de produzir resposta,
+usage, `access` ou citação. A05 = `OPERATIONAL_ERROR/EXECUTOR_FAILED`; A06 e A08 =
+`SKIPPED`. Não há evidência confirmada de POST ao endpoint ou geração do modelo.
+
+O recibo supervisor tem hash lógico
+`744b6937664fca9ea2bf0b163b9645f21cfdb085fa649e7030cb35181442e8a1`,
+`reason=GRAPH_INCOMPLETE`, `calls=1` e `shutdown=TERMINATED`. Reabertura em outro
+processo validou hashes, lineage, estados por agente e encerramento. Readback GCP
+de 16:36:20 UTC confirmou instance ID `6304499999093095626`, `TERMINATED`, zero
+operações pendentes e scheduling `2026-10-24T17:08:30Z`/STOP ainda configurado.
+Recibos, autorizações, entrada, contexto e respostas permanecem fora do Git.
+
+As autorizações foram consumidas. Não realizar retry. Uma nova sessão exige revisão
+do driver, novos fingerprints/planos, janela e autorizações. Nenhuma avaliação
+científica, alerta, S50/S51, commit, push ou CI remoto foi executado.
+
+## S49 — auditoria final direcionada
+
+**READY_FOR_AUTHORIZATION técnico offline; autorizações operacionais PENDING.**
+[Matriz dos oito pontos](s49-final-readiness-audit.md). Auditoria local de
+24/10/2026, sem nova consulta/mutação GCP, start, recuperação, SSH ou geração.
+
+Correção comprovadamente necessária em `s49.verification` e CLI: a consulta simples
+expõe graph_status, estados/proveniências por nó e shutdown não verificado; opção
+--session exige o supervisor. Revalidação acrescenta observações S41, ordenação
+temporal, status/shutdown, contagem completa e vínculo de autorização/lifecycle.
+TERMINATED SIMULATED não vira evidência operacional. Nenhuma mudança de prompt,
+parser, modelo, parâmetros, grafo, propósito ou identificador persistido.
+
+RAG: S49 retrieval_consumed significa envio confirmado ao endpoint. S48 mede
+varredura textual instrumentada por outros campos; não são booleanos equivalentes.
+As referências da demo são SIMULATED. A08 é sumarização extrativa orientada por
+modelo; s49-contextual-llama identifica adaptador, não pesos Meta Llama. Modelo
+gpt-oss-20b e backend llama.cpp permanecem separados e fixados.
+
+42 testes S49 passaram (10,97 s); 134 regressões S41/S48/S49 passaram (43,85 s).
+Ruff check/format (409 arquivos), mypy core/extensões pertinentes (179 fontes) e
+compileall passaram. Suíte completa de 2.157 + 82 subtestes pertence ao fechamento
+anterior; não foi reapresentada como execução posterior a esta correção localizada.
+Nenhum check foi enfraquecido. CLI/reabertura atuais não executam agentes nem rede.
+
+233 arquivos do software anterior foram arquivados privadamente antes da edição.
+Seis bundles S49 e plano antigo reabertos com essa versão, sem atualizar fingerprints.
+O código atual rejeita o plano antigo com S49_PLAN_MISMATCH. Registro de substituição
+em `data/s49-final-readiness-audit-20261024/supersession.json`, fora dos artefatos
+históricos; nenhum grant, recibo ou autorização anterior foi reescrito.
+
+Novo dossiê: `data/s49-live-graph-20261024T170000Z-audit-v2/REVIEW.md`.
+Mesma entrada/contexto/parâmetros/limites e janela proposta 17:00–17:40 UTC;
+STOP17:33:30, GCE17:38:30, incidente até17:45. Hashes anteriores são obsoletos
+para execução, não consumidos nem autorizados. Tarifa atual continua não reconfirmada.
+
+| Artefato v2 | SHA-256 |
+| --- | --- |
+| Dossiê | 1ded843f2ebab96586b381abb8cfed7ca3babb79e8639e3a2176d68ca1fb3a67 |
+| Recovery Plan | 47916d5858338dbeda5a78ef5a4d4ad9c53576b9e2a37dff7d21fad7f4df4a5b |
+| Shutdown Plan | 51ec44ade23505294a2684c2b2ed494a199c727f585a388e66cb1a18b8172152 |
+| Config | 464d3899d6a8718c9d475c934b03363f56a4aed89df5614aed7b722f217b3c7a |
+| Graph Plan | 524122c1d55bf390dbe94dd35a1bf7054f464abb5550f25693fb20f5bfcfeed3 |
+| Software | 06f54f94cc4e0488bb445b88432ce30498328886b76f0b85ab991d034feac440 |
+
+Preflight concreto v2 PASS apenas como teste offline com artefatos efetivos,
+respostas administrativas gravadas e aprovações TEST ONLY em memória. Lease
+17:38:30→17:40, 90s. Outputs operacionais inexistentes; não há aprovação real.
+Readback11:54 UTC preservado como evidência anterior, não como estado atual.
+Futura execução exige novas aprovações específicas, readback/preflight atual,
+recuperação independente e margem temporal suficiente. Sem commit/push/CI.
+
+O registro a seguir é histórico do fechamento anterior e seus hashes foram
+substituídos prospectivamente pela tabela acima, sem apagar evidência.
+
+## S49 — convergência generativa offline
+
+**INTEGRATED / VERIFIED OFFLINE; LIVE IN GRAPH NOT EXECUTED.**
+Baseline main/origin/main `1a339819383fab8bb90aa1146a2faec5859112ae`, árvore e índice
+inicialmente limpos. [Contrato S49](s49-generative-convergence-v1.md), ADR-049.
+Novo executor/portas A05/A06/A08 compõem o mesmo grafo S42 pelos hooks S48, com
+mensagens/parser S43/S37-v2, normalização/prioridade S47 e supervisor S41. Nenhum
+novo banco, framework, dependência, segundo grafo ou infraestrutura. Hooks opcionais
+S41/S42 preservam defaults; fingerprints prospectivos são novos, não retroativos.
+
+### Demonstração e reabertura
+
+Diretório privado `data/s49-demo-final-20261024`: uma entrada autoral com negação,
+um documento contextual autoral, encoder MiniLM ONNX real local. Baseline real no
+mesmo PreparedDocument. A05/A06/A08 SIMULATED: classificação relevant, três menções
+e um evento textual negado, resumo literal selecionado. A07 lexical complementar;
+A09 NEEDS_HUMAN_REVIEW, score=null, alert_authorized=false. Dois chunks citados e
+validados por nó; nenhum foi enviado ao endpoint, retrieval_consumed=false.
+
+| Controle | Estado | Hash lógico |
+| --- | --- | --- |
+| Sem RAG | COMPLETE | 2c8891dcb38b432b3e4f9851b07ceaa67e8e94bc9a3b59168df47436b31d9f35 |
+| RAG semântico | COMPLETE | 5e35a32319fed217919278e6c10e82553265002188556f64b5d504d6864b6aa7 |
+| Índice vazio | COMPLETE | 7e3cac349cbdfa7b37e904ed41b40efb3193622eea777230a8f87655455e977c |
+| Contexto indisponível | FAILED esperado | e5afcafd5d1221cecb8ca8546619bea4899eb9e87dcf6fdb5a847e947692a34d |
+| Resposta inválida | FAILED esperado | 7187354f0276a3b906f76f915f3734a4541a0b8842ea4aa99ee82c6d15cce95d |
+| Repetição RAG | COMPLETE | 5e35a32319fed217919278e6c10e82553265002188556f64b5d504d6864b6aa7 |
+
+Seis consultas em processos independentes bloquearam grafo, preparação, embeddings,
+FAISS e executores por sentinelas. Hashes físicos permaneceram iguais durante a
+reabertura; repetição lógica idêntica. Resultados preliminares/incompletos ficaram
+preservados em diretórios próprios, sem sobrescrita. A correção canônica tupla/lista
+no estado S48 resolveu incompatibilidade de roundtrip JSON, sem alterar conteúdo.
+
+### Históricos e leitura administrativa
+
+Reabertura S41 com código original `82c43d6` confirmou COMPLETE, três chamadas e
+TERMINATED. Tentar o verificador S48 atual falhou corretamente por fingerprint:
+duas adições posteriores em src/config, não alteração do recibo. Não contornar esse
+gate; usar Git archive original. Verificador original S48 reabriu 12 bundles.
+S43 recibo selado: READY_NO_GENERATION, TERMINATED, generation_calls=0. Inventário
+de 101 arquivos S41/S43/S48 idêntico antes/depois da revalidação. Relatório privado
+`data/s49-history-audit-20261024/report.json`; preservação não implica nova execução.
+
+Leitura administrativa em **2026-10-24T11:54:00Z** confirmou instância numérica
+6304499999093095626 TERMINATED, nenhuma operação zonal pendente, scheduling
+consumido `2026-10-22T20:53:30Z`/STOP. Fingerprint scheduling
+`7e7260f0227c6d71e415a4e2442642725f5913f75fdb76e7468c9118dcb3d63c`;
+baseline `b3427bce8b65a2b6413fdd34685cf9d80b2ef1d5565d8489d97efb50559f0373`;
+firewall `bb298e7033e7823aad0a8935524f7b750cc442d752057b821eea060472471254`.
+Nenhuma mutação, SSH ou geração. Runtime/modelo atuais não observados no guest
+desligado; expectativas históricas devem ser atestadas na futura sessão.
+
+### Planejamento prospectivo e gates
+
+Dossiê privado `data/s49-live-graph-20261024T170000Z`, proposta do responsável para
+24/10 às 14h BRT: start17:00, STOP17:33:30, GCE/STOP17:38:30, teto17:40 e
+acompanhamento de incidente até17:45 UTC. Uma inicialização, até40min/US$1,
+até três tarefas sobre uma entrada autoral, zero retry/fallback. Tarifa não
+reconfirmada; US$0,70+0,30 é limite/margem propostos, não custo observado.
+
+| Artefato | SHA-256 |
+| --- | --- |
+| Dossiê | d3e39cb1915bc48a7b2163391d49f22d2b1ce1655139881bbf9da8e9e995f24d |
+| Recovery Plan | 14a0e6bb05381affcdcae93949c96a34092a39e5ea610411beb45006b44e453b |
+| Shutdown Plan | b639f56fb92dcabca3aa200ba59afbff69c83f933eb47755fd27308880832222 |
+| Config | ab30295e08768c07c7942081f766a3d220c381e34594fc56b22c9421e97d15d6 |
+| Graph Plan | b00de5343054c7f2763f1bab4733f4b5bfff26a860cbb38ca324f3977c8d9bdc |
+
+Preflight de composição PASS sobre esses artefatos efetivos, com respostas
+administrativas gravadas e aprovações **TEST ONLY em memória**, sem criar aprovação
+real, output, audit ou operação. Lease confirmado: STOP17:38:30/fim17:40 (90s),
+STOP principal17:33:30. Isso não concede GO operacional. Duas aprovações humanas
+independentes continuam necessárias: recuperação e sessão/grant S49. Nenhuma
+autorização histórica foi reutilizada. A baseline limpa do novo plano é projeção
+explicitamente identificada; a recuperação ainda não ocorreu.
+
+### Verificação e limites
+
+264 regressões dirigidas S49/S41/S42/S43/S44/S48 passaram. Testes S49 atravessam
+workflow S41 real e portas LIVE com geração substituída, sem rede: não são evidência
+LIVE. Timeout/cancelamento, modo/proveniência, falha downstream, negação/Unicode,
+direitos, adulteração, concorrência e reabertura têm controles negativos.
+A tentativa ampla no sandbox anterior teve 54 falhas PermissionError nos sockets
+locais S36/S38 e 2.102 testes aprovados; não houve relaxamento de testes.
+
+Reexecução permitindo os sockets locais: **2.157 testes + 82 subtestes PASS**,
+366,65 s. Comando: `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+ARIES_S48_MODEL=data/s48-model-minilm-1110a243 .venv/bin/python -m pytest -q`.
+Ruff check/format PASS (408 arquivos); mypy núcleo e extensões S41/S42/S43/S44/
+S47/S48/S49 PASS (199 fontes), compileall e pip check PASS. Validação estrutural
+Markdown por parser Prettier, sem reformatar; 1.454 links/âncoras, zero problemas;
+git diff --check PASS. A primeira execução Node que tentou invocar git encontrou
+EPERM do sandbox; ler a lista previamente produzida pelo Git permitiu o mesmo
+parser, sem subprocesso ou mudança nos documentos. Frontend não alterado, checks
+específicos frontend não repetidos; testes HTTP locais Python foram incluídos.
+
+Índice vazio; main/HEAD/origin/main local continuam na baseline S48. Nenhum commit,
+push, tag, merge ou CI remoto. Dossiê, logs, pesos, índices e recibos estão em data/
+ignorado, arquivos privados 0600 e diretórios 0700. Nenhuma credencial foi exposta
+ou adicionada; chaves existentes foram verificadas apenas quanto a presença/permissão.
+
+Frontend, core, infraestrutura, modelos, dependências e contratos científicos sem
+alteração. Sem métricas, anotações, freeze, feedback ou promoção científica. S43-P
+resolvido; S41 LIVE isolado preservado; S49 LIVE no grafo pendente. S50 portal e S51
+Protocolo A permanecem tarefas posteriores, com direitos/governança próprios.
+
 ## S48 — recuperação semântica e consumo offline
 
-**IMPLEMENTED / VERIFIED LOCALLY — GENERATIVE LIVE NOT EXECUTED.**
+**PUBLISHED / CI VERIFIED — GENERATIVE LIVE NOT EXECUTED.**
 Baseline `main`/referência local origin/main:
 `e24663dfd0c94cba3b5c6ba04f4532f456072732`, árvore/índice inicialmente limpos.
 [Contrato S48](s48-semantic-rag-v1.md) e ADR-048. Pesos não existiam localmente;
@@ -11,6 +278,12 @@ autorizada. ONNX MiniLM 90.405.214 bytes, revisão
 `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, SHA-256
 `6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452`.
 Tokenizer/configs também fixados; runtime CPU local, nenhuma geração remota ou GCP.
+
+Publicação posterior confirmada por consulta remota somente leitura: commit
+`1a339819383fab8bb90aa1146a2faec5859112ae` em `main`,
+[Quality 40048511800](https://github.com/FernandoGT3/ARIES/actions/runs/40048511800)
+`completed/success`, evento `push`, jobs `quality` e `frontend` aprovados. O registro
+da execução local abaixo permanece histórico e não é reescrito como CI remoto.
 
 ### Evidência da demonstração
 
@@ -8320,3 +8593,78 @@ S28 NO_ELIGIBLE_WINNER; S29 gpt-oss-20b decidido; S30 READY_FOR_MACHINE_PASSES=N
 A07 pendente; OQ-009 aberta; P4 parcial; P5 científico NOT STARTED. Sem aquisição,
 anotação, passes A/B, avaliação, agreement, RAG, notificações, boot de VM ou inferência.
 **Sem commit, push, tag ou CI remoto.** Working tree mantida para revisão local.
+
+## Recuperação offline do worker — S49
+
+### Baseline e evidência histórica
+
+2026-10-24. Branch `main`, HEAD e `origin/main`
+`1a339819383fab8bb90aa1146a2faec5859112ae`, divergência 0/0 e índice vazio na
+entrada. O working tree já continha a implementação/documentação S49 ainda não
+publicada. Recibos privados da sessão
+`s49-live-graph-20261024T163000Z-v3` foram reabertos sem alteração: sessão
+`ABORTED / GRAPH_INCOMPLETE`, uma chamada, A05
+`OPERATIONAL_ERROR/EXECUTOR_FAILED`, A06/A08 `SKIPPED`, shutdown `TERMINATED`,
+hash lógico `744b6937664fca9ea2bf0b163b9645f21cfdb085fa649e7030cb35181442e8a1`.
+
+O wrapper preservado `/tmp/s49_preflight_and_execute.py` chamava `execute()` no
+corpo do módulo. `s41_p.supervision.attempt()` usa
+`multiprocessing.get_context("spawn")`; o filho reimportou esse entrypoint antes de
+executar `s49.executor.worker`, repetiu `execute → preflight` e encontrou o audit
+já reservado. O erro `OUTPUT_MUST_BE_NEW_AND_INDEPENDENT` confirma a causa. O
+target LIVE e seus argumentos de módulo eram importáveis/serializáveis; não foi
+encontrado outro side effect nos módulos importados pelo worker.
+
+### Correção e prova de subprocesso
+
+`s49.operational_driver` compõe as fronteiras existentes e só chama preflight ou
+execute dentro de `main()` protegido por `__main__`; nenhuma sessão, hash, chave ou
+autorização é embutida. `SpawnSimulatedExecutor` é opt-in e usa o mesmo
+`s41_p.supervision.attempt`, target de módulo, Pipe, guard, timeout e cleanup,
+mantendo `SIMULATED`, `usage=null` e `endpoint_sent=false`.
+
+O teste integrado criou três PIDs filhos distintos, executou A05/A06/A08, A07 e
+A09 no StateGraph existente, persistiu um bundle novo e o reabriu em outro processo.
+Testes instrumentados confirmaram ausência de preflight/diretório no import e
+detectaram corretamente um módulo deliberadamente inseguro. Falhas de pickle,
+morte sem IPC, EOF, payload IPC inválido, timeout, cancelamento, resposta inválida,
+A05 com downstream `SKIPPED`, irrelevância, abstenção, audit existente, sessão
+consumida e hashes divergentes permaneceram fail closed.
+
+### Validações
+
+| Verificação | Resultado |
+| --- | --- |
+| `tests/test_s49.py` | 53 passed; subprocessos `spawn` reais |
+| S41/S42/S43/S44/S47/S48/S49 dirigidos | 468 passed, 1 opt-in skipped |
+| Suíte completa no sandbox | 2.119 passed, 54 PermissionError de socket, 1 skipped, 82 subtests |
+| Suíte completa fora da restrição de socket | 2.173 passed, 1 opt-in skipped, 82 subtests |
+| Ruff check / format | PASS; 410 arquivos formatados |
+| mypy canônico | PASS; 142 fontes |
+| mypy extensões pertinentes | PASS, 58 fontes, com importações silenciosas e aviso de ignore histórico desabilitado |
+| compileall / pip check | PASS |
+| links Markdown | PASS; 1.459 links/âncoras |
+| `git diff --check` | PASS |
+
+O único achado da primeira verificação ampliada de mypy foi um
+`type: ignore[import-untyped]` histórico de `onnxruntime` considerado redundante
+pela instalação local; nenhuma falha de tipo S49 foi encontrada e o arquivo S48
+não foi alterado por essa razão. O skip exige modelo local opt-in e não bloqueia
+esta correção. Frontend não foi executado porque nenhum arquivo ou contrato da UI
+foi modificado.
+
+### Estado
+
+Nenhuma operação GCP, consulta administrativa, SSH/IAP, HTTP real, geração,
+commit, push ou CI remoto ocorreu. Dados/recibos continuam sob `data/*` ignorado.
+Os fingerprints de software mudaram apenas prospectivamente; resultados históricos
+exigem seus verificadores originais. Todos os planos/hashes v3 estão consumidos e
+qualquer plano prospectivo anterior à correção está obsoleto.
+O fingerprint final do conjunto versionável desta recuperação, calculado sobre
+234 arquivos, é
+`c9a6759eba28d12d3f737946d256c3bb7692387f2760c0572aed28492ba2c516`.
+
+**S49 — OFFLINE RECOVERY VERIFIED / READY_FOR_NEW_LIVE_AUTHORIZATION.** Isso não
+é `S49 LIVE VERIFIED`. Protocolo A continua autorizado metodologicamente e não
+executado; Protocolo B condicional; guia NOT FROZEN; avaliação científica NOT
+PERFORMED; A09 experimental sem score científico.

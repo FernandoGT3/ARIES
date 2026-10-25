@@ -1,5 +1,49 @@
 # ARIES Architecture
 
+## Gate operacional do entrypoint S49
+
+A sessão v5 mostrou que chamar `s49.operational.execute` a partir de wrapper
+efêmero ainda permite que `multiprocessing spawn` reimporte o launcher inseguro.
+A fronteira LIVE agora exige `s49.operational_driver` como módulo principal antes
+do preflight e de qualquer mutação. O gate não cria outro runner, grafo ou
+supervisor; torna obrigatório o caminho versionável já definido. A falha v5 ocorreu
+antes do transporte e não constitui inferência generativa aceita.
+
+## Convergência prospectiva S49
+
+Após a correção de bootstrap v3, a sessão v4 percorreu o caminho real
+`operational_driver → S41 → StateGraph S42/S48 → LiveExecutor → HttpTransport`.
+A05 enviou dois chunks ao endpoint, mas o modelo produziu um novo par de referência
+que não correspondia à allowlist. O parser falhou fechado; A06/A08 não executaram
+e o supervisor confirmou `TERMINATED`.
+
+Prospectivamente, S49 mantém os chunks integrais e acrescenta ao envelope uma
+projeção canônica `allowed_context_references=[{id,sha256}]`. O prompt exige cópia
+literal desses pares; `GraphPorts` confere a projeção antes do POST e o parser S43
+continua aceitando apenas subconjuntos exatos, sem reparo. O contrato é identificado
+como `s49-exact-context-reference-v2`. Nenhum StateGraph, retriever, supervisor ou
+evidência científica novo foi criado. A correção é verificada somente offline;
+outra sessão LIVE requer planos/fingerprints e autorizações novos.
+
+[Contrato S49](docs/s49-generative-convergence-v1.md), ADR-049: o mesmo build S42
+recebe portas S49 pelos hooks S48. Workload e worker opcionais reutilizam o lifecycle
+S41; especialização S42/S43 valida plano/grant próprios. Não há outro grafo,
+supervisor ou banco. Defaults históricos preservados; fingerprints novos exigem
+planos novos. A08 é seleção LLM de evidências literais, não resumo livre. Execução
+atual SIMULATED com embeddings reais. A sessão LIVE de 24/10 alcançou o mesmo
+grafo, retrieval e construção contextual, mas abortou em A05 por falha do driver
+privado no `multiprocessing spawn`, antes de resposta confirmada; A06/A08 não
+executaram. O lifecycle confirmou `TERMINATED`. Isso valida o fail-closed e o
+shutdown, não a convergência generativa LIVE. Nova sessão depende de novo plano e
+autorização após revisão do entrypoint privado.
+
+A correção localizada adiciona `s49.operational_driver`: importar o módulo não
+executa preflight, reserva diretórios ou abre uma sessão; somente `main()` sob a
+guarda `__main__` compõe `s49.operational.execute`. Configuração e artefatos de
+sessão permanecem privados. `SpawnSimulatedExecutor` é uma prova offline opt-in
+do boundary S41 real e não substitui o `LiveExecutor`, não abre transporte HTTP e
+não cria outro supervisor ou StateGraph. O gate de exclusividade segue inalterado.
+
 ## Especialização prospectiva S48
 
 [Contrato S48](docs/s48-semantic-rag-v1.md) e

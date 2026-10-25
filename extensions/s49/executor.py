@@ -1,0 +1,248 @@
+"""Typed generative port using the existing HTTP envelope and S41 killable worker."""
+
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from math import isfinite
+from multiprocessing.connection import Connection
+from os import getpid
+from pathlib import Path
+from time import monotonic
+from typing import Any, Protocol
+
+from s37_gcp.config import InferenceError, Settings
+from s37_gcp.protocol import completion
+from s37_gcp.transport import HttpTransport, Reply
+from s41_p.supervision import attempt
+from s43_m.agents import SyntheticExecutor
+
+from aries.contracts import ContractError
+from aries.preprocessing import PreparedDocument
+from aries.preprocessing.contracts import fingerprint
+
+from .protocol import http_payload
+
+
+@dataclass(frozen=True)
+class Generation:
+    final: str
+    provenance: str
+    request_sha256: str
+    duration_seconds: float
+    usage: dict[str, Any] | None
+    endpoint_sent: bool
+
+
+class Executor(Protocol):
+    mode: str
+
+    def invoke(self, request: dict[str, Any], doc: PreparedDocument) -> Generation: ...
+
+
+class SimulatedExecutor:
+    mode = "SIMULATED"
+
+    def __init__(self, failure: str | None = None, agent: str = "classification") -> None:
+        self.inner = SyntheticExecutor(failure, agent)
+        self.calls = 0
+
+    def invoke(self, request: dict[str, Any], doc: PreparedDocument) -> Generation:
+        began = monotonic()
+        payload = http_payload(request, doc)
+        self.calls += 1
+        final = self.inner.invoke(request)
+        # Pass even simulated replies through the real HTTP completion validator.
+        wire = {
+            "model": Settings().model,
+            "choices": [
+                {"finish_reason": "stop", "message": {"role": "assistant", "content": final}}
+            ],
+        }
+        content, _ = completion(wire, Settings())
+        return Generation(
+            content, self.mode, fingerprint(payload), monotonic() - began, None, False
+        )
+
+
+def simulated_worker(
+    channel: Connection,
+    request: dict[str, Any],
+    document: PreparedDocument,
+    failure: str | None,
+    agent: str,
+) -> None:
+    """Run the deterministic fixture through the real S41 spawn/IPC boundary."""
+    try:
+        generation = SimulatedExecutor(failure, agent).invoke(request, document)
+        channel.send({"generation": asdict(generation), "error": None, "worker_pid": getpid()})
+    except TimeoutError:
+        channel.send({"generation": None, "error": "ATTEMPT_DEADLINE", "worker_pid": getpid()})
+    except BaseException:
+        channel.send({"generation": None, "error": "WORKER_FAILED", "worker_pid": getpid()})
+    finally:
+        channel.close()
+
+
+class SpawnSimulatedExecutor:
+    """Offline-only proof that S49 works through S41's actual spawn lifecycle.
+
+    This executor never creates an HTTP transport. Its result remains SIMULATED,
+    has no token usage, and reports child PIDs only to the in-memory test harness.
+    """
+
+    mode = "SIMULATED"
+
+    def __init__(
+        self,
+        guard: Callable[[], None],
+        *,
+        timeout: float,
+        failure: str | None = None,
+        agent: str = "classification",
+    ) -> None:
+        if type(timeout) not in (float, int) or not isfinite(timeout) or timeout <= 0:
+            raise ContractError("INVALID_S49_LIMITS")
+        self.guard = guard
+        self.timeout = timeout
+        self.failure = failure
+        self.agent = agent
+        self.calls = 0
+        self.worker_pids: list[int] = []
+
+    def invoke(self, request: dict[str, Any], doc: PreparedDocument) -> Generation:
+        self.calls += 1
+        result = attempt(
+            doc,
+            mode="SIMULATED",
+            key_file=None,
+            scenario="standard",
+            timeout=self.timeout,
+            guard=self.guard,
+            worker_target=simulated_worker,
+            worker_arguments=(request, doc, self.failure, self.agent),
+        )
+        pid = result.get("worker_pid")
+        if type(pid) is not int or pid <= 0:
+            raise ContractError("INVALID_WORKER_RESULT")
+        self.worker_pids.append(pid)
+        if result.get("error") is not None:
+            raise InferenceError(result["error"])
+        value = result.get("generation")
+        if not isinstance(value, dict):
+            raise ContractError("INVALID_WORKER_RESULT")
+        return Generation(**value)
+
+
+def worker(channel: Connection, payload: dict[str, Any], key_file: Path) -> None:
+    """Only final content and usage cross the process boundary, never reasoning."""
+    try:
+        start = monotonic()
+        reply: Reply = HttpTransport(Settings(), key_file).request(
+            "POST", "/v1/chat/completions", payload
+        )
+        content, usage = completion(reply.payload, Settings())
+        value = asdict(
+            Generation(content, "LIVE", fingerprint(payload), monotonic() - start, usage, True)
+        )
+        channel.send({"generation": value, "error": None})
+    except BaseException as error:
+        channel.send(
+            {
+                "generation": None,
+                "error": error.code if isinstance(error, InferenceError) else "WORKER_FAILED",
+            }
+        )
+    finally:
+        channel.close()
+
+
+class LiveExecutor:
+    """Session owner supplies a re-opening authorization/rights/deadline gate.
+
+    Constructed only by the supervised workload. There is no public CLI capable
+    of granting permission, starting a VM, or switching simulation into LIVE.
+    """
+
+    mode = "LIVE"
+
+    def __init__(
+        self,
+        key_file: Path,
+        guard: Callable[[], None],
+        *,
+        timeout: float,
+        max_calls: int,
+        max_total_tokens: int,
+    ) -> None:
+        if (
+            type(timeout) not in (float, int)
+            or not isfinite(timeout)
+            or not 0 < timeout <= 185
+            or type(max_calls) is not int
+            or not 1 <= max_calls <= 3
+            or type(max_total_tokens) is not int
+            or max_total_tokens <= 0
+        ):
+            raise ContractError("INVALID_S49_LIMITS")
+        self.key_file, self.guard, self.timeout = key_file, guard, timeout
+        self.max_calls, self.max_total_tokens = max_calls, max_total_tokens
+        self.calls = self.tokens = 0
+
+    def invoke(self, request: dict[str, Any], doc: PreparedDocument) -> Generation:
+        self.guard()
+        if self.calls >= self.max_calls or self.tokens >= self.max_total_tokens:
+            raise ContractError("S49_CALL_OR_TOKEN_LIMIT")
+        payload = http_payload(request, doc)
+        # Conservative byte upper bound avoids an unbudgeted tokenize request.
+        bound = sum(len(m["content"].encode()) for m in payload["messages"]) + 1024 + 256
+        if bound + self.tokens > self.max_total_tokens or bound > 32768:
+            raise ContractError("S49_TOKEN_RESERVE_REQUIRED")
+        self.calls += 1  # uncertain transport failure consumes this attempt, never retry
+        result = attempt(
+            doc,
+            mode="LIVE",
+            key_file=self.key_file,
+            scenario="standard",
+            timeout=self.timeout,
+            guard=self.guard,
+            worker_target=worker,
+            worker_arguments=(payload, self.key_file),
+        )
+        if result["error"] is not None:
+            raise InferenceError(result["error"])
+        generation = Generation(**result["generation"])
+        usage = generation.usage
+        if not isinstance(usage, dict) or any(
+            type(usage.get(k)) is not int or usage[k] < 0
+            for k in ("prompt_tokens", "completion_tokens")
+        ):
+            raise ContractError("S49_USAGE_REQUIRED")
+        self.tokens += usage["prompt_tokens"] + usage["completion_tokens"]
+        if usage["completion_tokens"] > 1024 or self.tokens > self.max_total_tokens:
+            raise ContractError("S49_TOKEN_LIMIT")
+        return generation
+
+
+def verify_generation(value: dict[str, Any], payload: dict[str, Any], mode: str) -> Generation:
+    result = Generation(**value)
+    if (
+        result.provenance != mode
+        or mode not in {"SIMULATED", "LIVE"}
+        or result.request_sha256 != fingerprint(payload)
+        or result.endpoint_sent is not (mode == "LIVE")
+        or not isinstance(result.final, str)
+        or len(result.final.encode()) > 131072
+        or not 0 <= result.duration_seconds < 86400
+        or (mode == "SIMULATED" and result.usage is not None)
+    ):
+        raise ContractError("GENERATION_PROVENANCE_MISMATCH")
+    if mode == "LIVE":
+        usage = result.usage
+        if (
+            not isinstance(usage, dict)
+            or set(usage) != {"prompt_tokens", "completion_tokens", "total_tokens"}
+            or any(type(v) is not int or v < 0 for v in usage.values())
+            or usage["total_tokens"] != usage["prompt_tokens"] + usage["completion_tokens"]
+            or usage["completion_tokens"] > 1024
+        ):
+            raise ContractError("INVALID_LIVE_USAGE")
+    return result

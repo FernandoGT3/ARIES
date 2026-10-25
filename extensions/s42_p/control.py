@@ -166,7 +166,7 @@ class GcpSessionControl:
 
     def gates(self) -> Limits:
         self.config.validate()
-        value, docs = plan.reopen(Path(self.config.plan_directory))
+        value, docs = self.load_plan()
         require(
             fingerprint(value) == self.config.plan_sha256 and value["mode"] == self.mode,
             "PLAN_MISMATCH",
@@ -204,6 +204,10 @@ class GcpSessionControl:
         )
         require(len(docs) == 3, "INPUT_COUNT")
         return limits
+
+    def load_plan(self) -> tuple[dict[str, Any], list[Any]]:
+        """Historical loader; prospective workloads explicitly narrow their own gate."""
+        return plan.reopen(Path(self.config.plan_directory))
 
     def record(self, kind: str, value: dict[str, Any]) -> str:
         target = self.audit / f"{kind}-{uuid.uuid4().hex}.json"

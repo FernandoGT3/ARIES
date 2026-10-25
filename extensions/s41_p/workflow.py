@@ -1,11 +1,12 @@
 """Prospective authorization, bounded comparison and private session receipts."""
 
 import time
+from collections.abc import Callable
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from threading import Event
-from typing import Any
+from typing import Any, Protocol
 
 from s37_gcp.config import InferenceError
 from s39_p import storage
@@ -14,6 +15,7 @@ from s39_p.workflow import execute, validate_row
 
 from aries.classification.contracts import instant_from_json
 from aries.contracts import ContractError
+from aries.preprocessing import PreparedDocument
 from aries.preprocessing.contracts import fingerprint
 
 from . import SCHEMA, plan, supervision
@@ -39,6 +41,30 @@ GATE_CODES = {
     "CANCELLATION_RESERVE_REQUIRED",
     "TOKEN_LIMIT_OR_UNKNOWN_USAGE",
 }
+
+
+class Workload(Protocol):
+    """Prospective task hook; lifecycle, guard and cleanup remain owned by S41.
+
+    The legacy pilot does not accept this envelope. Implementations must reopen
+    their own plan/grant/approval and supply an independent result verifier.
+    """
+
+    schema: str
+
+    @property
+    def calls(self) -> int: ...
+
+    def reopen(self, source: Path) -> tuple[dict[str, Any], list[PreparedDocument]]: ...
+    def approval(self, path: Path | None, sha: str, mode: str, now: datetime) -> Approval: ...
+    def execute(
+        self,
+        source: Path,
+        output: Path,
+        guard: Callable[[], None],
+        stop_at: datetime,
+        key_file: Path | None,
+    ) -> tuple[list[str], int, str, str | None]: ...
 
 
 def gate_reason(error: BaseException) -> str:
@@ -72,15 +98,18 @@ def run(
     key_file: Path | None = None,
     cancel: Event | None = None,
     scenario: str = "standard",
+    workload: Workload | None = None,
 ) -> dict[str, Any]:
-    value, docs = plan.reopen(source)
+    reopen_plan = workload.reopen if workload is not None else plan.reopen
+    reopen_approval = workload.approval if workload is not None else approval
+    value, docs = reopen_plan(source)
     plan_hash = fingerprint(value)
     require(plan_hash == expected_plan_sha256, "EXPECTED_PLAN_HASH_MISMATCH")
     mode = value["mode"]
     require(mode != "LIVE" or enable_live is True, "LIVE_DISABLED_BY_DEFAULT")
     require(mode != "LIVE" or scenario == "standard", "LIVE_SCENARIO_FORBIDDEN")
     require(scenario in {"standard", "invalid", "timeout", "unexpected", "hang"}, "BAD_SCENARIO")
-    approved = approval(authorization, plan_hash, mode, datetime.now(timezone.utc))
+    approved = reopen_approval(authorization, plan_hash, mode, datetime.now(timezone.utc))
     require(control is not None and control.mode == mode, "CONTROL_PORT_REQUIRED")
     assert control is not None and authorization is not None
     if mode == "LIVE":
@@ -92,13 +121,15 @@ def run(
     initial = control.preflight()
     initial.validate(mode, len(docs), limits)
     require(
-        approved == approval(authorization, plan_hash, mode, datetime.now(timezone.utc)),
+        approved == reopen_approval(authorization, plan_hash, mode, datetime.now(timezone.utc)),
         "AUTHORIZATION_CHANGED",
     )
-    require(plan.reopen(source)[0] == value, "PLAN_CHANGED")
+    require(reopen_plan(source)[0] == value, "PLAN_CHANGED")
     output = storage.create(
         output,
-        (
+        (source, authorization.parent)
+        if workload is not None
+        else (
             source,
             Path(value["admission"]),
             Path(value["grant_path"]).parent,
@@ -130,10 +161,10 @@ def run(
             "SESSION_DEADLINE",
         )
         require(
-            approval(authorization, plan_hash, mode, datetime.now(timezone.utc)) == approved,
+            reopen_approval(authorization, plan_hash, mode, datetime.now(timezone.utc)) == approved,
             "AUTHORIZATION_CHANGED",
         )
-        require(plan.reopen(source)[0] == value, "PLAN_CHANGED")
+        require(reopen_plan(source)[0] == value, "PLAN_CHANGED")
         if opened and time.monotonic() - last_observation >= 1:
             observed = control.observe()
             observed.validate(mode, len(docs), limits)
@@ -143,7 +174,7 @@ def run(
             last_observation = time.monotonic()
 
     try:
-        for index, doc in enumerate(docs):
+        for index, doc in enumerate(docs if workload is None else []):
             guard()
             row = execute(doc, BASELINE)
             validate_row(row, doc, BASELINE, None)
@@ -153,70 +184,75 @@ def run(
         guard()
         opened = True  # Even partial open failure must request cleanup.
         control.open(stop_at.isoformat())
-        for index, doc in enumerate(docs):
-            guard()
-            current = control.observe()
-            current.validate(mode, len(docs), limits)
-            require(current.prompt_tokens == initial.prompt_tokens, "TOKEN_ESTIMATE_CHANGED")
-            observations.append(asdict(current))
-            require(calls < limits.max_calls, "CALL_LIMIT")
-            require(
-                (stop_at - datetime.now(timezone.utc)).total_seconds() > limits.attempt_seconds,
-                "INSUFFICIENT_TIME_FOR_ATTEMPT",
-            )
-            # Include worker cancellation overhead in the absolute attempt budget.
-            require(limits.shutdown_reserve_seconds >= 2, "CANCELLATION_RESERVE_REQUIRED")
-            began, timer = datetime.now(timezone.utc), time.monotonic()
-            calls += 1
-            try:
-                row = supervision.attempt(
-                    doc,
-                    mode=mode,
-                    key_file=key_file,
-                    scenario=scenario,
-                    timeout=limits.attempt_seconds,
-                    guard=guard,
-                )
-            except (ContractError, InferenceError) as error:
-                code = error.code if isinstance(error, InferenceError) else "SUPERVISION_BLOCKED"
-                row = {
-                    "state": "OPERATIONAL_ERROR",
-                    "error_code": code,
-                    "result": None,
-                    "final_content": None,
-                    "telemetry": None,
-                }
-                reason = gate_reason(error) if isinstance(error, ContractError) else code
-            row.update(
-                input=value["inputs"][index],
-                method=value["methods"][1],
-                started_at=began.isoformat(),
-                finished_at=datetime.now(timezone.utc).isoformat(),
-                duration_seconds=time.monotonic() - timer,
-            )
-            name = f"llm-{index}.json"
-            storage.save(output / name, row)
-            rows.append(name)
-            validate_llm(row, doc, value["methods"][1])
-            if mode == "LIVE" and row["state"] in {"SUCCEEDED", "INVALID_RESPONSE"}:
-                usage = (row["telemetry"] or {}).get("usage")
-                require(
-                    isinstance(usage, dict)
-                    and type(usage.get("prompt_tokens")) is int
-                    and type(usage.get("completion_tokens")) is int
-                    and 0 <= usage["prompt_tokens"] <= initial.prompt_tokens[index]
-                    and 0 <= usage["completion_tokens"] <= 1024,
-                    "TOKEN_LIMIT_OR_UNKNOWN_USAGE",
-                )
-            if reason is not None or row["state"] not in {"SUCCEEDED", "INVALID_RESPONSE"}:
-                reason = reason or row["error_code"]
-                break
-            if row["state"] == "INVALID_RESPONSE" and not limits.continue_invalid:
-                reason = "INVALID_RESPONSE_STOP_POLICY"
-                break
+        if workload is not None:
+            rows, calls, status, reason = workload.execute(source, output, guard, stop_at, key_file)
         else:
-            guard()
-            status = "COMPLETE"
+            for index, doc in enumerate(docs):
+                guard()
+                current = control.observe()
+                current.validate(mode, len(docs), limits)
+                require(current.prompt_tokens == initial.prompt_tokens, "TOKEN_ESTIMATE_CHANGED")
+                observations.append(asdict(current))
+                require(calls < limits.max_calls, "CALL_LIMIT")
+                require(
+                    (stop_at - datetime.now(timezone.utc)).total_seconds() > limits.attempt_seconds,
+                    "INSUFFICIENT_TIME_FOR_ATTEMPT",
+                )
+                # Include worker cancellation overhead in the absolute attempt budget.
+                require(limits.shutdown_reserve_seconds >= 2, "CANCELLATION_RESERVE_REQUIRED")
+                began, timer = datetime.now(timezone.utc), time.monotonic()
+                calls += 1
+                try:
+                    row = supervision.attempt(
+                        doc,
+                        mode=mode,
+                        key_file=key_file,
+                        scenario=scenario,
+                        timeout=limits.attempt_seconds,
+                        guard=guard,
+                    )
+                except (ContractError, InferenceError) as error:
+                    code = (
+                        error.code if isinstance(error, InferenceError) else "SUPERVISION_BLOCKED"
+                    )
+                    row = {
+                        "state": "OPERATIONAL_ERROR",
+                        "error_code": code,
+                        "result": None,
+                        "final_content": None,
+                        "telemetry": None,
+                    }
+                    reason = gate_reason(error) if isinstance(error, ContractError) else code
+                row.update(
+                    input=value["inputs"][index],
+                    method=value["methods"][1],
+                    started_at=began.isoformat(),
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    duration_seconds=time.monotonic() - timer,
+                )
+                name = f"llm-{index}.json"
+                storage.save(output / name, row)
+                rows.append(name)
+                validate_llm(row, doc, value["methods"][1])
+                if mode == "LIVE" and row["state"] in {"SUCCEEDED", "INVALID_RESPONSE"}:
+                    usage = (row["telemetry"] or {}).get("usage")
+                    require(
+                        isinstance(usage, dict)
+                        and type(usage.get("prompt_tokens")) is int
+                        and type(usage.get("completion_tokens")) is int
+                        and 0 <= usage["prompt_tokens"] <= initial.prompt_tokens[index]
+                        and 0 <= usage["completion_tokens"] <= 1024,
+                        "TOKEN_LIMIT_OR_UNKNOWN_USAGE",
+                    )
+                if reason is not None or row["state"] not in {"SUCCEEDED", "INVALID_RESPONSE"}:
+                    reason = reason or row["error_code"]
+                    break
+                if row["state"] == "INVALID_RESPONSE" and not limits.continue_invalid:
+                    reason = "INVALID_RESPONSE_STOP_POLICY"
+                    break
+            else:
+                guard()
+                status = "COMPLETE"
     except BaseException as error:
         reason = (
             "INTERRUPTED"
@@ -224,6 +260,8 @@ def run(
             else gate_reason(error)
         )
     finally:
+        if workload is not None:
+            calls = workload.calls
         if opened:
             try:
                 shutdown = control.close(deadline.isoformat())
@@ -241,7 +279,7 @@ def run(
         elif reason is not None:
             status = "ABORTED"
     receipt = {
-        "schema": SCHEMA,
+        "schema": workload.schema if workload is not None else SCHEMA,
         "plan_directory": str(storage.private(source)),
         "plan_sha256": plan_hash,
         "authorization_path": str(storage.private(authorization)),

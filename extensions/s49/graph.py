@@ -1,0 +1,96 @@
+"""S49 ports for S48 hooks, retaining the single StateGraph built in S42."""
+
+import json
+from collections.abc import Callable
+from dataclasses import asdict
+from datetime import datetime
+from typing import Any
+
+from s48.graph import validate_config
+
+from aries.contracts import ContractError
+from aries.preprocessing import PreparedDocument
+
+from . import protocol
+from .executor import Executor, verify_generation
+
+
+class GraphPorts:
+    def __init__(
+        self,
+        document: PreparedDocument,
+        mode: str,
+        executor: Executor | None = None,
+        gate: Callable[[], None] | None = None,
+    ) -> None:
+        if mode not in {"SIMULATED", "LIVE"}:
+            # S41 historic recordings have a different prompt/task. They cannot
+            # stand in for contextual classification, extraction, or summarization.
+            raise ContractError("MODE_BLOCKED_OR_REPLAY_INCOMPATIBLE")
+        if executor is not None and executor.mode != mode:
+            raise ContractError("EXECUTOR_MODE_MISMATCH")
+        self.document, self.mode, self.executor, self.gate = document, mode, executor, gate
+
+    def validate_config(self, value: dict[str, Any]) -> None:
+        validate_config({**value, "mode": "SIMULATED"})
+        if value["mode"] != self.mode or (self.mode == "LIVE" and value["failure"] is not None):
+            raise ContractError("S49_CONFIGURATION_MISMATCH")
+
+    @staticmethod
+    def request(
+        agent: str, doc: PreparedDocument, context: dict[str, Any], upstream: dict[str, Any]
+    ) -> dict[str, Any]:
+        return protocol.request(agent, doc, context, upstream)
+
+    @staticmethod
+    def parse(
+        agent: str,
+        wire: str,
+        doc: PreparedDocument,
+        context: dict[str, Any],
+        upstream: dict[str, Any],
+        instant: datetime,
+        config_hash: str,
+    ) -> tuple[dict[str, Any], list[Any]]:
+        return protocol.parse(agent, wire, doc, context, upstream, instant)
+
+    def invoke(self, request: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+        if self.executor is None:
+            raise ContractError("REOPEN_CANNOT_EXECUTE")
+        envelope = json.loads(request["messages"][1]["content"])
+        selected = envelope["retrieved_context"]["chunks"]
+        references = protocol.context_references({"chunks": selected})
+        if envelope.get("allowed_context_references") != references:
+            raise ContractError("CONTEXT_REFERENCE_ALLOWLIST_MISMATCH")
+        if self.gate is not None:
+            self.gate()
+        result = self.executor.invoke(request, self.document)
+        access = {
+            "generation": asdict(result),
+            "included": references,
+            "sent_to_endpoint": references if result.endpoint_sent else [],
+            "retrieval_consumed": bool(selected) and result.endpoint_sent,
+            "interpretation": "TRANSMISSION_NOT_CAUSAL_OR_SCIENTIFIC_EVIDENCE",
+        }
+        self.verify_access(access, request, result.final)
+        return result.final, access
+
+    def verify_access(self, access: dict[str, Any], request: dict[str, Any], wire: str) -> None:
+        result = verify_generation(
+            access["generation"], protocol.http_payload(request, self.document), self.mode
+        )
+        envelope = json.loads(request["messages"][1]["content"])
+        refs = protocol.context_references({"chunks": envelope["retrieved_context"]["chunks"]})
+        if (
+            envelope.get("allowed_context_references") != refs
+            or access
+            != {
+                "generation": asdict(result),
+                "included": refs,
+                "sent_to_endpoint": refs if result.endpoint_sent else [],
+                "retrieval_consumed": bool(refs) and result.endpoint_sent,
+                "interpretation": "TRANSMISSION_NOT_CAUSAL_OR_SCIENTIFIC_EVIDENCE",
+            }
+            or result.final != wire
+        ):
+            raise ContractError("CONTEXT_TRANSMISSION_MISMATCH")

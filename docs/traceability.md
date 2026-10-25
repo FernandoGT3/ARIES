@@ -1,5 +1,42 @@
 # Matriz de rastreabilidade
 
+## S49 v5 — fechamento operacional parcial
+
+| Evidência | Estado |
+| --- | --- |
+| recovery/GCE STOP/start/SSH/HTTP/modelo | VERIFIED operacionalmente |
+| A05 LIVE v5 | `OPERATIONAL_ERROR/EXECUTOR_FAILED`; transporte não observado |
+| A06/A08 LIVE v5 | `SKIPPED` |
+| retry/fallback | 0 / 0 |
+| shutdown | `TERMINATED`, supervisor + readback independente |
+| correção | entrypoint versionável obrigatório antes de mutação |
+| avaliação científica | `NOT_PERFORMED` |
+
+## Convergência S49
+
+Recuperação offline atual: `s49.operational_driver` eliminou execução durante
+reimportação; testes com `multiprocessing.get_context("spawn")` comprovaram três
+filhos A05/A06/A08 no lifecycle S41, A07/A09, bundle exclusivo e reabertura em
+outro processo. Os resultados são SIMULATED e nenhuma autorização LIVE foi usada.
+
+A sessão v3 terminou antes de resposta por reimportação. A sessão v4 posterior
+executou uma chamada A05 LIVE, enviou dois chunks e recebeu resposta, rejeitada por
+`INVALID_CONTEXT_REFERENCE`; A06/A08 foram `SKIPPED`. Supervisor e readback
+confirmaram `TERMINATED`. A correção v2 explicita e confere a allowlist antes do
+POST, mantendo rejeição estrita no parser; sua evidência é somente offline.
+
+| Requisito/capacidade | Evidência | Limite |
+| --- | --- | --- |
+| FR-003/004/006 | s49.protocol/executor/graph + testes por nó | A05 LIVE inválido; A06/A08 LIVE não executados; rota completa só offline |
+| FR-011 | S48 real local + mensagens/refs S49 | Contexto enviado no v4; referência inválida; causalidade/benefício não demonstrados |
+| FR-005/007 | A07/A09 S47 reutilizados | Revisão sem score/alerta |
+| FR-010, NFR-005/007/010 | Planos, grants, hashes, reabertura | Sessão consumida e abortada; nova autorização exigida |
+| NFR-002/004 | Demo/processo independente; S41 worker e S42/S43 gates | Sem segundo grafo ou supervisor |
+| NFR-002/004/005/007/010 | operational_driver, allowlist v2, spawn/HTTP loopback e regressões | Correção offline; não revalida v4 nem comprova A06/A08 LIVE |
+
+[Contrato e AC01–AC17](s49-generative-convergence-v1.md); S43-P resolvido,
+S41 LIVE isolado preservado, S49 LIVE no grafo pendente. Ciência não executada.
+
 ## Integração semântica S48
 
 | Capacidade/requisito | Implementação e verificação | Limite |

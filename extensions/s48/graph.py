@@ -114,12 +114,16 @@ def execute(
     search: SemanticRetriever,
     settings: dict[str, Any],
     execution_id: str,
+    *,
+    ports: Any = None,
 ) -> GraphState:
-    validate_config(settings)
+    (ports.validate_config if ports is not None else validate_config)(settings)
+    make_request = ports.request if ports is not None else request
+    parse_response = ports.parse if ports is not None else parse
     raw = validate_grant(snapshot["grant"])
     doc = verify_snapshot(snapshot)
     options = ContextOptions(**settings["context"])
-    consumer = InstrumentedConsumer(settings["failure"], settings["failure_agent"])
+    consumer = ports or InstrumentedConsumer(settings["failure"], settings["failure_agent"])
     ref = reference(snapshot["grant"]["admission"])
     state = initial(raw, ref, execution_id, fingerprint(settings))
     state["row"]["experimental"] = {n: vacant() for n in AGENTS}
@@ -161,7 +165,7 @@ def execute(
                 upstream = {
                     n: row["experimental"][n]["result"] for n in AGENTS[: AGENTS.index(name)]
                 }
-                payload = request(name, doc, included, upstream)
+                payload = make_request(name, doc, included, upstream)
                 instant = datetime.now(timezone.utc)
                 attempt = {
                     "request": payload,
@@ -172,7 +176,7 @@ def execute(
                 }
                 wire, access = consumer.invoke(payload)
                 attempt.update(response=wire, access=access)
-                parsed, refs = parse(
+                parsed, refs = parse_response(
                     name, wire, doc, included, upstream, instant, fingerprint(settings)
                 )
                 attempt["cited"] = refs
@@ -242,7 +246,7 @@ def execute(
                 None,
             )
         result = {**current, "row": row, "failed": False if stopped else current["failed"]}
-        validate_state(result, snapshot, index, settings, execution_id)
+        validate_state(result, snapshot, index, settings, execution_id, ports=ports)
         return {
             "row": row,
             "failed": result["failed"],
@@ -269,9 +273,13 @@ def validate_state(
     index: dict[str, Any],
     settings: dict[str, Any],
     execution_id: str,
+    *,
+    ports: Any = None,
 ) -> None:
     """Pure persisted-contract replay; no preparation, embedding, FAISS or consumer."""
-    validate_config(settings)
+    (ports.validate_config if ports is not None else validate_config)(settings)
+    make_request = ports.request if ports is not None else request
+    parse_response = ports.parse if ports is not None else parse
     doc = verify_snapshot(snapshot, active=False)
     row = state["row"]
     ref = reference(snapshot["grant"]["admission"], require_active=False)
@@ -280,7 +288,7 @@ def validate_state(
         or state["configuration_sha256"] != fingerprint(settings)
         or state["reference"] != ref
         or row["selection_key"] != ref["selection_key"]
-        or row["prepared"] != snapshot["prepared"]
+        or fingerprint(row["prepared"]) != fingerprint(snapshot["prepared"])
     ):
         raise ContractError("STATE_LINEAGE_MISMATCH")
     # Reuse the historical preparation-only projection, without executing preparation.
@@ -317,17 +325,19 @@ def validate_state(
             continue
         trace.append(name)
         attempt = step["attempt"]
-        if not attempt or attempt["request"] != request(name, doc, selected, upstream):
+        if not attempt or attempt["request"] != make_request(name, doc, selected, upstream):
             raise ContractError("REQUEST_MISMATCH")
         if set(attempt) != {"request", "created_at", "response", "access", "cited"}:
             raise ContractError("ATTEMPT_FIELDS")
         parsed = None
         refs: list[Any] = []
         if attempt["response"] is not None:
-            if attempt["access"] != access_effect(selected["chunks"]):
+            if ports is not None:
+                ports.verify_access(attempt["access"], attempt["request"], attempt["response"])
+            elif attempt["access"] != access_effect(selected["chunks"]):
                 raise ContractError("CONSUMPTION_PROOF_MISMATCH")
             try:
-                parsed, refs = parse(
+                parsed, refs = parse_response(
                     name,
                     attempt["response"],
                     doc,

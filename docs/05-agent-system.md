@@ -1,5 +1,34 @@
 # Sistema de agentes
 
+## Resultado S49 v5 por agente
+
+- A05: `OPERATIONAL_ERROR/EXECUTOR_FAILED`, sem transporte, resposta ou usage.
+- A06: `SKIPPED` pela falha upstream.
+- A08: `SKIPPED` pela falha upstream.
+- A07/A09: não promovidos; nenhuma capacidade científica nova.
+
+O entrypoint versionável passa a ser gate da sessão, sem modificar a topologia ou
+forçar agentes downstream.
+
+## Referências contextuais S49 v2
+
+A05 recebe os chunks e uma allowlist canônica separada contendo somente seus pares
+`id`/`sha256`. A resposta pode citar um subconjunto exato ou `[]`; não pode
+recalcular identificadores. A sessão LIVE v4 demonstrou a chamada A05, mas sua
+referência inventada foi rejeitada e A06/A08 permaneceram `SKIPPED`. Testes offline
+posteriores percorrem a rota completa com pares válidos e preservam as interrupções
+por irrelevância, abstenção e falha. Isso não torna a saída v4 válida nem comprova
+A06/A08 LIVE.
+
+## Recuperação operacional S49
+
+A05/A06/A08 continuam portas do mesmo StateGraph S42/S48. A correção do bootstrap
+não cria agentes ou supervisor: `s49.operational_driver` evita efeitos durante a
+reimportação de `spawn`, e `SpawnSimulatedExecutor` apenas comprova offline o
+lifecycle S41 real. Três filhos SIMULATED executaram a rota completa; A07 e A09
+mantiveram seus contratos. Falhas/irrelevância/abstenção continuam interrompendo
+dependentes com `SKIPPED`. A tentativa LIVE v3 permanece abortada e não é revalidada.
+
 ## Integração contextual S48
 
 [S48](s48-semantic-rag-v1.md) substitui prospectivamente o nó retrieval por

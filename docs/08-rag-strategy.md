@@ -1,5 +1,17 @@
 # Estratégia de RAG
 
+## Consumidores prospectivos S49
+
+[S49](s49-generative-convergence-v1.md) separa contexto recuperado, incluído,
+enviado, citado e validado. Embeddings reais locais S48 permanecem inalterados;
+SIMULATED não registra envio ao endpoint nem retrieval_consumed=true. O executor
+LIVE está integrado; a sessão v4 enviou dois chunks e registrou
+`retrieval_consumed=true`, mas o modelo citou um par inexistente e a resposta foi
+rejeitada. A correção prospectiva expõe a projeção canônica
+`allowed_context_references` no envelope e antes do POST; o parser continua
+exigindo subconjunto exato. Consumo como entrada não prova influência causal ou
+benefício. Contexto não substitui evidência literal da fonte.
+
 ## Estado atual S48
 
 [Contrato S48](s48-semantic-rag-v1.md), ADR-048: recuperação semântica real
@@ -55,6 +67,11 @@ Para avaliação retrospectiva de detecção, não recuperar documentos publicad
 ## Citações e rastreabilidade
 
 Registrar consulta, filtros, candidatos recuperados, ranking/score quando disponível, chunks efetivamente enviados e resposta analisada. Citação válida exige que o chunk exista e sustente a afirmação; referência existente mas irrelevante continua sendo erro. URLs públicas de origem e identificadores internos atendem papéis diferentes.
+
+No S49 corrigido, a prova por `spawn` permanece SIMULATED: chunks recuperados e
+incluídos são reabertos, mas `sent_to_endpoint=[]` e `retrieval_consumed=false`.
+Isso comprova integração e lifecycle, não transmissão real, influência causal ou
+benefício do RAG. A tentativa v3 incluiu contexto em A05, sem envio confirmado.
 
 ## Avaliação e próximos passos
 

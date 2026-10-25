@@ -1,5 +1,11 @@
 # Roadmap
 
+S49 v5 — **ABORTED / GRAPH_INCOMPLETE / VM TERMINATED**: o envelope operacional
+passou até readiness autenticada, mas um wrapper efêmero foi reimportado pelo
+`spawn`; A05 falhou antes do transporte e A06/A08 ficaram `SKIPPED`. O gate
+prospectivo exige o entrypoint versionável antes de qualquer mutação. Integração
+de engenharia pode ser publicada como parcial; convergência LIVE continua pendente.
+
 ## Continuidade S46 → S47–S51
 
 [S47](s47-offline-integration-v1.md): integração offline implementada, A07 lexical
@@ -8,14 +14,40 @@ consulta sem reprocessamento. Dados reais PENDING — RIGHTS/INPUTS NOT VERIFIED
 Publicação é comprovada pelo recibo externo do SHA/Quality correspondente. S45-F
 já integra a baseline; estados S45 abaixo são históricos.
 
-[S48](s48-semantic-rag-v1.md): RAG semântico IMPLEMENTED / VERIFIED LOCALLY,
-embeddings reais e consumo contextual SIMULATED. Publicação depende do recibo
-externo do SHA/Quality correspondente.
-Próximos incrementos: S49 LLM LIVE no grafo com autorização própria;
+[S48](s48-semantic-rag-v1.md): RAG semântico **PUBLISHED / CI VERIFIED**,
+embeddings reais e consumo contextual SIMULATED. Commit
+`1a339819383fab8bb90aa1146a2faec5859112ae`; Quality 40048511800 success, jobs
+Python/frontend aprovados. Isso não demonstra geração LIVE nem benefício científico.
+S49: [convergência generativa](s49-generative-convergence-v1.md) integrada e
+verificada offline. A recuperação interna eliminou a reimportação operacional do
+v3. A sessão v4 então comprovou A05 LIVE, contexto enviado e shutdown, mas a saída
+foi rejeitada porque o modelo devolveu uma referência fora da allowlist; A06/A08
+ficaram `SKIPPED`. A correção prospectiva adiciona allowlist explícita ao prompt e
+gate pré-POST, mantendo o parser estrito. Worker `spawn`, HTTP loopback, rota
+A05/A06/A08, interrupções e reabertura passaram offline. A sessão v4 não é
+revalidada; outra execução exige novos fingerprints, plano e autorizações. Estado:
+**S49 CONTEXT REFERENCE FIX VERIFIED OFFLINE / READY FOR NEW LIVE AUTHORIZATION**.
+S43-P está operacionalmente resolvido e S41 LIVE isolado está comprovado; os
+bloqueios SSH de 20/10 abaixo são históricos. Próximo marco: preparar sob demanda
+uma nova sessão S49, sem reutilizar artefatos consumidos;
 S50 portal/feedback; S51 avaliação exploratória Protocolo A. Autorização
 metodológica A não substitui direitos individuais ou autorização operacional.
 B permanece condicional. Não promover P4/P5, freeze, calibração humana ou A09
 científico a partir desta integração de engenharia.
+
+### Entrega interna S49 — recuperação do worker e referência contextual
+
+| Gate | Evidência | Estado |
+| --- | --- | --- |
+| Correção operacional | Bootstrap não executa no import | PASS |
+| Bootstrap | Guarda `__main__`, target/argumentos serializáveis | PASS |
+| Supervisor | `spawn`, Pipe, timeout/cancelamento e exclusividade S41 | PASS |
+| Integração offline | A05/A06/A08 em três filhos SIMULATED; A07/A09 preservados | PASS |
+| Regressão | Casos direcionados, negativos e suíte local aplicável | PASS |
+| Documentação | Contrato, histórico, roadmap e rastreabilidade sincronizados | PASS |
+| Referência v2 | Allowlist explícita; desconhecida/divergente/duplicada/ausente rejeitada | PASS offline |
+| HTTP real offline | `LiveExecutor` → `spawn` → `HttpTransport` loopback → parser | PASS offline |
+| Prontidão LIVE | Novo plano pode ser preparado; nenhuma aprovação implícita | PASS |
 
 Demonstração com documentos reais autorizados permanece marco de conclusão
 funcional do TCC II; nenhuma admissão real é inferida da demo autoral S48.

@@ -1,15 +1,97 @@
 # ARIES Agent Instructions
 
-## S48 — recuperação semântica e consumo contextual offline
+## S49 — sessão LIVE v5 abortada antes do transporte
+
+**ABORTED / GRAPH_INCOMPLETE / VM TERMINATED.** A sessão privada
+`s49-live-graph-20261025T160000Z-v5` recuperou o scheduling, aplicou a proteção
+GCE, iniciou a VM uma vez, confirmou SSH/IAP, loading 503, health/modelo 200 e
+`gpt-oss-20b`. O operador, porém, chamou `s49.operational.execute` por um wrapper
+efêmero em `/tmp`, em vez de `python -m s49.operational_driver`. O `spawn`
+reimportou esse wrapper e o gate de exclusividade bloqueou corretamente o filho
+antes do transporte. A05 ficou `OPERATIONAL_ERROR/EXECUTOR_FAILED`, A06/A08
+`SKIPPED`; um slot lógico foi consumido, sem resposta/usage do modelo, retry ou
+fallback. Supervisor e readback independente confirmaram a VM exata `TERMINATED`.
+
+Correção prospectiva mínima: a própria fronteira LIVE agora exige que
+`__main__.__spec__.name == s49.operational_driver` antes do preflight ou de qualquer
+mutação. A sessão/autorizações v5 estão consumidas; o scheduling permanece
+configurado. Nenhuma capacidade LIVE nova foi comprovada e não deve haver retry.
+
+## S49 — referência contextual v2 verificada offline após LIVE parcial
+
+**CONTEXT REFERENCE FIX VERIFIED OFFLINE / READY FOR NEW LIVE AUTHORIZATION.**
+A sessão privada `s49-live-graph-20261024T183500Z-v4` comprovou uma chamada A05
+LIVE pelo grafo S42/S48 e lifecycle S41: contexto foi enviado, `gpt-oss-20b`
+respondeu e usage/latência foram registrados. O modelo devolveu um par contextual
+fora dos dois pares autorizados; o parser rejeitou `INVALID_CONTEXT_REFERENCE`,
+A06/A08 ficaram `SKIPPED`, zero retry/fallback, e STOP/readback confirmaram a VM
+`TERMINATED`. Isso não comprova A05 válido nem A06/A08 LIVE.
+
+A correção prospectiva S49 expõe `allowed_context_references` no envelope, instrui
+cópia literal de `id`+`sha256` e verifica a mesma projeção antes do POST. O parser
+continua rejeitando referências desconhecidas, divergentes, duplicadas, ausentes
+ou malformadas; não há reparo ou descarte silencioso. Worker `spawn`, HTTP loopback,
+A05→A06→A08, rotas, persistência e reabertura foram verificados offline. A sessão
+v4 e suas autorizações estão consumidas; scheduling permanece configurado. Nova
+sessão exige Recovery Plan, fingerprints, dossiê, janela e autorizações novos.
+Nenhum commit/push/CI ou nova operação cloud ocorreu na correção offline.
+
+## S49 — recuperação offline do worker verificada
+
+**OFFLINE RECOVERY VERIFIED / READY_FOR_NEW_LIVE_AUTHORIZATION.** O bootstrap
+`s49.operational_driver` é import safe e só executa sob guarda `__main__`; planos,
+grants, credenciais, autorizações e recibos continuam privados. Um executor
+SIMULATED opt-in atravessa o `multiprocessing spawn`, Pipe, guard e limpeza reais
+do S41: três filhos distintos executaram A05/A06/A08 no único grafo S42/S48,
+preservando A07/A09, persistência exclusiva e reabertura em outro processo.
+Regressões cobrem side effect de import, target não serializável, morte/EOF/IPC,
+timeout, cancelamento, resposta inválida, exclusividade e sessão consumida. Nenhuma
+GCP, SSH/IAP ou inferência real ocorreu nesta correção. Nova sessão exige planos,
+fingerprints e duas autorizações novos; **S49 LIVE permanece não verificado**.
+
+## S49 — tentativa LIVE supervisionada encerrada com segurança (histórico)
+
+A sessão privada `s49-live-graph-20261024T163000Z-v3` consumiu uma única
+inicialização e um slot A05, mas terminou `ABORTED / GRAPH_INCOMPLETE`: o driver
+operacional privado foi reimportado pelo `multiprocessing spawn` sem proteção de
+entrypoint e o worker falhou antes de produzir resposta ou evidência de envio ao
+endpoint. A recuperação S48 e a inclusão de dois trechos ocorreram; A05 ficou
+`OPERATIONAL_ERROR/EXECUTOR_FAILED`, A06/A08 ficaram `SKIPPED`. Não houve retry.
+S41 confirmou `shutdown=TERMINATED` e readback independente confirmou a VM exata
+`TERMINATED`, zero operações pendentes e scheduling consumido preservado. Recibos
+permanecem privados. S49 LIVE generativo **NÃO FOI COMPROVADO** e não deve ser
+publicado como concluído. A correção posterior acima não revalida a tentativa;
+novo plano, nova janela e novas autorizações continuam obrigatórios. Nenhum gate
+científico foi promovido.
+
+## S49 — convergência generativa prospectiva
+
+[Auditoria final](docs/s49-final-readiness-audit.md): consulta e supervisor
+distintos; dossiê v2 substitui hashes prospectivos anteriores. Prontidão técnica
+não concede autorização; recuperação e sessão continuam pendentes.
+
+[Contrato S49](docs/s49-generative-convergence-v1.md), ADR-049: portas generativas
+A05/A06/A08 no mesmo grafo S42/S48, HTTP/parser S37-v2 e supervisão S41/S42/S43
+reutilizados. Envelope próprio e grant novo; A08 seleciona frases literais completas,
+A07 lexical, A09 NEEDS_HUMAN_REVIEW sem score/alerta. Demonstração SIMULATED com
+embeddings reais locais; a tentativa LIVE no grafo não produziu geração válida.
+S43-P operacional está
+resolvido e S41 LIVE isolado preservado; não repetir diagnósticos históricos.
+Planos novos incorporam fingerprints atuais, recibos antigos exigem código original.
+Nenhuma nova mutação cloud, inferência, publicação ou promoção científica.
+Guia NOT FROZEN; Protocolo A não executado e B condicional.
+
+## S48 — recuperação semântica e consumo contextual offline — PUBLISHED / CI VERIFIED
 
 [Contrato S48](docs/s48-semantic-rag-v1.md), ADR-048: embeddings reais locais
 MiniLM/ONNX (384 dimensões), FAISS semântico e hooks do mesmo grafo S42; mensagens e
 parsers S43, rotas S44, A07/A09 S47. Acesso textual instrumentado A05/A06/A08 em
 SIMULATED, distinto de compreensão generativa. Direitos prospectivos por artefato,
 recibos privados e reabertura independente sem análise. Demonstração autoral A/B/C
-com repetição; baseline histórica intacta. IMPLEMENTED / VERIFIED LOCALLY; o estado
-de publicação depende do recibo externo do SHA/Quality correspondente. Nenhuma GCP
-ou geração LIVE. S49 convergência generativa,
+com repetição; baseline histórica intacta. Publicação confirmada no commit
+`1a339819383fab8bb90aa1146a2faec5859112ae`,
+[Quality 40048511800](https://github.com/FernandoGT3/ARIES/actions/runs/40048511800)
+success, jobs Python/frontend aprovados. Nenhuma GCP ou geração LIVE. S49 convergência generativa,
 S50 portal, S51 Protocolo A; direitos reais e governança humana ainda pendentes.
 Guia NOT FROZEN; avaliação científica NOT PERFORMED. Os registros seguintes
 preservam os estados históricos, inclusive ausência de embeddings em S42/S43.

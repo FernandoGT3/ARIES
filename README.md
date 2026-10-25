@@ -1,6 +1,51 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
-## S48 — integração semântica local
+## S49 — fechamento parcial de engenharia após LIVE v5
+
+A sessão v5 comprovou novamente proteção GCE, start único, SSH/IAP,
+503→200, Bearer, identidade `gpt-oss-20b` e shutdown `TERMINATED`, mas foi
+abortada antes do POST: um wrapper efêmero foi reimportado pelo `spawn` e o gate de
+exclusividade bloqueou o filho. A05 ficou `EXECUTOR_FAILED`; A06/A08, `SKIPPED`.
+Não houve resposta do modelo, retry ou fallback. A fronteira LIVE agora rejeita
+qualquer entrypoint diferente do módulo versionável `s49.operational_driver` antes
+de mutações. Isso é fechamento parcial de engenharia, não convergência LIVE.
+
+## S49 — correção prospectiva da referência contextual
+
+A sessão LIVE v4 executou uma chamada A05 real com contexto S48 transmitido ao
+`gpt-oss-20b`, mas rejeitou a resposta porque o modelo devolveu uma referência
+fora da allowlist. A06/A08 ficaram `SKIPPED`; nenhuma resposta foi reparada e a VM
+retornou a `TERMINATED`. A correção mínima apresenta no prompt a lista explícita
+`allowed_context_references`, exige cópia exata de `id`/`sha256` e confere essa
+projeção antes do POST. O parser estrito permanece inalterado.
+
+Testes offline percorrem referências válidas e inválidas, worker `spawn`, transporte
+HTTP loopback, parser, rota completa A05→A06→A08, paradas condicionais, persistência
+e reabertura. Estado: **CONTEXT REFERENCE FIX VERIFIED OFFLINE / READY FOR NEW LIVE
+AUTHORIZATION**. Isso não revalida a resposta v4, não comprova A06/A08 LIVE nem
+qualidade científica. Nova sessão exige artefatos e autorizações novos.
+
+## S49 — integração generativa e recuperação offline do worker (histórico v3)
+
+[Convergência S49](docs/s49-generative-convergence-v1.md): A05/A06/A08 ligados ao
+executor generativo substituível no LangGraph existente, com RAG semântico S48 e
+supervisão S41/S42/S43. Integração verificada offline. A primeira sessão integrada
+de 24/10 foi encerrada `ABORTED / GRAPH_INCOMPLETE`: retrieval/contexto ocorreram,
+mas o worker A05 falhou antes de resposta confirmada; A06/A08 foram `SKIPPED`.
+VM `TERMINATED`, sem retry. A causa foi confirmada no wrapper privado sem guarda
+`__main__`. O bootstrap versionável agora é import safe; testes reais com
+`multiprocessing spawn` executaram A05/A06/A08 em três filhos SIMULATED distintos,
+com lifecycle S41, A07/A09, persistência e reabertura independente. Portanto,
+**OFFLINE RECOVERY VERIFIED / READY_FOR_NEW_LIVE_AUTHORIZATION**, enquanto geração
+LIVE no grafo continua não comprovada.
+A08 seleciona evidências literais; A09 encaminha revisão sem score ou alerta.
+[Reprodução](docs/s49-generative-convergence-v1.md#reprodução-offline) e
+[evidências](docs/development.md#s49--convergência-generativa-offline).
+Dossiê e autorização da tentativa estão consumidos; qualquer nova sessão requer
+artefatos e autorizações novos. Sem benefício científico RAG demonstrado, guia
+congelado ou publicação S49. Os estados abaixo são históricos.
+
+## S48 — integração semântica local publicada
 
 [Recuperação semântica S48](docs/s48-semantic-rag-v1.md) implementada e verificada
 localmente: MiniLM/ONNX real → FAISS → contexto rastreável → consumidores
@@ -8,8 +53,10 @@ experimentais no mesmo LangGraph → persistência e consulta independente.
 [Reprodução e limites](docs/s48-semantic-rag-v1.md#reprodução-local): pesos privados
 fixados, três consultas autorais, baseline/controles e reabertura sem processamento.
 Consumo contextual é determinístico offline; geração LLM no grafo e benefício
-científico não foram demonstrados. O estado de publicação depende do recibo externo
-do SHA/Quality correspondente; S49/S50/S51 permanecem futuros. Guia NOT FROZEN,
+científico não foram demonstrados. **PUBLISHED / CI VERIFIED** no commit
+`1a339819383fab8bb90aa1146a2faec5859112ae`,
+[Quality 40048511800](https://github.com/FernandoGT3/ARIES/actions/runs/40048511800)
+success (jobs `quality` e `frontend`); S49/S50/S51 permanecem futuros. Guia NOT FROZEN,
 calibração humana pendente, avaliação científica não realizada.
 
 ## S47 — esteira integrada offline

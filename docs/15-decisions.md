@@ -1557,3 +1557,33 @@ a aquisição S48 é prospectiva e não concede autorização generativa/cloud.
 Consequências: duas dependências diretas novas, pesos privados separados, teste real
 opt-in, limites de inglês/contexto e verificador correspondente ao software.
 [Seleção, contratos, testes e riscos](s48-semantic-rag-v1.md).
+
+## ADR-049 — Workload generativo prospectivo no supervisor e grafo existentes
+
+**Status: ACCEPTED; A05 LIVE parcial observado, referência v2 verificada offline;
+A06/A08 LIVE pendentes, 2026-10-24.**
+S41 histórico supervisiona três classificações autorais isoladas; S48 admite apenas
+SIMULATED. Contexto e tarefas A06/A08 exigem finalidade, mensagens e grant próprios.
+Não ampliar silenciosamente a allowlist histórica nem reutilizar sua aprovação.
+
+Adicionar hooks opcionais de workload/worker S41, carregamento de plano S42 e portas
+S48. S49 compõe o mesmo StateGraph e lifecycle, com três slots de tarefas sobre uma
+entrada autoral. Envelope/versionamento e aprovação novos vinculam fonte, contexto,
+software e parâmetros. A05 usa S37-v2; A06/A08 usam os validadores S43/S32/S33.
+A08 seleciona frases literais completas, não produz paráfrase não verificável.
+
+Defaults, contratos públicos e resultados históricos permanecem intactos. Mudanças
+de software invalidam planos novos que não incorporarem fingerprints atuais;
+verificação histórica deve usar código original. Alternativas rejeitadas: segundo
+grafo/supervisor, expansão implícita do grant, identidade S33 em saída generativa,
+fallback e reapresentação do replay S41 como resultado contextual novo. Nenhuma
+decisão científica ou autorização cloud decorre desta ADR.
+
+A sessão v4 demonstrou que a instrução genérica para listar referências fornecidas
+não impediu o modelo de produzir um par inexistente. A decisão prospectiva mínima
+mantém o parser fail-closed e adiciona uma projeção canônica explícita
+`allowed_context_references`, com cópia literal de `id`/`sha256` e conferência
+pré-POST. Não há fuzzy matching, substituição, remoção silenciosa ou convalidação
+por similaridade. Planos posteriores precisam incorporar o novo fingerprint e a
+identidade `s49-exact-context-reference-v2`; a sessão v4 permanece imutável.
+[Contrato e limites](s49-generative-convergence-v1.md).

@@ -95,12 +95,21 @@ def attempt(
     scenario: str,
     timeout: float,
     guard: Callable[[], None],
+    worker_target: Callable[..., None] | None = None,
+    worker_arguments: tuple[Any, ...] = (),
 ) -> dict[str, Any]:
     """Spawn isolates the worker; external watchdog covers parent/host failure."""
     guard()  # Approval/integrity checked immediately before constructing the worker.
     context = multiprocessing.get_context("spawn")
     receive, send = context.Pipe(duplex=False)
-    worker = context.Process(target=_worker, args=(send, document, mode, key_file, scenario))
+    # Prospective workloads reuse this exact cancellation boundary. Historical callers
+    # keep the original worker and arguments; no historical allowlist is broadened.
+    worker = context.Process(
+        target=worker_target or _worker,
+        args=(send, *worker_arguments)
+        if worker_target is not None
+        else (send, document, mode, key_file, scenario),
+    )
     start = time.monotonic()
     try:
         worker.start()

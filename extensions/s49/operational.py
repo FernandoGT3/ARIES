@@ -1,0 +1,150 @@
+"""S49 plan gates over the already verified S42/S43 control; no cloud CLI."""
+
+import sys
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+from s39_p import storage
+from s41_p.contracts import require
+from s41_p.workflow import run as supervised_run
+from s42_p.cloud import GCloud, utc
+from s42_p.control import Config
+from s43_p.rehearsal import GovernedRehearsalControl
+from s43_p.safety import AdministrativeShutdownGuard, ShutdownPlan
+from s48.embedding import Encoder
+
+from aries.classification.contracts import instant_from_json
+from aries.preprocessing.contracts import fingerprint
+
+from .session import GraphWorkload, approve, reopen
+from .verification import inspect
+
+VERSIONED_LIVE_ENTRYPOINT = "s49.operational_driver"
+
+
+def require_versioned_live_entrypoint(name: str | None = None) -> None:
+    """Reject unsafe ephemeral wrappers before any LIVE mutation."""
+    if name is None:
+        spec = getattr(sys.modules.get("__main__"), "__spec__", None)
+        name = getattr(spec, "name", None)
+    require(name == VERSIONED_LIVE_ENTRYPOINT, "VERSIONED_ENTRYPOINT_REQUIRED")
+
+
+class GraphSessionControl(GovernedRehearsalControl):
+    def __init__(self, *args: Any, graph_authorization: Path, **kwargs: Any) -> None:
+        self.graph_authorization = graph_authorization
+        super().__init__(*args, **kwargs)
+        require(self.config.local_port == 8080, "S49_PORT_MISMATCH")
+
+    def load_plan(self) -> tuple[dict[str, Any], list[Any]]:
+        return reopen(Path(self.config.plan_directory))
+
+    def plan_authorization_gate(self) -> None:
+        self.shutdown_authorization_gate()
+        approve(self.graph_authorization, self.config.plan_sha256, self.mode, utc())
+
+    def validate_before_scheduling(self) -> dict[str, Any]:
+        # Unlike the no-generation trial, this gate adopts the exact input+context
+        # grant for all three generative nodes before any scheduling mutation.
+        self.plan_authorization_gate()
+        return super().validate_before_scheduling()
+
+
+def preflight(
+    directory: Path, expected_dossier_sha256: str, *, cloud: GCloud | None = None
+) -> tuple[dict[str, Any], GraphSessionControl]:
+    """Read-only deterministic/admin gates. Requires real approvals; creates nothing."""
+    directory = storage.private(directory)
+    dossier = storage.unseal(directory / "dossier.json")
+    require(fingerprint(dossier) == expected_dossier_sha256, "DOSSIER_CHANGED")
+    source = directory / "graph-plan"
+    plan, _ = reopen(source)
+    require(fingerprint(plan) == dossier["graph_plan_sha256"], "GRAPH_PLAN_CHANGED")
+    config_value = storage.unseal(directory / "config.json")
+    require(fingerprint(config_value) == dossier["config_sha256"], "CONFIG_CHANGED")
+    config_value["prompt_tokens"] = tuple(config_value["prompt_tokens"])
+    config = Config(**config_value)
+    shutdown = ShutdownPlan(**storage.unseal(directory / "shutdown-plan.json"))
+    require(
+        shutdown.sha256 == dossier["shutdown_plan_sha256"]
+        and config.plan_sha256 == fingerprint(plan)
+        and Path(config.plan_directory) == source
+        and Path(config.authorization_path) == directory / "shutdown-authorization.json",
+        "DOSSIER_BINDING_MISMATCH",
+    )
+    require(
+        dossier["max_calls"] == 3
+        and dossier["max_seconds"] == 2400
+        and dossier["max_cost_usd"] == 1
+        and plan["mode"] == config.mode == "LIVE",
+        "S49_SCOPE_MISMATCH",
+    )
+    # Prepared output and audit must be independent siblings of the immutable plan.
+    output = storage.private(Path(dossier["output_directory"]))
+    audit = storage.private(Path(dossier["audit_directory"]))
+    require(
+        output.parent == directory.parent == audit.parent
+        and len({output, audit, directory}) == 3
+        and not output.exists()
+        and not audit.exists(),
+        "OUTPUT_MUST_BE_NEW_AND_INDEPENDENT",
+    )
+    backend = cloud or GCloud()
+    require(not backend.operations(15), "CONCURRENT_OPERATION")
+    control = GraphSessionControl(
+        config,
+        directory / "operations-approval.json",
+        audit,
+        graph_authorization=directory / "graph-authorization.json",
+        shutdown_plan=shutdown,
+        shutdown_authorization=directory / "shutdown-authorization.json",
+        success_deadline=instant_from_json(dossier["hard_success_deadline_utc"]),
+        enable_mutations=True,
+        cloud=backend,
+    )
+    control.validate_before_scheduling()
+    control.confirm_watchdog_lease_before_scheduling()
+    require(fingerprint(asdict(config)) == dossier["config_sha256"], "CONFIG_CHANGED")
+    return dossier, control
+
+
+def execute(
+    directory: Path, expected_dossier_sha256: str, *, enable_live: bool = False
+) -> dict[str, Any]:
+    """Explicit future operation, never called by demo, query or preparation.
+
+    Recovery remains a separate S43 guard operation and authorization. This method
+    requires its verified clean baseline before applying the new protected window.
+    """
+    require(enable_live is True, "LIVE_DISABLED_BY_DEFAULT")
+    require_versioned_live_entrypoint()
+    dossier, control = preflight(directory, expected_dossier_sha256)
+    backend = control.cloud
+    shutdown = control.shutdown_plan
+    authorization = storage.unseal(directory / "shutdown-authorization.json")
+    guard = AdministrativeShutdownGuard(backend)
+    command = guard.application_command(backend.describe(15), shutdown, authorization, utc())
+    # A timeout is uncertain: do not retry blindly. Independent readback decides.
+    from aries.contracts import ContractError
+
+    try:
+        backend.commands.run(command, 15)
+    except ContractError:
+        guard.verify_configured(backend.describe(15), shutdown)
+    guard.verify_configured(backend.describe(15), shutdown)
+    result = supervised_run(
+        Path(control.config.plan_directory),
+        Path(dossier["output_directory"]),
+        expected_plan_sha256=control.config.plan_sha256,
+        authorization=directory / "graph-authorization.json",
+        control=control,
+        enable_live=True,
+        key_file=Path(control.config.api_key_path),
+        workload=GraphWorkload(
+            Encoder(Path(dossier["embedding_model_directory"])),
+            directory / "graph-authorization.json",
+        ),
+    )
+    inspect(Path(dossier["output_directory"]))
+    return result
