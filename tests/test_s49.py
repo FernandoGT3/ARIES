@@ -619,7 +619,10 @@ def test_live_operation_accepts_only_versioned_entrypoint():
     require_versioned_live_entrypoint("s49.operational_driver")
 
 
-@pytest.mark.parametrize("scenario", ["complete", "transport", "wrapper"])
+@pytest.mark.parametrize(
+    "scenario",
+    ["complete", "transport", "wrapper", "init", "http", "timeout", "parse", "exit", "persist"],
+)
 def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scenario):
     """Run the exact module CLI, keeping lifecycle, workers, graph and parsers real.
 
@@ -710,14 +713,39 @@ def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scen
     assert [e["kind"] for e in events].count("open") == 1
     assert [e["kind"] for e in events].count("close") == 1
     requests = [e for e in events if e["kind"] == "transport"]
-    expected = 3 if scenario == "complete" else 1
+    expected = 3 if scenario in {"complete", "persist"} else (0 if scenario == "init" else 1)
     assert [e["agent"] for e in requests] == list(AGENTS[:expected])
     assert len({e["pid"] for e in requests}) == expected
     assert all(e["pid"] != events[0]["pid"] for e in requests)
+    from s49.diagnostics import verify
+
+    assert verify(output / "diagnostics")["integrity"] == "VERIFIED"
+    diagnostics = [unseal(p) for p in sorted((output / "diagnostics").glob("[0-9]*.json"))]
+    serialized = json.dumps(diagnostics)
+    assert "PRIVATE MESSAGE" not in serialized and "a" * 64 not in serialized
+    if scenario == "persist":
+        receipt = unseal(output / "receipt.json")
+        assert receipt["status"] == "ABORTED" and receipt["shutdown"] == "TERMINATED"
+        assert any(e["stage"] == "worker_result" and "usage" in e for e in diagnostics)
+        assert any(
+            e["stage"] == "graph_error" and e["exception_type"] == "OSError" for e in diagnostics
+        )
+        assert any(
+            e["stage"] == "persistence_error" and e.get("artifact") == "result.json"
+            for e in diagnostics
+        )
+        assert not (output / "graph" / "receipt.json").exists()
+        return
+    if scenario == "init":
+        assert any(e.get("code") == "PRIVATE_KEY_REQUIRED" for e in diagnostics)
+    if scenario == "exit":
+        assert any(e.get("exitcode") == 7 for e in diagnostics)
+    if scenario == "parse":
+        assert any(e["stage"] == "parser_error" for e in diagnostics)
     verified = inspect(output)
     assert verified["status"] == ("COMPLETE" if scenario == "complete" else "ABORTED")
-    assert verified["calls"] == expected and verified["shutdown"] == "TERMINATED"
-    if scenario == "transport":
+    assert verified["calls"] == max(1, expected) and verified["shutdown"] == "TERMINATED"
+    if scenario != "complete":
         assert verified["agents"]["extraction"]["status"] == "SKIPPED"
         assert verified["agents"]["summarization"]["status"] == "SKIPPED"
     repeated = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=30)

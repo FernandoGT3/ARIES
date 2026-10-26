@@ -92,9 +92,31 @@ def install():
         envelope = json.loads(payload["messages"][1]["content"])
         agent = AGENTS[len(envelope["upstream"])]
         record("transport", agent=agent)
-        if os.environ.get("ARIES_DRIVER_TEST_FAILURE") == "transport":
-            raise InferenceError("TRANSPORT_FAILED")
+        scenario = os.environ.get("ARIES_DRIVER_TEST_FAILURE")
+        if self.observer:
+            self.observer({"stage": "connect"})
+        if scenario == "exit":
+            os._exit(7)
+        if scenario in {"transport", "timeout", "http"}:
+            if scenario == "http" and self.observer:
+                self.observer(
+                    {"stage": "response_headers", "http_status": 403, "response_received": True}
+                )
+            raise InferenceError(
+                {
+                    "transport": "TRANSPORT_FAILED",
+                    "timeout": "READ_TIMEOUT",
+                    "http": "HTTP_FORBIDDEN",
+                }[scenario]
+            )
+        if self.observer:
+            self.observer({"stage": "request_sent", "request_sent": True})
+            self.observer(
+                {"stage": "response_headers", "http_status": 200, "response_received": True}
+            )
         content = SyntheticExecutor().invoke({"agent": agent, "messages": payload["messages"]})
+        if scenario == "parse":
+            content = "invalid json TEST ONLY"
         return Reply(
             {
                 "model": "gpt-oss-20b",
@@ -116,6 +138,22 @@ def install():
         ("s42_p.cloud.GCloud.__init__", forbidden),
     ):
         patch(target, replacement).start()
+    scenario = os.environ.get("ARIES_DRIVER_TEST_FAILURE")
+    if scenario == "init":
+
+        def bad_init(*args, **kwargs):
+            raise InferenceError("PRIVATE_KEY_REQUIRED")
+
+        patch("s49.executor.HttpTransport.__init__", bad_init).start()
+    if scenario == "persist":
+        from s39_p.storage import save as original_save
+
+        def bad_save(path, value):
+            if path.name == "result.json":
+                raise OSError("PRIVATE MESSAGE MUST NOT BE RECORDED")
+            return original_save(path, value)
+
+        patch("s39_p.storage.save", bad_save).start()
     socket.socket.connect = forbidden
     socket.socket.connect_ex = forbidden
 

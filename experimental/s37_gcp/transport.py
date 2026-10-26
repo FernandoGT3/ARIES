@@ -5,6 +5,7 @@ import json
 import os
 import re
 import stat
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from time import monotonic
@@ -51,8 +52,15 @@ class Transport(Protocol):
 
 
 class HttpTransport:
-    def __init__(self, settings: Settings, key_file: Path) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        key_file: Path,
+        *,
+        observer: Callable[[dict[str, Any]], None] | None = None,
+    ) -> None:
         self.settings = settings
+        self.observer = observer
         try:
             fd = os.open(key_file, os.O_RDONLY | os.O_NOFOLLOW)
             with os.fdopen(fd, "rb") as f:
@@ -77,6 +85,11 @@ class HttpTransport:
             ("POST", "/v1/chat/completions"),
         } or (method == "GET" and payload is not None):
             raise InferenceError("INVALID_OPERATION")
+
+        def observe(stage: str, **values: Any) -> None:
+            if self.observer is not None:
+                self.observer({"stage": stage, **values})
+
         encoded = (
             json.dumps(payload, ensure_ascii=True, allow_nan=False).encode() if payload else None
         )
@@ -90,7 +103,9 @@ class HttpTransport:
         start = monotonic()
         connected = False
         try:
+            observe("connect")
             connection.connect()
+            observe("connection_established")
             connect_seconds = monotonic() - start
             connected = True
             assert connection.sock is not None
@@ -106,7 +121,9 @@ class HttpTransport:
                     "Connection": "close",
                 },
             )
+            observe("request_sent", request_sent=True)
             response = connection.getresponse()
+            observe("response_headers", http_status=response.status, response_received=True)
             if response.status != 200:
                 if response.status == 503 and method == "GET" and path == "/health":
                     content_type = response.getheader("Content-Type", "").split(";")[0].strip()
@@ -137,6 +154,7 @@ class HttpTransport:
                 raise InferenceError("RESPONSE_TOO_LARGE")
             if not data.strip():
                 raise InferenceError("EMPTY_RESPONSE")
+            observe("response_body", response_received=True)
             return Reply(strict_json(data), connect_seconds, monotonic() - start - connect_seconds)
         except TimeoutError:
             raise InferenceError("READ_TIMEOUT" if connected else "CONNECT_TIMEOUT") from None

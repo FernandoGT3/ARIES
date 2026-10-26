@@ -1,5 +1,17 @@
 # ARIES Agent Instructions
 
+## S49 — diagnóstico offline pós-v10
+
+A v10 consumiu um slot A05, registrou `ContractError/EXECUTOR_FAILED` e encerrou
+`ABORTED/GRAPH_INCOMPLETE/TERMINATED`; A06/A08 SKIPPED. A causa específica não
+pode ser recuperada: não há PID/exit code, recibo POST, resposta ou usage. O
+contador antecede spawn e não prova que o filho iniciou. Diagnóstico prospectivo
+privado por etapa reutiliza Pipe/S41, transporte S37 e o grafo existente, sem
+alterar modelo/parser. Preservar recibos e verificadores originais; planos antigos
+não aceitam fingerprints novos. Nenhum retry, nova janela ou mutação GCP nesta
+investigação. [Evidências e limites](docs/s49-final-readiness-audit.md#pós-v10--investigação-forense-e-diagnóstico-prospectivo).
+
+
 ## S49 — gate temporal prospectivo após v8
 
 A v8 foi invocada antes da janela e encerrou sem START/SSH/geração. A reprodução

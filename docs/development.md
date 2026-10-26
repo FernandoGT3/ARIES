@@ -8806,3 +8806,52 @@ O fingerprint final do conjunto versionável desta recuperação, calculado sobr
 é `S49 LIVE VERIFIED`. Protocolo A continua autorizado metodologicamente e não
 executado; Protocolo B condicional; guia NOT FROZEN; avaliação científica NOT
 PERFORMED; A09 experimental sem score científico.
+
+## S49 — diagnóstico offline pós-v10
+
+Investigação sobre a baseline `7c486a8e8a6e0bb2404c1b5495bb159dd9c5eea4`,
+main/origin/main, working tree inicialmente limpa. A v10 original foi reaberta
+antes da edição e depois em outro processo com cópia privada dos 234 arquivos
+originais. Os 214 arquivos históricos S49 fingerprintados permaneceram idênticos.
+Recibo: ABORTED/GRAPH_INCOMPLETE, calls=1, shutdown=TERMINATED; A05
+OPERATIONAL_ERROR/EXECUTOR_FAILED, `errors.classification=ContractError`, A06/A08
+SKIPPED. A duração de A05 foi 31,876598 s; faltam PID/exit code e evidências de
+POST/resposta/usage. Causa operacional específica irrecuperável; a perda de
+observabilidade foi identificada e corrigida prospectivamente.
+
+A [auditoria](s49-final-readiness-audit.md#pós-v10--investigação-forense-e-diagnóstico-prospectivo)
+documenta cada fronteira, hipóteses e limites. O journal S49 é privado, sanitizado,
+append-only, com recibo próprio e vínculo ao plano; callback S41/observer S37 são
+opt-in. Nenhum prompt, modelo, parâmetro, rota científica ou parser foi alterado.
+Sucesso e falhas atravessam o entrypoint real com fronteiras TEST ONLY; resultados
+desses testes não comprovam inferência real. Geração válida seguida de erro de
+persistência preserva diagnóstico e shutdown, sem criar bundle completo fictício.
+
+Validação dirigida: **111 testes passaram** em S49, temporal e diagnósticos. A
+primeira execução sandbox bloqueou apenas o servidor loopback por PermissionError;
+a repetição com permissão de sockets locais passou. Uma execução intermediária
+concorreu com edição de software e o gate de fingerprint rejeitou corretamente
+S49_PLAN_MISMATCH; a execução final usou arquivos estabilizados. Falhas iniciais
+nas novas fixtures por diretório fora de `data/` foram corrigidas nos testes,
+sem relaxar o contrato de privacidade. Ruff check/format, mypy canônico (142 fontes)
+e dirigido (14 fontes), compileall e pip check passaram.
+
+A suíte backend passou com **2.231 testes e 82 subtestes**, com um teste opt-in
+S48 não executado por exigir ativação explícita do modelo local. Após o ajuste
+final que identifica o artefato em falhas de persistência, os **111 testes afetados
+S49/temporal/diagnósticos** foram repetidos e passaram. Ruff (415 arquivos), ambos
+os checks mypy, compileall, pip check e diff check foram repetidos no estado final;
+1.470 links/âncoras locais, zero problemas. A invocação direta `.venv/bin/pip`
+não existe neste ambiente; o check efetivo passou por `.venv/bin/python -m pip`.
+A conferência final dos 214 hashes históricos encontrou zero alterações. O diff
+de 16 arquivos contém somente código, testes e documentação sanitizada; artefatos
+forenses permanecem privados e ignorados. O fechamento prevê commit local próprio,
+sem push ou CI remoto nesta etapa.
+
+A investigação não executou GCP, SSH, inferência nem nova leitura administrativa.
+TERMINATED/scheduling `2026-10-26T23:23:30Z/STOP` são os últimos fatos observados
+no fechamento v10, não leitura atual. V10/autorização consumidas; novo fingerprint
+exige artefatos prospectivos novos e aprovações próprias. Não há nova janela ou
+dossiê nesta entrega. Guia NOT FROZEN; avaliação científica NOT PERFORMED; A09 não
+promovido. Publicação depende de autorização Git/CI própria; nenhuma operação
+cloud é autorizada por esse fechamento de engenharia.

@@ -19,6 +19,7 @@ from aries.contracts import ContractError
 from aries.preprocessing import PreparedDocument
 from aries.preprocessing.contracts import fingerprint
 
+from .diagnostics import Journal, failure
 from .protocol import http_payload
 
 
@@ -132,19 +133,41 @@ class SpawnSimulatedExecutor:
         return Generation(**value)
 
 
-def worker(channel: Connection, payload: dict[str, Any], key_file: Path) -> None:
+def worker(
+    channel: Connection, payload: dict[str, Any], key_file: Path, diagnostics: bool = False
+) -> None:
     """Only final content and usage cross the process boundary, never reasoning."""
+    stage = "transport_init"
+
+    def observe(event: dict[str, Any]) -> None:
+        nonlocal stage
+        stage = event["stage"]
+        if diagnostics:
+            channel.send({"diagnostic": {**event, "pid": getpid()}})
+
     try:
         start = monotonic()
-        reply: Reply = HttpTransport(Settings(), key_file).request(
-            "POST", "/v1/chat/completions", payload
+        observe({"stage": stage})
+        reply: Reply = HttpTransport(
+            Settings(), key_file, observer=observe if diagnostics else None
+        ).request("POST", "/v1/chat/completions", payload)
+        observe(
+            {
+                "stage": "completion_parse",
+                "response_received": True,
+                "usage": reply.payload.get("usage") if isinstance(reply.payload, dict) else None,
+            }
         )
         content, usage = completion(reply.payload, Settings())
+        observe({"stage": "worker_result", "usage": usage, "response_received": True})
         value = asdict(
             Generation(content, "LIVE", fingerprint(payload), monotonic() - start, usage, True)
         )
+        stage = "ipc_send"
         channel.send({"generation": value, "error": None})
     except BaseException as error:
+        if diagnostics:
+            channel.send({"diagnostic": {"stage": stage, "pid": getpid(), **failure(error)}})
         channel.send(
             {
                 "generation": None,
@@ -172,6 +195,7 @@ class LiveExecutor:
         timeout: float,
         max_calls: int,
         max_total_tokens: int,
+        diagnostics: Journal | None = None,
     ) -> None:
         if (
             type(timeout) not in (float, int)
@@ -186,8 +210,17 @@ class LiveExecutor:
         self.key_file, self.guard, self.timeout = key_file, guard, timeout
         self.max_calls, self.max_total_tokens = max_calls, max_total_tokens
         self.calls = self.tokens = 0
+        self.diagnostics = diagnostics
 
     def invoke(self, request: dict[str, Any], doc: PreparedDocument) -> Generation:
+        try:
+            return self._invoke(request, doc)
+        except BaseException as error:
+            if self.diagnostics is not None:
+                self.diagnostics.emit({"stage": "executor_error", **failure(error)})
+            raise
+
+    def _invoke(self, request: dict[str, Any], doc: PreparedDocument) -> Generation:
         self.guard()
         if self.calls >= self.max_calls or self.tokens >= self.max_total_tokens:
             raise ContractError("S49_CALL_OR_TOKEN_LIMIT")
@@ -197,6 +230,10 @@ class LiveExecutor:
         if bound + self.tokens > self.max_total_tokens or bound > 32768:
             raise ContractError("S49_TOKEN_RESERVE_REQUIRED")
         self.calls += 1  # uncertain transport failure consumes this attempt, never retry
+        if self.diagnostics is not None:
+            self.diagnostics.attempt = self.calls
+            self.diagnostics.agent = request["agent"]
+            self.diagnostics.emit({"stage": "attempt_started"})
         result = attempt(
             doc,
             mode="LIVE",
@@ -205,7 +242,8 @@ class LiveExecutor:
             timeout=self.timeout,
             guard=self.guard,
             worker_target=worker,
-            worker_arguments=(payload, self.key_file),
+            worker_arguments=(payload, self.key_file, self.diagnostics is not None),
+            on_diagnostic=self.diagnostics.emit if self.diagnostics else None,
         )
         if result["error"] is not None:
             raise InferenceError(result["error"])

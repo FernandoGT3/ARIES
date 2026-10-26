@@ -18,6 +18,7 @@ from aries.preprocessing import PreparedDocument
 from aries.preprocessing.contracts import fingerprint
 
 from . import SCHEMA
+from .diagnostics import Journal, failure
 from .executor import LiveExecutor, SimulatedExecutor, SpawnSimulatedExecutor
 from .graph import GraphPorts
 from .protocol import configuration
@@ -183,16 +184,19 @@ class GraphWorkload:
                 "INSUFFICIENT_TIME_FOR_ATTEMPT",
             )
 
+        journal = None
         if plan["mode"] == "LIVE":
             require(key_file is not None, "PRIVATE_KEY_REQUIRED")
             approve(self.authorization, fingerprint(plan), "LIVE", datetime.now(timezone.utc))
             assert key_file is not None
+            journal = Journal(output / "diagnostics", fingerprint(plan))
             executor: Any = LiveExecutor(
                 key_file,
                 before_call,
                 timeout=limits.attempt_seconds,
                 max_calls=3,
                 max_total_tokens=limits.max_total_tokens,
+                diagnostics=journal,
             )
         else:
             executor = (
@@ -206,37 +210,48 @@ class GraphWorkload:
                 else SimulatedExecutor(plan["config"]["failure"], plan["config"]["failure_agent"])
             )
         self.executor = executor
-        before_call()
-        result = run(
-            plan["snapshot"],
-            plan["index"],
-            self.encoder,
-            output / "graph",
-            settings=plan["config"],
-            executor=executor,
-            session={
-                "plan_sha256": fingerprint(plan),
-                "source": str(source),
-                "authorization": str(self.authorization) if self.authorization else None,
-                "lifecycle_owner": "s41_p.workflow.run",
-                "shutdown": "PENDING",
-            },
-            gate=before_call,
-        )
-        calls = self.calls
-        failed = result["processing_status"] != "COMPLETE"
-        # S41's existing logical receipt references one independently reopenable
-        # graph envelope rather than pretending this is a classification attempt.
-        storage.save(
-            output / "graph-reference.json",
-            {
-                "input": plan["inputs"][0],
-                "method": {"name": SCHEMA, "mode": plan["mode"]},
-                "state": "OPERATIONAL_ERROR" if failed else "SUCCEEDED",
-                "error_code": "GRAPH_INCOMPLETE" if failed else None,
-                "result": {"result_sha256": fingerprint(result)},
-            },
-        )
+        try:
+            before_call()
+            result = run(
+                plan["snapshot"],
+                plan["index"],
+                self.encoder,
+                output / "graph",
+                settings=plan["config"],
+                executor=executor,
+                session={
+                    "plan_sha256": fingerprint(plan),
+                    "source": str(source),
+                    "authorization": str(self.authorization) if self.authorization else None,
+                    "lifecycle_owner": "s41_p.workflow.run",
+                    "shutdown": "PENDING",
+                },
+                gate=before_call,
+            )
+            if journal is not None:
+                journal.emit({"stage": "graph_persisted"})
+            calls = self.calls
+            failed = result["processing_status"] != "COMPLETE"
+            # S41's existing logical receipt references one independently reopenable
+            # graph envelope rather than pretending this is a classification attempt.
+            persist = journal.save_artifact if journal is not None else storage.save
+            persist(
+                output / "graph-reference.json",
+                {
+                    "input": plan["inputs"][0],
+                    "method": {"name": SCHEMA, "mode": plan["mode"]},
+                    "state": "OPERATIONAL_ERROR" if failed else "SUCCEEDED",
+                    "error_code": "GRAPH_INCOMPLETE" if failed else None,
+                    "result": {"result_sha256": fingerprint(result)},
+                },
+            )
+        except BaseException as error:
+            if journal is not None:
+                journal.emit({"stage": "graph_error", **failure(error)})
+            raise
+        finally:
+            if journal is not None:
+                journal.close()
         return (
             ["graph-reference.json"],
             calls,

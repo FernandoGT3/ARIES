@@ -278,3 +278,102 @@ escopo técnico offline; a autorização v3 continua `CONSUMED` e S49 LIVE conti
 | FIX-16 — qualidade completa | PASS | 2.173 testes, Ruff, mypy, compileall, pip, links e diff aprovados |
 | FIX-17 — fronteira operacional | PASS | zero GCP, SSH/IAP, HTTP real ou geração nesta recuperação |
 | FIX-18 — estado final | PASS | recuperação offline verificada; nova autorização LIVE ainda necessária |
+
+## Pós-v10 — investigação forense e diagnóstico prospectivo
+
+A sessão `s49-live-graph-20261026T224500Z-v10` permanece **ABORTED /
+GRAPH_INCOMPLETE / TERMINATED**, com uma tentativa lógica, zero retry/fallback.
+Esta investigação é offline: não consulta nem modifica a GCP, não repete A e não
+prepara outra janela. A baseline de software da execução foi
+`7c486a8e8a6e0bb2404c1b5495bb159dd9c5eea4`.
+
+### Evidência e limite da causa-raiz
+
+Foram encontrados seis arquivos no output (recibo supervisor, referência do grafo,
+plano, índice, resultado e recibo do grafo) e quatorze arquivos na auditoria
+operacional. Não existem nesse conjunto log individual do worker, stderr do filho,
+PID/exit code, resposta HTTP de geração ou recibo de POST. O verificador original
+reabriu a v10 antes da alteração de software; uma cópia privada dos 234 arquivos
+fingerprintados permite manter esse verificador sem substituir hashes históricos.
+Os 214 arquivos históricos S49 existentes foram fingerprintados antes das edições.
+
+| Fronteira | Evidência v10 | Conclusão |
+| --- | --- | --- |
+| Driver/S41 | plano/autorização vinculados, execution-intent, recibo supervisor | Comprovada; entrypoint versionado foi invocado |
+| Start/SSH/HTTP de diagnóstico | START_INTENT, timestamp GCE, 503, 200, Bearer e modelo | Comprovada; não constitui POST generativo |
+| Preparação/recuperação/grafo | plano, índice, trace e resultado persistidos | Comprovada |
+| A05 executor | `calls=1`, tentativa construída, `ContractError`, duração 31,876598 s | Payload e reserva de tokens atravessados; slot incrementado |
+| Spawn/Pipe | nenhum PID, código de saída ou evento do filho persistido | Não comprovada individualmente; `calls` é incrementado antes de `attempt()` |
+| POST/resposta/usage | response/access nulos | Desconhecido, não prova de ausência de envio |
+| Parser de tarefa | nenhuma resposta retornada por `consumer.invoke` | Não alcançado no fluxo normal do nó; validação de completion no filho é desconhecida |
+| A06/A08 | SKIPPED, sem tentativa | Corretamente bloqueados |
+| Persistência/shutdown | hashes reabertos; supervisor TERMINATED em 22:52:10 UTC | Comprovados; readback independente histórico confirmou a VM e zero operações pendentes |
+
+**Causa operacional específica: indeterminada nos registros existentes.** A exceção
+registrada é `ContractError`. `InferenceError` herda de `ClassificationError`, não
+de `ContractError`; portanto não é correto atribuir diretamente esta evidência a
+um timeout HTTP, rejeição do modelo ou erro retornado pelo worker. A janela de
+31,877 s do nó também não demonstra expiração do limite de worker de 185 s.
+Possibilidades compatíveis incluem gate reaberto no pai antes/durante o worker,
+validação IPC ou validação de usage/Generation depois da resposta. Nenhuma delas
+foi comprovada como causa histórica. O slot consumido tampouco prova que
+`worker.start()` ocorreu. O relatório operacional anterior que dizia “worker
+acionado” deve ser lido como chamada lógica ao executor, não como evidência de PID.
+
+A causa da **perda de diagnóstico** é comprovada no código original: o nó S48
+conserva apenas o nome da classe da exceção e `EXECUTOR_FAILED`; `LiveExecutor`
+repropaga erros sem recibo específico; o supervisor cancela o filho em `finally`
+sem persistir PID/exit code; o worker não publica marcos anteriores ao resultado.
+Não se atribui a falha ao modelo nem se reconstrói artificialmente uma resposta.
+
+### Correção mínima
+
+`extensions/s49/diagnostics.py` mantém eventos privados exclusivos/selados e um
+recibo separado vinculado ao hash do plano, etapa, agente e número da tentativa.
+O supervisor S41 oferece callback opt-in; o comportamento histórico sem callback
+continua usando o protocolo anterior. O mesmo Pipe transporta eventos pequenos
+antes da mensagem final, sem criar outro executor/grafo. São registrados spawn,
+gate do pai, timeout/IPC, exit code e eventual cancelamento pelo pai. Exit code
+após cancelamento não é apresentado como término natural do filho.
+
+O transporte S37 recebe observer opcional para conexão, request enviado, headers e
+corpo recebido. “Request enviado” significa retorno de `connection.request`,
+não confirmação de recebimento pelo backend. O worker distingue inicialização do
+cliente, transporte e completion; o parser S49 registra sua própria rejeição.
+Usage só é registrado quando observado e estruturalmente íntegro, inclusive se a
+completion for rejeitada. Falhas de persistência do grafo permanecem falhas e
+preservam eventos já gravados, quando o armazenamento continua disponível.
+
+A sanitização utiliza códigos/tipos permitidos e campos tipados. Não grava
+mensagens livres, traceback, Bearer, caminhos de chave, prompts, payloads, corpo
+HTTP ou reasoning. Códigos desconhecidos viram `UNCLASSIFIED_ERROR`, preservando a
+etapa e o tipo permitido. Até 256 eventos por sessão; exceder o limite falha
+fechado. Falha do armazenamento pode impedir o fechamento do próprio journal:
+ausência de recibo significa diagnóstico parcial, nunca integridade presumida.
+Perda completa do pai/host ou do Pipe pode impedir a entrega do último evento;
+não existe garantia de durabilidade distribuída.
+
+O verificador exige o journal para resultados LIVE novos e revalida seus selos,
+lista de arquivos e vínculo ao plano. Ele não transforma falha em sucesso. As
+mudanças de fingerprint tornam os planos antigos incompatíveis com o software
+novo; v3–v10 exigem os verificadores originais. Nenhuma autorização é reutilizada.
+
+### Regressões e continuidade
+
+Testes do entrypoint real atravessam supervisor, spawn/Pipe, grafo, parser,
+persistência e reabertura, substituindo apenas fronteiras externas por TEST ONLY.
+Cobrem sucesso, inicialização HTTP inválida, conexão, HTTP 403, timeout, JSON
+inválido, saída abrupta do filho e falha ao persistir resultado depois de resposta
+válida. Testes dirigidos cobrem EOF/Pipe, timeout do worker, gate do supervisor,
+limpeza, sanitização e adulteração de hashes. Falha A05 mantém A06/A08 SKIPPED;
+resultado parcial não promove A09. Recibos LIVE de fixtures temporárias de teste
+não são evidência de inferência real. Resultados finais dos checks em
+[development](development.md#s49--diagnóstico-offline-pós-v10).
+
+Não houve readback GCP novo nesta investigação. O último estado efetivamente
+observado em 26/10 foi TERMINATED, scheduling consumido `23:23:30Z/STOP`; isso não
+atesta o estado atual. Próxima execução depende de: diagnóstico offline aprovado,
+publicação autorizada/Quality, leitura administrativa atual, Recovery Plan e
+aprovação A se o scheduling continuar presente, dossiê independente com software
+atual, janela viável e autorização B. Não foi preparado novo plano nem concedida
+prontidão operacional automática. Guia NOT FROZEN; avaliação científica NOT PERFORMED.

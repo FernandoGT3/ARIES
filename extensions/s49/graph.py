@@ -12,6 +12,7 @@ from aries.contracts import ContractError
 from aries.preprocessing import PreparedDocument
 
 from . import protocol
+from .diagnostics import failure
 from .executor import Executor, verify_generation
 
 
@@ -42,8 +43,8 @@ class GraphPorts:
     ) -> dict[str, Any]:
         return protocol.request(agent, doc, context, upstream)
 
-    @staticmethod
     def parse(
+        self,
         agent: str,
         wire: str,
         doc: PreparedDocument,
@@ -52,7 +53,13 @@ class GraphPorts:
         instant: datetime,
         config_hash: str,
     ) -> tuple[dict[str, Any], list[Any]]:
-        return protocol.parse(agent, wire, doc, context, upstream, instant)
+        try:
+            return protocol.parse(agent, wire, doc, context, upstream, instant)
+        except Exception as error:
+            journal = getattr(self.executor, "diagnostics", None)
+            if journal is not None:
+                journal.emit({"stage": "parser_error", **failure(error)})
+            raise
 
     def invoke(self, request: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         if self.executor is None:

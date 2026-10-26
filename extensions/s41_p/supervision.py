@@ -97,6 +97,7 @@ def attempt(
     guard: Callable[[], None],
     worker_target: Callable[..., None] | None = None,
     worker_arguments: tuple[Any, ...] = (),
+    on_diagnostic: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Spawn isolates the worker; external watchdog covers parent/host failure."""
     guard()  # Approval/integrity checked immediately before constructing the worker.
@@ -111,11 +112,17 @@ def attempt(
         else (send, document, mode, key_file, scenario),
     )
     start = time.monotonic()
+    completed = False
+    phase = "worker_started"
     try:
         worker.start()
         send.close()
+        if on_diagnostic is not None:
+            on_diagnostic({"stage": "worker_started", "pid": worker.pid})
         while True:
+            phase = "supervisor_gate"
             guard()
+            phase = "attempt_error"
             if time.monotonic() - start >= timeout:
                 raise InferenceError("ATTEMPT_DEADLINE")
             if receive.poll(min(0.05, max(0.0, timeout - (time.monotonic() - start)))):
@@ -124,17 +131,46 @@ def attempt(
                 except EOFError as error:
                     raise InferenceError("WORKER_FAILED") from error
                 require(isinstance(value, dict), "INVALID_WORKER_RESULT")
+                if on_diagnostic is not None and set(value) == {"diagnostic"}:
+                    require(isinstance(value["diagnostic"], dict), "INVALID_WORKER_RESULT")
+                    on_diagnostic(value["diagnostic"])
+                    continue
+                completed = True
                 return cast(dict[str, Any], value)
             if not worker.is_alive():
                 raise InferenceError("WORKER_FAILED")
+    except BaseException as error:
+        if on_diagnostic is not None:
+            on_diagnostic(
+                {
+                    "stage": phase,
+                    "code": getattr(error, "code", str(error)),
+                    "exception_type": type(error).__name__,
+                }
+            )
+        raise
     finally:
-        if worker.pid is not None:
-            if worker.is_alive():
-                worker.terminate()
-            worker.join(timeout=1)
-            if worker.is_alive():
-                worker.kill()
+        try:
+            if worker.pid is not None:
+                if completed and on_diagnostic is not None:
+                    worker.join(timeout=min(0.1, max(0, timeout - (time.monotonic() - start))))
+                cancelled = worker.is_alive()
+                if worker.is_alive():
+                    worker.terminate()
                 worker.join(timeout=1)
-            require(not worker.is_alive(), "WORKER_CANCELLATION_UNCONFIRMED")
-        receive.close()
-        send.close()
+                if worker.is_alive():
+                    worker.kill()
+                    worker.join(timeout=1)
+                require(not worker.is_alive(), "WORKER_CANCELLATION_UNCONFIRMED")
+                if on_diagnostic is not None:
+                    on_diagnostic(
+                        {
+                            "stage": "worker_exit",
+                            "pid": worker.pid,
+                            "exitcode": worker.exitcode,
+                            "cancelled_by_parent": cancelled,
+                        }
+                    )
+        finally:
+            receive.close()
+            send.close()

@@ -58,6 +58,13 @@ def inspect(directory: Path) -> dict[str, Any]:
     approved = GraphApproval(**storage.unseal(Path(receipt["authorization_path"])))
     approved.validate(fingerprint(plan), plan["mode"], instant_from_json(receipt["started_at"]))
     require(receipt["approval"] == asdict(approved), "APPROVAL_MISMATCH")
+    diagnostics = directory / "diagnostics"
+    if receipt["mode"] == "LIVE" and receipt["attempt_files"]:
+        require(diagnostics.exists(), "DIAGNOSTICS_REQUIRED")
+    if diagnostics.exists():
+        from .diagnostics import verify
+
+        verify(diagnostics, receipt["plan_sha256"])
     names = tuple(receipt["attempt_files"])
     require(names in ((), ("graph-reference.json",)), "SESSION_FILES")
     require(receipt["attempt_files"] == storage.hashes(directory, names), "SESSION_FILE_HASH")

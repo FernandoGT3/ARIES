@@ -1,5 +1,15 @@
 # Changelog
 
+## S49 — diagnóstico forense prospectivo pós-v10
+
+- Preserva v10 ABORTED/TERMINATED e explicita que a causa operacional exata não
+  é recuperável dos recibos; slot lógico não comprova spawn ou POST.
+- Adiciona journal privado sanitizado por etapa, callback opt-in S41 e observer
+  HTTP S37, com PID/exit code, códigos permitidos, usage observado e hashes.
+- Regressões offline do entrypoint, transporte, IPC, gates e persistência;
+  sem nova inferência, alteração científica ou operação GCP.
+
+
 ## 2026-10-26 — gate temporal S49 e preservação pós-v8
 
 - Admissão temporal/reserva antes de scheduling e consumo S41; reserva exclusiva

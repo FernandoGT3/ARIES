@@ -104,8 +104,10 @@ def run(
             raise ContractError("PLAN_CONFLICT")
         return cast(dict[str, Any], value)
     create(output)
-    save(output / "plan.json", plan)
-    save(output / "index.json", index)
+    journal = getattr(executor, "diagnostics", None)
+    persist = journal.save_artifact if journal is not None else save
+    persist(output / "plan.json", plan)
+    persist(output / "index.json", index)
     state = execute(
         snapshot, index, SemanticRetriever(index, encoder), settings, fingerprint(plan), ports=ports
     )
@@ -119,8 +121,8 @@ def run(
         "provenance": settings["mode"],
         "scientific_evaluation": "NOT_PERFORMED",
     }
-    save(output / "result.json", value)
-    save(output / "receipt.json", {"schema": SCHEMA, "files": hashes(output, FILES)})
+    persist(output / "result.json", value)
+    persist(output / "receipt.json", {"schema": SCHEMA, "files": hashes(output, FILES)})
     return reopen(output)
 
 

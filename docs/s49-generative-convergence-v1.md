@@ -342,3 +342,24 @@ dos gates humanos/direitos/referência. Demonstração com documentos reais cont
 dependente de admissão e autorização específicas, sem usar os oito/60 históricos.
 
 [Auditoria final direcionada e matriz de gates](s49-final-readiness-audit.md).
+
+## Diagnóstico prospectivo pós-v10
+
+A v10 encerrou com uma tentativa lógica A05 e `ContractError/EXECUTOR_FAILED`,
+A06/A08 SKIPPED, shutdown confirmado. O erro específico não foi preservado; não
+há comprovação individual de spawn, POST ou resposta. A investigação e seus
+limites estão na [auditoria pós-v10](s49-final-readiness-audit.md#pós-v10--investigação-forense-e-diagnóstico-prospectivo).
+
+Novas sessões utilizam `diagnostics/` privado no output do supervisor: eventos
+append-only com plano, tentativa, agente, etapas, PID/exit code, erros permitidos,
+status HTTP e usage observado. O recibo é independente do bundle de resultado;
+sua presença não comprova sucesso. `s49.diagnostics.verify()` reabre os hashes
+sem executar agentes. `s49.verification.inspect()` exige diagnóstico íntegro e
+vinculado para resultados LIVE novos. Nenhum evento contém mensagens livres,
+credenciais, prompts ou respostas. Estados do transporte representam observações,
+nunca inferências de recebimento no backend. Os defaults S37/S41 permanecem sem
+observer; modelos, prompts, parâmetros, parser e rotas científicas não mudam.
+
+Falha de armazenamento pode deixar journal parcial; isso é limite explícito e
+não permite sucesso ou retry. A autorização permanece consumida. Fingerprints
+novos exigem planos novos; a v10 é reaberta somente com software original.
