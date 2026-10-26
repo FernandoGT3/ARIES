@@ -1,5 +1,21 @@
 # Roadmap
 
+Checkpoint pós-v8: correção temporal e exclusividade verificadas offline no
+entrypoint existente; ausência comprovada de START não vira sucesso LIVE nem
+falha fictícia de shutdown. Recibo v8 preservado, VM TERMINATED por readback e
+scheduling consumido de 26/10 às 15:08:30Z ainda requer recuperação autorizada.
+Próximo gate: nova proposta, fingerprints e aprovações independentes A/B.
+A05/A06/A08 válidos LIVE, A09 e avaliação científica não foram promovidos.
+[Evidências e limites](s49-final-readiness-audit.md). Os registros abaixo são
+históricos e não autorizam reutilização de v6/v7/v8.
+
+Revalidação pós-v5: o entrypoint versionado foi exercitado de ponta a ponta
+offline, incluindo supervisor/spawn, três nós, parser, persistência e falhas.
+Runtime preservado; [auditoria](s49-final-readiness-audit.md) distingue fronteiras
+TEST ONLY de inferência real. Dossiê v6 preparado para revisão, sem autorização
+efetiva ou nova mutação cloud. Próximo gate: aprovações independentes de recuperação
+e sessão, seguidas de preflight real. A05/A06/A08 LIVE válidos continuam pendentes.
+
 S49 v5 — **ABORTED / GRAPH_INCOMPLETE / VM TERMINATED**: o envelope operacional
 passou até readiness autenticada, mas um wrapper efêmero foi reimportado pelo
 `spawn`; A05 falhou antes do transporte e A06/A08 ficaram `SKIPPED`. O gate

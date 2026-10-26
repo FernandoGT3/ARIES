@@ -1,5 +1,15 @@
 # ARIES Architecture
 
+## Admissão temporal S49
+
+O entrypoint existente verifica a janela antes de reservar exclusividade local,
+aplicar scheduling ou criar a sessão S41. A reserva exclusiva append-only precede
+a mutação; o callback opcional `before_claim` revalida o tempo antes do consumo da
+aprovação experimental. Não há espera/retry automático. O controlador distingue
+ausência comprovada de START (`NOT_OPENED`) de start incerto, que exige STOP.
+S41 preserva seu caminho legado sem callback; não há outro supervisor ou grafo.
+Ver [auditoria pós-v8](docs/s49-final-readiness-audit.md).
+
 ## Gate operacional do entrypoint S49
 
 A sessão v5 mostrou que chamar `s49.operational.execute` a partir de wrapper

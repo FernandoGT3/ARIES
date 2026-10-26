@@ -78,6 +78,11 @@ def inspect(directory: Path) -> dict[str, Any]:
         "SESSION_STATUS_PROVENANCE_MISMATCH",
     )
     require(bool(receipt["observations"]), "SESSION_OBSERVATIONS_REQUIRED")
+    if receipt["shutdown"] == "NOT_OPENED":
+        require(
+            receipt["status"] == "ABORTED" and receipt["calls"] == 0 and not rows,
+            "SESSION_NOT_OPENED_MISMATCH",
+        )
     for observation in receipt["observations"]:
         Observation(**observation).validate(receipt["mode"], 3, limits)
     node_states: dict[str, Any] = {}

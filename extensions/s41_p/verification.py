@@ -171,6 +171,8 @@ def inspect(directory: Path) -> dict[str, Any]:
         "SHUTDOWN_STATE_MISMATCH",
     )
     require((status == "COMPLETE") == (receipt["reason"] is None), "SESSION_REASON_MISMATCH")
+    if receipt["shutdown"] == "NOT_OPENED":
+        require(status == "ABORTED" and receipt["calls"] == 0, "SESSION_NOT_OPENED_MISMATCH")
     if status == "COMPLETE":
         require(
             receipt["shutdown"] == "TERMINATED"

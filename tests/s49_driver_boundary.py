@@ -1,0 +1,126 @@
+"""TEST ONLY: external boundaries for the actual -m driver and spawn children.
+
+Loaded by a temporary sitecustomize in an isolated test process. No production
+runner imports this module. Network and cloud commands fail closed.
+"""
+
+import json
+import os
+import socket
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import numpy as np
+from s37_gcp.config import InferenceError
+from s37_gcp.transport import Reply
+from s39_p.storage import unseal
+from s43_m.agents import AGENTS, SyntheticExecutor
+from s48.embedding import Encoder, descriptor
+from s49.operational import preflight as concrete_preflight
+from test_s49 import Control
+
+
+def install():
+    root = Path(os.environ["ARIES_DRIVER_TEST_ROOT"])
+
+    def record(kind, **value):
+        with (root / "events.jsonl").open("a") as stream:
+            stream.write(json.dumps({"kind": kind, "pid": os.getpid(), **value}) + "\n")
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("EXTERNAL_IO_FORBIDDEN")
+
+    def encode(self, texts):
+        values = []
+        for text in texts:
+            vector = np.zeros(384, dtype=np.float32)
+            vector[0], vector[1] = 1, len(text) / 100
+            values.append((vector / np.linalg.norm(vector)).tolist())
+        return values
+
+    def encoder(directory):
+        value = object.__new__(Encoder)
+        value.identity = descriptor()
+        return value
+
+    class TestControl(Control):
+        mode = "LIVE"  # Exercises the LIVE branch with TEST ONLY responses.
+
+        def execution_window_gate(self):
+            record("window-gate")
+
+        def open(self, deadline):
+            record("open")
+            super().open(deadline)
+
+        def close(self, deadline):
+            record("close")
+            return super().close(deadline)
+
+    def preflight(directory, expected):
+        record("preflight")
+        dossier = unseal(directory / "dossier.json")
+        from aries.preprocessing.contracts import fingerprint
+
+        assert fingerprint(dossier) == expected
+        control = TestControl()
+        control.config = SimpleNamespace(
+            plan_directory=str(directory / "graph-plan"),
+            plan_sha256=dossier["graph_plan_sha256"],
+            api_key_path=str(directory / "api.key"),
+        )
+        control.shutdown_plan = None
+        control.cloud = SimpleNamespace(
+            describe=lambda timeout: {},
+            commands=SimpleNamespace(run=lambda command, timeout: record("scheduling")),
+        )
+        return dossier, control
+
+    class Guard:
+        def __init__(self, cloud):
+            pass
+
+        def application_command(self, *args):
+            return ["TEST_ONLY"]
+
+        def verify_configured(self, *args):
+            pass
+
+    def transport(self, method, path, payload=None):
+        assert (method, path) == ("POST", "/v1/chat/completions")
+        envelope = json.loads(payload["messages"][1]["content"])
+        agent = AGENTS[len(envelope["upstream"])]
+        record("transport", agent=agent)
+        if os.environ.get("ARIES_DRIVER_TEST_FAILURE") == "transport":
+            raise InferenceError("TRANSPORT_FAILED")
+        content = SyntheticExecutor().invoke({"agent": agent, "messages": payload["messages"]})
+        return Reply(
+            {
+                "model": "gpt-oss-20b",
+                "choices": [
+                    {"finish_reason": "stop", "message": {"role": "assistant", "content": content}}
+                ],
+                "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
+            },
+            0.01,
+            0.01,
+        )
+
+    for target, replacement in (
+        ("s49.operational.preflight", preflight),
+        ("s49.operational.AdministrativeShutdownGuard", Guard),
+        ("s49.operational.Encoder", encoder),
+        ("s48.embedding.Encoder.encode", encode),
+        ("s37_gcp.transport.HttpTransport.request", transport),
+        ("s42_p.cloud.GCloud.__init__", forbidden),
+    ):
+        patch(target, replacement).start()
+    socket.socket.connect = forbidden
+    socket.socket.connect_ex = forbidden
+
+    if os.environ.get("ARIES_DRIVER_CONCRETE") == "1":
+        # Restore the actual preflight and use only fake administrative/guest I/O.
+        from s49_temporal_boundary import install_concrete
+
+        install_concrete(root, record, concrete_preflight)

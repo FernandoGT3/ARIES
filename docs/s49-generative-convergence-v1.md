@@ -1,5 +1,26 @@
 # S49 — convergência generativa no grafo existente
 
+## Admissão temporal e propriedade da sessão após v8
+
+A execução concreta, distinta do preflight prospectivo somente leitura, exige
+`start_not_before <= now < planned_stop` e reserva restante de boot antes de
+qualquer claim ou scheduling. Não espera o relógio nem ajusta deadlines.
+Uma reserva exclusiva local `execution-intent.json` precede a primeira mutação;
+permanece append-only em caso de incerteza e não permite repetição. O supervisor
+S41 revalida a admissão antes do preflight e imediatamente antes de criar output
+e consumir a aprovação. O preflight S49 também verifica a janela antes de armar
+seu watchdog. O start continua exigindo scheduling/lease válidos e START_INTENT
+atômico; somente a sessão proprietária pode efetuar cleanup.
+
+Rejeição antecipada não cria output, used-marker, audit/watchdog, START_INTENT ou
+resultado. Falha posterior à reserva pode exigir revisão administrativa mesmo
+sem start; não é autorização para retry. Após START_INTENT, timeout de start é
+incerto e exige STOP/readback. `NOT_OPENED` exige aborto, zero chamadas e nenhum
+resultado de grafo; não comprova shutdown de uma VM iniciada nem sucesso LIVE.
+O recibo v8 é imutável e requer seu verificador/fingerprint original.
+[A causa e as regressões](s49-final-readiness-audit.md) não alteram os contratos
+do modelo, parser, evidência ou RAG.
+
 ## Resultado LIVE v5 e gate prospectivo do entrypoint
 
 A sessão `s49-live-graph-20261025T160000Z-v5` chegou a VM `RUNNING`, validou

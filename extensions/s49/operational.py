@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from s39_p import storage
-from s41_p.contracts import require
+from s41_p.contracts import Limits, Observation, require
 from s41_p.workflow import run as supervised_run
 from s42_p.cloud import GCloud, utc
 from s42_p.control import Config
@@ -43,6 +43,27 @@ class GraphSessionControl(GovernedRehearsalControl):
     def plan_authorization_gate(self) -> None:
         self.shutdown_authorization_gate()
         approve(self.graph_authorization, self.config.plan_sha256, self.mode, utc())
+
+    def execution_window_gate(self) -> None:
+        """Read-only admission; no waiting, claims, scheduling or watchdog writes."""
+        self.plan_authorization_gate()
+        plan, _ = self.load_plan()
+        stop_at, _ = self.session_window(Limits(**plan["limits"]))
+        now = utc()
+        require(
+            now >= instant_from_json(self.shutdown_plan.start_not_before_utc),
+            "SESSION_START_NOT_YET_AUTHORIZED",
+        )
+        require(now < stop_at, "SESSION_DEADLINE")
+        require(
+            (stop_at - now).total_seconds() >= self.config.boot_seconds,
+            "SESSION_RESERVE_INSUFFICIENT",
+        )
+
+    def preflight(self) -> Observation:
+        # S41 may also be called directly: reject before audit creation/arming.
+        self.execution_window_gate()
+        return super().preflight()
 
     def validate_before_scheduling(self) -> dict[str, Any]:
         # Unlike the no-generation trial, this gate adopts the exact input+context
@@ -120,6 +141,15 @@ def execute(
     require(enable_live is True, "LIVE_DISABLED_BY_DEFAULT")
     require_versioned_live_entrypoint()
     dossier, control = preflight(directory, expected_dossier_sha256)
+    control.execution_window_gate()
+    # Atomic local ownership BEFORE scheduling: concurrent invocations cannot
+    # both mutate cloud, even while the experimental approval is still unclaimed.
+    # This is append-only, not a retry lease; uncertain mutation stays consumed.
+    storage.save(
+        directory / "execution-intent.json",
+        {"dossier_sha256": expected_dossier_sha256, "at": utc().isoformat()},
+    )
+    control.execution_window_gate()
     backend = control.cloud
     shutdown = control.shutdown_plan
     authorization = storage.unseal(directory / "shutdown-authorization.json")
@@ -141,6 +171,7 @@ def execute(
         control=control,
         enable_live=True,
         key_file=Path(control.config.api_key_path),
+        before_claim=control.execution_window_gate,
         workload=GraphWorkload(
             Encoder(Path(dossier["embedding_model_directory"])),
             directory / "graph-authorization.json",

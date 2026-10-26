@@ -1,5 +1,143 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## S49 — correção temporal prospectiva após v8
+
+Em 26/10/2026 a auditoria reconstruiu a chamada prematura de v8, às
+14:29:36.767064 UTC, antes do início permitido às 14:30. O operador deveria ter
+invocado o entrypoint somente dentro da janela. A reprodução corrigiu o relato
+inicial: o primeiro gate determinístico é DEADLINE_MISMATCH em S42.open, antes
+de start_gate. A janela relativa S41 produziu STOP 23,232936 segundos anterior
+ao STOP absoluto S43. O finally converteu o NOT_OPENED do controlador em
+UNCONFIRMED e ocultou a causa. Não há stderr original para afirmar que
+SESSION_START_NOT_YET_AUTHORIZED foi a exceção efetivamente capturada.
+
+A correção em S49 antecipa janela/reserva para antes de scheduling e reserva
+exclusiva; o callback S41 opt-in repete a checagem antes de output/used-marker.
+O claim local append-only antes da mutação impede duas tentativas concorrentes.
+Sem START_INTENT, o controlador fecha apenas seu watchdog e retorna NOT_OPENED.
+Com START_INTENT, inclusive timeout de start, STOP e readback continuam obrigatórios.
+Verificadores rejeitam NOT_OPENED associado a geração. Modelo, parser, prompts,
+grafo, RAG, contratos científicos, dependências e workflow CI não mudaram.
+
+A primeira versão da limpeza pré-claim afetou nove testes legados S41 que exigem
+zero closes quando o preflight rejeita. A correção restringiu esse comportamento
+ao callback prospectivo; os testes originais foram preservados e passaram.
+Uma execução inicialmente limitada pelo ambiente não abriu o socket loopback do
+teste HTTP S49 (PermissionError); a suíte com permissão local foi executada sem
+relaxar checks ou realizar acesso GCP. A prova integrada concreta mantém
+preflight/open/close, supervisor, worker spawn, grafo e parser reais; somente
+administração, guest, HTTP e embeddings são fronteiras TEST ONLY.
+
+O recibo v8 foi reaberto usando o código original 8eeef2c em snapshot local
+temporário: status SHUTDOWN_UNCONFIRMED, calls=0, nenhum arquivo de resultado.
+Seu estado histórico não foi reescrito. O inventário anterior do trabalho contém
+152 arquivos privados v3–v8; todos permaneceram com SHA-256 idêntico após a correção.
+
+Readback somente leitura em 26/10 às 15:27:37 UTC confirmou instance ID
+6304499999093095626, TERMINATED, zero operações pendentes e scheduling
+15:08:30Z/STOP. Fingerprint observado
+8260d240c9ae488de826f70b2911e084d70802a573a97adafb8e47dcb7b7b5f8;
+baseline projetada limpa
+b3427bce8b65a2b6413fdd34685cf9d80b2ef1d5565d8489d97efb50559f0373.
+A recuperação A anterior não se repete: esse scheduling requer novo plano e nova
+aprovação. Nenhuma mutação GCP, SSH, start ou inferência ocorreu neste trabalho.
+
+O responsável escolheu para revisão 26/10 às 16h20 BRT (19h20 UTC). A proposta
+v9 independente preserva 40 min, US$1, até três chamadas condicionais, 60.000 tokens
+totais, 1024 tokens de saída/call, HTTP180s/worker185s, temperatura0/seed37 e zero
+retries/fallback. STOP19:53:30, GCE/watchdog19:58:30, teto20:00, incidente até20:05
+UTC. Escolha da janela não é autorização. Recovery Plan e baseline limpa
+prospectiva não comprovam recuperação executada; grants exigem adoção nova.
+Hashes e aprovações ficam privados; A/B permanecem pendentes.
+
+[Auditoria e matriz](s49-final-readiness-audit.md) documentam causa, ordem,
+concorrência, fronteiras e limites. A publicação de engenharia não promove
+A05/A06/A08 LIVE, A09 ou avaliação científica.
+
+Checks finais locais desta correção:
+
+| Verificação | Resultado |
+| --- | --- |
+| Regressões temporais/ownership/CLI concretos | 20 passed |
+| Suíte backend completa após correção | 2214 passed, 82 subtests, 1 skipped opt-in local; 302,74 s |
+| Ruff check / format | PASS; 413 arquivos |
+| mypy canônico | PASS; 142 fontes |
+| mypy S41/S42/S49 com MYPYPATH explícito e follow-imports=silent | PASS; 23 fontes |
+| compileall src/tests/scripts/extensions/experimental | PASS |
+| pip check | PASS; nenhuma dependência quebrada |
+| Links e âncoras | 1466; zero problemas |
+| git diff --check e auditoria de privacidade | PASS; nenhum artefato privado no conjunto |
+
+Quality permanece sem deploy/GCP; jobs Python e frontend são verificados no SHA
+publicado. O resultado remoto é evidência externa posterior, não inferido destes
+checks locais. Frontend não foi modificado nem reexecutado localmente neste escopo.
+
+## S49 v6 — recuperação A concluída; sessão B pendente
+
+Em 25/10/2026 às 19:48:59 UTC, após aprovação explícita somente de A, o guard
+administrativo existente removeu o scheduling consumido `16:38:30Z`/STOP.
+Identidade, TERMINATED, ausência de concorrência e fingerprints foram revalidados
+antes da única mutação; readback independente comprovou ausência de terminationTime,
+instanceTerminationAction e maxRunDuration, baseline limpa
+`b3427bce8b65a2b6413fdd34685cf9d80b2ef1d5565d8489d97efb50559f0373`, VM exata
+TERMINATED e zero operações pendentes. Aprovação, intent e recibos privados foram
+gravados exclusivamente e reabertos; autorização A consumida, não repetir.
+
+B foi explicitamente mantida pendente para revisão. Não foram criadas aprovações
+de sessão/graph/shutdown; nenhum novo scheduling, start, SSH ou geração ocorreu.
+Os hashes prospectivos permanecem inalterados. A janela v6 não concede execução
+automática: B e preflight real continuam obrigatórios; não reutilizar horários
+vencidos. Nenhum commit, push ou CI foi realizado nesta recuperação.
+
+## S49 — prova integrada do módulo operacional e preparação v6
+
+Baseline local: `main`/`origin/main` em
+`8eeef2c8744f8443b3463462a827d5c15bed21ef`, índice vazio. A correção publicada do
+entrypoint permanece suficiente; não foi encontrado novo defeito de produção.
+A lacuna de cobertura foi fechada por teste que inicia o comando real
+`python -m s49.operational_driver` em subprocesso, atravessa supervisor S41,
+spawn/Pipe, grafo, parser, persistência e verificação. Fronteiras cloud, embeddings
+e respostas HTTP são TEST ONLY. Três filhos distintos executam A05/A06/A08;
+falha de transporte interrompe dependentes, wrapper inseguro é rejeitado antes de
+efeitos e repetição não abre nova sessão nem gera novamente.
+
+Checks desta execução, em 25/10/2026:
+
+| Verificação | Resultado |
+| --- | --- |
+| Novos casos do módulo operacional | 3 passed |
+| Suíte backend completa | 2194 passed, 1 skipped opt-in local, 82 subtests; 292,36 s |
+| Ruff check/format | PASS; 411 arquivos |
+| mypy canônico | PASS; 142 fontes |
+| mypy S49 com MYPYPATH=src:extensions:experimental e follow-imports=silent | PASS; 11 fontes |
+| compileall, pip check, diff check | PASS |
+| Links/âncoras | 1461; zero problemas |
+| Frontend | Não executado novamente; nenhum arquivo afetado |
+
+A tentativa inicial da suíte no sandbox falhou ao criar socket loopback
+(`PermissionError` em `test_demo_ui`); a execução completa acima teve permissão
+para sockets locais. O teste HTTP S49 encontrou a mesma restrição no sandbox.
+Uma invocação suplementar de mypy com PYTHONPATH, mas sem MYPYPATH, não localizou
+os módulos experimentais tipados; o comando com caminho de fontes explícito passou.
+Nenhum código ou check foi relaxado para contornar essas condições ambientais.
+
+Readback administrativo somente leitura às 19:42:25 UTC confirmou VM/instance ID
+exatos, TERMINATED, zero operações pendentes, billing ativo e scheduling consumido
+`2026-10-25T16:38:30Z`/STOP. Recibos selados v3/v4/v5 continuam íntegros e abortados
+com shutdown TERMINATED. Não houve revalidação histórica com software novo, nova
+mutação, SSH ou geração. O dossiê v6 foi preparado para 21:00 UTC/18h BRT, até
+40 min/US$1/três chamadas condicionais, sem retries/fallback. Tarifa histórica
+não reconfirmada; custo faturado não observado.
+
+Os hashes prospectivos e os inputs foram reabertos. Preflight concreto passou
+em TEST ONLY sobre os artefatos efetivos, baseline limpa projetada e aprovações
+somente em memória. STOP lógico21:33:30, watchdog/GCE21:38:30, teto21:40; janela
+de incidente até21:45 não estende sucesso. Aprovações A/B reais PENDING, diretórios
+de execução/auditoria ainda inexistentes. Dossiê, planos e registros continuam
+privados/ignorados. Nenhum commit/push/CI novo neste checkpoint de autorização.
+**ENGINEERING VERIFIED OFFLINE / LIVE AUTHORIZATION PENDING; SCIENTIFIC EVALUATION
+NOT PERFORMED.** Não promover A05/A06/A08 LIVE, A09 ou gates científicos.
+
 ## S49 — tentativa LIVE v5 abortada antes do transporte
 
 Em 2026-10-25, a sessão privada `s49-live-graph-20261025T160000Z-v5` executou

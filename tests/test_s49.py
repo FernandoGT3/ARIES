@@ -619,6 +619,114 @@ def test_live_operation_accepts_only_versioned_entrypoint():
     require_versioned_live_entrypoint("s49.operational_driver")
 
 
+@pytest.mark.parametrize("scenario", ["complete", "transport", "wrapper"])
+def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scenario):
+    """Run the exact module CLI, keeping lifecycle, workers, graph and parsers real.
+
+    Only administrative/model/embedding boundaries are TEST ONLY replacements;
+    these temporary LIVE-branch receipts are never evidence of real inference.
+    """
+    doc, index, _, output = env
+    root = output.with_name("driver-dossier")
+    root.mkdir(mode=0o700)
+    limits = Limits(
+        3,
+        2400,
+        185,
+        300,
+        1,
+        0.2,
+        60000,
+        (datetime.now(timezone.utc) + timedelta(minutes=40)).isoformat(),
+        False,
+    )
+    sha = prepare(root / "graph-plan", doc, index, {**config(), "mode": "LIVE"}, limits)
+    save(
+        root / "graph-authorization.json",
+        asdict(
+            GraphApproval(
+                "TEST ONLY NO CLOUD",
+                "TEST FIXTURE",
+                sha,
+                "LIVE",
+                PURPOSE,
+                limits.deadline_utc,
+                False,
+            )
+        ),
+    )
+    save(root / "shutdown-authorization.json", {"test_only": True})
+    key = root / "api.key"
+    key.write_text("a" * 64)
+    key.chmod(0o600)
+    dossier = {
+        "graph_plan_sha256": sha,
+        "output_directory": str(output),
+        "embedding_model_directory": "TEST_ONLY",
+    }
+    save(root / "dossier.json", dossier)
+    bootstrap = tmp_path / "bootstrap"
+    bootstrap.mkdir()
+    (bootstrap / "sitecustomize.py").write_text(
+        "from s49_driver_boundary import install\ninstall()\n"
+    )
+    project = Path(__file__).resolve().parents[1]
+    environment = {
+        **os.environ,
+        "PYTHONPATH": os.pathsep.join(
+            [
+                str(bootstrap),
+                *[str(project / p) for p in ("src", "extensions", "experimental", "tests")],
+            ]
+        ),
+        "ARIES_DRIVER_TEST_ROOT": str(root),
+        "ARIES_DRIVER_TEST_FAILURE": scenario,
+    }
+    command = [
+        sys.executable,
+        "-m",
+        "s49.operational_driver",
+        str(root),
+        fingerprint(dossier),
+        "--execute-live",
+    ]
+    if scenario == "wrapper":
+        wrapper = bootstrap / "unsafe_wrapper.py"
+        wrapper.write_text(
+            "from pathlib import Path\nfrom s49.operational import execute\n"
+            f"execute(Path({str(root)!r}), {fingerprint(dossier)!r}, enable_live=True)\n"
+        )
+        command = [sys.executable, str(wrapper)]
+    result = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=60)
+    events_path = root / "events.jsonl"
+    if scenario == "wrapper":
+        assert result.returncode != 0
+        assert "VERSIONED_ENTRYPOINT_REQUIRED" in result.stderr
+        assert not events_path.exists() and not output.exists()
+        return
+    assert result.returncode == 0, result.stderr
+    events = [json.loads(line) for line in events_path.read_text().splitlines()]
+    assert [e["kind"] for e in events].count("preflight") == 1
+    assert [e["kind"] for e in events].count("open") == 1
+    assert [e["kind"] for e in events].count("close") == 1
+    requests = [e for e in events if e["kind"] == "transport"]
+    expected = 3 if scenario == "complete" else 1
+    assert [e["agent"] for e in requests] == list(AGENTS[:expected])
+    assert len({e["pid"] for e in requests}) == expected
+    assert all(e["pid"] != events[0]["pid"] for e in requests)
+    verified = inspect(output)
+    assert verified["status"] == ("COMPLETE" if scenario == "complete" else "ABORTED")
+    assert verified["calls"] == expected and verified["shutdown"] == "TERMINATED"
+    if scenario == "transport":
+        assert verified["agents"]["extraction"]["status"] == "SKIPPED"
+        assert verified["agents"]["summarization"]["status"] == "SKIPPED"
+    repeated = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=30)
+    assert repeated.returncode != 0
+    after = [json.loads(line) for line in events_path.read_text().splitlines()]
+    assert sum(e["kind"] == "open" for e in after) == 1
+    assert sum(e["kind"] == "transport" for e in after) == expected
+
+
 @pytest.mark.parametrize("change", ["observations", "shutdown", "calls", "time"])
 def test_supervisor_resealed_inconsistencies_rejected(env, change):
     from s41_p.verification import logical
@@ -1107,11 +1215,11 @@ def test_mode_mismatch_is_not_fallback(env):
         GraphPorts(verify_snapshot(doc), "LIVE", SimulatedExecutor())
 
 
-def test_concrete_preflight_s41_s42_s43_projection(env):
+@pytest.fixture
+def operational_env(env):
     from s42_p import control as control_module
     from s42_p.cloud import INSTANCE_ID, RESOURCE, firewall_fingerprint
     from s43_p.safety import APPROVAL_SCHEMA, prepare_shutdown_plan
-    from s49.operational import preflight
     from test_s42_p import FakeCloud
 
     doc, index, enc, output = env
@@ -1204,6 +1312,15 @@ def test_concrete_preflight_s41_s42_s43_projection(env):
         "hard_success_deadline_utc": (end + timedelta(seconds=90)).isoformat(),
     }
     save(root / "dossier.json", dossier)
+    return root, dossier, cloud, shutdown, now
+
+
+def test_concrete_preflight_s41_s42_s43_projection(operational_env):
+    from s49.operational import preflight
+
+    root, dossier, cloud, shutdown, now = operational_env
+    output = Path(dossier["output_directory"])
+    end = now + timedelta(seconds=2310)
     _, controller = preflight(root, fingerprint(dossier), cloud=cloud)
     assert controller.stop_at.isoformat() == shutdown.planned_stop_utc
     lease = controller.watchdog_lease(controller.stop_at, controller.finish_at)

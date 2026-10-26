@@ -1,5 +1,115 @@
 # S49 — auditoria final direcionada
 
+## Correção temporal pós-v8 — 26/10/2026
+
+Estado: **TEMPORAL GATE CORRECTED / VERIFIED OFFLINE; NEW AUTHORIZATION PENDING**.
+A operação v8 não será repetida. Nenhum modelo, prompt, parser, parâmetro, contrato
+científico ou mecanismo de recuperação semântica foi alterado.
+
+### Causa e limite da evidência histórica
+
+O operador acionou o entrypoint antes da janela: S41 iniciou às
+14:29:36.767064 UTC para start mínimo 14:30:00 UTC. A execução prematura foi um
+erro de ordenação, não uma autorização para antecipar. O relato inicial atribuiu
+o bloqueio a SESSION_START_NOT_YET_AUTHORIZED; a reprodução determinística corrige
+essa atribuição: S42.open verifica DEADLINE_MISMATCH **antes** de start_gate.
+
+S41 calculou min(deadline absoluto, início + 2310 s), resultando em
+15:08:06.767064; subtraindo a reserva de 300 s, obteve STOP 15:03:06.767064.
+S43 exigia STOP 15:03:30.000000. A condição de S42 falhou antes de describe/start_gate
+e START_INTENT. O recibo não preservou a primeira exceção: o finally converteu
+NOT_OPENED em UNCONFIRMED e substituiu o motivo. Portanto, esta é a primeira
+rejeição **reproduzível pelo código e timestamps**, não stderr recuperado.
+
+O recibo v8 reaberto com o verificador do commit original 8eeef2c continua
+SHUTDOWN_UNCONFIRMED / calls=0 / sem resultados de agentes. Não foi corrigido
+retroativamente. A evidência administrativa independente confirma ausência de
+start/SSH/geração e VM TERMINATED; não converte o recibo em sucesso LIVE.
+
+### Sequenciamento
+
+| Ponto | Antes | Agora |
+| --- | --- | --- |
+| Entrada concreta | Preflight permitia preparação antes do início | Preflight de planejamento continua read-only; execute exige janela e reserva |
+| Exclusividade antes da mutação | Não havia claim local antes de set-scheduling | execution-intent exclusivo antes de scheduling; nenhuma repetição após incerteza |
+| Autorização S41 | Output/used-marker antes do gate temporal | Callback antes do preflight e novamente antes das escritas |
+| Armamento | Watchdog podia sobreviver a rejeição pré-start | Limpeza do processo próprio no caminho prospectivo sem claim |
+| Abertura | Falha pré-start aparentava shutdown incerto | ABORTED/NOT_OPENED somente sem calls e com prova de ausência de claim |
+| START_INTENT/start incerto | STOP obrigatório | Preservado; teste concreto confirma STOP mesmo após timeout de start |
+| Regeneração | Proibida | Proibida; nenhum retry/fallback novo |
+
+A reserva é local e append-only, não exactly-once distribuído. Rejeição antes da
+janela não cria output, audit, used-marker, execution-intent ou resultado e não
+espera automaticamente. Uma falha depois da reserva permanece consumida para
+revisão, mesmo sem start. Não se apagam marcas para obter nova tentativa.
+
+### Matriz de regressão e prontidão
+
+| Gate | Estado | Evidência |
+| --- | --- | --- |
+| Antes, exatamente no início, depois e expiração | PASS offline | test_actual_window_boundaries_before_side_effects; relógio controlado |
+| Reserva insuficiente | PASS offline | gate antes de qualquer claim/mutação |
+| Ordem de rejeição v8 | PASS offline | test_v8_earlier_stop_precedes_start_gate |
+| Duas invocações simultâneas | PASS offline | somente uma reserva e uma tentativa de scheduling; nenhuma repetição cega |
+| Supervisor sem start | PASS offline | ABORTED/NOT_OPENED; cancelamento e limpeza próprios |
+| Recibo falseando NOT_OPENED após geração | PASS offline | re-selagem não contorna o verificador |
+| Start aceito com resposta incerta | PASS offline | CLI concreta registra START_INTENT, STOP e TERMINATED, zero transporte |
+| CLI → S41 → S42/S43 → spawn → grafo/parser | PASS TEST ONLY | preflight/open/close reais, fronteiras cloud/guest/HTTP/embeddings substituídas |
+| Caminho legado S41 | PASS offline | sem callback mantém a rejeição pré-open histórica |
+| VM/scheduling/firewall | PASS read-only | 26/10 15:27:37 UTC, identidade exata, TERMINATED, zero operações |
+| Recuperação pós-v8 | PENDING | scheduling vencido 15:08:30Z/STOP presente; nova aprovação A obrigatória |
+| Sessão futura | PENDING | fingerprints novos, proposta independente e aprovação B |
+| Inferência válida A05/A06/A08 | PENDING | testes controlados não são inferência real |
+| Ciência/A09 | NÃO PROMOVIDOS | nenhuma avaliação científica ou novo resultado LIVE |
+
+O fingerprint administrativo observado é
+8260d240c9ae488de826f70b2911e084d70802a573a97adafb8e47dcb7b7b5f8.
+A baseline sem os campos consumidos permanece
+b3427bce8b65a2b6413fdd34685cf9d80b2ef1d5565d8489d97efb50559f0373.
+Firewall canônico observado: bb298e7033e7823aad0a8935524f7b750cc442d752057b821eea060472471254.
+A baseline limpa é uma projeção para o próximo plano: **não foi restaurada**.
+
+Os históricos v3–v8 foram fingerprintados antes do trabalho; a conferência final
+é registrada em development. Novos planos devem incorporar os arquivos S41/S42/S49
+alterados, jamais substituir verificadores antigos para forçar aceitação.
+O workflow Quality permanece Python/frontend, sem deploy ou operações GCP.
+Publicação de engenharia e autorização LIVE são decisões distintas.
+
+
+## Regressão integrada do entrypoint após v5
+
+`test_versioned_module_driver_through_spawn_and_transport` inicia o comando real
+`python -m s49.operational_driver` em subprocesso isolado. O harness
+`tests/s49_driver_boundary.py` substitui administração/controle cloud, embeddings
+e resposta HTTP por fronteiras TEST ONLY; sockets externos e criação de GCloud
+falham fechados. O supervisor S41, `spawn`/Pipe, grafo, parser, persistência e
+verificador são reais. Três workers distintos percorrem A05/A06/A08; falha de
+transporte interrompe downstream; wrapper inseguro falha antes de efeitos; nova
+execução não abre outra sessão nem gera novamente. Nenhuma inferência real é
+demonstrada por essa prova.
+
+A lacuna era a falta dessa composição em um único teste, não um novo defeito
+comprovado no runtime publicado. Não houve alteração de código de produção,
+modelo, prompt, parser ou contrato. O preflight dos artefatos prospectivos v6 foi
+exercitado separadamente com baseline administrativa projetada e aprovações de
+teste somente em memória; autorizações efetivas continuam PENDING. O readback
+administrativo de 25/10 às 19:42 UTC confirmou a VM exata TERMINATED, scheduling
+consumido de 16:38:30Z/STOP, zero operações pendentes e billing ativo.
+
+| Critério | Estado | Evidência e limite |
+| --- | --- | --- |
+| Entrypoint → spawn → grafo → parser → persistência | PASS offline | Comando versionado e três filhos; respostas controladas |
+| Wrapper e reutilização | PASS offline | Bloqueio antes de nova abertura/geração |
+| Falha de transporte | PASS offline | A06/A08 SKIPPED, fechamento pelo supervisor |
+| Planos v6 e projeção temporal | PASS TEST ONLY | Artefatos efetivos; aprovação real ausente |
+| Recuperação e nova sessão | PENDING | Duas autorizações novas obrigatórias |
+| A05/A06/A08 LIVE válidos | PENDING | v5 permanece abortado; v4 inválido preservado |
+| Avaliação científica | PENDING | Sem anotações, métricas ou promoção de gates |
+
+O dossiê v6 é independente dos planos consumidos. A leitura selada das entradas
+antigas para validação prospectiva não equivale a revalidar os recibos antigos
+com fingerprints atuais. Publicação e execução permanecem dimensões separadas.
+
 ## Resultado posterior v5
 
 A prontidão offline não se converteu em convergência LIVE. A sessão v5 foi

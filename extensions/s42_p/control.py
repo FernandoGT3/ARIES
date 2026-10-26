@@ -622,6 +622,8 @@ class GcpSessionControl:
                 tunnel_cleanup = "LOCAL_CLEANUP_FAILED"
             self.tunnel = None
         if not self.claimed:
+            if self.watchdog is not None:
+                terminate(self.watchdog)
             return "NOT_OPENED"
         if self.confirmed:
             return "TERMINATED"  # Do not touch a new session after our confirmed stop.

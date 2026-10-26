@@ -40,6 +40,9 @@ GATE_CODES = {
     "INSUFFICIENT_TIME_FOR_ATTEMPT",
     "CANCELLATION_RESERVE_REQUIRED",
     "TOKEN_LIMIT_OR_UNKNOWN_USAGE",
+    "SESSION_START_NOT_YET_AUTHORIZED",
+    "DEADLINE_MISMATCH",
+    "SESSION_RESERVE_INSUFFICIENT",
 }
 
 
@@ -99,6 +102,7 @@ def run(
     cancel: Event | None = None,
     scenario: str = "standard",
     workload: Workload | None = None,
+    before_claim: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
     reopen_plan = workload.reopen if workload is not None else plan.reopen
     reopen_approval = workload.approval if workload is not None else approval
@@ -118,29 +122,39 @@ def run(
     require(datetime.now(timezone.utc) < instant_from_json(limits.deadline_utc), "DEADLINE")
     if cancel is not None:
         require(not cancel.is_set(), "CANCELLED")
+    if before_claim is not None:
+        before_claim()
     initial = control.preflight()
-    initial.validate(mode, len(docs), limits)
-    require(
-        approved == reopen_approval(authorization, plan_hash, mode, datetime.now(timezone.utc)),
-        "AUTHORIZATION_CHANGED",
-    )
-    require(reopen_plan(source)[0] == value, "PLAN_CHANGED")
-    output = storage.create(
-        output,
-        (source, authorization.parent)
-        if workload is not None
-        else (
-            source,
-            Path(value["admission"]),
-            Path(value["grant_path"]).parent,
-            authorization.parent,
-        ),
-    )
-    # Exclusive claim makes repeated invocations with this same approval fail closed.
-    storage.save(
-        authorization.parent / f"used-{fingerprint(asdict(approved))}.json",
-        {"plan_sha256": plan_hash, "output": str(output)},
-    )
+    try:
+        initial.validate(mode, len(docs), limits)
+        require(
+            approved == reopen_approval(authorization, plan_hash, mode, datetime.now(timezone.utc)),
+            "AUTHORIZATION_CHANGED",
+        )
+        require(reopen_plan(source)[0] == value, "PLAN_CHANGED")
+        if before_claim is not None:
+            before_claim()  # Recheck time/approval immediately before exclusive writes.
+        output = storage.create(
+            output,
+            (source, authorization.parent)
+            if workload is not None
+            else (
+                source,
+                Path(value["admission"]),
+                Path(value["grant_path"]).parent,
+                authorization.parent,
+            ),
+        )
+        # Exclusive claim makes repeated invocations with this same approval fail closed.
+        storage.save(
+            authorization.parent / f"used-{fingerprint(asdict(approved))}.json",
+            {"plan_sha256": plan_hash, "output": str(output)},
+        )
+    except BaseException:
+        if before_claim is not None:
+            # Opt-in admission can reject after arming its own preflight watchdog.
+            control.close(limits.deadline_utc)
+        raise
     start, tick = datetime.now(timezone.utc), time.monotonic()
     deadline = min(
         instant_from_json(limits.deadline_utc), start + timedelta(seconds=limits.session_seconds)
@@ -262,14 +276,20 @@ def run(
     finally:
         if workload is not None:
             calls = workload.calls
-        if opened:
+        if opened or before_claim is not None:
             try:
                 shutdown = control.close(deadline.isoformat())
-                if shutdown != "TERMINATED":
+                never_started = (
+                    shutdown == "NOT_OPENED"
+                    and calls == 0
+                    and status == "ABORTED"
+                    and reason is not None
+                )
+                if shutdown != "TERMINATED" and not never_started:
                     shutdown = "UNCONFIRMED"
             except BaseException:
                 shutdown = "UNCONFIRMED"
-        if opened and shutdown != "TERMINATED":
+        if (opened or before_claim is not None) and shutdown == "UNCONFIRMED":
             status, reason = "SHUTDOWN_UNCONFIRMED", "SHUTDOWN_UNCONFIRMED"
         elif (
             datetime.now(timezone.utc) > deadline

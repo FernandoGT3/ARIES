@@ -1,5 +1,19 @@
 # S41-P — comparação prospectiva e supervisão LIVE controlada
 
+## Extensão de admissão prospectiva usada pelo S49
+
+O callback opcional `before_claim` valida a janela sem efeitos, antes do preflight
+e imediatamente antes das escritas exclusivas. No caminho opt-in, rejeição após
+preflight fecha somente os recursos próprios do controlador, sem iniciar a VM.
+A ausência do callback preserva o caminho histórico. Nenhum estado novo foi criado.
+
+Após tentativa de abertura, `NOT_OPENED` só é aceito com aborto, motivo presente
+e zero chamadas: o controlador concreto prova `claimed=false`, ou seja, nenhum
+START_INTENT emitido por ele. Se houve claim, mesmo que start tenha resposta
+incerta, o controlador deve solicitar STOP e comprovar TERMINATED; ausência dessa
+prova continua SHUTDOWN_UNCONFIRMED. Verificadores rejeitam NOT_OPENED associado a
+gerações. Essa correção prospectiva não altera os recibos históricos.
+
 **LIVE PILOT COMPLETE / VERIFIED; SCIENTIFIC VALIDATION PENDING.** Em 22/10/2026,
 o fluxo abaixo foi executado com autorização específica sobre os três snapshots
 autorais. O recibo privado reaberto registra três chamadas, três resultados S12

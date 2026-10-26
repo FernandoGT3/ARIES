@@ -1,5 +1,33 @@
 # ARIES Agent Instructions
 
+## S49 — gate temporal prospectivo após v8
+
+A v8 foi invocada antes da janela e encerrou sem START/SSH/geração. A reprodução
+da ordem real identifica `DEADLINE_MISMATCH` antes de `start_gate`, não comprova
+`SESSION_START_NOT_YET_AUTHORIZED` como a exceção original. O recibo histórico
+`SHUTDOWN_UNCONFIRMED`, sem chamadas, permanece selado; readback administrativo
+independente confirmou TERMINATED e scheduling consumido de 26/10 às 15:08:30Z.
+
+S49 agora valida tempo/reserva antes da reserva exclusiva local e do scheduling,
+e novamente antes do consumo S41. `execution-intent.json` impede duas mutações
+concorrentes; não é lease reutilizável. `NOT_OPENED` é aceito apenas em aborto sem
+geração, com prova do controlador de que nenhum START foi reivindicado. Após
+START_INTENT, inclusive start incerto, STOP/TERMINATED continuam obrigatórios.
+Planos antigos não aceitam os fingerprints novos. Recuperação e sessão exigem
+novos artefatos e aprovações; nenhuma inferência LIVE nova foi comprovada.
+Detalhes e limites na [auditoria S49](docs/s49-final-readiness-audit.md).
+
+## S49 — revalidação integrada do launcher após v5
+
+O comando `python -m s49.operational_driver` atravessou offline supervisor S41,
+workers spawn distintos, grafo/parser, persistência e reabertura. Fronteiras cloud,
+embeddings e transporte foram substituídas por TEST ONLY; isso não comprova LIVE.
+Casos negativos bloqueiam wrapper, reutilização e downstream após falha.
+Runtime preservado. Dossiê v6 independente preparado para revisão; autorizações
+A/B ainda PENDING. Readback de 25/10 às 19:42 UTC confirmou TERMINATED e scheduling
+consumido de 16:38:30Z/STOP. Não reutilizar v5 nem contornar o entrypoint publicado.
+Detalhes na [auditoria S49](docs/s49-final-readiness-audit.md).
+
 ## S49 — sessão LIVE v5 abortada antes do transporte
 
 **ABORTED / GRAPH_INCOMPLETE / VM TERMINATED.** A sessão privada

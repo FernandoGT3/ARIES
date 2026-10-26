@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-10-26 — gate temporal S49 e preservação pós-v8
+
+- Admissão temporal/reserva antes de scheduling e consumo S41; reserva exclusiva
+  local impede mutações concorrentes e não pode ser reutilizada após incerteza.
+- Limpeza do watchdog próprio em rejeição pré-start; `NOT_OPENED` preservado
+  somente em aborto sem geração. Start incerto mantém STOP obrigatório.
+- Regressões de fronteira, concorrência, recibo adulterado e CLI/supervisor/spawn
+  concretos com fronteiras externas TEST ONLY. Modelo/parser/RAG preservados.
+- Diagnóstico corrige a atribuição anterior: `DEADLINE_MISMATCH` é a primeira
+  rejeição reproduzível; recibo v8 original e históricos v3–v8 não são reescritos.
+- Readback somente leitura confirma scheduling consumido; nova recuperação e
+  sessão continuam dependentes de autorizações próprias. Nenhuma geração nova.
+
+## 2026-10-25 — regressão integrada do entrypoint S49
+
+- Teste inicia o módulo operacional real e atravessa supervisor, três workers
+  spawn, grafo, parser, persistência e reabertura com fronteiras externas simuladas.
+- Casos negativos cobrem wrapper inseguro, falha de transporte e reutilização.
+- Runtime e contratos preservados; dossiê prospectivo independente, sem reutilizar
+  as aprovações v5. Nenhuma nova inferência ou mutação cloud nesta preparação.
+
 ## 2026-10-25 — S49 v5 abortado e gate do entrypoint
 
 - Recuperação, start único, SSH/IAP, readiness e shutdown foram observados; VM
