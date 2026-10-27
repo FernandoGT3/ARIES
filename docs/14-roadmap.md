@@ -1,5 +1,13 @@
 # Roadmap
 
+Checkpoint de confiabilidade pós-v11: [revisão operacional](s49-operational-reliability-review.md)
+com amostra de conectividade aceitável para revisão A e VM TERMINATED observada
+em 27/10 às 18:23 UTC. Scheduling consumido permanece; Recovery Plan preparado,
+aprovação A pendente. Reserva GCE de 240 s recomendada e compatível offline,
+sem adoção em planos. Próximo gate: recuperação explicitamente autorizada;
+somente depois preparar v12 com nova janela/aprovação B. Nenhuma LIVE ou ciência
+promovida. Os checkpoints seguintes preservam estados históricos.
+
 Checkpoint pós-v8: correção temporal e exclusividade verificadas offline no
 entrypoint existente; ausência comprovada de START não vira sucesso LIVE nem
 falha fictícia de shutdown. Recibo v8 preservado, VM TERMINATED por readback e

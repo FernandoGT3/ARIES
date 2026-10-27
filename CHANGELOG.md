@@ -1,5 +1,13 @@
 # Changelog
 
+## S49 — revisão de confiabilidade operacional pós-v11
+
+- Documenta sondagem limitada DNS/HTTPS/admin e readback somente leitura.
+- Compara margens GCE de 90/180/240 s com contratos e relógio virtual; recomenda
+  240 s para aprovação prospectiva, sem mudar runtime ou planos históricos.
+- Prepara Recovery Plan privado independente, sem autorização ou mutação;
+  sessão B permanece bloqueada e não há novo dossiê LIVE.
+
 ## S49 — diagnóstico pré-grafo pós-v11
 
 - Recupera evidência local de falha DNS administrativa, preservando a incerteza

@@ -1,5 +1,15 @@
 # S49 — auditoria final direcionada
 
+## Revisão de confiabilidade pós-v11 — 27/10/2026
+
+[Relatório operacional](s49-operational-reliability-review.md): seis rodadas
+DNS/HTTPS/admin sem falhas e readback atual TERMINATED/zero operações, scheduling
+consumido de 14:38:30Z/STOP preservado. Reserva de 90 s insuficiente historicamente;
+180 s acomoda o observado com folga pequena, 240 s recomendados prospectivamente
+e verificados offline sem alteração de produção. Recovery Plan privado pronto,
+autorização A pendente; GO apenas para esse gate, B NO-GO. Os 248 arquivos
+históricos e o resultado original v11 permanecem intactos. Nenhuma nova LIVE.
+
 ## Correção temporal pós-v8 — 26/10/2026
 
 Estado: **TEMPORAL GATE CORRECTED / VERIFIED OFFLINE; NEW AUTHORIZATION PENDING**.

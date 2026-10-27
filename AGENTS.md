@@ -1,5 +1,15 @@
 # ARIES Agent Instructions
 
+## S49 — revisão de confiabilidade pós-v11
+
+[Revisão operacional](docs/s49-operational-reliability-review.md): amostra limitada
+de DNS/HTTPS/admin sem falhas; readback de 27/10 às 18:23 UTC confirmou TERMINATED,
+zero operações pendentes e scheduling consumido de 14:38:30Z/STOP. Recovery Plan
+independente preparado, autorização A PENDING. Recomenda-se prospectivamente
+240 s entre GCE STOP e teto, sem adoção automática; contratos atuais compatíveis
+offline. Nenhuma alteração de runtime, recuperação, janela v12 ou inferência.
+GO somente para revisão A; sessão B NO-GO. Históricos e gates científicos intactos.
+
 ## S49 — forense pré-grafo pós-v11
 
 V11 não chegou ao grafo; logs locais do SDK comprovam falhas DNS administrativas,
