@@ -1,5 +1,34 @@
 # Roadmap
 
+S49 pós-v13 — **AUTHORIZATION CONTRACT VERIFIED OFFLINE / LIVE NOT AUTHORIZED**.
+A referência do Shutdown Plan é opaca e imutável; a v13 falhou porque o recibo
+manual transformou seu sufixo. O comparador literal foi preservado. Recibos
+prospectivos agora copiam a referência do plano e o bundle efetivo é validado
+antes de cloud ou consumo. V13 segue encerrada, VM `TERMINATED`, zero gerações.
+Próximo gate: eventual dossiê v14 independente com fingerprint novo, readback
+somente leitura e autorização B própria; janela ainda não definida. A09 e ciência
+permanecem pendentes. [RCA](s49-authorization-contract-rca.md).
+
+S49 v13 — **READY_FOR_B_REVIEW / LIVE NOT EXECUTED**. A v12 foi preservada e
+substituída apenas prospectivamente por dossiê privado independente para
+27/10/2026 às 17:30 BRT. Readback somente leitura confirmou VM `TERMINATED`,
+zero operações e baseline limpa. A projeção mantém STOP lógico 18:01, GCE/
+watchdog/S41 18:06 e teto 18:10 BRT, com reservas de 300 s e 240 s. Preflight
+TEST ONLY e regressões passaram com zero mutações/gerações. Próximo gate:
+autorização B explícita vinculada aos hashes v13 enquanto a janela absoluta
+permanecer admissível; atrasos não deslocam os marcos. A09 e avaliação científica
+permanecem pendentes.
+
+S49 v12 — **READY_FOR_B_REVIEW / LIVE NOT EXECUTED**. A recuperação A pós-v11
+foi concluída e consumida; novo readback confirmou VM `TERMINATED`, zero operações
+e baseline administrativa limpa. Dossiê privado independente propõe 27/10/2026
+às 19:30 BRT, mantendo 40 min, três chamadas condicionais e US$ 1. A projeção
+adota 240 s entre GCE STOP e teto, preservando os 300 s S41 entre STOP lógico e
+GCE STOP. DNS/HTTPS/admin passaram em amostra limitada; preflight TEST ONLY e
+regressões instrumentadas passaram. Próximo gate: aprovação B explícita dos hashes
+v12; sem ela não há scheduling, START, SSH/IAP ou A05/A06/A08. Convergência LIVE,
+A09 e avaliação científica permanecem não comprovadas.
+
 Checkpoint de confiabilidade pós-v11: [revisão operacional](s49-operational-reliability-review.md)
 com amostra de conectividade aceitável para revisão A e VM TERMINATED observada
 em 27/10 às 18:23 UTC. Scheduling consumido permanece; Recovery Plan preparado,

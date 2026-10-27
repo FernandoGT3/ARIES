@@ -17,6 +17,7 @@ from s48.embedding import Encoder
 from aries.classification.contracts import instant_from_json
 from aries.preprocessing.contracts import fingerprint
 
+from .authorization import validate_bundle
 from .session import GraphWorkload, approve, reopen
 from .verification import inspect
 
@@ -101,6 +102,10 @@ def preflight(
         and plan["mode"] == config.mode == "LIVE",
         "S49_SCOPE_MISMATCH",
     )
+    # Validate the actual serialized B approval bundle before cloud reads, output
+    # creation, exclusive claims, scheduling or START. TEST ONLY in-memory
+    # approvals cannot substitute this check.
+    validate_bundle(directory, dossier, plan, config, shutdown, utc())
     # Prepared output and audit must be independent siblings of the immutable plan.
     output = storage.private(Path(dossier["output_directory"]))
     audit = storage.private(Path(dossier["audit_directory"]))

@@ -216,3 +216,39 @@ passaram. Pip informou cache desabilitado por permissões, sem dependências que
 Não foi repetida a suíte backend completa nem frontend: alteração restrita a
 documentação e testes, sem mudança executável de produção. Nenhum CI remoto foi
 disparado; contagens completas da baseline não são resultados novos.
+
+## Adendo posterior — recuperação A e adoção prospectiva no v12
+
+A recuperação A preparada neste checkpoint foi posteriormente autorizada,
+executada uma única vez e consumida. Readback independente confirmou `TERMINATED`,
+zero operações, ausência de `terminationTime`, `instanceTerminationAction` e
+`maxRunDuration`, baseline
+`b3427bce8b65a2b6413fdd34685cf9d80b2ef1d5565d8489d97efb50559f0373`
+e firewall inalterado. O resultado histórico desta revisão, no qual A ainda era
+PENDING, permanece correto para seu instante e não foi reescrito.
+
+O dossiê v12 adota para revisão a política recomendada: `H=t0+2400`,
+`G=H−240` e `L=G−300`. Isso não altera o runtime nem garante que a GCP conclua
+STOP em 240 s. Nova observação limitada de aproximadamente 159 s teve 18/18 DNS,
+6/6 HTTPS/TLS e 6/6 describes válidos; não comprova estabilidade durante a sessão.
+Detalhes, fingerprints e decisão em
+[S49 v12](s49-final-readiness-audit.md#s49-v12--prontidão-instrumentada-para-revisão-b).
+
+## Adendo posterior — rollover v13
+
+A v12 foi preservada e substituída somente prospectivamente por dossiê privado
+v13 para 27/10/2026 às 17:30 BRT. A política continua `L=t0+1860`,
+`G=t0+2160`, `H=t0+2400`: reservas de 300 s e 240 s, sem deslocamento por atraso.
+Readback somente leitura às 20:15 UTC confirmou baseline limpa e VM `TERMINATED`;
+preflight TEST ONLY e regressões temporais passaram sem mutação ou geração.
+Autorização B continua pendente. Hashes e condições constam na
+[auditoria v13](s49-final-readiness-audit.md#s49-v13--rollover-temporal-para-revisão-b).
+
+## Adendo pós-v13 — autorização antes de cloud
+
+V13 foi bloqueada por referência literal divergente no recibo privado, antes de
+qualquer scheduling ou START. O readback final manteve a baseline limpa. A
+correção prospectiva preserva o comparador S43 e antecipa a validação do bundle
+serializado completo para antes da fronteira GCP. A política de shutdown 300/240 s
+não mudou. Detalhes na [RCA](s49-authorization-contract-rca.md); v14 e LIVE não
+foram autorizados.

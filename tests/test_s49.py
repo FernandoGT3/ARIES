@@ -1247,7 +1247,8 @@ def test_mode_mismatch_is_not_fallback(env):
 def operational_env(env):
     from s42_p import control as control_module
     from s42_p.cloud import INSTANCE_ID, RESOURCE, firewall_fingerprint
-    from s43_p.safety import APPROVAL_SCHEMA, prepare_shutdown_plan
+    from s43_p.safety import prepare_shutdown_plan
+    from s49.authorization import shutdown_authorization_receipt
     from test_s42_p import FakeCloud
 
     doc, index, enc, output = env
@@ -1278,18 +1279,13 @@ def operational_env(env):
     save(root / "shutdown-plan.json", asdict(shutdown))
     save(
         root / "shutdown-authorization.json",
-        {
-            "schema": APPROVAL_SCHEMA,
-            "plan_sha256": shutdown.sha256,
-            "approved_by": "TEST FIXTURE",
-            "reference": "TEST ONLY",
-            "expires_at": end.isoformat(),
-            "revoked": False,
-            "allow_set_scheduling": True,
-            "allow_start": True,
-            "allow_stop": True,
-            "maximum_cost_usd": 1,
-        },
+        shutdown_authorization_receipt(
+            shutdown,
+            approved_by="TEST FIXTURE",
+            expires_at=end.isoformat(),
+            maximum_cost_usd=1,
+            now=now,
+        ),
     )
     for name in ("ssh", "api"):
         path = root / name
@@ -1328,10 +1324,17 @@ def operational_env(env):
             "allow_start_stop": True,
         },
     )
+    graph_plan = unseal(root / "graph-plan" / "plan.json")
     dossier = {
+        "session_id": "s49-test-session",
         "graph_plan_sha256": sha,
         "config_sha256": fingerprint(asdict(cfg)),
         "shutdown_plan_sha256": shutdown.sha256,
+        "watchdog_lease_sha256": "b" * 64,
+        "diagnostics_config_sha256": "d" * 64,
+        "software_sha256": "e" * 64,
+        "grant_purpose": PURPOSE,
+        "generation": {"settings": {"read_timeout": 180}},
         "max_calls": 3,
         "max_seconds": 2400,
         "max_cost_usd": 1,
@@ -1340,6 +1343,39 @@ def operational_env(env):
         "hard_success_deadline_utc": (end + timedelta(seconds=90)).isoformat(),
     }
     save(root / "dossier.json", dossier)
+    save(
+        root / "session-b-authorization.json",
+        {
+            "schema": "s49-live-session-authorization-v1",
+            "session_id": dossier["session_id"],
+            "dossier_sha256": fingerprint(dossier),
+            "shutdown_plan_sha256": shutdown.sha256,
+            "config_sha256": fingerprint(asdict(cfg)),
+            "graph_plan_sha256": sha,
+            "watchdog_lease_sha256": dossier["watchdog_lease_sha256"],
+            "diagnostics_configuration_sha256": dossier["diagnostics_config_sha256"],
+            "software_sha256": dossier["software_sha256"],
+            "input_sha256": graph_plan["grant"]["artifacts"][0],
+            "grant_context_sha256": graph_plan["grant"]["artifacts"][1],
+            "index_sha256": fingerprint(graph_plan["index"]),
+            "purpose": PURPOSE,
+            "limits": {
+                "maximum_starts": 1,
+                "maximum_calls": 3,
+                "maximum_seconds": 2400,
+                "maximum_cost_usd": 1,
+                "maximum_total_tokens": 60000,
+                "http_timeout_seconds": 180,
+                "worker_timeout_seconds": 185,
+                "retries": 0,
+                "fallback": False,
+            },
+            "approved_by": "TEST FIXTURE",
+            "reference": "TEST ONLY",
+            "expires_at": end.isoformat(),
+            "revoked": False,
+        },
+    )
     return root, dossier, cloud, shutdown, now
 
 

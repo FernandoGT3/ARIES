@@ -395,3 +395,188 @@ logs locais, separa causa primária de cleanup e preserva o resultado histórico
 A v11 não executou grafo nem geração; o readback TERMINATED ocorreu após o teto.
 Correções prospectivas exigem fingerprints novos e revisão da margem de shutdown.
 Nenhuma recuperação, janela ou inferência nova foi autorizada nesta investigação.
+
+## S49 v12 — prontidão instrumentada para revisão B
+
+### Baseline e infraestrutura
+
+Preparação em 27/10/2026 sobre `main == origin/main ==
+9e467d81a4766b287f47d46ed059810509f4c2cb`, divergência 0/0 e árvore limpa antes
+dos registros documentais. O software canônico S49 tem SHA-256
+`0ea94a3d3850858a2c241c643aa30d6509f80fe7f89cb50dda71788d4f2c0150`.
+A recuperação A pós-v11 permanece consumida: uma mutação, zero gerações e readback
+independente SHA-256
+`7c9f6f26c37e0223cc0da119c4b7f00c9016b22a5e747a893dd23bb5ad24c008`.
+
+Seis rodadas entre 19:53:31 e 19:56:03 UTC produziram 18/18 resoluções DNS,
+6/6 respostas HTTPS/TLS e 6/6 describes autenticados. Latências DNS observadas:
+0,002456–0,155841 s; HTTPS total 0,295335–0,327440 s; describe
+1,937476–2,104198 s. O 404 na raiz Compute é apenas evidência de transporte/TLS.
+Readback final SHA-256
+`75d7716fa19868b4abd7b49d1605431bf5a1f20a495e5659d24cb18228279fe4`
+confirmou a VM exata `TERMINATED`, zero operações, billing ativo, scheduling
+limpo e firewall
+`bb298e7033e7823aad0a8935524f7b750cc442d752057b821eea060472471254`.
+A amostra de cerca de 159 s não garante conectividade durante 40 min.
+
+### Janela, dossiê e limites
+
+Janela proposta, ainda não autorizada: 27/10/2026 às 22:30 UTC / 19:30 BRT.
+STOP lógico 23:01, GCE STOP/watchdog/deadline S41 23:06, teto rígido 23:10 e
+acompanhamento de incidente até 23:15 UTC. Assim, `L=t0+1860`, `G=t0+2160` e
+`H=t0+2400`: 300 s entre L e G e 240 s entre G e H. Os validadores S41/S42/S43,
+Shutdown Plan e watchdog aceitaram a projeção; atraso não desloca os marcos.
+
+Dossiê privado: `data/s49-live-graph-20261027T223000Z-v12/`.
+
+| Artefato | SHA-256 |
+|---|---|
+| Dossiê | `ff0fc2e301c788a792e4a11f5af1391a1707388db4c544c105b2fa59ad538514` |
+| Shutdown Plan | `05b4b7292d063ac017f051b7aa24d088b64c73b6db14987b6ec959647cc21b37` |
+| Config S42 | `9d400fbfb6e087a3f8e237545c7e393285af398146c2a2a726f128d20da7d8d7` |
+| Graph Plan | `a4ac392ef7bada3f9317fd1866348fa222ada44eff54113b0f5822cf229ecbb5` |
+| Watchdog lease | `143797540c1aa88e2d56ce6a7d7ece64bae986af95cbc54e5528d0b695c6fa65` |
+| Diagnósticos | `fca12d07ca7538a83fbdd911e7e7ccb034c0a54fc57adec834f8d459d3670b07` |
+| Entrada autoral | `84a0f40e1aa5befe145baafc19d18dd5508b6b2a651f2fd3999cacf41bc737d0` |
+| Contexto do grant | `3b208af6d3b2113a7abb4c0ab40203ecccd41c0bf45625807ef653794d5168e0` |
+| Índice/contexto | `2a06394fb04dbeca3eb2b799d3f44c4c1b69d36e0fd1873a23b829212f5bdfc9` |
+
+Mantidos: `gpt-oss-20b`, temperatura 0, seed 37, 1.024 tokens de saída por
+chamada, 60.000 totais, HTTP 180 s, worker 185 s, uma inicialização, até três
+chamadas condicionais A05→A06→A08, zero retries/fallback, 40 min e US$ 1.
+O orçamento não é corte automático de cobrança.
+
+### Instrumentação, preflight e qualidade
+
+O vínculo diagnóstico reutiliza lifecycle S41 e journal S49: primeira falha
+separada de cleanup, eventos ausentes não viram sucesso e falha de persistência
+permanece falha. As fronteiras cobrem preflight/start/RUNNING/SSH/health/modelo/
+guest/grafo e attempt/spawn/Pipe/transporte/completion/parser/persistência. Os
+eventos são privados, limitados, sanitizados e ligados ao Graph Plan; `request_sent`
+não prova recebimento pelo backend.
+
+O preflight dos artefatos efetivos passou com aprovações somente em memória e
+fronteiras externas TEST ONLY, relógio virtual em 22:30:01 UTC, zero mutações,
+zero arquivos de autorização e zero gerações. O lease observado coincidiu com o
+artefato prospectivo. Regressões S41/S42/S43/S49: 392 passaram no sandbox; o único
+teste que abre socket loopback foi bloqueado por `PermissionError` ambiental e
+passou isoladamente com permissão de loopback, totalizando 393 cenários aprovados.
+Isso não é evidência LIVE.
+
+| Gate | Estado | Evidência / risco residual |
+|---|---|---|
+| Git/software | PASS | baseline publicada e fingerprint canônico atual |
+| VM/baseline | PASS | TERMINATED, zero operações, scheduling limpo |
+| DNS/admin | PASS limitado | 18/6/6 sem falha; amostra curta |
+| Dossiê/hashes | PASS | selado e reaberto em diretório privado ignorado |
+| S41/S42/S43 | PASS offline | projeção única sem `DEADLINE_MISMATCH` |
+| Shutdown 240 s | PASS prospectivo | não garante término do STOP |
+| Watchdog | PASS offline | lease G→H de 240 s, ainda não armado |
+| Grant | PASS estrutural | adoção explícita B continua pendente |
+| A05/A06/A08 | PASS de plano | inferência válida continua não demonstrada |
+| Persistência/diagnósticos | PASS offline | falha completa de host ainda pode perder último evento |
+| Privacidade/históricos | PASS | artefatos privados fora do Git; históricos não reescritos |
+| Autorização B | PENDING | nenhum arquivo efetivo criado ou consumido |
+
+Decisão: **READY_FOR_B_REVIEW**. Isso não significa autorização operacional.
+Sem B explícita vinculada aos hashes, continuam proibidos scheduling, START,
+SSH/IAP e geração. A05/A06/A08 LIVE válidos, convergência, A09 e avaliação
+científica permanecem não comprovados.
+
+## S49 v13 — rollover temporal para revisão B
+
+### Preservação e baseline
+
+A v12 permanece selada, sem autorização B, scheduling, START, SSH/IAP ou geração.
+O rollover não altera seus arquivos nem converte sua prontidão em execução. A v13
+usa o mesmo software publicado SHA-256
+`0ea94a3d3850858a2c241c643aa30d6509f80fe7f89cb50dda71788d4f2c0150`,
+entrada autoral, índice/contexto e grant; somente os artefatos dependentes da
+sessão e dos tempos foram regenerados.
+
+Seis amostras somente leitura entre 20:12:44 e 20:15:16 UTC de 27/10 produziram
+18/18 resoluções DNS, 6/6 respostas HTTPS/TLS e 6/6 describes autenticados.
+Readback final às 20:15:21 UTC, SHA-256
+`b0d1bf54ea9b3ac33ff4e6d74b4150acfe150a95730dde5d933e5d44b5643677`,
+confirmou VM `TERMINATED`, zero operações pendentes, billing ativo, scheduling
+limpo e firewall
+`bb298e7033e7823aad0a8935524f7b750cc442d752057b821eea060472471254`.
+A amostra curta não prova disponibilidade durante 40 minutos.
+
+### Janela e artefatos v13
+
+Sessão proposta: `s49-live-graph-20261027T203000Z-v13`. Início mínimo 20:30 UTC
+/ 17:30 BRT; STOP lógico 21:01 / 18:01; GCE STOP, watchdog e deadline S41 21:06
+/ 18:06; teto rígido 21:10 / 18:10; acompanhamento de incidente até 21:15 /
+18:15. Logo, `L=t0+1860`, `G=t0+2160` e `H=t0+2400`, preservando 300 s L→G e
+240 s G→H. Atraso não desloca nenhum marco; reserva insuficiente bloqueia.
+
+Dossiê privado ignorado pelo Git:
+`data/s49-live-graph-20261027T203000Z-v13/`.
+
+| Artefato | SHA-256 |
+|---|---|
+| Dossiê | `697da55ce56b7bf35ddb6be62383789624e37155e4ba9cc8ae95e55a3abaf744` |
+| Shutdown Plan | `7bab9a840104355ed32495449060b7c76aa6524f7d534e7886421d711f3512b3` |
+| Config S42 | `4bb69e34b2e0561b3cb6bea3db73156bfd8db74cd5bd8c1c92d8c8471cc92aa1` |
+| Graph Plan | `6eca169f55d7e30492e4a854ccb7310085a33d0716d45453dc8b8d5a98156c5f` |
+| Watchdog lease | `074be5638d3543fef31b69ed5c95e8ccfeb850384dc41b104df5bf9bb82e9ad8` |
+| Diagnósticos | `2e6ce25dc5f83bf566e478dad04b6c8bf4470e504a85c7f180ad05e66a8b5c2e` |
+| Checkpoint B pendente | `4bbe64a5ad730adcf4c46412ce1fdac350e2ce03176de16104a39dd6d03512f0` |
+| Manifesto de hashes | `457f3b6c9f7ae640db88c56ba7df979aac040210ce36ad10868f6eb0ee3e838d` |
+| Entrada autoral | `84a0f40e1aa5befe145baafc19d18dd5508b6b2a651f2fd3999cacf41bc737d0` |
+| Contexto do grant | `3b208af6d3b2113a7abb4c0ab40203ecccd41c0bf45625807ef653794d5168e0` |
+| Índice/contexto | `2a06394fb04dbeca3eb2b799d3f44c4c1b69d36e0fd1873a23b829212f5bdfc9` |
+| Readback administrativo normalizado | `969f76ce9c94dc999c0fb47af0f5e878bf657e42586c827c7fb29d8c71de6273` |
+
+Limites preservados: uma inicialização, até três chamadas condicionais
+A05→A06→A08, `gpt-oss-20b`, temperatura 0, seed 37, 1.024 tokens de saída por
+chamada, 60.000 totais, HTTP 180 s, worker 185 s, zero retries/fallback, até
+40 minutos e US$ 1. O orçamento não é corte automático de faturamento.
+
+### Verificação e decisão
+
+O preflight dos artefatos efetivos passou com fronteiras externas e autorizações
+somente em memória TEST ONLY: zero mutações, zero arquivos de autorização e zero
+chamadas. Um primeiro recibo TEST ONLY preservado trazia por engano o rótulo de
+schema v12; ele foi supersedido de modo append-only por
+`s49-v13-test-only-preflight-v1`, sem efeito operacional. O verificador confirmou
+248 hashes históricos, permissões 0700/0600, dossiê ignorado, ausência dos
+diretórios de output/audit e autorização B `PENDING_NOT_CREATED`. Regressões
+temporais dirigidas: 37 aprovadas. A primeira invocação do verificador fora da
+venv falhou por ambiente antes de verificar; na venv canônica ele passou.
+
+| Gate | Estado | Evidência / bloqueio |
+|---|---|---|
+| V12 e históricos | PASS | v12 intacta; 248 arquivos históricos idênticos |
+| VM/baseline/firewall | PASS limitado | readback atual somente leitura; revalidar antes de operar |
+| Projeção 300/240 s | PASS offline | horários absolutos; sem prorrogação |
+| Planos/fingerprints | PASS | selados/reabertos e coerentes com software atual |
+| Preflight prospectivo | PASS TEST ONLY | não concede autorização nem comprova LIVE |
+| Privacidade | PASS | artefatos privados ignorados; output/audit ausentes |
+| Autorização B | PENDING | nenhum arquivo efetivo criado ou consumido |
+| Inferência LIVE/A09/ciência | NOT EXECUTED | zero chamadas e zero promoção |
+
+Parecer: **READY_FOR_B_REVIEW enquanto os gates temporais aceitarem a reserva
+restante; LIVE NOT EXECUTED**. Uma aprovação B deve adotar exatamente os hashes
+v13, o grant `S49_AUTHOR_GRAPH_CLASSIFICATION_EXTRACTION_EVIDENCE_SUMMARY`, a
+janela absoluta e os limites acima. Se a reserva deixar de ser admissível, a v13
+expira sem execução e não pode ser reagendada automaticamente.
+
+## Pós-v13 — convergência do contrato de autorização
+
+A autorização v13 foi registrada antes da janela, mas o preflight canônico
+rejeitou `SHUTDOWN_AUTHORIZATION_INVALID` antes de `execution-intent` ou qualquer
+mutação. O plano continha a referência opaca `...EXPLICIT_APPROVAL_PENDING`; a
+emissão manual do recibo a transformou em `...EXPLICIT_APPROVAL`. Readback
+independente confirmou `TERMINATED`, zero operações, scheduling limpo e firewall
+inalterado. Foram zero START, SSH e gerações; A05/A06/A08 não executados. A sessão
+e autorização permanecem consumidas e imutáveis.
+
+A [RCA dedicada](s49-authorization-contract-rca.md) comprova que a segunda string
+não vem de código versionado. O comparador exato S43 permanece inalterado. O fluxo
+prospectivo agora copia literalmente a referência do plano e valida os quatro
+recibos reais, identidade, hashes, grant, limites, principal, expiração e consumo
+antes de qualquer fronteira cloud. Planos novos usam binding neutro para evitar
+que um rótulo de estado seja confundido com transformação autorizada. Nenhum
+dossiê v14, janela, autorização ou operação LIVE foi preparado nesta correção.

@@ -1,5 +1,37 @@
 # Changelog
 
+## S49 pós-v13 — convergência do contrato de autorização
+
+- Identifica a causa-raiz na emissão manual do recibo, que transformou uma
+  referência opaca selada; igualdade literal e fingerprints permanecem intactos.
+- Adiciona helper prospectivo de referência neutra e emissão de recibo que copia
+  literalmente o `ShutdownPlan`, sem fabricar decisão humana.
+- Valida sessão B, grant, S42 e shutdown serializados antes de cloud/claims,
+  rejeitando ausência, adulteração, versão/hash/principal divergentes e consumo.
+- Preserva integralmente v13 e seus recibos; nenhuma GCP, v14 ou inferência nova.
+
+## S49 v13 — rollover temporal para revisão B
+
+- Preserva integralmente a v12 e prepara dossiê privado independente para
+  27/10/2026 às 17:30 BRT, sem reaproveitar hashes ou autorização.
+- Revalida por leitura identidade, `TERMINATED`, zero operações, baseline limpa,
+  firewall, DNS/HTTPS/admin e os fingerprints atuais.
+- Mantém STOP lógico 18:01, GCE/watchdog 18:06 e teto rígido 18:10 BRT, com
+  reservas de 300 s e 240 s e sem deslocamento automático dos marcos.
+- Preflight TEST ONLY e regressões temporais aprovados; nenhuma mutação GCP,
+  autorização B, inicialização, SSH/IAP ou geração ocorreu.
+
+## S49 v12 — prontidão instrumentada para revisão B
+
+- Registra a recuperação A concluída e novo readback somente leitura com baseline
+  administrativa limpa, VM `TERMINATED` e zero operações pendentes.
+- Prepara dossiê privado independente com reserva prospectiva GCE de 240 s,
+  mantendo reserva S41 de 300 s, teto de 40 min e limites experimentais anteriores.
+- Vincula diagnósticos pré-grafo e generativos, watchdog e artefatos atuais; o
+  preflight usa aprovações apenas em memória TEST ONLY e não cria autorização B.
+- Revalida DNS/HTTPS/admin em amostra limitada e regressões locais, sem scheduling,
+  START, SSH/IAP, inferência, commit, push ou CI remoto.
+
 ## S49 — revisão de confiabilidade operacional pós-v11
 
 - Documenta sondagem limitada DNS/HTTPS/admin e readback somente leitura.

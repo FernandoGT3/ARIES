@@ -225,6 +225,10 @@ def test_concrete_module_supervisor_spawn_temporal_boundary(
     # The fixture alone may replace its own not-yet-used synthetic dossier.
     (root / "dossier.json").unlink()
     storage.save(root / "dossier.json", dossier)
+    session_authorization = storage.unseal(root / "session-b-authorization.json")
+    session_authorization["dossier_sha256"] = fingerprint(dossier)
+    (root / "session-b-authorization.json").unlink()
+    storage.save(root / "session-b-authorization.json", session_authorization)
     storage.save(root / "test-admin.json", cloud.value)
     bootstrap = tmp_path / "bootstrap"
     bootstrap.mkdir()

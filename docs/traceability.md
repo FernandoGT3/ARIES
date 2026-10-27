@@ -1,5 +1,15 @@
 # Matriz de rastreabilidade
 
+## S49 pós-v13 — autorização exata antes da fronteira cloud
+
+| Requisito/controle | Evidência | Limite |
+|---|---|---|
+| NFR-002/004/005/007/010 | `s49.authorization.validate_bundle`, recibos selados e testes negativos | Prova offline; não é autorização humana |
+| FR-010 | sessão/dossiê/grant/hash/principal/expiração vinculados | Sem nova execução A05/A06/A08 |
+| S41/S42/S43 | validação antes de cloud, claim, scheduling e START | Shutdown e consumo único preservados |
+| Integridade histórica | [RCA](s49-authorization-contract-rca.md), v13 imutável | V13 continua consumida e não reutilizável |
+| Ciência | modelo/parser/RAG/A09 inalterados | `NOT_PERFORMED`; nenhuma promoção |
+
 ## S49 v5 — fechamento operacional parcial
 
 | Evidência | Estado |

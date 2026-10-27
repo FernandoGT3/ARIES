@@ -1,5 +1,37 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## S49 — convergência do contrato de autorização pós-v13
+
+Em 27/10/2026, a v13 foi preservada como `NO_GO_BEFORE_MUTATION`: a referência
+opaca do Shutdown Plan terminava em `EXPLICIT_APPROVAL_PENDING`, enquanto a
+emissão manual do recibo a alterou para `EXPLICIT_APPROVAL`. O comparador exato
+S43 bloqueou corretamente antes de cloud mutation, `execution-intent`, START ou
+geração. A [RCA](s49-authorization-contract-rca.md) demonstra que a segunda
+string não era produzida por código versionado e que `PENDING` era parte do
+identificador estável, não transição automática de estado.
+
+A correção prospectiva mantém igualdade literal, adiciona binding neutro para
+planos novos, helper que copia a referência selada após decisão humana e
+validação cruzada dos quatro recibos efetivos antes da fronteira GCP. Sessão,
+dossiê, software, grant, limites, hashes, principal, expiração e consumo são
+verificados. Checkpoint pendente não substitui aprovação; marcador `used-*`
+bloqueia reutilização. Nenhum plano ou recibo histórico foi modificado.
+
+Validação dirigida: 130 cenários S49 passaram, incluindo o transporte loopback
+repetido fora da restrição de socket; regressões S41/S42/S43/S49 adicionais:
+390 passaram. A suíte backend no sandbox produziu 2.218 aprovações, 82 subtestes,
+1 skip opt-in e 55 `PermissionError` exclusivamente em sockets locais; os 55
+casos passaram na repetição autorizada dentro de 67 testes dos mesmos arquivos,
+totalizando 2.273 casos backend aprovados. Ruff/format (423 arquivos), mypy core
+(142 fontes) e módulos S49 alterados, compileall, pip check, links (1.488) e diff
+check passaram. O aviso de cache pip sem permissão não representa dependência
+quebrada.
+
+Não houve GCP, SSH/IAP, inferência, v14, autorização B, commit remoto ou CI.
+Último estado administrativo observado no fechamento v13: VM `TERMINATED`, zero
+operações e baseline limpa; não foi reconsultado nesta correção. Modelo, prompt,
+parser, RAG, grafo e ciência permaneceram intactos.
+
 ## S49 — forense pré-grafo pós-v11
 
 2026-10-27. Baseline `073eaf6f3d5dd63dd0acf41ff6005f4472af474b`;

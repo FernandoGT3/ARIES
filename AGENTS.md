@@ -1,5 +1,42 @@
 # ARIES Agent Instructions
 
+## S49 pós-v13 — contrato de autorização convergido offline
+
+V13 permanece `NO_GO_BEFORE_MUTATION`, VM `TERMINATED`, zero scheduling/START/
+SSH/geração e autorização consumida. A causa foi a emissão manual do recibo:
+o plano selou a referência opaca terminada em `EXPLICIT_APPROVAL_PENDING`, mas o
+recibo trocou o sufixo por `EXPLICIT_APPROVAL`. O comparador exato estava correto.
+Prospectivamente, um helper copia a referência literal e planos novos usam binding
+neutro; o bundle real de quatro autorizações é reaberto antes de qualquer cloud,
+claim ou mutação. Checkpoint pendente não substitui aprovação e `used-*` bloqueia
+reutilização. [RCA](docs/s49-authorization-contract-rca.md). Nenhuma v14, janela,
+autorização B, operação GCP ou LIVE foi criada; ciência permanece pendente.
+
+## S49 v13 — rollover temporal para revisão B
+
+V12 permanece selada e não autorizada; nenhum artefato ou recibo foi reescrito.
+O dossiê privado v13 propõe 27/10/2026 às 20:30 UTC / 17:30 BRT, com STOP
+lógico 21:01, GCE/watchdog/S41 21:06, teto 21:10 e incidente até 21:15 UTC.
+Preserva 300 s entre STOP lógico e GCE STOP e 240 s entre GCE STOP e teto.
+Readback somente leitura às 20:15 UTC confirmou a VM exata `TERMINATED`, zero
+operações, scheduling limpo e firewall esperado. Preflight TEST ONLY e regressões
+temporais passaram; foram zero mutações, START, SSH e gerações. Autorização B
+permanece PENDING e os horários absolutos não podem ser deslocados.
+[Auditoria](docs/s49-final-readiness-audit.md#s49-v13--rollover-temporal-para-revisão-b).
+
+## S49 v12 — prontidão instrumentada para revisão B
+
+Baseline publicada `9e467d81a4766b287f47d46ed059810509f4c2cb`; recuperação
+A pós-v11 concluída e consumida. Readback de 27/10 às 19:56 UTC confirmou a VM
+exata `TERMINATED`, zero operações, scheduling limpo, firewall esperado e billing
+ativo. Dossiê privado v12 propõe 27/10 às 22:30 UTC, com STOP lógico 23:01,
+GCE/watchdog/S41 23:06 e teto 23:10: reserva operacional L→G de 300 s e reserva
+GCE G→H de 240 s. Preflight com artefatos efetivos e fronteiras externas TEST
+ONLY passou; diagnósticos pré-grafo e generativos estão vinculados. Amostra curta
+de DNS/HTTPS/admin sem falhas não garante estabilidade durante 40 min. Autorização
+B permanece PENDING; nenhum scheduling, START, SSH ou geração v12 foi executado.
+[Auditoria](docs/s49-final-readiness-audit.md#s49-v12--prontidão-instrumentada-para-revisão-b).
+
 ## S49 — revisão de confiabilidade pós-v11
 
 [Revisão operacional](docs/s49-operational-reliability-review.md): amostra limitada
