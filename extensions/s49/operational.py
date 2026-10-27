@@ -172,6 +172,7 @@ def execute(
         enable_live=True,
         key_file=Path(control.config.api_key_path),
         before_claim=control.execution_window_gate,
+        diagnostics=True,
         workload=GraphWorkload(
             Encoder(Path(dossier["embedding_model_directory"])),
             directory / "graph-authorization.json",

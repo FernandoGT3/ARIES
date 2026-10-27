@@ -396,6 +396,9 @@ def stop_confirm(
             value = cloud.describe(min(timeout, remaining))
             state = identity(value)
             evidence.update(state=state, observed_at=utc().isoformat())
+            if utc() >= deadline or time.monotonic() >= end:
+                evidence["late_observation"] = True
+                break
             if state == "TERMINATED" and active_seen:
                 return "TERMINATED", evidence
             if state != "TERMINATED":
@@ -403,7 +406,9 @@ def stop_confirm(
             if not requested and state not in {"STOPPING", "TERMINATED"}:
                 requested = True
                 try:
+                    evidence["stop_requested_at"] = utc().isoformat()
                     cloud.change("stop", min(timeout, max(0.01, end - time.monotonic())))
+                    evidence["stop_response"] = "ACCEPTED_NOT_TERMINATED"
                 except Exception:
                     # Ambiguous stop response: independently query state, never infer success.
                     evidence["stop_response"] = "UNCONFIRMED"

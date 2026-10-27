@@ -19,6 +19,7 @@ from s37_gcp_v2.protocol import configuration_id
 from s39_p import storage
 from s41_p import plan
 from s41_p.contracts import BINARY_SHA256, ENVIRONMENT, Limits, Observation, number, require
+from s41_p.diagnostics import failure as safe_failure
 from s41_p.workflow import approval
 
 from aries.classification.contracts import digest, instant_from_json
@@ -159,6 +160,11 @@ class GcpSessionControl:
         self.monotonic_end = time.monotonic()
         self.checked_at = 0.0
         self.last_observation: Observation | None = None
+        self.lifecycle_stage = "preflight"
+        self.known_state = "UNKNOWN"
+        self.lifecycle_events = 0
+        self.first_failure: dict[str, Any] | None = None
+        self.cleanup_failures: list[dict[str, str]] = []
 
     def plan_authorization_gate(self) -> None:
         """Reopen the S41 authorization; diagnostic subclasses may narrow this gate."""
@@ -433,6 +439,23 @@ class GcpSessionControl:
         """Prospective subclasses may wait for derived administrative readiness."""
         return identity(value) == "RUNNING"
 
+    def lifecycle(self, stage: str, outcome: str) -> None:
+        """Use the existing private sealed audit; no raw exception or cloud payload."""
+        require(self.lifecycle_events < 128, "LIFECYCLE_EVENT_LIMIT")
+        self.lifecycle_stage = stage
+        self.record(
+            "lifecycle",
+            {
+                "sequence": self.lifecycle_events,
+                "plan_sha256": self.config.plan_sha256,
+                "stage": stage,
+                "outcome": outcome,
+                "start_claimed": self.claimed,
+                "known_state": self.known_state,
+            },
+        )
+        self.lifecycle_events += 1
+
     def open(self, stop_deadline_utc: str) -> None:
         require(self.enabled and self.lease is not None and not self.claimed, "OPEN_NOT_AUTHORIZED")
         self.gates()
@@ -440,20 +463,33 @@ class GcpSessionControl:
         require(instant_from_json(stop_deadline_utc) >= self.stop_at, "DEADLINE_MISMATCH")
         value = self.cloud.describe(self.remaining(self.config.command_seconds))
         require(identity(value) == "TERMINATED", "INSTANCE_ALREADY_IN_USE")
+        self.known_state = "TERMINATED"
         self.start_gate(value)
         storage.save(
             self.audit / "start-intent.json",
             {"lease_sha256": fingerprint(self.lease), "at": utc().isoformat()},
         )
-        self.claimed = True  # A timed-out start may still have been accepted by GCP.
+        self.claimed = True
         try:
+            self.lifecycle("start_request", "ENTERED")
             self.cloud.change("start", self.remaining(self.config.command_seconds))
+            # Async command acceptance is not operation completion or RUNNING.
+            self.lifecycle("start_request", "ACCEPTED")
             boot_until = time.monotonic() + self.remaining(self.config.boot_seconds)
+            self.lifecycle("running_validation", "ENTERED")
             while time.monotonic() < boot_until:
                 self.gates()
                 self.guard_alive()
-                value = self.cloud.describe(self.remaining(self.config.command_seconds))
+                remaining_boot = boot_until - time.monotonic()
+                require(remaining_boot > 0, "BOOT_TIMEOUT")
+                value = self.cloud.describe(
+                    min(remaining_boot, self.remaining(self.config.command_seconds))
+                )
+                require(time.monotonic() < boot_until, "BOOT_TIMEOUT")
                 state = identity(value)
+                if state != self.known_state:
+                    self.known_state = state
+                    self.lifecycle("running_validation", "STATE_OBSERVED")
                 if state != "TERMINATED" and not self.active_seen:
                     storage.save(
                         self.audit / "active-seen.json", {"lease_sha256": fingerprint(self.lease)}
@@ -461,19 +497,42 @@ class GcpSessionControl:
                     self.active_seen = True
                 if state == "RUNNING":
                     if self.running_gate(value):
+                        self.lifecycle("running_validation", "VERIFIED")
                         break
                 else:
-                    require(
-                        state in {"TERMINATED", "PROVISIONING", "STAGING"},
-                        "BOOT_FAILED",
-                    )
-                time.sleep(min(1, self.remaining(1)))
+                    require(state in {"TERMINATED", "PROVISIONING", "STAGING"}, "BOOT_FAILED")
+                time.sleep(min(1, self.remaining(1), max(0, boot_until - time.monotonic())))
             else:
                 raise ContractError("BOOT_TIMEOUT")
+            self.lifecycle("ssh_readiness", "ENTERED")
             self.open_tunnel(boot_until)
+            self.lifecycle("ssh_readiness", "VERIFIED")
+            self.lifecycle("guest_observation", "ENTERED")
             self.observe()
-        except BaseException:
-            self.close(self.finish_at.isoformat())
+            self.lifecycle("guest_observation", "VERIFIED")
+        except BaseException as error:
+            # Persist before potentially long cleanup; cleanup cannot replace this cause.
+            self.first_failure = {
+                "stage": self.lifecycle_stage,
+                **safe_failure(error),
+                "start_claimed": self.claimed,
+                "known_state": self.known_state,
+                "shutdown_trigger": "OPEN_FAILED",
+                "plan_sha256": self.config.plan_sha256,
+            }
+            try:
+                self.record("first-failure", self.first_failure)
+            except BaseException as diagnostic_error:
+                self.cleanup_failures.append(
+                    {"stage": "failure_persistence", **safe_failure(diagnostic_error)}
+                )
+            try:
+                self.close(self.finish_at.isoformat())
+            except BaseException as cleanup_error:
+                self.cleanup_failures.append(
+                    {"stage": "open_cleanup", **safe_failure(cleanup_error)}
+                )
+            # Re-raise the original failure even if its persistence or cleanup failed.
             raise
 
     def open_tunnel(self, boot_until: float) -> None:
@@ -485,6 +544,7 @@ class GcpSessionControl:
             self.guard_alive()
             self.remaining(1)
             attempt += 1
+            self.lifecycle("ssh_readiness", "ATTEMPT_STARTED")
             self.tunnel = self.cloud.commands.tunnel(
                 self.cloud.ssh(Path(self.config.ssh_key_path))
                 + [
@@ -500,6 +560,7 @@ class GcpSessionControl:
                     f"127.0.0.1:{self.config.local_port}:127.0.0.1:8080",
                 ]
             )
+            health_entered = False
             while time.monotonic() < boot_until:
                 self.gates()
                 self.guard_alive()
@@ -515,7 +576,11 @@ class GcpSessionControl:
                         raise ContractError(code)
                     break
                 try:
+                    if not health_entered:
+                        self.lifecycle("http_readiness", "ENTERED")
+                        health_entered = True
                     self.health(boot_until)
+                    self.lifecycle("http_readiness", "VERIFIED")
                     self.record(
                         "ssh-readiness",
                         {"attempt": attempt, "result": "READY", "transient": False},

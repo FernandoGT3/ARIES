@@ -490,3 +490,15 @@ S19 UNRESOLVED; S24 PENDING/Ready=NO; Label Guide NOT FROZEN; S28
 NO_ELIGIBLE_WINNER; S29 modelo decidido; S30 READY_FOR_MACHINE_PASSES=NO;
 A07 pendente; OQ-009 aberta; P4 parcial; P5 científico NOT STARTED.
 Nenhum processamento dos oito/60, ampliação de allowlist, ciência, frontend ou RAG.
+
+
+## Limites observados no encerramento S49 v11
+
+A [auditoria pós-v11](s49-pregraph-forensic-v11.md) demonstrou falhas DNS locais
+nas consultas administrativas e deferredStop GCE de 132,912 s. O mínimo legado
+de 90 s não garante confirmação dentro do teto. Antes de outra sessão, revisar
+uma reserva de pelo menos 180 s, preservando o teto aprovado; a proposta não
+altera scheduling nem planos históricos e não é garantia de latência da GCP.
+`stop_confirm` rejeita leitura TERMINATED recebida no/depois do deadline.
+Diagnósticos prospectivos preservam primeira falha antes do cleanup no audit
+existente e em suplemento S41, sem alterar o schema dos recibos históricos.

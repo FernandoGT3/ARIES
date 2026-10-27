@@ -1361,3 +1361,50 @@ def test_concrete_preflight_s41_s42_s43_projection(operational_env):
     cloud.value["status"] = "RUNNING"
     with pytest.raises(ContractError):
         preflight(root, fingerprint(dossier), cloud=cloud)
+
+
+@pytest.mark.parametrize("close_fails", [False, True])
+def test_pregraph_primary_failure_survives_shutdown_and_reopens(env, monkeypatch, close_fails):
+    from s41_p import diagnostics
+
+    root, auth, sha, enc, output, control = session_fixture(env)
+
+    def fail_open(deadline):
+        raise ContractError("CLOUD_COMMAND_UNAVAILABLE_OR_TIMEOUT")
+
+    def fail_close(deadline):
+        if close_fails:
+            raise OSError("private path and secret must not be serialized")
+        return "UNCONFIRMED"
+
+    monkeypatch.setattr(control, "open", fail_open)
+    monkeypatch.setattr(control, "close", fail_close)
+    receipt = supervised_run(
+        root,
+        output,
+        expected_plan_sha256=sha,
+        authorization=auth,
+        control=control,
+        workload=GraphWorkload(enc, auth),
+        diagnostics=True,
+    )
+    assert receipt["reason"] == "SHUTDOWN_UNCONFIRMED"
+    assert receipt["calls"] == 0
+    evidence = diagnostics.verify(output, receipt)
+    assert evidence["first_failure"] == {
+        "stage": "control_open",
+        "code": "CLOUD_COMMAND_UNAVAILABLE_OR_TIMEOUT",
+        "exception_type": "ContractError",
+    }
+    assert evidence["reason_before_shutdown"] != "SHUTDOWN_UNCONFIRMED"
+    assert evidence["shutdown"] == "UNCONFIRMED"
+    assert (evidence["shutdown_failure"] is not None) == close_fails
+    assert "secret" not in str(evidence)
+    assert inspect(output)["calls"] == 0
+    tampered = dict(receipt, plan_sha256="0" * 64)
+    with pytest.raises(ContractError, match="LIFECYCLE_LINEAGE_MISMATCH"):
+        diagnostics.verify(output, tampered)
+    evidence["controller"]["first_failure"] = {"known_state": ["invalid"]}
+    (output / "lifecycle.json").write_text(json.dumps(seal(evidence)))
+    with pytest.raises(ContractError, match="LIFECYCLE_FAILURE_SCHEMA"):
+        diagnostics.verify(output, receipt)

@@ -377,3 +377,11 @@ publicação autorizada/Quality, leitura administrativa atual, Recovery Plan e
 aprovação A se o scheduling continuar presente, dossiê independente com software
 atual, janela viável e autorização B. Não foi preparado novo plano nem concedida
 prontidão operacional automática. Guia NOT FROZEN; avaliação científica NOT PERFORMED.
+
+## Pós-v11 — falha pré-grafo e encerramento tardio
+
+A [investigação dedicada](s49-pregraph-forensic-v11.md) recupera evidência DNS nos
+logs locais, separa causa primária de cleanup e preserva o resultado histórico.
+A v11 não executou grafo nem geração; o readback TERMINATED ocorreu após o teto.
+Correções prospectivas exigem fingerprints novos e revisão da margem de shutdown.
+Nenhuma recuperação, janela ou inferência nova foi autorizada nesta investigação.

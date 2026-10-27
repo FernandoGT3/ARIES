@@ -1,5 +1,15 @@
 # ARIES Agent Instructions
 
+## S49 — forense pré-grafo pós-v11
+
+V11 não chegou ao grafo; logs locais do SDK comprovam falhas DNS administrativas,
+mas a primeira exceção específica não foi preservada. Cleanup e finally podiam
+substituí-la. Correção prospectiva registra lifecycle privado e primeira falha
+separados do shutdown; confirmação tardia não é sucesso. GCE deferredStop levou
+132,912 s, acima da reserva de 90 s; nova margem exige revisão antes de outro plano.
+[Auditoria e limites](docs/s49-pregraph-forensic-v11.md). Históricos intactos,
+nenhuma nova GCP/inferência/autorização. LIVE NOT AUTHORIZED.
+
 ## S49 — diagnóstico offline pós-v10
 
 A v10 consumiu um slot A05, registrou `ContractError/EXECUTOR_FAILED` e encerrou

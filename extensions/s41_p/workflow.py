@@ -19,6 +19,7 @@ from aries.preprocessing import PreparedDocument
 from aries.preprocessing.contracts import fingerprint
 
 from . import SCHEMA, plan, supervision
+from . import diagnostics as lifecycle_diagnostics
 from .contracts import Approval, Limits, SessionControl, require
 from .verification import logical, validate_llm
 
@@ -103,6 +104,7 @@ def run(
     scenario: str = "standard",
     workload: Workload | None = None,
     before_claim: Callable[[], None] | None = None,
+    diagnostics: bool = False,
 ) -> dict[str, Any]:
     reopen_plan = workload.reopen if workload is not None else plan.reopen
     reopen_approval = workload.approval if workload is not None else approval
@@ -165,6 +167,9 @@ def run(
     opened, status, reason, shutdown = False, "ABORTED", None, "NOT_OPENED"
     calls = 0
     last_observation = tick
+    stage = "pre_open"
+    first_failure = None
+    shutdown_failure = None
 
     def guard() -> None:
         nonlocal last_observation
@@ -197,7 +202,9 @@ def run(
             rows.append(name)
         guard()
         opened = True  # Even partial open failure must request cleanup.
+        stage = "control_open"
         control.open(stop_at.isoformat())
+        stage = "workload"
         if workload is not None:
             rows, calls, status, reason = workload.execute(source, output, guard, stop_at, key_file)
         else:
@@ -268,12 +275,14 @@ def run(
                 guard()
                 status = "COMPLETE"
     except BaseException as error:
+        first_failure = {"stage": stage, **lifecycle_diagnostics.failure(error)}
         reason = (
             "INTERRUPTED"
             if isinstance(error, (KeyboardInterrupt, SystemExit))
             else gate_reason(error)
         )
     finally:
+        original_reason = reason
         if workload is not None:
             calls = workload.calls
         if opened or before_claim is not None:
@@ -287,7 +296,8 @@ def run(
                 )
                 if shutdown != "TERMINATED" and not never_started:
                     shutdown = "UNCONFIRMED"
-            except BaseException:
+            except BaseException as error:
+                shutdown_failure = lifecycle_diagnostics.failure(error)
                 shutdown = "UNCONFIRMED"
         if (opened or before_claim is not None) and shutdown == "UNCONFIRMED":
             status, reason = "SHUTDOWN_UNCONFIRMED", "SHUTDOWN_UNCONFIRMED"
@@ -319,4 +329,19 @@ def run(
     }
     receipt["logical_sha256"] = logical(receipt, [storage.unseal(output / n) for n in rows])
     storage.save(output / "receipt.json", receipt)
+    if diagnostics:
+        storage.save(
+            output / "lifecycle.json",
+            {
+                "schema": "s41-lifecycle-evidence-v1",
+                "plan_sha256": plan_hash,
+                "receipt_sha256": fingerprint(receipt),
+                "first_failure": first_failure,
+                "controller": lifecycle_diagnostics.controller_evidence(control),
+                "reason_before_shutdown": original_reason,
+                "shutdown_failure": shutdown_failure,
+                "shutdown": shutdown,
+                "open_entered": opened,
+            },
+        )
     return receipt

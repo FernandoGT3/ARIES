@@ -1,5 +1,14 @@
 # Changelog
 
+## S49 — diagnóstico pré-grafo pós-v11
+
+- Recupera evidência local de falha DNS administrativa, preservando a incerteza
+  da primeira exceção e o recibo SHUTDOWN_UNCONFIRMED original.
+- Preserva primeira falha antes do cleanup, com auditoria privada limitada e
+  suplemento S41 verificado separadamente do resultado de shutdown.
+- Limita leitura ao orçamento de boot e rejeita confirmação tardia de shutdown.
+- Reavalia a reserva GCE após stop observado de 132,912 s; sem nova sessão LIVE.
+
 ## S49 — diagnóstico forense prospectivo pós-v10
 
 - Preserva v10 ABORTED/TERMINATED e explicita que a causa operacional exata não

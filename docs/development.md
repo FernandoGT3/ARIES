@@ -1,5 +1,45 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## S49 — forense pré-grafo pós-v11
+
+2026-10-27. Baseline `073eaf6f3d5dd63dd0acf41ff6005f4472af474b`;
+[análise completa](s49-pregraph-forensic-v11.md). V11 parou após active-seen,
+sem confirmação RUNNING pelo controlador, SSH, worker ou geração. Logs locais
+preexistentes do SDK comprovam falhas DNS para a API administrativa durante a
+sessão; a primeira consulta interrompida não preservou sua exceção específica.
+O cleanup podia substituir a causa e o finally S41 sobrescrevia reason com
+SHUTDOWN_UNCONFIRMED. A correção preserva primeira falha, etapa e resultado de
+shutdown separadamente, em evidências privadas seladas e limitadas. Schema
+histórico do recibo, grafo, modelo e parser permanecem intactos.
+
+GCE deferredStop levou 132,912 s; readback TERMINATED ocorreu 54,647875 s após o
+teto. Isso não é encerramento bem-sucedido dentro de 40 min. Propõe-se margem
+futura de pelo menos 180 s, sujeita à revisão e aprovação, sem garantia absoluta
+de latência cloud e sem alterar planos anteriores. Nenhum scheduling foi limpo;
+o valor de 27/10 às 14:38:30Z/STOP permanece apenas como observação histórica.
+
+Validação: backend completo **2245 passed, 1 skipped, 82 subtests passed**
+(283,74 s). O skip é o teste opt-in de modelo local S48. O entrypoint completo
+passou em dez cenários, incluindo loopback, spawn e transporte TEST ONLY.
+A primeira execução em sandbox teve bloqueio de socket loopback e uma falha no
+cenário parse, cuja causa isolada não foi preservada. Ambos os casos passaram
+na repetição com fonte estabilizada e permissão de loopback. Nenhum teste foi removido ou afrouxado.
+Regressão final S41/S42/S43/S49: **376 passed** (111,60 s). O endurecimento
+final do verificador do suplemento foi revalidado por testes direcionados de
+lineage e schema adulterados.
+Ruff e format (418 arquivos), mypy core (142 módulos), mypy dos seis módulos de
+produção afetados, compileall ampliado e pip check passaram. Links (1476 referências locais) e diff passaram no fechamento. Não foi necessário executar frontend inalterado.
+
+O verificador original extraído de `073eaf6f` reabriu a v11 com zero calls,
+SHUTDOWN_UNCONFIRMED e operational_shutdown_verified=false. Os **248 arquivos**
+privados fingerprintados antes da alteração mantiveram seus hashes. O inventário
+sanitizado dos logs SDK permanece em armazenamento privado ignorado pelo Git.
+Não houve consulta/mutação GCP, SSH, inferência, nova janela ou autorização nesta
+investigação. Commit exclusivamente local; publicação depende de autorização
+independente. Sem push ou CI remoto. LIVE NOT AUTHORIZED; avaliação científica
+NOT PERFORMED; A09 não promovido.
+
+
 ## S49 — correção temporal prospectiva após v8
 
 Em 26/10/2026 a auditoria reconstruiu a chamada prematura de v8, às

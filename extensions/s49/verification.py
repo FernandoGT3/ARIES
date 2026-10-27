@@ -58,6 +58,10 @@ def inspect(directory: Path) -> dict[str, Any]:
     approved = GraphApproval(**storage.unseal(Path(receipt["authorization_path"])))
     approved.validate(fingerprint(plan), plan["mode"], instant_from_json(receipt["started_at"]))
     require(receipt["approval"] == asdict(approved), "APPROVAL_MISMATCH")
+    if (directory / "lifecycle.json").exists():
+        from s41_p.diagnostics import verify as verify_lifecycle
+
+        verify_lifecycle(directory, receipt)
     diagnostics = directory / "diagnostics"
     if receipt["mode"] == "LIVE" and receipt["attempt_files"]:
         require(diagnostics.exists(), "DIAGNOSTICS_REQUIRED")
@@ -139,6 +143,9 @@ def inspect(directory: Path) -> dict[str, Any]:
         "provenance": receipt["mode"],
         "agents": node_states,
         "agent_evidence": "VALIDATED_GRAPH" if rows else "UNAVAILABLE_PARTIAL_SESSION",
+        "lifecycle_evidence": "VERIFIED"
+        if (directory / "lifecycle.json").exists()
+        else "NOT_RECORDED",
         "operational_shutdown_verified": receipt["mode"] == "LIVE"
         and receipt["shutdown"] == "TERMINATED",
         "scientific_evaluation": "NOT_PERFORMED",

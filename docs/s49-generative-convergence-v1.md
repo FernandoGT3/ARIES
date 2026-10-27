@@ -363,3 +363,14 @@ observer; modelos, prompts, parâmetros, parser e rotas científicas não mudam.
 Falha de armazenamento pode deixar journal parcial; isso é limite explícito e
 não permite sucesso ou retry. A autorização permanece consumida. Fingerprints
 novos exigem planos novos; a v10 é reaberta somente com software original.
+
+## Diagnóstico prospectivo pré-grafo após v11
+
+O executor habilita o suplemento privado S41 `lifecycle.json`, vinculado ao plano
+e ao recibo, distinguindo primeira falha e encerramento. A auditoria S42 existente
+registra marcos limitados antes do grafo. Ausência do suplemento significa
+NOT_RECORDED; nunca comprova causa ou integridade completa. Recibos históricos
+continuam exigindo seus verificadores originais. TERMINATED observado depois do
+deadline não é sucesso dentro da janela. A reserva GCE de 90 s foi insuficiente
+na v11; a [análise e proposta de margem](s49-pregraph-forensic-v11.md) devem ser
+revisadas antes de novos planos e autorizações. Não há retry nem promoção científica.
