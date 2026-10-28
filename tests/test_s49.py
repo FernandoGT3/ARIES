@@ -621,7 +621,21 @@ def test_live_operation_accepts_only_versioned_entrypoint():
 
 @pytest.mark.parametrize(
     "scenario",
-    ["complete", "transport", "wrapper", "init", "http", "timeout", "parse", "exit", "persist"],
+    [
+        "complete",
+        "transport",
+        "wrapper",
+        "init",
+        "http",
+        "timeout",
+        "parse",
+        "exit",
+        "persist",
+        "a06_worker_timeout",
+        "a06_parent_sighup",
+        "a06_parent_sigterm",
+        "a06_parent_sigkill",
+    ],
 )
 def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scenario):
     """Run the exact module CLI, keeping lifecycle, workers, graph and parsers real.
@@ -635,7 +649,7 @@ def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scen
     limits = Limits(
         3,
         2400,
-        185,
+        5 if scenario == "a06_worker_timeout" else 185,
         300,
         1,
         0.2,
@@ -702,6 +716,36 @@ def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scen
         command = [sys.executable, str(wrapper)]
     result = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=60)
     events_path = root / "events.jsonl"
+    if scenario in {"a06_parent_sighup", "a06_parent_sigterm", "a06_parent_sigkill"}:
+        from s49.diagnostics import verify
+
+        assert (
+            result.returncode
+            == {
+                "a06_parent_sighup": -1,
+                "a06_parent_sigterm": -15,
+                "a06_parent_sigkill": -9,
+            }[scenario]
+        )
+        events = [json.loads(line) for line in events_path.read_text().splitlines()]
+        assert [e["agent"] for e in events if e["kind"] == "transport"] == [
+            "classification",
+            "extraction",
+        ]
+        diagnostics = [unseal(p) for p in sorted((output / "diagnostics").glob("[0-9]*.json"))]
+        assert any(
+            e["agent"] == "classification" and e["stage"] == "worker_result" for e in diagnostics
+        )
+        assert diagnostics[-1]["agent"] == "extraction"
+        assert diagnostics[-1]["stage"] == "request_sent"
+        assert not (output / "diagnostics" / "receipt.json").exists()
+        assert not (output / "graph" / "result.json").exists()
+        assert not (output / "receipt.json").exists()
+        with pytest.raises(ContractError):
+            verify(output / "diagnostics")
+        with pytest.raises(ContractError, match="SESSION_RECEIPT_UNAVAILABLE"):
+            inspect(output)
+        return
     if scenario == "wrapper":
         assert result.returncode != 0
         assert "VERSIONED_ENTRYPOINT_REQUIRED" in result.stderr
@@ -713,7 +757,16 @@ def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scen
     assert [e["kind"] for e in events].count("open") == 1
     assert [e["kind"] for e in events].count("close") == 1
     requests = [e for e in events if e["kind"] == "transport"]
-    expected = 3 if scenario in {"complete", "persist"} else (0 if scenario == "init" else 1)
+    expected = (
+        3
+        if scenario in {"complete", "persist"}
+        else 2
+        if scenario
+        in {"a06_worker_timeout", "a06_parent_sighup", "a06_parent_sigterm", "a06_parent_sigkill"}
+        else 0
+        if scenario == "init"
+        else 1
+    )
     assert [e["agent"] for e in requests] == list(AGENTS[:expected])
     assert len({e["pid"] for e in requests}) == expected
     assert all(e["pid"] != events[0]["pid"] for e in requests)
@@ -742,11 +795,21 @@ def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scen
         assert any(e.get("exitcode") == 7 for e in diagnostics)
     if scenario == "parse":
         assert any(e["stage"] == "parser_error" for e in diagnostics)
+    if scenario == "a06_worker_timeout":
+        assert any(
+            e["agent"] == "extraction" and e.get("code") == "ATTEMPT_DEADLINE" for e in diagnostics
+        )
+        assert any(
+            e["agent"] == "extraction" and e["stage"] == "worker_exit" and e["cancelled_by_parent"]
+            for e in diagnostics
+        )
     verified = inspect(output)
     assert verified["status"] == ("COMPLETE" if scenario == "complete" else "ABORTED")
     assert verified["calls"] == max(1, expected) and verified["shutdown"] == "TERMINATED"
     if scenario != "complete":
-        assert verified["agents"]["extraction"]["status"] == "SKIPPED"
+        assert verified["agents"]["extraction"]["status"] == (
+            "OPERATIONAL_ERROR" if scenario == "a06_worker_timeout" else "SKIPPED"
+        )
         assert verified["agents"]["summarization"]["status"] == "SKIPPED"
     repeated = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=30)
     assert repeated.returncode != 0

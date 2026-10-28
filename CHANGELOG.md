@@ -1,5 +1,14 @@
 # Changelog
 
+## S49 pós-v15 — forense de lifecycle do supervisor
+
+- Reabre as evidências privadas da v15: A05 gerou resposta e usage; A06 somente
+  `request_sent`; o grafo e o supervisor não emitiram recibos finais.
+- Reproduz offline a diferença entre timeout de A06 com supervisor vivo e perda
+  abrupta do processo controlador, sem atribuir causa-raiz não comprovada à v15.
+- Rejeita recibo supervisor ausente com erro contratual explícito; preserva
+  v15, scheduling residual e avaliação científica pendente.
+
 ## S49 pós-v13 — convergência do contrato de autorização
 
 - Identifica a causa-raiz na emissão manual do recibo, que transformou uma

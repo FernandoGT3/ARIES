@@ -9,6 +9,7 @@ from s41_p.contracts import Limits, Observation, number, require
 from s41_p.verification import RECEIPT_FIELDS, logical
 
 from aries.classification.contracts import instant_from_json
+from aries.contracts import ContractError
 from aries.preprocessing.contracts import fingerprint
 
 from .session import GraphApproval, GraphWorkload
@@ -42,7 +43,10 @@ def bundle_summary(directory: Path) -> dict[str, Any]:
 
 
 def inspect(directory: Path) -> dict[str, Any]:
-    original_hash = storage.hashes(directory, ("receipt.json",))
+    try:
+        original_hash = storage.hashes(directory, ("receipt.json",))
+    except FileNotFoundError:
+        raise ContractError("SESSION_RECEIPT_UNAVAILABLE") from None
     receipt = storage.unseal(directory / "receipt.json")
     require(
         set(receipt) == RECEIPT_FIELDS and receipt["schema"] == GraphWorkload.schema,

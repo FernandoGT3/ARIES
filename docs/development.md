@@ -1,5 +1,19 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## S49 — forense do supervisor após v15
+
+A sessão privada v15 de 28/10/2026 alcançou A05 generativo HTTP 200 e usage
+2.897/269 tokens, mas o journal termina após `request_sent` de A06. Não há
+resposta/timeout A06 nem recibos finais do grafo e do supervisor. O STOP/readback
+independente confirmou a VM `TERMINATED`; o scheduling consumido permanece.
+[A reconstrução forense](s49-v15-supervisor-forensics.md) separa fatos e hipóteses:
+o instante/código/sinal de saída do supervisor não foi registrado. Testes TEST ONLY
+reproduzem A06 com timeout regular e perda do processo controlador por sinais;
+nenhum deles prova a causa histórica. A única correção prospectiva normaliza a
+ausência do recibo S41 em `SESSION_RECEIPT_UNAVAILABLE`, sem fabricar resultado.
+RCA inconclusiva, Recovery A futura e nova autorização B pendentes. Nenhuma GCP,
+SSH ou geração ocorreu nesta auditoria.
+
 ## S49 — convergência do contrato de autorização pós-v13
 
 Em 27/10/2026, a v13 foi preservada como `NO_GO_BEFORE_MUTATION`: a referência

@@ -6,7 +6,9 @@ runner imports this module. Network and cloud commands fail closed.
 
 import json
 import os
+import signal
 import socket
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -111,6 +113,36 @@ def install():
             )
         if self.observer:
             self.observer({"stage": "request_sent", "request_sent": True})
+            if (
+                scenario in {"a06_parent_sighup", "a06_parent_sigterm", "a06_parent_sigkill"}
+                and agent == "extraction"
+            ):
+                # Wait until the parent durably records the diagnostic before loss.
+                output = Path(unseal(root / "dossier.json")["output_directory"])
+                for _ in range(100):
+                    persisted = [
+                        unseal(path)
+                        for path in sorted((output / "diagnostics").glob("[0-9]*.json"))
+                    ]
+                    if any(
+                        row["agent"] == "extraction" and row["stage"] == "request_sent"
+                        for row in persisted
+                    ):
+                        break
+                    time.sleep(0.05)
+                else:
+                    raise AssertionError("TEST_ONLY_DIAGNOSTIC_NOT_PERSISTED")
+                os.kill(
+                    os.getppid(),
+                    {
+                        "a06_parent_sighup": signal.SIGHUP,
+                        "a06_parent_sigterm": signal.SIGTERM,
+                        "a06_parent_sigkill": signal.SIGKILL,
+                    }[scenario],
+                )
+                os._exit(0)  # TEST ONLY: model the loss of a controlling supervisor.
+            if scenario == "a06_worker_timeout" and agent == "extraction":
+                time.sleep(20)  # TEST ONLY: parent must cancel this unfinished worker.
             self.observer(
                 {"stage": "response_headers", "http_status": 200, "response_received": True}
             )
