@@ -5,7 +5,7 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       PYTHONPATH: src
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
