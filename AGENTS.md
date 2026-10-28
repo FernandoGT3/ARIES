@@ -1,5 +1,15 @@
 # ARIES Agent Instructions
 
+## S49 pós-v15 — observabilidade e checkpoints prospectivos
+
+[Decisão e limites](docs/s49-supervisor-observability-v1.md): supervisor permanece
+em foreground, com observador separado e limitado; perda do launcher/observador
+veta gates seguintes. Checkpoints privados por agente são emitidos após parser,
+sem substituir recibo final S41 ou shutdown. Causa histórica v15 inconclusiva;
+nenhum checkpoint retroativo. Readback somente leitura confirmou TERMINATED e
+scheduling residual; Recovery Plan proposto, A ainda PENDING. Nenhuma v16,
+autorização B, mutação GCP ou geração; publicação depende de aprovação própria.
+
 ## S49 pós-v13 — contrato de autorização convergido offline
 
 V13 permanece `NO_GO_BEFORE_MUTATION`, VM `TERMINATED`, zero scheduling/START/

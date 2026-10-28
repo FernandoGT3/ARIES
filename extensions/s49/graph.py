@@ -12,6 +12,7 @@ from aries.contracts import ContractError
 from aries.preprocessing import PreparedDocument
 
 from . import protocol
+from .checkpoints import Checkpoints
 from .diagnostics import failure
 from .executor import Executor, verify_generation
 
@@ -31,6 +32,8 @@ class GraphPorts:
         if executor is not None and executor.mode != mode:
             raise ContractError("EXECUTOR_MODE_MISMATCH")
         self.document, self.mode, self.executor, self.gate = document, mode, executor, gate
+        self.checkpoints: Checkpoints | None = None
+        self.pending: tuple[dict[str, Any], dict[str, Any]] | None = None
 
     def validate_config(self, value: dict[str, Any]) -> None:
         validate_config({**value, "mode": "SIMULATED"})
@@ -53,13 +56,27 @@ class GraphPorts:
         instant: datetime,
         config_hash: str,
     ) -> tuple[dict[str, Any], list[Any]]:
+        pending, self.pending = self.pending, None
+        journal = getattr(self.executor, "diagnostics", None)
         try:
-            return protocol.parse(agent, wire, doc, context, upstream, instant)
+            parsed, refs = protocol.parse(agent, wire, doc, context, upstream, instant)
         except Exception as error:
-            journal = getattr(self.executor, "diagnostics", None)
             if journal is not None:
                 journal.emit({"stage": "parser_error", **failure(error)})
             raise
+        if self.checkpoints is not None and pending is not None:
+            try:
+                request = protocol.request(agent, doc, context, upstream)
+                if pending[0] != request:
+                    raise ContractError("CHECKPOINT_REQUEST_MISMATCH")
+                self.checkpoints.save(
+                    agent, wire, context, upstream, instant, pending[1], parsed, refs
+                )
+            except Exception as error:
+                if journal is not None:
+                    journal.emit({"stage": "persistence_error", **failure(error)})
+                raise
+        return parsed, refs
 
     def invoke(self, request: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         if self.executor is None:
@@ -80,6 +97,7 @@ class GraphPorts:
             "interpretation": "TRANSMISSION_NOT_CAUSAL_OR_SCIENTIFIC_EVIDENCE",
         }
         self.verify_access(access, request, result.final)
+        self.pending = (request, access)
         return result.final, access
 
     def verify_access(self, access: dict[str, Any], request: dict[str, Any], wire: str) -> None:

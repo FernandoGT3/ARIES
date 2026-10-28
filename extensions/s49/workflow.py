@@ -21,6 +21,7 @@ from aries.extraction.workflow import file_hash
 from aries.preprocessing.contracts import fingerprint
 
 from . import SCHEMA
+from .checkpoints import Checkpoints
 from .executor import Executor, SimulatedExecutor
 from .graph import GraphPorts
 from .protocol import configuration
@@ -108,6 +109,7 @@ def run(
     persist = journal.save_artifact if journal is not None else save
     persist(output / "plan.json", plan)
     persist(output / "index.json", index)
+    ports.checkpoints = Checkpoints(output, plan)
     state = execute(
         snapshot, index, SemanticRetriever(index, encoder), settings, fingerprint(plan), ports=ports
     )

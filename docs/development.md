@@ -1,5 +1,29 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## S49 — observabilidade e checkpoints após v15
+
+A [decisão prospectiva](s49-supervisor-observability-v1.md) mantém o supervisor em
+foreground e observa seu canal por processo separado, limitado ao teto. A perda
+do launcher ou observador bloqueia gates seguintes; watchdog e STOP não foram
+alterados. O observador não pode determinar o sinal/exit code do pai: EOF é
+inconclusivo e ausência de recibo não é sucesso. Checkpoints A05/A06/A08 privados
+são reabertos após parser e não substituem grafo/recibo S41/readback final.
+
+Readback administrativo de 28/10 às 13:55:38 UTC confirmou VM exata TERMINATED,
+zero operações, scheduling residual 13:26Z/STOP e firewall esperado. Recovery
+Plan canônico privado foi preparado e validado; não houve remoção, START, SSH ou
+geração. Os 77 arquivos históricos v15 continuam intactos. O commit pós-v15
+`b4ce29e904f0bb25fb8122804baf50a9b2092f41` foi preservado.
+
+Validação final: **2.283 testes e 82 subtestes passaram; 1 skip** opt-in do modelo
+local S48. Regressões dirigidas S49/temporais: **112 passed**. Ruff, formatação
+(427 arquivos), mypy core (142) e cinco módulos alterados, compileall, pip check,
+1.494 links/âncoras e `git diff --check` aprovados. A primeira rodada completa
+identificou uma fixture de concorrência que passava Mock em vez de hash para
+spawn; corrigida sem remover a asserção de exclusividade. Loopback exigiu execução
+fora da restrição de socket do sandbox. Nenhuma fronteira cloud foi usada por testes.
+Fingerprint final: `6538f74322a9269cff351ea1d966e6d3489d66c42ccc40fe202ac33ef73cdc74`.
+
 ## S49 — forense do supervisor após v15
 
 A sessão privada v15 de 28/10/2026 alcançou A05 generativo HTTP 200 e usage

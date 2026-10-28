@@ -632,6 +632,7 @@ def test_live_operation_accepts_only_versioned_entrypoint():
         "exit",
         "persist",
         "a06_worker_timeout",
+        "launcher_loss",
         "a06_parent_sighup",
         "a06_parent_sigterm",
         "a06_parent_sigkill",
@@ -680,6 +681,9 @@ def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scen
         "graph_plan_sha256": sha,
         "output_directory": str(output),
         "embedding_model_directory": "TEST_ONLY",
+        "audit_directory": str(output.with_name("driver-audit")),
+        "session_id": "TEST_ONLY_DRIVER",
+        "hard_success_deadline_utc": limits.deadline_utc,
     }
     save(root / "dossier.json", dossier)
     bootstrap = tmp_path / "bootstrap"
@@ -714,6 +718,13 @@ def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scen
             f"execute(Path({str(root)!r}), {fingerprint(dossier)!r}, enable_live=True)\n"
         )
         command = [sys.executable, str(wrapper)]
+    if scenario == "launcher_loss":
+        command = [
+            sys.executable,
+            "-c",
+            "import subprocess,sys; raise SystemExit(subprocess.Popen(sys.argv[1:]).wait())",
+            *command,
+        ]
     result = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=60)
     events_path = root / "events.jsonl"
     if scenario in {"a06_parent_sighup", "a06_parent_sigterm", "a06_parent_sigkill"}:
@@ -741,6 +752,21 @@ def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scen
         assert not (output / "diagnostics" / "receipt.json").exists()
         assert not (output / "graph" / "result.json").exists()
         assert not (output / "receipt.json").exists()
+        checkpoint = output / "graph" / "agent-checkpoints" / "classification.json"
+        from s49.checkpoints import reopen as reopen_checkpoint
+
+        checkpoint_value = unseal(checkpoint)
+        reopened = reopen_checkpoint(
+            checkpoint, unseal(output / "graph" / "plan.json"), fingerprint(checkpoint_value)
+        )
+        assert reopened["state"] == "CONTRACT_VALIDATED"
+        assert reopened["session_shutdown"] == "NOT_ATTESTED"
+        assert not (checkpoint.parent / "extraction.json").exists()
+        observer = output.with_name("driver-audit-observer")
+        observations = [unseal(p) for p in sorted(observer.glob("[0-9]*.json"))]
+        assert observations[-1]["state"] == "SUPERVISOR_CHANNEL_LOST"
+        assert observations[-1]["cause"] == "INCONCLUSIVE"
+        assert (observer / "receipt.json").exists()
         with pytest.raises(ContractError):
             verify(output / "diagnostics")
         with pytest.raises(ContractError, match="SESSION_RECEIPT_UNAVAILABLE"):
@@ -751,7 +777,7 @@ def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scen
         assert "VERSIONED_ENTRYPOINT_REQUIRED" in result.stderr
         assert not events_path.exists() and not output.exists()
         return
-    assert result.returncode == 0, result.stderr
+    assert result.returncode == (-9 if scenario == "launcher_loss" else 0), result.stderr
     events = [json.loads(line) for line in events_path.read_text().splitlines()]
     assert [e["kind"] for e in events].count("preflight") == 1
     assert [e["kind"] for e in events].count("open") == 1
@@ -762,7 +788,13 @@ def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scen
         if scenario in {"complete", "persist"}
         else 2
         if scenario
-        in {"a06_worker_timeout", "a06_parent_sighup", "a06_parent_sigterm", "a06_parent_sigkill"}
+        in {
+            "launcher_loss",
+            "a06_worker_timeout",
+            "a06_parent_sighup",
+            "a06_parent_sigterm",
+            "a06_parent_sigkill",
+        }
         else 0
         if scenario == "init"
         else 1
@@ -808,7 +840,9 @@ def test_versioned_module_driver_through_spawn_and_transport(env, tmp_path, scen
     assert verified["calls"] == max(1, expected) and verified["shutdown"] == "TERMINATED"
     if scenario != "complete":
         assert verified["agents"]["extraction"]["status"] == (
-            "OPERATIONAL_ERROR" if scenario == "a06_worker_timeout" else "SKIPPED"
+            "OPERATIONAL_ERROR"
+            if scenario in {"a06_worker_timeout", "launcher_loss"}
+            else "SKIPPED"
         )
         assert verified["agents"]["summarization"]["status"] == "SKIPPED"
     repeated = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=30)
@@ -1212,7 +1246,7 @@ with ExitStack() as stack:
     value=reopen(Path(sys.argv[1]))
     print(value['logical_sha256'])
 """
-    before = {p.name: p.read_bytes() for p in output.iterdir()}
+    before = {str(p.relative_to(output)): p.read_bytes() for p in output.rglob("*") if p.is_file()}
     reply = subprocess.run(
         [sys.executable, "-c", script, str(output)],
         check=True,
@@ -1224,7 +1258,9 @@ with ExitStack() as stack:
         },
     )
     assert reply.stdout.strip() == expected["logical_sha256"]
-    assert before == {p.name: p.read_bytes() for p in output.iterdir()}
+    assert before == {
+        str(p.relative_to(output)): p.read_bytes() for p in output.rglob("*") if p.is_file()
+    }
 
 
 def test_incomplete_directory_not_overwritten(env):
@@ -1507,3 +1543,149 @@ def test_pregraph_primary_failure_survives_shutdown_and_reopens(env, monkeypatch
     (output / "lifecycle.json").write_text(json.dumps(seal(evidence)))
     with pytest.raises(ContractError, match="LIFECYCLE_FAILURE_SCHEMA"):
         diagnostics.verify(output, receipt)
+
+
+def test_agent_checkpoints_reopen_without_execution_and_reject_tamper(env):
+    from s49.checkpoints import reopen as checkpoint_reopen
+
+    doc, index, enc, output = env
+    run(doc, index, enc, output)
+    plan = unseal(output / "plan.json")
+    previous = None
+    for agent in AGENTS:
+        path = output / "agent-checkpoints" / f"{agent}.json"
+        value = unseal(path)
+        digest = fingerprint(value)
+        with (
+            patch("s48.graph.build", side_effect=AssertionError),
+            patch.object(Encoder, "encode", side_effect=AssertionError),
+        ):
+            assert checkpoint_reopen(path, plan, digest) == value
+        assert value["previous_sha256"] == previous
+        assert value["provenance"] == "SIMULATED"
+        assert value["access"]["generation"]["endpoint_sent"] is False
+        previous = digest
+    value["validated_result"]["method"] = "tampered"
+    path.write_text(json.dumps(seal(value)))
+    with pytest.raises(ContractError, match="AGENT_CHECKPOINT_MISMATCH"):
+        checkpoint_reopen(path, plan, digest)
+    with pytest.raises(ContractError):
+        checkpoint_reopen(path, plan, fingerprint(value))
+
+
+def test_checkpoint_write_failure_prevents_downstream(env):
+    from s39_p import storage
+
+    doc, index, enc, output = env
+    executor = SimulatedExecutor()
+    original = storage.save
+
+    def fail(path, value):
+        if path.name == "classification.json":
+            raise OSError("TEST ONLY")
+        original(path, value)
+
+    with patch.object(storage, "save", side_effect=fail), pytest.raises(ContractError):
+        run(doc, index, enc, output, executor=executor)
+    assert executor.calls == 1
+    assert not (output / "agent-checkpoints" / "classification.json").exists()
+    with pytest.raises(ContractError):
+        reopen(output)
+
+
+def test_observer_normal_loss_and_deadline(env):
+    from s49.observer import Observer, identity, watch
+
+    _, _, _, output = env
+    observer = Observer(
+        output, "TEST ONLY", "a" * 64, datetime.now(timezone.utc) + timedelta(seconds=30)
+    )
+    observer.check()
+    observer.close("TERMINATED")
+    assert unseal(output / "000000.json")["supervisor"] == identity()
+    assert unseal(output / "000001.json")["shutdown"] == "TERMINATED"
+    assert unseal(output / "receipt.json")["files"]
+    lost = Observer(
+        output.with_name("lost"),
+        "TEST ONLY",
+        "a" * 64,
+        datetime.now(timezone.utc) + timedelta(seconds=30),
+    )
+    lost.process.kill()
+    lost.process.join(2)
+    with pytest.raises(ContractError, match="OBSERVER_LOST"):
+        lost.check()
+    with pytest.raises(ContractError):
+        lost.close()
+    assert not (output.with_name("lost") / "receipt.json").exists()
+    bounded = output.with_name("bounded")
+    bounded.mkdir(mode=0o700)
+    ctx = multiprocessing.get_context("spawn")
+    parent, child = ctx.Pipe()
+    process = ctx.Process(
+        target=watch,
+        args=(
+            child,
+            bounded,
+            {"supervisor": identity(), "session_id": "TEST ONLY", "plan_sha256": "a" * 64},
+            datetime.now(timezone.utc) + timedelta(seconds=2),
+        ),
+    )
+    process.start()
+    child.close()
+    assert parent.poll(5) and parent.recv() == "READY"
+    process.join(3)
+    assert process.exitcode == 0
+    parent.close()
+    values = [unseal(p) for p in sorted(bounded.glob("[0-9]*.json"))]
+    assert values[-1]["state"] == "OBSERVATION_DEADLINE"
+    assert values[-1]["cause"] == "INCONCLUSIVE"
+
+
+def test_observer_write_failure_fails_before_ready(env):
+    from s49.observer import identity, watch
+
+    _, _, _, output = env
+    output.mkdir(mode=0o700)
+    save(output / "000000.json", {"existing": True})
+    ctx = multiprocessing.get_context("spawn")
+    parent, child = ctx.Pipe()
+    process = ctx.Process(
+        target=watch,
+        args=(
+            child,
+            output,
+            {"supervisor": identity()},
+            datetime.now(timezone.utc) + timedelta(seconds=30),
+        ),
+    )
+    process.start()
+    child.close()
+    process.join(5)
+    assert process.exitcode != 0
+    assert parent.poll(1)
+    with pytest.raises(EOFError):
+        parent.recv()
+    parent.close()
+    assert unseal(output / "000000.json") == {"existing": True}
+    assert not (output / "receipt.json").exists()
+
+
+def test_launcher_loss_veto_and_observer_verification(env):
+    from s49.observer import Observer, verify
+
+    _, _, _, output = env
+    observer = Observer(
+        output, "TEST ONLY", "a" * 64, datetime.now(timezone.utc) + timedelta(seconds=30)
+    )
+    with patch("s49.observer.os.getppid", return_value=0):
+        with pytest.raises(ContractError, match="LAUNCHER_LOST"):
+            observer.check()
+        observer.close()
+    value = verify(output, "TEST ONLY", "a" * 64)
+    assert value["last_observation"]["shutdown"] == "UNCONFIRMED"
+    with pytest.raises(ContractError, match="OBSERVER_BINDING_MISMATCH"):
+        verify(output, "ANOTHER SESSION", "a" * 64)
+    (output / "000000.json").write_text("{}")
+    with pytest.raises(ContractError):
+        verify(output, "TEST ONLY", "a" * 64)

@@ -18,6 +18,7 @@ from aries.classification.contracts import instant_from_json
 from aries.preprocessing.contracts import fingerprint
 
 from .authorization import validate_bundle
+from .observer import Observer
 from .session import GraphWorkload, approve, reopen
 from .verification import inspect
 
@@ -33,6 +34,13 @@ def require_versioned_live_entrypoint(name: str | None = None) -> None:
 
 
 class GraphSessionControl(GovernedRehearsalControl):
+    observer: Observer | None = None
+
+    def observe(self) -> Observation:
+        if self.observer is not None:
+            self.observer.check()
+        return super().observe()
+
     def __init__(self, *args: Any, graph_authorization: Path, **kwargs: Any) -> None:
         self.graph_authorization = graph_authorization
         super().__init__(*args, **kwargs)
@@ -47,6 +55,8 @@ class GraphSessionControl(GovernedRehearsalControl):
 
     def execution_window_gate(self) -> None:
         """Read-only admission; no waiting, claims, scheduling or watchdog writes."""
+        if self.observer is not None:
+            self.observer.check()
         self.plan_authorization_gate()
         plan, _ = self.load_plan()
         stop_at, _ = self.session_window(Limits(**plan["limits"]))
@@ -147,41 +157,62 @@ def execute(
     require_versioned_live_entrypoint()
     dossier, control = preflight(directory, expected_dossier_sha256)
     control.execution_window_gate()
-    # Atomic local ownership BEFORE scheduling: concurrent invocations cannot
-    # both mutate cloud, even while the experimental approval is still unclaimed.
-    # This is append-only, not a retry lease; uncertain mutation stays consumed.
-    storage.save(
-        directory / "execution-intent.json",
-        {"dossier_sha256": expected_dossier_sha256, "at": utc().isoformat()},
+    observer = Observer(
+        Path(dossier["audit_directory"] + "-observer"),
+        dossier["session_id"],
+        control.config.plan_sha256,
+        instant_from_json(dossier["hard_success_deadline_utc"]),
     )
-    control.execution_window_gate()
-    backend = control.cloud
-    shutdown = control.shutdown_plan
-    authorization = storage.unseal(directory / "shutdown-authorization.json")
-    guard = AdministrativeShutdownGuard(backend)
-    command = guard.application_command(backend.describe(15), shutdown, authorization, utc())
-    # A timeout is uncertain: do not retry blindly. Independent readback decides.
-    from aries.contracts import ContractError
-
+    control.observer = observer
+    shutdown_state = "UNCONFIRMED"
+    primary: BaseException | None = None
     try:
-        backend.commands.run(command, 15)
-    except ContractError:
+        # Atomic local ownership BEFORE scheduling: concurrent invocations cannot
+        # both mutate cloud, even while the experimental approval is still unclaimed.
+        # This is append-only, not a retry lease; uncertain mutation stays consumed.
+        storage.save(
+            directory / "execution-intent.json",
+            {"dossier_sha256": expected_dossier_sha256, "at": utc().isoformat()},
+        )
+        control.execution_window_gate()
+        backend = control.cloud
+        shutdown = control.shutdown_plan
+        authorization = storage.unseal(directory / "shutdown-authorization.json")
+        guard = AdministrativeShutdownGuard(backend)
+        command = guard.application_command(backend.describe(15), shutdown, authorization, utc())
+        # A timeout is uncertain: do not retry blindly. Independent readback decides.
+        from aries.contracts import ContractError
+
+        try:
+            backend.commands.run(command, 15)
+        except ContractError:
+            guard.verify_configured(backend.describe(15), shutdown)
         guard.verify_configured(backend.describe(15), shutdown)
-    guard.verify_configured(backend.describe(15), shutdown)
-    result = supervised_run(
-        Path(control.config.plan_directory),
-        Path(dossier["output_directory"]),
-        expected_plan_sha256=control.config.plan_sha256,
-        authorization=directory / "graph-authorization.json",
-        control=control,
-        enable_live=True,
-        key_file=Path(control.config.api_key_path),
-        before_claim=control.execution_window_gate,
-        diagnostics=True,
-        workload=GraphWorkload(
-            Encoder(Path(dossier["embedding_model_directory"])),
-            directory / "graph-authorization.json",
-        ),
-    )
-    inspect(Path(dossier["output_directory"]))
-    return result
+        result = supervised_run(
+            Path(control.config.plan_directory),
+            Path(dossier["output_directory"]),
+            expected_plan_sha256=control.config.plan_sha256,
+            authorization=directory / "graph-authorization.json",
+            control=control,
+            enable_live=True,
+            key_file=Path(control.config.api_key_path),
+            before_claim=control.execution_window_gate,
+            diagnostics=True,
+            workload=GraphWorkload(
+                Encoder(Path(dossier["embedding_model_directory"])),
+                directory / "graph-authorization.json",
+            ),
+        )
+        inspect(Path(dossier["output_directory"]))
+        shutdown_state = result.get("shutdown", "UNCONFIRMED")
+        return result
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        try:
+            observer.close(shutdown_state)
+        except BaseException:
+            if primary is None:
+                raise
+            primary.add_note("OBSERVER_FINALIZATION_FAILED")

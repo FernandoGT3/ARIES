@@ -1,5 +1,14 @@
 # Changelog
 
+## S49 pós-v15 — observador limitado e checkpoints por agente
+
+- Mantém foreground e acrescenta observação independente privada, limitada ao
+  teto da sessão; perda do observador/launcher veta os gates seguintes.
+- Persiste e reabre checkpoints após validação contratual de cada agente, sem
+  convertê-los em resultado final ou evidência científica.
+- Prepara Recovery Plan por readback somente leitura, preservando a v15 e seu
+  diagnóstico inconclusivo; recuperação e publicação permanecem pendentes.
+
 ## S49 pós-v15 — forense de lifecycle do supervisor
 
 - Reabre as evidências privadas da v15: A05 gerou resposta e usage; A06 somente

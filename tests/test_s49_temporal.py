@@ -188,6 +188,7 @@ def test_concurrent_entrypoints_single_scheduling_owner(operational_env):
     def preflight(*args):
         control = Mock()
         control.cloud = Mock()
+        control.config.plan_sha256 = dossier["graph_plan_sha256"]
         control.cloud.commands.run.side_effect = ContractError("UNCERTAIN_SCHEDULING")
         controls.append(control)
         rendezvous.wait(timeout=10)

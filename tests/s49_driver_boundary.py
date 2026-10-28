@@ -52,6 +52,11 @@ def install():
         def execution_window_gate(self):
             record("window-gate")
 
+        def observe(self):
+            if getattr(self, "observer", None) is not None:
+                self.observer.check()
+            return super().observe()
+
         def open(self, deadline):
             record("open")
             super().open(deadline)
@@ -141,6 +146,11 @@ def install():
                     }[scenario],
                 )
                 os._exit(0)  # TEST ONLY: model the loss of a controlling supervisor.
+            if scenario == "launcher_loss" and agent == "extraction":
+                dossier = unseal(root / "dossier.json")
+                observation = unseal(Path(dossier["audit_directory"] + "-observer") / "000000.json")
+                os.kill(observation["supervisor"]["ppid"], signal.SIGKILL)
+                time.sleep(20)  # Guard must cancel; never return a completion.
             if scenario == "a06_worker_timeout" and agent == "extraction":
                 time.sleep(20)  # TEST ONLY: parent must cancel this unfinished worker.
             self.observer(
