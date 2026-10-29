@@ -10,6 +10,13 @@
 | RAG/A09 | Consumo técnico e priorização distintos | Nenhum benefício causal ou limiar validado |
 | CLI | Campo de hash ausente no recibo S41 reproduzido offline | Correção proposta; produção e históricos preservados |
 
+[Auditoria de completude funcional](s49-post-v18-functional-completeness-audit.md):
+os componentes implementados são separados de suas demonstrações offline/LIVE e
+da validação científica. A lacuna transversal é um lote real autorizado que una
+coleta, preparação, grafo, persistência e portal; feedback autenticado e A09
+calibrado permanecem parciais. Protocolo A independente e B condicional estão
+definidos na [proposta metodológica](scientific-evaluation-post-v18-proposal.md).
+
 ## S49 pós-v13 — autorização exata antes da fronteira cloud
 
 | Requisito/controle | Evidência | Limite |

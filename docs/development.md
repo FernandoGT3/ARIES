@@ -18,6 +18,12 @@ CLI offline, rejeição canônica da autorização já consumida, inventários h
 fingerprint de software inalterado, links e `git diff --check`. Sem mudanças em
 código/configuração; suíte completa de runtime não repetida neste fechamento.
 
+Revisão documental subsequente separou Protocolo A exploratório de Protocolo B
+confirmatório, removeu o balanceamento positivo/negativo sem gold e inventariou
+15 componentes contra código/testes/execuções. A lacuna principal é a esteira sobre
+documentos reais autorizados; nenhum resultado v18, software ou artefato privado foi
+alterado. Revisão mantida no working tree para aprovação antes de novo commit.
+
 ## S49 — RCA do contrato A06 após v16
 
 [Relatório forense](s49-a06-contract-rca-v16.md): reabertura original confirmou

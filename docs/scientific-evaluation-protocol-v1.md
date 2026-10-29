@@ -3,6 +3,9 @@
 Complemento prospectivo após o smoke LIVE S49 v18:
 [amostra, anotação e avaliação integrada](scientific-evaluation-post-v18-proposal.md).
 Não altera os contratos abaixo nem concede autorização de execução ou freeze.
+O complemento distingue Protocolo A exploratório independente e Protocolo B
+confirmatório condicional; apenas B reutiliza obrigatoriamente toda a governança
+de dupla anotação/adjudicação descrita neste documento.
 
 **PREPARED / VERIFIED OFFLINE; DATASET, ANNOTATION AND SCIENTIFIC EVALUATION NOT
 PERFORMED.** Este protocolo organiza o próximo estágio do TCC sem transformar o

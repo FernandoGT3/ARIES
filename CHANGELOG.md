@@ -8,6 +8,8 @@
 - Prepara proposta de avaliação A05/A06/A08, denominadores operacionais e
   experimentos RAG/A09 separados, mantendo decisões humanas pendentes.
 - Prepara revisão Recovery A por readback somente leitura; sem nova LIVE ou push.
+- Separa Protocolo A exploratório de B confirmatório e audita 15 componentes
+  funcionais, preservando a conclusão acadêmica delimitada sem criar gold fictício.
 
 ## S49 pós-v16 — evidência A06 explícita e diagnóstico sanitizado
 

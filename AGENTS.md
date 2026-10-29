@@ -12,6 +12,13 @@ exige Recovery A própria, ainda não executada neste fechamento. A09 não concl
 revisão humana, direitos e referência independente. Guia NOT FROZEN; avaliação
 NOT PERFORMED. Registros abaixo são históricos e não anulam o marco v18.
 
+Revisão metodológica posterior: [Protocolo A](docs/scientific-evaluation-post-v18-proposal.md)
+é exploratório e executável sem depender de dupla anotação ou especialistas;
+Protocolo B preserva S15/S17/S24/S25/S45 e continua condicional. A
+[auditoria funcional](docs/s49-post-v18-functional-completeness-audit.md) identifica
+como lacuna central a integração sobre documentos reais autorizados; portal,
+feedback e A09 permanecem parciais. Nenhuma nova LIVE, Recovery A ou publicação.
+
 ## S49 pós-v16 — RCA A06
 
 [RCA e limites](docs/s49-a06-contract-rca-v16.md): v16 comprovou A05 LIVE válido, A06 LIVE com resposta

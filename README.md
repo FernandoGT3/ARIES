@@ -9,6 +9,11 @@ do RAG. [Proposta de avaliação](docs/scientific-evaluation-post-v18-proposal.m
 aguarda revisão humana, direitos e autorizações próprias. Recovery A está preparado,
 não executado; A09 não foi promovido. Os registros abaixo preservam marcos históricos.
 
+A [revisão metodológica](docs/s49-post-v18-functional-completeness-audit.md) separa
+o Protocolo A exploratório, executável dentro do TCC, do Protocolo B confirmatório
+e condicional. A lacuna funcional prioritária é integrar os componentes existentes
+sobre um pequeno lote real autorizado e consultá-lo no portal.
+
 ## S49 — resultado parcial v16 e correção prospectiva
 
 [RCA e limites](docs/s49-a06-contract-rca-v16.md): v16 comprovou A05 LIVE válido, A06 LIVE com resposta

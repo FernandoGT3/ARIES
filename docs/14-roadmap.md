@@ -8,12 +8,19 @@ três checkpoints e grafo COMPLETE reabertos, 9.251 tokens e VM TERMINATED.
 de convergência do S49, não a avaliação científica, A09 ou o sistema inteiro.
 Scheduling residual permanece; Recovery A exige aprovação independente.
 
-Próximos marcos: revisão humana do guia e compatibilidade S45; calibração A/B;
-manifesto e direitos de avaliação; plano operacional próprio; avaliação com
-referência humana. [Proposta pós-v18](scientific-evaluation-post-v18-proposal.md):
+Próximos marcos: Protocolo A independente, manifesto e direitos de avaliação,
+integração do menor lote real e consulta pelo portal. O Protocolo B preserva guia,
+calibração A/B e referência humana, mas é condicional e não bloqueia A.
+[Proposta pós-v18](scientific-evaluation-post-v18-proposal.md):
 30 documentos novos em três estratos, sujeitos a aprovação, separados dos 60 de
 calibração. S50 portal/feedback continua próprio; S51/Protocolo A não executado,
 Protocolo B condicional. Sem freeze, promoção A09 ou métricas científicas.
+
+A [auditoria funcional](s49-post-v18-functional-completeness-audit.md) identifica
+como principal lacuna a união governada dos componentes existentes sobre documentos
+reais autorizados. Portal e A09 são parciais; feedback autenticado continua
+incremento posterior. O roadmap mínimo preserva o StateGraph, FAISS e persistência
+existentes, sem duplicar pipeline ou condicionar o TCC indefinidamente a especialistas.
 
 Os checkpoints e a continuidade S46→S51 abaixo registram a evolução histórica;
 suas pendências de novas tentativas S49 não substituem o fechamento v18 acima.

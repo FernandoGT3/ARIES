@@ -6,7 +6,30 @@ substituir contratos, limiares ou manifestos S15/S21–S25/S45. Os números abai
 são escolhas prospectivas para revisão do responsável/orientador, não amostra
 admitida, cálculo de poder estatístico ou autorização de coleta/inferência.
 
-## Perguntas e escopo viável
+## Duas trilhas metodológicas independentes
+
+**Protocolo A — avaliação exploratória executável no TCC.** Mede comportamento de
+engenharia, conformidade contratual e desempenho apenas onde exista referência
+controlada compatível. Pode usar fixtures sintéticas autorais com saídas esperadas,
+testes determinísticos, baselines, benchmarks públicos elegíveis e documentos reais
+sem rótulo para cobertura operacional. Não depende de especialista epidemiológico,
+dupla anotação, consenso, gold contínuo ou execução prévia do Protocolo B. Observação
+acadêmica simples pode apoiar análise qualitativa, desde que autor, procedimento e
+limites sejam declarados e ela não seja promovida a gold epidemiológico.
+
+**Protocolo B — avaliação confirmatória condicional.** Preserva integralmente
+S15/S17/S24/S25/S45: guia revisado, calibração, dois revisores adequados, adjudicação,
+referência humana independente, direitos e decisões institucionais. Luiz e o professor
+Marcos Quiles não são presumidos revisores epidemiológicos ou anotadores gold por
+participarem do TCC. B precisa ser discutido com o orientador antes da execução;
+sua indisponibilidade não impede concluir honestamente A e a integração funcional.
+
+Os protocolos podem compartilhar contratos de identidade, direitos, persistência e
+reprodutibilidade, mas não compartilham automaticamente rótulos, aprovação, validade
+externa ou claims. Métricas do Protocolo A permanecem limitadas à referência que as
+torna calculáveis; somente B pode sustentar a avaliação confirmatória planejada.
+
+## Perguntas e escopo viável do Protocolo A
 
 O estudo inicial deve estimar classificação de relevância A05, extração apoiada
 em evidências A06 e qualidade do resumo extrativo A08, junto da confiabilidade
@@ -34,16 +57,14 @@ extensão em português deve constituir estrato/rodada própria. Distribuir dime
 humana/animal/ambiental quando presentes, sem inventar uma quota impossível ou
 atribuir One Health a texto sem suporte. Datas ausentes permanecem ausentes.
 
-Usar um quadro de candidatos com origem e critérios registrados; selecionar
-aleatoriamente dentro dos estratos após deduplicação. Buscar aproximadamente cinco
-casos positivos e cinco negativos por estrato mediante triagem humana independente
-do modelo. Essa seleção enriquecida deve ser declarada: precision e prevalência
-observadas não representam fluxo natural de vigilância. Se o screening consumir
-anotação, preservar seu papel, separar anotadores quando possível e registrar
-exposição anterior; não anunciar cegamento absoluto. Não selecionar por baseline,
-prediction LLM ou por facilidade de resposta. Incluir negativos suficientes e
-casos de evidência insuficiente; estes podem terminar `needs_review`, sem rótulo
-artificial. Relatar composição final, exclusões e denominadores efetivos.
+Usar um quadro de candidatos com origem e critérios observáveis registrados;
+selecionar por fonte com seed congelada após deduplicação. Não exigir cinco positivos
+e cinco negativos por estrato sem referência independente. Uma triagem heurística
+pode buscar diversidade temática, mas seu balanceamento será somente aproximado e
+nunca rótulo gold. Não selecionar retrospectivamente por prediction LLM ou por
+facilidade de resposta. Incluir casos de evidência insuficiente quando encontrados;
+eles podem terminar `needs_review`, sem rótulo artificial. Relatar composição final,
+exclusões, método de triagem e denominadores efetivos.
 
 Agrupar republicações, relatos do mesmo evento e versões antes do split. Nenhum
 grupo atravessa calibração/teste. Congelar manifesto/hash antes de gerar predictions;
@@ -51,14 +72,33 @@ depois da inspeção do teste, qualquer tuning pertence a rodada futura com novo
 holdout. Documentar possíveis vazamentos não detectáveis, inclusive exposição no
 pré-treino do modelo. Corpus público não implica direito de transmitir/redistribuir.
 
-## Referência humana e compatibilidade histórica
+## Referências permitidas no Protocolo A
+
+Fixtures sintéticas podem ter referência autoral controlada para decisão, spans,
+proveniência, schema e qualificadores. Seus acertos permitem métricas de engenharia
+no universo construído, não estimativas epidemiológicas em dados reais. Documentos
+reais sem rótulo permitem medir execução, cobertura técnica, falhas, latência,
+rastreabilidade e conformidade; não permitem precision, recall ou F1 científicos.
+
+Benchmark público, inclusive MOOD se vier a ser candidato, exige ficha anterior ao
+uso: definições originais dos rótulos, unidade de análise, fonte/população,
+anotações disponíveis, direitos, correspondência A05/A06/A08, ontologia, granulação,
+adaptações permitidas e limitações. Rótulos incompatíveis não serão remapeados como
+gold do ARIES. Comparações com baseline usam o mesmo snapshot e protocolo congelado.
+
+O Protocolo A também cobre referências literais, offsets Unicode, identificadores
+canônicos, schemas, qualificadores, proveniência, falhas e consistência entre métodos.
+Observações humanas acadêmicas podem ser descritivas; não produzem automaticamente
+adjudicação, agreement, referência epidemiológica ou aprovação de utilidade clínica.
+
+## Protocolo B e compatibilidade histórica
 
 Reutilizar `PreparedReference`, `EvidenceSpan`, `CandidateManifest`,
 `HumanAnnotation`, adjudicação e metadata suplementar do protocolo v1. Preservar
 snapshot/hash, direitos vigentes, identificador externo e versão de preparação.
 Nenhum texto completo, resposta ou anotação irá ao Git.
 
-Revisores A/B deverão confirmar disponibilidade, competência para o recorte,
+Somente no Protocolo B, revisores A/B deverão confirmar disponibilidade, competência para o recorte,
 independência na primeira passagem, instruções comuns e acesso privado. Não há
 revisor consultado ou aprovado por esta proposta. Primeiro revisar o guia e
 calibrar; depois rotular sem acesso às predictions. Registrar discordâncias antes
@@ -66,8 +106,8 @@ de consenso. Adjudicação exige decisão humana identificada; `needs_review` n�
 gold e não deve ser imputado como negativo. Avaliação especializada de utilidade
 para vigilância fica após estabilização do guia/rubrica e obtenção de anuência.
 Enquadramento institucional aplicável é decisão humana pendente, sem dispensa
-inferida. Sem especialista disponível, limitar a conclusão à avaliação acadêmica
-dos critérios explicitados e registrar a limitação.
+inferida. Sem condições para B, registrar `NOT_EXECUTED_CONDITIONAL` e concluir A
+dentro de seus próprios denominadores, sem fingir referência confirmatória.
 
 S45 permite fechar submissões A/B completas, mas seu manifesto v1 não satisfaz
 automaticamente o gate legado v2/v3: `agreement().calibration_gate` não pode ser
@@ -84,9 +124,13 @@ antimicrobianos no recorte; One Health genérico, infecção isolada ou sigla am
 não bastam. Preservar negação e hipótese: relevância temática não confirma evento.
 Mudança semântica exige nova versão antes da anotação, não alteração retroativa.
 
-Referência: duas anotações independentes com trechos literais e adjudicação válida.
-Comparar baseline determinística e LLM sobre o mesmo PreparedDocument integral.
-Usar evaluator `relevance-evaluation-v2`: TP/FP/FN, precision, recall, F1 por classe,
+No Protocolo A, comparar baseline determinística e LLM sobre o mesmo
+PreparedDocument integral. Matriz de confusão, precision, recall e F1 só são
+calculadas para fixtures controladas ou benchmark cuja referência tenha sido
+comprovada compatível; documentos reais não rotulados recebem análise operacional
+e qualitativa, sem essas métricas. No Protocolo B, a referência exige duas anotações
+independentes e adjudicação válida. Quando elegível, usar evaluator
+`relevance-evaluation-v2`: TP/FP/FN, precision, recall, F1 por classe,
 macro-F1, coverage/abstenção e matriz de confusão conforme denominadores canônicos.
 Abstenção é estado próprio; inválido/timeout não vira irrelevant. Divisor zero
 permanece null. Erros operacionais tornam a comparação incompleta e suprimem métricas
@@ -102,7 +146,10 @@ de esquema futura, não inclusão silenciosa. Anotar spans no campo canônico,
 tipo, argumentos/relações, local/data quando explícitos e qualificadores de negação
 e incerteza (`explicit`/`not_detected`). Evento textual não é ocorrência confirmada.
 
-Matching principal: mesmo snapshot, campo, categoria e limites exatos do span,
+No Protocolo A, validar deterministicamente schema, categorias, literalidade,
+offsets, identificadores, proveniência, qualificadores e casos controlados de
+omissão/extração excedente. Matching supervisionado só ocorre com referência
+compatível. Nesse caso, o matching principal exige mesmo snapshot, campo, categoria e limites exatos do span,
 com pareamento um-para-um; duplicata excedente é falso positivo. Eventos exigem
 tipo, span e conjunto de argumentos exigidos pela referência; contar relações
 separadamente. Reportar TP/FP/FN, precision=TP/(TP+FP), recall=TP/(TP+FN),
@@ -124,10 +171,12 @@ experimento separado, explicitamente autorizado, não desvio do grafo atual.
 
 ## A08 — resumo extrativo orientado por modelo
 
-Referência humana deve listar unidades de informação essenciais, cada uma ligada
-a evidências, antes de examinar o resumo do sistema. Não exigir texto único como
-gold abstrativo. Seleção literal pode omitir contexto ou distorcer negação; contrato
-válido não resolve essas dimensões.
+No Protocolo A, verificar seleção literal, offsets, proveniência e preservação
+determinística de negação, incerteza e contexto em casos controlados. Métricas
+automáticas auxiliares não comprovam factualidade clínica. Quando houver avaliação
+humana aprovada, a referência deve listar unidades essenciais ligadas a evidências
+antes de examinar o resumo; não exigir texto único como gold abstrativo. Seleção
+literal pode omitir contexto ou distorcer negação; contrato válido não resolve essas dimensões.
 
 Rubrica proposta de 0–2 por dimensão, ainda sujeita a revisão e freeze humano:
 
@@ -189,14 +238,14 @@ populacional ou validação clínica decorre do smoke v18.
 
 | Ordem | Entrega | Responsável / gate pendente |
 | --- | --- | --- |
-| 1 | Revisão guia/rubrica, direitos e compatibilidade S45 | responsável/orientador; NOT FROZEN |
-| 2 | Calibração A/B autorizada, referência independente | revisores reais; sem anotações geradas pelo sistema |
-| 3 | Manifesto dos 30 e plano de análise congelados prospectivamente | responsável; seleção e direitos ainda não executados |
-| 4 | Orçamento, plano operacional e autorizações específicas | operador/responsável; nenhuma LIVE nova autorizada |
-| 5 | Predictions preservadas, reabertura e análise de erros | engenharia; métricas somente com referência elegível |
-| 6 | Revisão especializada e experimentos opcionais RAG/A09 | depende de pessoas, tempo e recursos; não bloqueia relato honesto do estudo exploratório |
+| 1 | Congelar escopo do Protocolo A, direitos e manifesto dos 30 | responsável/orientador; independe de B |
+| 2 | Executar referências controladas, baseline e cobertura operacional | engenharia; métricas somente onde a referência é elegível |
+| 3 | Preservar predictions, reabrir artefatos e analisar erros | engenharia; documentos sem rótulo não recebem F1 |
+| 4 | Revisar guia/rubrica e viabilidade institucional de B | responsável/orientador; NOT FROZEN |
+| 5 | Se B for viável, calibrar A/B e formar referência independente | revisores reais; sem anotações geradas pelo sistema |
+| 6 | Experimentos opcionais RAG/A09 | plano próprio; não bloqueiam a conclusão honesta de A |
 
-S50 portal/feedback permanece incremento próprio. S51/Protocolo A não foi executado;
-Protocolo B continua condicional. Esta proposta não altera S19 UNRESOLVED, S24
+S50 portal/feedback permanece incremento próprio. S51/Protocolo A não foi executado,
+mas é metodologicamente independente de B; Protocolo B continua condicional. Esta proposta não altera S19 UNRESOLVED, S24
 PENDING/Ready=NO, S28 NO_ELIGIBLE_WINNER ou S30 READY_FOR_MACHINE_PASSES=NO.
 Não gera anotações, agreement, métricas, gold, freeze ou promoção científica.

@@ -9,6 +9,13 @@ protocolo v1 com amostra exploratória, matching A06, rubrica A08 e denominadore
 operacionais. Direitos, guia, revisores, referência e decisão de compatibilidade
 S45 permanecem gates humanos; nenhum resultado ou agreement foi calculado.
 
+A revisão pós-v18 separa duas trilhas. O Protocolo A pode executar casos
+controlados, contratos, baselines, benchmarks comprovadamente compatíveis e
+cobertura operacional de documentos reais sem rótulo; métricas de acerto só usam
+referência elegível. O Protocolo B mantém dupla anotação, adjudicação e calibração
+históricas e depende de decisão do orientador e condições humanas/institucionais.
+A indisponibilidade de B não invalida a conclusão delimitada de A.
+
 ## Protocolo científico prospectivo S44
 
 O [protocolo v1](scientific-evaluation-protocol-v1.md) consolida a transição entre
