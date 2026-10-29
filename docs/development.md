@@ -1,5 +1,23 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## S49 pós-v18 — fechamento técnico e proposta científica
+
+[Fechamento](s49-v18-technical-closure.md): reabertura canônica confirmou grafo
+COMPLETE, três agentes LIVE SUCCEEDED, checkpoints e shutdown TERMINATED. Foram
+inventariados 259 arquivos v18; 208 v16 e 24 v17 também preservados. A reprodução
+CLI com o recibo real e fronteira execute substituída confirma a busca de campo
+inexistente no resumo; nenhuma correção de produção ou nova geração neste incremento.
+
+[Proposta científica](scientific-evaluation-post-v18-proposal.md) complementa os
+contratos existentes, com 30 documentos novos propostos e gates humanos explícitos.
+O readback GCP deste incremento é somente leitura; Recovery A será apresentada
+separadamente para aprovação. Nenhuma remoção de scheduling, START ou SSH.
+
+Verificação proporcional documental: reabertura dos artefatos efetivos, reprodução
+CLI offline, rejeição canônica da autorização já consumida, inventários históricos,
+fingerprint de software inalterado, links e `git diff --check`. Sem mudanças em
+código/configuração; suíte completa de runtime não repetida neste fechamento.
+
 ## S49 — RCA do contrato A06 após v16
 
 [Relatório forense](s49-a06-contract-rca-v16.md): reabertura original confirmou

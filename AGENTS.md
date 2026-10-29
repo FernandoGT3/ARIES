@@ -1,5 +1,17 @@
 # ARIES Agent Instructions
 
+## S49 v18 — convergência técnica encerrada
+
+[Fechamento](docs/s49-v18-technical-closure.md): uma entrada autoral percorreu
+A05/A06/A08 LIVE com três resultados e checkpoints válidos, grafo COMPLETE e
+shutdown TERMINATED verificados. Foram 9.251 tokens, zero retry/fallback; os
+históricos permanecem imutáveis. A CLI projetou null por procurar o hash do grafo
+no recibo S41; causa reproduzida offline, produção preservada. Scheduling residual
+exige Recovery A própria, ainda não executada neste fechamento. A09 não concluído;
+[proposta científica](docs/scientific-evaluation-post-v18-proposal.md) sujeita a
+revisão humana, direitos e referência independente. Guia NOT FROZEN; avaliação
+NOT PERFORMED. Registros abaixo são históricos e não anulam o marco v18.
+
 ## S49 pós-v16 — RCA A06
 
 [RCA e limites](docs/s49-a06-contract-rca-v16.md): v16 comprovou A05 LIVE válido, A06 LIVE com resposta

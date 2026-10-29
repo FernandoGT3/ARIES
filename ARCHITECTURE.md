@@ -1,5 +1,13 @@
 # ARIES Architecture
 
+## S49 v18 — integração LIVE demonstrada
+
+Uma entrada autoral percorreu o grafo S42/S48 com A05/A06/A08 LIVE, parser estrito,
+checkpoints reabertos e supervisão S41/S42/S43 encerrada com TERMINATED.
+[Fechamento técnico](docs/s49-v18-technical-closure.md). Não há segundo grafo ou
+mudança arquitetural; A09 e a validação científica continuam pendentes. As seções
+seguintes preservam os estados anteriores das tentativas.
+
 ## Evidências A06 após v16
 
 [RCA e limites](docs/s49-a06-contract-rca-v16.md): v16 comprovou A05 LIVE válido, A06 LIVE com resposta

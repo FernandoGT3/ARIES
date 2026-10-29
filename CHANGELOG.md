@@ -1,5 +1,14 @@
 # Changelog
 
+## S49 pós-v18 — fechamento técnico e prontidão científica
+
+- Consolida três agentes LIVE válidos, checkpoints, grafo e shutdown verificados
+  para uma entrada autoral; preserva todos os recibos privados e históricos.
+- Documenta a causa reproduzida de result_sha256 null na CLI, sem alterar produção.
+- Prepara proposta de avaliação A05/A06/A08, denominadores operacionais e
+  experimentos RAG/A09 separados, mantendo decisões humanas pendentes.
+- Prepara revisão Recovery A por readback somente leitura; sem nova LIVE ou push.
+
 ## S49 pós-v16 — evidência A06 explícita e diagnóstico sanitizado
 
 - Reproduz a rejeição histórica de fields não canônicos e uncertainty null.

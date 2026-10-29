@@ -1,5 +1,14 @@
 # Avaliação
 
+## Prontidão científica após S49 v18
+
+A [convergência técnica v18](s49-v18-technical-closure.md) comprovou três agentes
+LIVE para uma entrada sintética autoral, sem avaliação científica. A
+[proposta integrada](scientific-evaluation-post-v18-proposal.md) complementa o
+protocolo v1 com amostra exploratória, matching A06, rubrica A08 e denominadores
+operacionais. Direitos, guia, revisores, referência e decisão de compatibilidade
+S45 permanecem gates humanos; nenhum resultado ou agreement foi calculado.
+
 ## Protocolo científico prospectivo S44
 
 O [protocolo v1](scientific-evaluation-protocol-v1.md) consolida a transição entre

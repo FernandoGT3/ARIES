@@ -1,5 +1,15 @@
 # Matriz de rastreabilidade
 
+## S49 v18 — convergência técnica e transição científica
+
+| Escopo | Evidência | Limite |
+| --- | --- | --- |
+| A05/A06/A08; FR-010 | [Grafo LIVE e checkpoints reabertos](s49-v18-technical-closure.md) | Uma entrada autoral, três chamadas |
+| NFR-002/004/005/007/010 | Recibos, hashes, shutdown e readback independentes | Scheduling residual exige autorização A |
+| Avaliação A05/A06/A08 | [Proposta pós-v18](scientific-evaluation-post-v18-proposal.md) | Não executada; direitos/referência humana pendentes |
+| RAG/A09 | Consumo técnico e priorização distintos | Nenhum benefício causal ou limiar validado |
+| CLI | Campo de hash ausente no recibo S41 reproduzido offline | Correção proposta; produção e históricos preservados |
+
 ## S49 pós-v13 — autorização exata antes da fronteira cloud
 
 | Requisito/controle | Evidência | Limite |

@@ -1,6 +1,17 @@
 # Sistema de agentes
 
-## Resultado S49 v5 por agente
+## Resultado S49 v18 por agente
+
+A05 classificou uma entrada autoral como relevant; A06 extraiu quatro menções e
+um evento textual sob o contrato estrito; A08 produziu resumo extrativo orientado
+por modelo. Os três checkpoints e o resultado final foram reabertos, com três
+chamadas LIVE e shutdown verificado. [Evidência](s49-v18-technical-closure.md).
+Isso não completa A09/A10/A11 nem valida desempenho populacional ou priorização.
+A01/A02/A03 e A04 mantêm suas fatias implementadas; A07 lexical, RAG semântico,
+persistência e interface permanecem componentes de escopo próprio. A avaliação
+humana segue a [proposta pós-v18](scientific-evaluation-post-v18-proposal.md).
+
+## Resultado S49 v5 por agente — histórico
 
 - A05: `OPERATIONAL_ERROR/EXECUTOR_FAILED`, sem transporte, resposta ou usage.
 - A06: `SKIPPED` pela falha upstream.

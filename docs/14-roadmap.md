@@ -1,5 +1,23 @@
 # Roadmap
 
+## Marco atual — S49 v18 e transição científica
+
+**S49 LIVE CONVERGENCE VERIFIED para uma entrada autoral.** A05/A06/A08 SUCCEEDED,
+três checkpoints e grafo COMPLETE reabertos, 9.251 tokens e VM TERMINATED.
+[Evidências e limites](s49-v18-technical-closure.md). Isso encerra o gate técnico
+de convergência do S49, não a avaliação científica, A09 ou o sistema inteiro.
+Scheduling residual permanece; Recovery A exige aprovação independente.
+
+Próximos marcos: revisão humana do guia e compatibilidade S45; calibração A/B;
+manifesto e direitos de avaliação; plano operacional próprio; avaliação com
+referência humana. [Proposta pós-v18](scientific-evaluation-post-v18-proposal.md):
+30 documentos novos em três estratos, sujeitos a aprovação, separados dos 60 de
+calibração. S50 portal/feedback continua próprio; S51/Protocolo A não executado,
+Protocolo B condicional. Sem freeze, promoção A09 ou métricas científicas.
+
+Os checkpoints e a continuidade S46→S51 abaixo registram a evolução histórica;
+suas pendências de novas tentativas S49 não substituem o fechamento v18 acima.
+
 S49 pós-v13 — **AUTHORIZATION CONTRACT VERIFIED OFFLINE / LIVE NOT AUTHORIZED**.
 A referência do Shutdown Plan é opaca e imutável; a v13 falhou porque o recibo
 manual transformou seu sufixo. O comparador literal foi preservado. Recibos

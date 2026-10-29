@@ -1,5 +1,14 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+## S49 v18 — convergência LIVE técnica verificada
+
+[Fechamento técnico](docs/s49-v18-technical-closure.md): A05/A06/A08 concluídos no
+mesmo grafo, três chamadas LIVE, 9.251 tokens e VM TERMINATED confirmada. Evidência
+restrita a uma entrada autoral; não demonstra desempenho científico ou benefício
+do RAG. [Proposta de avaliação](docs/scientific-evaluation-post-v18-proposal.md)
+aguarda revisão humana, direitos e autorizações próprias. Recovery A está preparado,
+não executado; A09 não foi promovido. Os registros abaixo preservam marcos históricos.
+
 ## S49 — resultado parcial v16 e correção prospectiva
 
 [RCA e limites](docs/s49-a06-contract-rca-v16.md): v16 comprovou A05 LIVE válido, A06 LIVE com resposta

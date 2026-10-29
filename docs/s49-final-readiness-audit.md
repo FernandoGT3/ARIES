@@ -1,5 +1,16 @@
 # S49 — auditoria final direcionada
 
+## Pós-v18 — fechamento técnico verificado
+
+[Auditoria de fechamento](s49-v18-technical-closure.md): artefatos originais,
+checkpoints, journals, grafo, S41 e observador reabertos. Três agentes SUCCEEDED
+LIVE; resultado COMPLETE/TERMINATED; 9.251 tokens e 666,428511 s. Novo readback
+confirma VM desligada, zero operações e scheduling residual preservado. CLI null
+reproduzido como erro de apresentação, sem alterar produção ou resultados.
+Recovery A e publicação requerem aprovações próprias. A09 e ciência pendentes;
+[proposta metodológica](scientific-evaluation-post-v18-proposal.md) preparada,
+sem corpus novo, anotação ou inferência. Os registros seguintes são históricos.
+
 ## Pós-v16 — RCA A06
 
 [RCA e limites](s49-a06-contract-rca-v16.md): v16 comprovou A05 LIVE válido, A06 LIVE com resposta
