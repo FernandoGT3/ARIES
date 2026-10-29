@@ -1,5 +1,14 @@
 # ARIES Agent Instructions
 
+## P0-A — admissão prospectiva local
+
+[Contrato](docs/prospective-batch-v1.md): `extensions/prospective_batch/` separa
+pré-admissão/preparação, índice e execução SIMULATED com decisões privadas por
+plano/hash. Reutiliza ingestão/S11/S48/S49 e persistência; origem real não implica
+LIVE. TEST_ONLY rejeita REAL_DOCUMENT. Implementação local testada com fixtures;
+nenhum documento real processado, P0-B não autorizado. Runner/fingerprints v1 e
+S49 históricos preservados. S50/S51 próprios; sem GCP, Recovery A ou publicação.
+
 ## Integração funcional por lote — publicada / CI verificado
 
 [Contrato](docs/functional-batch-offline-v1.md): extensão `functional_batch` compõe

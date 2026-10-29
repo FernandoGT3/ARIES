@@ -1,5 +1,13 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+## P0-A — capacidade prospectiva local
+
+[Admissão prospectiva](docs/prospective-batch-v1.md) implementada separadamente da
+v1: preparação autorizada antes do snapshot congelado, índice e execução SIMULATED
+com decisões próprias, persistência privada e reabertura sem agentes. Verificada
+com fixtures autorais; nenhum lote real executado e nenhuma autorização P0-B
+emitida. S49 e a v1 publicada preservados; S50/S51 continuam independentes.
+
 ## Integração funcional por lote — publicada / CI verificado
 
 [Contrato e modelo](docs/functional-batch-offline-v1.md): manifesto governado de

@@ -1,5 +1,17 @@
 # Matriz de rastreabilidade
 
+## P0-A — engenharia prospectiva local
+
+| Vínculo | Evidência | Limite |
+| --- | --- | --- |
+| FR-001/002/010; NFR-002/004 | prospective_batch.admission; RightsRecord, permissões e preparação S11 | snapshots locais; aquisição remota não implementada |
+| FR-003/004/005/006/007/011 | prospective_batch.workflow compõe S48/S49 e projeção existente | SIMULATED; A09 sem score generativo |
+| FR-010; NFR-005/007/010 | decisões por plano, recibos de preparação/índice/execução e reabertura | confiança no operador; sem exactly-once distribuído |
+| Isolamento e continuidade | tests/test_prospective_batch.py; regressões v1/S47/S48/S49 | fixtures autorais, não corpus real |
+| S50-A/B, S51-A, P1 | prospective-batch-query-v1, hashes, versões e datas preservadas | interfaces documentadas; consumidores não implementados |
+
+[Contrato e gates P0-B](prospective-batch-v1.md). S49 v18 e runner v1 preservados.
+
 ## Checkpoint de continuidade — 2026-10-29
 
 | Vínculo | Evidência corrente | Limite preservado |

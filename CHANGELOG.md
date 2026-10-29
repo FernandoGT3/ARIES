@@ -1,5 +1,14 @@
 # Changelog
 
+## P0-A — admissão prospectiva local, sem publicação
+
+- Adiciona extensão separada de pré-admissão, preparação, índice e manifesto
+  congelado, com permissões por operação e decisões privadas vinculadas ao plano.
+- Reutiliza ingestão/S11, S48/S49 SIMULATED e persistência/reabertura existentes;
+  não altera runner v1, modelo, prompts, parsers ou fingerprints históricos.
+- Adiciona regressões autorais de direitos, isolamento, proveniência, falhas,
+  concorrência e reabertura. Nenhum documento real, LIVE, GCP ou ciência executados.
+
 ## Integração funcional por lote — engenharia local offline
 
 - Adiciona manifesto fechado, direitos, campos autorizados e isolamento explícito

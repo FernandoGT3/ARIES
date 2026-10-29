@@ -1,5 +1,16 @@
 # ARIES Architecture
 
+## P0-A — composição prospectiva em duas fases
+
+[Contrato](docs/prospective-batch-v1.md): `prospective_batch` adiciona admissão
+antes da preparação e manifesto posterior vinculado aos recibos exatos. Reutiliza
+SnapshotCollector, ingestão, PreparationService, S48 e `s49.workflow.run()` em
+SIMULATED, com projeção por item v1 reaproveitada. Aprovações independentes para
+PREPARE/INDEX/EXECUTE_SIMULATED; não cria caminho GCP/LIVE nem outro grafo.
+Preparação store-only é possível, mas a fronteira S48 preserva seu requisito de
+exibição interna. `functional_batch` histórico não muda. Capacidade prospectiva
+local; execução de documentos reais depende de P0-B e direitos efetivos.
+
 ## Integração funcional por lote — composição offline
 
 [Contrato](docs/functional-batch-offline-v1.md): `extensions/functional_batch/`

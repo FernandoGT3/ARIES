@@ -1,5 +1,13 @@
 # Roadmap
 
+## P0-A — capacidade prospectiva implementada localmente
+
+[Contrato](prospective-batch-v1.md): admissão/preparação em duas fases, índice e
+manifesto SIMULATED vinculados a decisões independentes, sem alterar a v1.
+Próximo gate é P0-B: direitos, seleção, inventários e aprovações efetivas antes
+de qualquer documento real. Não habilita LIVE, portal, feedback ou avaliação.
+S50-A/B e S51-A/B permanecem próprios; sem S52 ou nova operação GCP.
+
 ## Frente provisória — integração funcional por lote offline
 
 [Contrato](functional-batch-offline-v1.md): primeira etapa implementa manifesto,

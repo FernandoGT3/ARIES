@@ -1,5 +1,70 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## P0-A — composição prospectiva local
+
+Baseline observada: `3cfb59053e6ff1d9b21ae538a0f32748c27b3fad`, main alinhada à
+referência local origin/main e sem alterações antes da tarefa. Quality
+`40933194499` é evidência anterior, não nova execução remota.
+
+[Contrato](prospective-batch-v1.md), implementação `extensions/prospective_batch/`
+e testes `tests/test_prospective_batch.py`. Inspeção direcionada confirmou
+reutilização de RightsRecord, SnapshotCollector/ingest, PreparationService,
+S48 build_index, s49.workflow.run, projeção por item functional_batch e storage
+S39. As lacunas eram aprovação independente por fase e vínculo entre preparação,
+índice e manifesto posterior, sem alterar o gate REAL_DOCUMENT da v1.
+
+O módulo local usa decisões privadas PREPARE/INDEX/EXECUTE_SIMULATED por hash;
+origem real não implica geração real. Nenhuma decisão humana P0-B foi emitida.
+Somente fixtures autorais/TEST_ONLY foram usadas; encoder substituído na composição,
+FAISS/grafo/parsers/SQLite reais. Não houve aquisição, documento real, GCP,
+Recovery A, inferência remota, frontend ou execução científica.
+
+Verificações desta implementação:
+
+- Ruff e formatação globais, mypy do core (142 arquivos) e da extensão (3 arquivos).
+- Compileall de src/tests/scripts e da nova extensão; diff sem whitespace inválido.
+- Primeira regressão combinada: 388 passed, 1 skipped (modelo local S48 opt-in),
+  1 falha ambiental de socket no teste histórico S49 loopback. O teste isolado
+  passou ao executar fora da restrição de sockets; não houve endpoint remoto.
+- Regressões P0-A finais: **57 passed**. Suíte completa local: **2.384 passed,
+  82 subtests passed, 1 skipped**, em 399,05 s. O único skip é o modelo S48 opt-in;
+  os testes loopback passaram com a permissão local adequada. Nenhum CI remoto.
+- Validação documental: 1.557 links/âncoras, zero problemas. Frontend não alterado;
+  seus comandos npm não foram repetidos neste incremento Python.
+
+Comandos locais (venv Python 3.12):
+
+```bash
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q tests/test_prospective_batch.py
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q
+.venv/bin/ruff check
+.venv/bin/ruff format --check
+.venv/bin/mypy
+PYTHONPATH=src:extensions:experimental .venv/bin/mypy --follow-imports=silent extensions/prospective_batch
+.venv/bin/python -m compileall -q src tests scripts extensions/prospective_batch
+.venv/bin/python scripts/check_links.py
+git diff --check
+```
+
+Os testes de loopback da suíte exigem permissão de sockets locais. Opt-ins de
+modelos/rede não foram ativados. API Python prospectiva usa
+`PYTHONPATH=src:extensions:experimental`; não há CLI LIVE ou download automático.
+
+Fingerprint histórico S49 recalculado e preservado:
+`ea17cb23e441fc5939d1c6dd719d3faac89b3b11c612fb99a0b2973ece001083`.
+Fingerprint functional_batch v1 recalculado e preservado:
+`0dc353b953bfcfedbef2e8d0fb9f5d53d6700ec64c284cb9dbe2635e8b75a4dc`.
+Fingerprint prospectivo P0-A final:
+`9edcad995e5dfb8dec7ff53ef8639fdb55fdcc9942402953dcd816a3273ad7fb`.
+Nenhum arquivo desses componentes históricos foi modificado. Os recibos privados
+históricos não foram reprocessados ou regravados; isso não é nova auditoria LIVE.
+
+Pendências: P0-B precisa de seleção e direitos por artefato, decisões reais por
+fase e manifesto congelado. Store-only prepara mas não atravessa o gate S48 de
+exibição interna. Autenticidade humana e revogação externa dependem do operador;
+hashes locais não são assinatura digital. Portal, feedback, S51 e Recovery A
+continuam separados; sem commit, push ou publicação nesta implementação.
+
 ## Checkpoint de continuidade pós-reconciliação — 2026-10-29
 
 O handoff externo `ARIES_HANDOFF_MESTRE_ATUALIZADO_2026-10-29(1).md`, não
