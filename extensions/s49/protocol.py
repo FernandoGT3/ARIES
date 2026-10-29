@@ -21,6 +21,18 @@ from aries.summarization.contracts import SummaryResult
 from . import SCHEMA
 
 CONTEXT_REFERENCE_CONTRACT = "s49-exact-context-reference-v2"
+EXTRACTION_INSTRUCTION = (
+    " S49 extraction evidence contract v2: every mention and event field must be exactly "
+    "prepared_text or normalized_title, the keys of untrusted_document. field is a "
+    "canonical source-field identifier, never an entity name, category, event type, "
+    "quote, context chunk id or list of fields. quote must be a nonempty exact literal "
+    "substring occurring exactly once in that source field of the original document. "
+    "Retrieved context cannot supply document evidence. Copy prepared_id and "
+    "snapshot_sha256 from the envelope unchanged. For both negation and uncertainty, "
+    "use exactly explicit or not_detected, never null. Only location_index and "
+    "date_index may be null. Preserve qualifiers and return empty mentions/events "
+    "arrays when no supported extraction exists; never invent evidence or identifiers."
+)
 REFERENCE_INSTRUCTION = (
     " S49 context reference contract: context_references may contain only exact objects "
     "from allowed_context_references in the user envelope. Copy each id and sha256 "
@@ -62,6 +74,7 @@ def configuration() -> dict[str, Any]:
         "classification_parser": "s37-final-quotes-v2",
         "contextual_parser": "s43-with-s49-identity-and-complete-summary-units",
         "context_reference_contract": CONTEXT_REFERENCE_CONTRACT,
+        "extraction_evidence_contract": "s49-explicit-source-fields-v2",
         "observed_model": None,
         "observed_runtime": None,
         "retries": 0,
@@ -76,6 +89,8 @@ def request(
     envelope = json.loads(value["messages"][1]["content"])
     envelope["allowed_context_references"] = context_references(context)
     value["messages"][0]["content"] += REFERENCE_INSTRUCTION
+    if agent == "extraction":
+        value["messages"][0]["content"] += EXTRACTION_INSTRUCTION
     value["messages"][1]["content"] = json.dumps(envelope, ensure_ascii=True, sort_keys=True)
     if agent == "summarization":
         value["messages"][0]["content"] += (

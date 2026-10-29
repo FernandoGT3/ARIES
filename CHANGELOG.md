@@ -1,5 +1,13 @@
 # Changelog
 
+## S49 pós-v16 — evidência A06 explícita e diagnóstico sanitizado
+
+- Reproduz a rejeição histórica de fields não canônicos e uncertainty null.
+- Explicita a instrução A06 no S49, preservando os parsers históricos.
+- Preserva códigos fixos de diagnóstico e testa rejeição, proveniência e downstream.
+- Documenta A05 válido, A06 inválido, A08 bloqueado e shutdown confirmado;
+  prepara Recovery Plan privado sem mutação ou nova sessão.
+
 ## S49 pós-v15 — observador limitado e checkpoints por agente
 
 - Mantém foreground e acrescenta observação independente privada, limitada ao

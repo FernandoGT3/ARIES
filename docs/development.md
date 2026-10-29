@@ -1,5 +1,38 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## S49 — RCA do contrato A06 após v16
+
+[Relatório forense](s49-a06-contract-rca-v16.md): reabertura original confirmou
+A05 SUCCEEDED, A06 INVALID_RESPONSE e A08 SKIPPED; ABORTED/GRAPH_INCOMPLETE,
+duas respostas LIVE, shutdown TERMINATED. Foram inventariados 208 arquivos v16
+antes da alteração. Requisição reconstruída idêntica e resposta original
+reproduziram INVALID_LITERAL_EVIDENCE/INVALID_EVIDENCE_SCHEMA. Cópias offline
+revelaram também uncertainty null; não houve reparo de resultados históricos.
+
+Readback somente leitura de 29/10 às 01:20:35 UTC: TERMINATED, zero operações,
+firewall esperado e scheduling residual 28/10 23:36Z/STOP. Recovery Plan privado
+preparado/reaberto, A PENDING; nenhuma mutação, START, SSH, inferência ou v17.
+
+Validação: suíte completa **2.295 passed, 82 subtests passed, 1 skipped**
+(opt-in de modelo local S48), em 394,63 s. Regressões finais dirigidas A06,
+diagnóstico e checkpoints: **28 passed**. A rodada inicial restrita apresentou
+55 PermissionError de sockets (2.239 passed); a repetição autorizada com loopback
+permitido passou integralmente, sem cloud. Ruff/check e format, mypy core
+(142 fontes) e S49 (15 fontes), compileall, pip check, 1.501 links/âncoras e
+`git diff --check` passaram. Mypy ampliado inicialmente precisava de MYPYPATH
+para os módulos experimentais; com src:extensions:experimental não houve erro.
+
+O novo request A06 reconstruído com os artefatos efetivos tem 6.457 caracteres,
+abaixo de 16.000. Modelo/parâmetros/timeouts preservados. Fingerprint prospectivo:
+`ea17cb23e441fc5939d1c6dd719d3faac89b3b11c612fb99a0b2973ece001083`.
+Verificação byte a byte: 208 arquivos v16, 77 v15 e inventário anterior de 248
+arquivos íntegros (conjuntos podem se sobrepor). Verificador, checkpoint A05,
+journal e observador foram reabertos com o código original. Código/contratos
+históricos, respostas e aprovações não foram editados. Diff público auditado:
+onze arquivos de código/testes/documentação, sem artefatos privados ou segredos.
+Commit local de fechamento autorizado; push/CI remoto dependem de aprovação
+independente. Nenhuma promoção científica ou preparação v17.
+
 ## S49 — observabilidade e checkpoints após v15
 
 A [decisão prospectiva](s49-supervisor-observability-v1.md) mantém o supervisor em

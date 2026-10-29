@@ -1563,6 +1563,8 @@ def test_agent_checkpoints_reopen_without_execution_and_reject_tamper(env):
             assert checkpoint_reopen(path, plan, digest) == value
         assert value["previous_sha256"] == previous
         assert value["provenance"] == "SIMULATED"
+        assert value["scientific_evaluation"] == "NOT_PERFORMED"
+        assert value["session_shutdown"] == "NOT_ATTESTED"
         assert value["access"]["generation"]["endpoint_sent"] is False
         previous = digest
     value["validated_result"]["method"] = "tampered"
@@ -1689,3 +1691,110 @@ def test_launcher_loss_veto_and_observer_verification(env):
     (output / "000000.json").write_text("{}")
     with pytest.raises(ContractError):
         verify(output, "TEST ONLY", "a" * 64)
+
+
+@pytest.mark.parametrize(
+    "mutation,code",
+    [
+        ("literal", "INVALID_EVIDENCE_SCHEMA"),
+        ("unknown", "INVALID_EVIDENCE_SCHEMA"),
+        ("ambiguous_field", "INVALID_EVIDENCE_SCHEMA"),
+        ("tampered", "INVALID_EVIDENCE_SCHEMA"),
+        ("missing_quote", "INVALID_EVIDENCE_SCHEMA"),
+        ("absent_quote", "EVIDENCE_NOT_FOUND"),
+        ("identity", "RESPONSE_IDENTITY_MISMATCH"),
+        ("structure", "RESPONSE_SCHEMA_MISMATCH"),
+        ("uncertainty", "INVALID_EXTRACTION_QUALIFIER"),
+    ],
+)
+def test_a06_evidence_contract_diagnostics_and_downstream_gate(env, mutation, code):
+    from s49.diagnostics import Journal, failure, verify
+
+    doc, index, enc, output = env
+    captured = []
+
+    class InvalidExtraction(SimulatedExecutor):
+        def invoke(self, request, document):
+            generation = super().invoke(request, document)
+            if request["agent"] != "extraction":
+                return generation
+            wire = json.loads(generation.final)
+            result = wire["result"]
+            mention = result["mentions"][0]
+            fields = {
+                "literal": mention["quote"],
+                "unknown": "missing_field",
+                "ambiguous_field": ["prepared_text", "normalized_title"],
+                "tampered": "prepared_text ",
+            }
+            if mutation in fields:
+                mention["field"] = fields[mutation]
+            elif mutation == "missing_quote":
+                mention["quote"] = ""
+            elif mutation == "absent_quote":
+                mention["quote"] = "Only in retrieved context"
+            elif mutation == "identity":
+                result["prepared_id"] = "0" * 64
+            elif mutation == "structure":
+                del mention["field"]
+            elif mutation == "uncertainty":
+                result["events"][0]["uncertainty"] = None
+            captured.append((request, json.dumps(wire)))
+            return replace(generation, final=json.dumps(wire))
+
+    value = run(doc, index, enc, output, executor=InvalidExtraction())
+    steps = value["state"]["row"]["experimental"]
+    assert steps["extraction"]["status"] == "INVALID_RESPONSE"
+    assert steps["summarization"]["status"] == "SKIPPED"
+    assert steps["summarization"]["attempt"] is None
+    assert not (output / "agent-checkpoints/extraction.json").exists()
+    request, response = captured[0]
+    envelope = json.loads(request["messages"][1]["content"])
+    with pytest.raises(ContractError) as caught:
+        protocol.parse(
+            "extraction",
+            response,
+            verify_snapshot(doc),
+            envelope["retrieved_context"],
+            {"classification": steps["classification"]["result"]},
+            datetime.now(timezone.utc),
+        )
+    diagnostic = failure(caught.value)
+    assert diagnostic == {"code": code, "exception_type": "ContractError"}
+    journal = Journal(output.with_name("diagnostic"), "a" * 64)
+    journal.emit({"stage": "parser_error", **diagnostic})
+    journal.close()
+    assert verify(journal.directory)["integrity"] == "VERIFIED"
+    assert reopen(output) == value
+
+
+def test_a06_prompt_explicit_source_fields_and_qualifiers(env):
+    doc, *_ = env
+    prepared = verify_snapshot(doc)
+    request = protocol.request("extraction", prepared, reference_context(), {})
+    instruction = request["messages"][0]["content"]
+    assert "prepared_text or normalized_title" in instruction
+    assert "never null" in instruction
+    assert "Retrieved context cannot supply document evidence" in instruction
+    assert (
+        protocol.configuration()["extraction_evidence_contract"] == "s49-explicit-source-fields-v2"
+    )
+    assert protocol.http_payload(request, prepared)["max_tokens"] == 1024
+
+
+def test_a06_diagnostic_does_not_expose_arbitrary_messages():
+    from s49.diagnostics import failure
+
+    assert failure(ContractError("private value"))["code"] == "UNCLASSIFIED_ERROR"
+    assert failure(ContractError("INVALID_EVIDENCE_SCHEMA secret"))["code"] == "UNCLASSIFIED_ERROR"
+
+
+def test_a06_ambiguous_literal_remains_rejected(env):
+    from s43_m.agents import span
+    from s49.diagnostics import failure
+
+    doc, *_ = env
+    prepared = replace(verify_snapshot(doc), prepared_text="resistance resistance")
+    with pytest.raises(ContractError) as caught:
+        span(prepared, {"field": "prepared_text", "quote": "resistance"})
+    assert failure(caught.value)["code"] == "EVIDENCE_AMBIGUOUS"

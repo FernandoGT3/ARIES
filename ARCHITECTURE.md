@@ -1,5 +1,14 @@
 # ARIES Architecture
 
+## Evidências A06 após v16
+
+[RCA e limites](docs/s49-a06-contract-rca-v16.md): v16 comprovou A05 LIVE válido, A06 LIVE com resposta
+contratualmente inválida e A08 SKIPPED; supervisor e readback confirmaram
+TERMINATED. Fields literais e uncertainty null foram reproduzidos offline.
+Instrução S49 explícita e códigos sanitizados preservam parser/proveniência;
+históricos imutáveis. Recovery A e publicação dependem de aprovações próprias;
+nenhuma v17 ou nova LIVE autorizada. Registros seguintes são históricos.
+
 ## Admissão temporal S49
 
 O entrypoint existente verifica a janela antes de reservar exclusividade local,

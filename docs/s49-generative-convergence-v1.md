@@ -1,5 +1,14 @@
 # S49 — convergência generativa no grafo existente
 
+## Contrato de evidência A06 após v16
+
+A instrução prospectiva `s49-explicit-source-fields-v2` explicita `prepared_text`
+e `normalized_title`, quotes literais únicas do documento e qualificadores
+`explicit`/`not_detected`, nunca null. Não aceita nomes de entidades no lugar de
+fields nem evidência proveniente do RAG. Parser S43/S37-v2, validação S32 e limites
+permanecem inalterados. [RCA e verificação](s49-a06-contract-rca-v16.md).
+Os resultados históricos não são reprocessados com o fingerprint novo.
+
 ## Admissão temporal e propriedade da sessão após v8
 
 A execução concreta, distinta do preflight prospectivo somente leitura, exige

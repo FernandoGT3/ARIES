@@ -21,7 +21,11 @@ CODES = frozenset(
     "CLOUD_COMMAND_UNAVAILABLE_OR_TIMEOUT CLOUD_OUTPUT_TOO_LARGE CLOUD_RESPONSE_INVALID "
     "TUNNEL_LOST INSTANCE_NOT_RUNNING FIREWALL_CHANGED "
     "GUEST_SAFETY_MISMATCH GUEST_IDENTITY_MISMATCH GUEST_ARTIFACT_CHANGED WATCHDOG_NOT_ARMED "
-    "S49_USAGE_REQUIRED S49_TOKEN_LIMIT INSUFFICIENT_TIME_FOR_ATTEMPT".split()
+    "S49_USAGE_REQUIRED S49_TOKEN_LIMIT INSUFFICIENT_TIME_FOR_ATTEMPT "
+    "INVALID_LITERAL_EVIDENCE INVALID_EVIDENCE_SCHEMA EVIDENCE_NOT_FOUND EVIDENCE_AMBIGUOUS "
+    "INVALID_EXTRACTION_QUALIFIER RESPONSE_IDENTITY_MISMATCH INVALID_CONTEXT_REFERENCE "
+    "INVALID_JSON_RESPONSE INVALID_RESPONSE_SIZE INVALID_MENTION_INDEX QUALIFIER_OMITTED "
+    "EXTRACTION_BUDGET RESPONSE_SCHEMA_MISMATCH".split()
 )
 STAGES = frozenset(
     "attempt_started worker_started transport_init connect connection_established request_sent "
@@ -40,6 +44,19 @@ def failure(error: BaseException) -> dict[str, str]:
     candidate = getattr(error, "code", None)
     if candidate is None and isinstance(error, ContractError):
         candidate = str(error)
+        # Exact static validator messages only. Never persist arbitrary exception text.
+        candidate = {
+            "extraction: qualificador inválido": "INVALID_EXTRACTION_QUALIFIER",
+            "classification: campos ausentes/desconhecidos": "RESPONSE_SCHEMA_MISMATCH",
+        }.get(candidate, candidate)
+        if candidate == "INVALID_LITERAL_EVIDENCE":
+            cause_code = getattr(error.__cause__, "code", None)
+            if isinstance(cause_code, str) and cause_code in {
+                "INVALID_EVIDENCE_SCHEMA",
+                "EVIDENCE_NOT_FOUND",
+                "EVIDENCE_AMBIGUOUS",
+            }:
+                candidate = cause_code
     return {
         "code": candidate
         if isinstance(candidate, str) and candidate in CODES
