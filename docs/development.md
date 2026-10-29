@@ -1,5 +1,53 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Checkpoint de continuidade pós-reconciliação — 2026-10-29
+
+O handoff externo `ARIES_HANDOFF_MESTRE_ATUALIZADO_2026-10-29(1).md`, não
+versionado neste repositório, foi confrontado literalmente com AGENTS, arquitetura,
+roadmap, ADRs, contratos, código e testes. SHA-256 do arquivo examinado:
+`574e5c8a6c8d2bd45b5bb17be136ee8c4da173ef4dabccaa6bbd9761f80d0320`.
+O handoff transporta contexto; não concede autorização operacional, científica ou
+de publicação.
+
+Baseline publicada observada: `a5340ce6b4caaafae038c3d087bfa9754e2a3824`,
+branch `main` alinhada a `origin/main`; Quality `40924933410` anteriormente
+confirmado como success. A composição `functional_batch` foi publicada nesse
+commit depois do adendo histórico que ainda a classificava como não publicada.
+Fingerprint S49 preservado:
+`ea17cb23e441fc5939d1c6dd719d3faac89b3b11c612fb99a0b2973ece001083`.
+Fingerprint da composição offline:
+`0dc353b953bfcfedbef2e8d0fb9f5d53d6700ec64c284cb9dbe2635e8b75a4dc`.
+
+| Frente | Estado corrente e limite |
+| --- | --- |
+| S47 | Integração offline histórica com fixtures autorais; não demonstrou lote real completo. |
+| S48 | Embeddings locais e FAISS semântico exercitados offline; consumo técnico não prova benefício científico. |
+| S49 v18 | A05/A06/A08 LIVE concluídos para uma entrada autoral, com grafo COMPLETE e VM TERMINATED; convergência computacional, não validação epidemiológica. |
+| Integração offline v1 | Publicada e CI verificada; seis posições de manifesto, somente fixtures autorais, S49 SIMULATED, projeção privada read-only; REAL_DOCUMENT e LIVE rejeitados. |
+| A09 | Baseline consultiva calculável para a identidade S34 elegível; extrações experimentais ficam NEEDS_HUMAN_REVIEW, sem score automático e sempre `alert_authorized=false`. Não há calibração científica para saídas generativas. |
+| S50-A/S50-B | Projeção preparada; portal, autenticação e feedback auditável ainda pendentes. |
+| S51-A/S51-B | Preparação e execução do Protocolo A pendentes e segregadas do lote técnico e da calibração histórica. |
+| Recovery A pós-v18 | Independente e pendente; este checkpoint não autoriza readback ou mutação GCP. |
+
+SCI-Q01–SCI-Q09 permanecem nas [perguntas canônicas](scientific-classification-preparation-v1.md#10-perguntas-ao-orientador)
+e na [proposta pós-v18](scientific-evaluation-post-v18-proposal.md). S15/S17
+definem tarefa e metas prospectivas, não resultados. Direitos, elegibilidade,
+deduplicação, prevenção de vazamento, guia `NOT FROZEN`, S24 pendente e separação
+entre irrelevância, abstenção, resposta inválida e erro operacional permanecem
+obrigatórios. A05/A06/A08 têm evidência técnica limitada; A09 continua consultivo.
+
+O Protocolo A é exploratório e executável independentemente do Protocolo B, com
+referências e denominadores compatíveis. O Protocolo B continua confirmatório e
+condicionado a direitos, referência independente, governança humana e aprovações.
+Essa separação é diretriz do responsável e proposta acadêmica a discutir com o
+orientador; não representa homologação presumida.
+
+Próximos gates: admitir prospectivamente um lote real pequeno com direitos e
+isolamento comprovados; integrar consulta S50-A; implementar S50-B sem transformar
+feedback em gold automático; preparar e, quando autorizada, executar S51. Nenhum
+S52 foi atribuído. Os registros abaixo permanecem históricos e não são reescritos
+por este checkpoint.
+
 ## Integração funcional por lote — primeira etapa offline
 
 Baseline `4e402bce1ebf6ba2c240327c4e3eff4dd5932cb9`, main limpa no início.

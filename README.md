@@ -1,12 +1,16 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
-## Integração funcional por lote — implementação local offline
+## Integração funcional por lote — publicada / CI verificado
 
 [Contrato e modelo](docs/functional-batch-offline-v1.md): manifesto governado de
 seis posições, ingestão/preparação existentes, grafo S48/S49 SIMULATED, isolamento
 de conjuntos e projeção privada para futura consulta S50-A. Testes usam somente
-fixtures autorais; documentos reais e LIVE permanecem bloqueados. Sem publicação,
-Recovery A ou promoção científica; S49 v18, S50 e S51 preservados.
+fixtures autorais; documentos reais e LIVE permanecem bloqueados. Na fase de
+implementação não houve publicação, Recovery A ou promoção científica. A composição foi
+publicada posteriormente em `a5340ce6b4caaafae038c3d087bfa9754e2a3824`, com
+Quality `40924933410` success. O runner continua exclusivamente offline/SIMULATED:
+nenhum documento real ou inferência LIVE foi executado por ele. S49 v18, S50 e
+S51 permanecem preservados, e nenhum S52 foi atribuído.
 
 ## S49 v18 — convergência LIVE técnica verificada
 
@@ -16,6 +20,12 @@ restrita a uma entrada autoral; não demonstra desempenho científico ou benefí
 do RAG. [Proposta de avaliação](docs/scientific-evaluation-post-v18-proposal.md)
 aguarda revisão humana, direitos e autorizações próprias. Recovery A está preparado,
 não executado; A09 não foi promovido. Os registros abaixo preservam marcos históricos.
+
+A baseline A09 calcula prioridade consultiva apenas para a identidade S34 elegível
+e mantém `alert_authorized=false`. Resultados generativos experimentais seguem para
+revisão humana, sem score automático ou calibração científica. Próximas entregas:
+S50-A/S50-B (portal e feedback) e S51-A/S51-B (preparação e execução exploratória),
+cada uma com gates e autorização próprios.
 
 A [revisão metodológica](docs/s49-post-v18-functional-completeness-audit.md) separa
 o Protocolo A exploratório, executável dentro do TCC, do Protocolo B confirmatório

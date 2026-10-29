@@ -1,13 +1,22 @@
 # ARIES Agent Instructions
 
-## Integração funcional por lote — engenharia offline prospectiva
+## Integração funcional por lote — publicada / CI verificado
 
 [Contrato](docs/functional-batch-offline-v1.md): extensão `functional_batch` compõe
 Collector local, ingestão, PreparationService, S48/S49 SIMULATED e o único grafo
 S42. Manifesto de seis posições, direitos por artefato, isolamento declarado de
 S51/calibração/históricos/índice e projeção privada read-only. REAL_DOCUMENT e LIVE
-são rejeitados pelo runner. S49 v18 e seu fingerprint preservados; sem S52,
-Recovery A, publicação ou execução científica. S50/S51 permanecem próprios.
+são rejeitados pelo runner. Publicação: `a5340ce6b4caaafae038c3d087bfa9754e2a3824`,
+Quality `40924933410` success. Trata-se de engenharia offline SIMULATED, distinta
+dos resultados LIVE históricos S49 v18; nenhum documento real ou avaliação
+científica foi executado pelo runner. S49 v18 e seus fingerprints permanecem
+preservados; Recovery A pós-v18 continua independente e pendente. S50-A/S50-B e
+S51-A/S51-B permanecem incrementos próprios; nenhum S52 foi atribuído.
+
+Antes de novos desenvolvimentos, consultar o [fechamento S49 v18](docs/s49-v18-technical-closure.md),
+a [auditoria funcional](docs/s49-post-v18-functional-completeness-audit.md), o
+[roadmap](docs/14-roadmap.md), a [proposta científica](docs/scientific-evaluation-post-v18-proposal.md)
+e a [rastreabilidade](docs/traceability.md).
 
 ## S49 v18 — convergência técnica encerrada
 
@@ -16,8 +25,11 @@ A05/A06/A08 LIVE com três resultados e checkpoints válidos, grafo COMPLETE e
 shutdown TERMINATED verificados. Foram 9.251 tokens, zero retry/fallback; os
 históricos permanecem imutáveis. A CLI projetou null por procurar o hash do grafo
 no recibo S41; causa reproduzida offline, produção preservada. Scheduling residual
-exige Recovery A própria, ainda não executada neste fechamento. A09 não concluído;
-[proposta científica](docs/scientific-evaluation-post-v18-proposal.md) sujeita a
+exige Recovery A própria, ainda não executada neste fechamento. A09 possui baseline
+consultiva calculável para a identidade S34 elegível, com `alert_authorized=false`;
+saídas generativas experimentais permanecem sem score automático e sem calibração
+científica. A09 generativo/científico não foi concluído. A
+[proposta científica](docs/scientific-evaluation-post-v18-proposal.md) permanece sujeita a
 revisão humana, direitos e referência independente. Guia NOT FROZEN; avaliação
 NOT PERFORMED. Registros abaixo são históricos e não anulam o marco v18.
 

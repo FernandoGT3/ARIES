@@ -1,5 +1,16 @@
 # Matriz de rastreabilidade
 
+## Checkpoint de continuidade — 2026-10-29
+
+| Vínculo | Evidência corrente | Limite preservado |
+| --- | --- | --- |
+| Handoff reconciliado | `ARIES_HANDOFF_MESTRE_ATUALIZADO_2026-10-29(1).md`, SHA-256 `574e5c8a6c8d2bd45b5bb17be136ee8c4da173ef4dabccaa6bbd9761f80d0320`; [checkpoint](development.md#checkpoint-de-continuidade-pós-reconciliação--2026-10-29) | Arquivo externo não versionado; contexto, não autorização |
+| Integração offline v1 | commit `a5340ce6b4caaafae038c3d087bfa9754e2a3824`, Quality `40924933410`, [contrato](functional-batch-offline-v1.md) | Fixtures autorais, SIMULATED; REAL_DOCUMENT/LIVE bloqueados |
+| S49 v18 | [fechamento técnico](s49-v18-technical-closure.md) e [auditoria funcional](s49-post-v18-functional-completeness-audit.md) | Uma entrada autoral; convergência LIVE não é validação científica |
+| A09 | baseline S34 calculável para identidade elegível; resultados experimentais encaminhados à revisão | Consultivo, sem score generativo automático ou alerta autorizado |
+| S50/S51 | [roadmap](14-roadmap.md) e [proposta científica](scientific-evaluation-post-v18-proposal.md) | S50-A/B e S51-A/B pendentes e independentes; sem S52 |
+| Operação | Recovery A pós-v18 permanece própria e pendente | Nenhuma autorização GCP, LIVE ou científica neste checkpoint |
+
 ## Integração funcional por lote — evidência offline
 
 | Requisito | Implementação/evidência | Limite |
