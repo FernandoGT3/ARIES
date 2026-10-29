@@ -1,0 +1,118 @@
+{
+  "schema": "functional-batch-test-only-v1",
+  "batch_id": null,
+  "purpose": "OFFLINE_FUNCTIONAL_ENGINEERING",
+  "mode": "TEST_ONLY",
+  "isolation": "EXCLUDE_RELATED",
+  "index_sha256": null,
+  "documents": [
+    {
+      "admission_state": "PENDING",
+      "snapshot": null,
+      "identity": null,
+      "category": "SCIENTIFIC_ARTICLE",
+      "dataset": "TECHNICAL_PILOT",
+      "origin": "REAL_DOCUMENT",
+      "decision": null,
+      "reason": null,
+      "allowed_fields": [],
+      "display_fields": [],
+      "rag_policy": "QUERY_ONLY",
+      "rights_reference": null,
+      "settings": null
+    },
+    {
+      "admission_state": "PENDING",
+      "snapshot": null,
+      "identity": null,
+      "category": "SCIENTIFIC_ARTICLE",
+      "dataset": "TECHNICAL_PILOT",
+      "origin": "REAL_DOCUMENT",
+      "decision": null,
+      "reason": null,
+      "allowed_fields": [],
+      "display_fields": [],
+      "rag_policy": "QUERY_ONLY",
+      "rights_reference": null,
+      "settings": null
+    },
+    {
+      "admission_state": "PENDING",
+      "snapshot": null,
+      "identity": null,
+      "category": "NEWS",
+      "dataset": "TECHNICAL_PILOT",
+      "origin": "REAL_DOCUMENT",
+      "decision": null,
+      "reason": null,
+      "allowed_fields": [],
+      "display_fields": [],
+      "rag_policy": "QUERY_ONLY",
+      "rights_reference": null,
+      "settings": null
+    },
+    {
+      "admission_state": "PENDING",
+      "snapshot": null,
+      "identity": null,
+      "category": "NEWS",
+      "dataset": "TECHNICAL_PILOT",
+      "origin": "REAL_DOCUMENT",
+      "decision": null,
+      "reason": null,
+      "allowed_fields": [],
+      "display_fields": [],
+      "rag_policy": "QUERY_ONLY",
+      "rights_reference": null,
+      "settings": null
+    },
+    {
+      "admission_state": "PENDING",
+      "snapshot": null,
+      "identity": null,
+      "category": "OFFICIAL_COMMUNICATION",
+      "dataset": "TECHNICAL_PILOT",
+      "origin": "REAL_DOCUMENT",
+      "decision": null,
+      "reason": null,
+      "allowed_fields": [],
+      "display_fields": [],
+      "rag_policy": "QUERY_ONLY",
+      "rights_reference": null,
+      "settings": null
+    },
+    {
+      "admission_state": "PENDING",
+      "snapshot": null,
+      "identity": null,
+      "category": "OFFICIAL_COMMUNICATION",
+      "dataset": "TECHNICAL_PILOT",
+      "origin": "REAL_DOCUMENT",
+      "decision": null,
+      "reason": null,
+      "allowed_fields": [],
+      "display_fields": [],
+      "rag_policy": "QUERY_ONLY",
+      "rights_reference": null,
+      "settings": null
+    }
+  ],
+  "context": [],
+  "reserved": {
+    "S51": {
+      "evidence_reference": null,
+      "members": [],
+      "sha256": null
+    },
+    "CALIBRATION_60": {
+      "evidence_reference": null,
+      "members": [],
+      "sha256": null
+    },
+    "HISTORICAL_FIXTURES_S47_S49": {
+      "evidence_reference": null,
+      "members": [],
+      "sha256": null
+    }
+  }
+}

@@ -1,5 +1,18 @@
 # Matriz de rastreabilidade
 
+## Integração funcional por lote — evidência offline
+
+| Requisito | Implementação/evidência | Limite |
+| --- | --- | --- |
+| FR-001/002/010; NFR-002/004 | SnapshotCollector, ingestão, PreparationService, manifesto e hashes | fixtures locais, sem coleta remota |
+| FR-003/004/005/006/007/011 | mesmo grafo S42/S48/S49, normalização S47, testes `test_functional_batch.py` | geração SIMULATED; A09 consultivo |
+| FR-010; NFR-005/007/010 | claim exclusivo, bundles S39/S49 e reabertura independente | sem exactly-once distribuído |
+| S50-A | projeção privada functional-batch-query-v1 e redação por campos | sem frontend/autenticação/feedback |
+| S51 | reservas explícitas e rejeição de identidade/hash/grupo relacionado | inventários de teste não provam isolamento de corpus real |
+
+[Contrato, modelo e próximos gates](functional-batch-offline-v1.md). S49 v18 e
+resultados históricos preservados; dados reais/LIVE/avaliação não executados.
+
 ## S49 v18 — convergência técnica e transição científica
 
 | Escopo | Evidência | Limite |

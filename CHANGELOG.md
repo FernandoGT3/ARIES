@@ -1,5 +1,16 @@
 # Changelog
 
+## Integração funcional por lote — engenharia local offline
+
+- Adiciona manifesto fechado, direitos, campos autorizados e isolamento explícito
+  entre piloto, S51, calibração, fixtures históricas e fontes do índice S48.
+- Compõe ingestão, PreparationService e grafo S49 SIMULATED com persistência
+  exclusiva, reabertura sem execução e projeção privada para S50-A.
+- Adiciona regressões de admissão, roteamento, falhas individuais, adulteração,
+  concorrência e exibição. REAL_DOCUMENT/LIVE bloqueados nesta API.
+- Preserva S49 v18, fingerprints históricos, S50/S51 e gates científicos;
+  nenhuma operação GCP, commit ou push nesta implementação.
+
 ## S49 pós-v18 — fechamento técnico e prontidão científica
 
 - Consolida três agentes LIVE válidos, checkpoints, grafo e shutdown verificados

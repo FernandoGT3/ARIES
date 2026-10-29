@@ -1,5 +1,13 @@
 # ARIES — Monitoramento de AMR com agentes e LLMs
 
+## Integração funcional por lote — implementação local offline
+
+[Contrato e modelo](docs/functional-batch-offline-v1.md): manifesto governado de
+seis posições, ingestão/preparação existentes, grafo S48/S49 SIMULATED, isolamento
+de conjuntos e projeção privada para futura consulta S50-A. Testes usam somente
+fixtures autorais; documentos reais e LIVE permanecem bloqueados. Sem publicação,
+Recovery A ou promoção científica; S49 v18, S50 e S51 preservados.
+
 ## S49 v18 — convergência LIVE técnica verificada
 
 [Fechamento técnico](docs/s49-v18-technical-closure.md): A05/A06/A08 concluídos no

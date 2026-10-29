@@ -1,5 +1,16 @@
 # Roadmap
 
+## Frente provisória — integração funcional por lote offline
+
+[Contrato](functional-batch-offline-v1.md): primeira etapa implementa manifesto,
+isolamento, runner SIMULATED e projeção read-only com fixtures. O lote real de
+seis documentos continua sem admissão ou execução autorizada. Nenhum S52 foi
+atribuído. S50-A consulta e S50-B feedback autenticado permanecem próprios;
+S51-A preparação e S51-B execução exploratória dependem de seus gates e autorização.
+O piloto técnico não consome os 30 documentos S51 nem os 60 de calibração.
+Próximo checkpoint: revisar entradas/direitos/inventários/grupos/índice e decidir
+separadamente a implementação necessária à admissão real; esta API a bloqueia.
+
 ## Marco atual — S49 v18 e transição científica
 
 **S49 LIVE CONVERGENCE VERIFIED para uma entrada autoral.** A05/A06/A08 SUCCEEDED,

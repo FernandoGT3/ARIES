@@ -1,5 +1,14 @@
 # Requisitos
 
+## Integração funcional por lote — alcance offline
+
+[Contrato provisório](functional-batch-offline-v1.md): FR-001/002/003/004/005/006/
+007/010/011 e NFR-002/004/005/007/010 recebem composição e regressões com fixtures
+no grafo existente. Manifesto, direitos e isolamento falham conservadoramente;
+projeção privada é preparatória para S50-A. Não completa cobertura em documentos
+reais, validação científica, autenticação ou feedback. S49 v18 preservado, S51
+não executado e nenhuma mudança de classificação global dos requisitos.
+
 ## Fechamento operacional S49 v5
 
 NFR-002/004/005/007/010 receberam nova evidência de fail-closed e shutdown, mas

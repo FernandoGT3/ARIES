@@ -1,5 +1,16 @@
 # ARIES Architecture
 
+## Integração funcional por lote — composição offline
+
+[Contrato](docs/functional-batch-offline-v1.md): `extensions/functional_batch/`
+compõe admissão fechada, Collector de snapshots locais, ingestão/S11 e bundles
+S49 SIMULATED no único StateGraph S42/S48. Repositórios SQLite e persistência
+S39 existentes; diretório exclusivo por lote, reabertura sem reprocessamento.
+A projeção privada `functional-batch-query-v1` é uma porta futura para S50-A,
+sem modificar frontend, autenticação, API ou contratos históricos. O runner
+bloqueia documentos reais e modos LIVE nesta primeira etapa. Nenhum novo índice,
+modelo, supervisor ou plataforma foi introduzido. S50/S51 preservados, sem S52.
+
 ## S49 v18 — integração LIVE demonstrada
 
 Uma entrada autoral percorreu o grafo S42/S48 com A05/A06/A08 LIVE, parser estrito,

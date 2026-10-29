@@ -1,5 +1,14 @@
 # ARIES Agent Instructions
 
+## Integração funcional por lote — engenharia offline prospectiva
+
+[Contrato](docs/functional-batch-offline-v1.md): extensão `functional_batch` compõe
+Collector local, ingestão, PreparationService, S48/S49 SIMULATED e o único grafo
+S42. Manifesto de seis posições, direitos por artefato, isolamento declarado de
+S51/calibração/históricos/índice e projeção privada read-only. REAL_DOCUMENT e LIVE
+são rejeitados pelo runner. S49 v18 e seu fingerprint preservados; sem S52,
+Recovery A, publicação ou execução científica. S50/S51 permanecem próprios.
+
 ## S49 v18 — convergência técnica encerrada
 
 [Fechamento](docs/s49-v18-technical-closure.md): uma entrada autoral percorreu

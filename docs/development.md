@@ -1,5 +1,50 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## Integração funcional por lote — primeira etapa offline
+
+Baseline `4e402bce1ebf6ba2c240327c4e3eff4dd5932cb9`, main limpa no início.
+Implementação local em `extensions/functional_batch/`; [contrato e modelo](functional-batch-offline-v1.md).
+Nenhum S52: S50 portal/feedback e S51 avaliação exploratória preservados.
+
+O runner compõe ingestão e PreparationService existentes com o único grafo
+S42/S48/S49 SIMULATED, valida seis posições e direitos/inventários por artefato,
+persiste bundles privados e fornece projeção read-only. Rejeita REAL_DOCUMENT
+mesmo com manifesto estruturalmente válido. Fixtures novas não são seis documentos
+reais processados. Não há novo modelo, índice, grafo, supervisor ou endpoint.
+
+Regressões específicas: **35 passed**, cobrindo admissão, versões/hashes, direitos,
+colisões, política de isolamento contextual, erros individuais de preparação,
+A05/A06/A08, abstenção/irrelevância, SKIPPED, projeção, revogação informada,
+idempotência, concorrência, adulteração e reabertura sem processamento.
+Teste de embeddings substitui somente Encoder.encode; FAISS, contratos,
+ingestão, SQLite, grafo e parsers executam realmente offline.
+
+Regressão inicial S47–S49 + lote: 204 passed, 1 skipped (modelo local opt-in),
+1 falha ambiental PermissionError no socket loopback de teste S49. A suíte geral
+foi então executada fora do sandbox, mantendo o bloqueio de rede externa dos testes.
+As últimas mudanças de estado de admissão/revogação receberam novamente os 35
+testes específicos. Suíte geral: **2.327 passed, 1 skipped, 82 subtests passed**,
+em 350,40 s. O skip exige modelo local S48 opt-in; não é falha de integração.
+
+Ruff/check e format aprovados; mypy core (142 fontes) e extensão (3 fontes)
+aprovados; compileall aprovado; links/âncoras e diff whitespace aprovados.
+Frontend preservado: 93 testes em seis arquivos e typecheck aprovados.
+
+Fingerprint prospectivo da composição, por `fingerprint(functional_batch.workflow.implementation())`:
+`0dc353b953bfcfedbef2e8d0fb9f5d53d6700ec64c284cb9dbe2635e8b75a4dc`.
+Fingerprint histórico S49 continua
+`ea17cb23e441fc5939d1c6dd719d3faac89b3b11c612fb99a0b2973ece001083`.
+Os 259 arquivos do inventário v18, 208 do inventário pós-v16 e 24 do v17 foram
+conferidos sem divergência. `s49.verification.inspect` reabriu a v18 com código
+original inalterado: COMPLETE, 3 chamadas, TERMINATED. Trata-se de revalidação
+histórica, não de leitura administrativa atual nem de nova execução.
+
+Nenhum texto real, recibo, grant preenchido ou completion foi adicionado ao Git.
+Outputs de teste ficam temporários/privados. Índice vazio, sem commit/push ou CI
+remoto. Recovery A continua pendente; nenhuma GCP, SSH/IAP ou geração ocorreu.
+Admissão real futura exige direitos, inventários completos, grupos curados e
+índice autorizado; não é concedida pelo rótulo TEST_ONLY nem por testes verdes.
+
 ## S49 pós-v18 — fechamento técnico e proposta científica
 
 [Fechamento](s49-v18-technical-closure.md): reabertura canônica confirmou grafo
