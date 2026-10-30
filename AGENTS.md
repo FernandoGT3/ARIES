@@ -1,5 +1,15 @@
 # ARIES Agent Instructions
 
+## P0-B1-T — recuperação multiconsulta local
+
+[Contrato prospectivo](docs/multi-query-retrieval-v1.md): composição TEST_ONLY com
+segmentação WordPiece, provas S48 por segmento, RRF normalizado e o mesmo StateGraph.
+Somente fixtures autorais; REAL_DOCUMENT/LIVE rejeitados. Ponto explícito opcional
+no grafo altera fingerprints correntes; os históricos permanecem vinculados à
+baseline `d94aa4931bf4199ffec8761c9bd48cd3d1dce1ac`, sem exceção nos verificadores.
+P0-A/v1 não usam multiconsulta automaticamente. P0-B1-D/P0-B2, S50/S51 e Recovery A
+continuam independentes. Sem commit, push, GCP ou documentos reais nesta entrega.
+
 ## P0-A — admissão prospectiva local
 
 [Contrato](docs/prospective-batch-v1.md): `extensions/prospective_batch/` separa

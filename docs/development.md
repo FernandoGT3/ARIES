@@ -9180,3 +9180,68 @@ exige artefatos prospectivos novos e aprovações próprias. Não há nova janel
 dossiê nesta entrega. Guia NOT FROZEN; avaliação científica NOT PERFORMED; A09 não
 promovido. Publicação depende de autorização Git/CI própria; nenhuma operação
 cloud é autorizada por esse fechamento de engenharia.
+
+## P0-B1-T — recuperação multiconsulta local
+
+29/10/2026. Baseline `d94aa4931bf4199ffec8761c9bd48cd3d1dce1ac`, working tree
+inicial limpa. [Contrato](multi-query-retrieval-v1.md). Autorização restrita à
+implementação e testes locais; nenhum commit/push/CI remoto, aquisição ou
+processamento de documento real, GCP, SSH, Recovery A ou inferência generativa.
+
+A extensão `multi_query` recebe manifesto TEST_ONLY e posição admitida, reutiliza
+S48 por segmento e agrega por RRF normalizado. `s48.graph.RetrievalStrategy` é
+opt-in; mesmos nós, parser e StateGraph, documento primário integral. Contexto e
+prova têm schema próprio, sem adaptação retroativa dos verificadores. S49/v1/P0-A
+continuam no caminho de consulta única quando invocados por seus runners.
+
+### Fingerprints e preservação
+
+| Identidade | Baseline histórica | Checkout prospectivo local |
+| --- | --- | --- |
+| S49 | `ea17cb23e441fc5939d1c6dd719d3faac89b3b11c612fb99a0b2973ece001083` | `0da719b7d069e9f9ca115e0227b289afb58f52b1e42e576a29f5f42083d88c3d` |
+| functional_batch | `0dc353b953bfcfedbef2e8d0fb9f5d53d6700ec64c284cb9dbe2635e8b75a4dc` | `0d23e182e6613659e48499d0933306fe818ccabcc658c51559b694b0dd224d94` |
+| prospective_batch | `9edcad995e5dfb8dec7ff53ef8639fdb55fdcc9942402953dcd816a3273ad7fb` | `efd2b5564623b0dcc0a43916b30c0e0e9ce220f6cb48d31f5b455cded7c8fc15` |
+| multi_query | não existia | `65fcb2dff9e5cb377a559ff8726e3a9dc4399bf69fd8da1a62e826475100f6de` |
+
+Os fingerprints correntes mudam porque incluem `s48/graph.py`; não houve alteração
+nos valores históricos registrados. Uma exportação local da baseline via
+`git archive`, sem checkout/reset, permitiu reabrir o grafo privado v18 com os
+verificadores originais e execução/encoder/retriever bloqueados. Resultado
+`COMPLETE`, três agentes `SUCCEEDED`, hash lógico do bundle
+`a3589742202bca16a81e37ed68086a12c9646ae2ad1e7dc66ab1b70de271bbc9`.
+Os **259 arquivos** do inventário original v18 conferiram por hash. Isso é
+revalidação local de evidência histórica, não nova LIVE nem readback atual GCP.
+
+### Verificações locais
+
+- Primeira bateria: 42 testes passaram, incluindo encoder ONNX fixado real,
+  consultas 256/257/422/1.500/3.000 tokens e grafo completo sobre fixture autoral.
+- Bateria ampliada S47/S48/S49/functional_batch/P0-A/multi_query: 317 passaram,
+  um skip opt-in S48 e uma falha ambiental de socket local no sandbox.
+  O caso `test_live_executor_uses_real_spawn_loopback_transport_and_parser`
+  passou isoladamente fora da restrição de socket (**1 passed**): servidor
+  loopback com resposta sintética, sem endpoint externo ou geração real.
+- Ruff e formatação globais aprovados; mypy padrão: 142 arquivos aprovados.
+  Mypy explícito de multi_query e s48.graph: cinco arquivos aprovados.
+- Compileall aprovado; links/âncoras revalidados após inclusão deste checkpoint:
+  **1.567 verificados, zero problemas**. `git diff --check` aprovado.
+- Após distinguir diagnósticos SEGMENTATION/RETRIEVAL: **53 testes específicos
+  passaram em 8,45 s**, incluindo encoder real e grafo; Ruff/format/mypy explícito
+  aprovados novamente. Não altera prompts, parser ou limites históricos.
+- Suíte geral com ambos os opt-ins do encoder local:
+  **2.438 passed, 82 subtests passed, 475,46 s**, sem skips. Dois avisos históricos
+  de depreciação de fork em testes S43 de concorrência; nenhuma falha.
+  A suíte iniciou antes do último ajuste de diagnóstico; os 53 testes específicos
+  e mypy foram repetidos contra esse conteúdo final. O caso loopback bloqueado
+  no sandbox também passou na suíte completa com permissão local.
+
+Os testes não alteraram documentos reais nem autorizações. PROTOCOLO A/B,
+validação científica, S50/S51 e Recovery A permanecem pendentes e independentes.
+A recuperação longa não amplia o limite S49 de prompt: a fixture extensa cuja
+consulta passa pode parar em A05 por orçamento de 16.000 caracteres, com A06/A08
+SKIPPED. P0-B1-D ainda exige direitos/admissão real e composição futura autorizada;
+P0-B2 exige seu próprio controle LIVE. Não se declara integração real concluída.
+
+Estado: **P0-B1-T MULTI-QUERY RETRIEVAL IMPLEMENTED LOCALLY / PROVENANCE VERIFIED /
+STATEGRAPH INTEGRATED / HISTORICAL ARTIFACTS PRESERVED / REAL-DOCUMENT EXECUTION
+PENDING / NO LIVE / NO GCP / NO GIT PUBLICATION**.

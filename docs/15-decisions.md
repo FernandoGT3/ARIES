@@ -1587,3 +1587,11 @@ pré-POST. Não há fuzzy matching, substituição, remoção silenciosa ou conv
 por similaridade. Planos posteriores precisam incorporar o novo fingerprint e a
 identidade `s49-exact-context-reference-v2`; a sessão v4 permanece imutável.
 [Contrato e limites](s49-generative-convergence-v1.md).
+
+## P0-B1-T — decisão prospectiva local
+
+Em 29/10/2026, autorização específica permitiu [recuperação multiconsulta](multi-query-retrieval-v1.md),
+com estratégia explícita opt-in no grafo S48, contratos e fingerprints próprios.
+Reutiliza a topologia estabelecida pelas ADRs 045/048/049; não as reescreve.
+RRF normalizado e política 210/35 são escolhas de engenharia sem validação científica.
+Schemas históricos não são ampliados para aceitar novas provas. Sem S52 ou LIVE.

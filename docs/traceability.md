@@ -647,3 +647,11 @@ LangGraph. Implementação extensions/s43_m; testes tests/test_s43_m.py; decisã
 ADR-046. A09 experimental bloqueado, sem alteração da baseline FR-007,
 S15/S17/S24/S25 ou SCI-Q01–Q09.
 [Contrato e limites](contextual-multiagent-offline-v1.md).
+
+## P0-B1-T — recuperação multiconsulta
+
+RR-006 → [contrato prospectivo](multi-query-retrieval-v1.md) →
+`extensions/multi_query/` + hook `extensions/s48/graph.py` →
+`tests/test_multi_query.py`. Proveniência, cobertura e integração SIMULATED são
+engenharia local; não promovem qualidade RAG, A09, S50/S51 ou execução real P0-B.
+Evidência histórica S49 v18 continua na implementação e fingerprint originais.

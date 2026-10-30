@@ -1049,3 +1049,11 @@ O histórico anterior do desenvolvimento não foi fornecido. Esta data identific
 - ADR-034 e OQ-002 PARTIALLY RESOLVED; estados humanos/científicos e históricos preservados.
 - [Método](docs/machine-executor-and-model-selection-v1.md) e
   [validação local](docs/development.md#executor-local-e-seleção-prospectiva--s26).
+
+## P0-B1-T — local, não publicado
+
+- Recuperação multiconsulta versionada, cobertura WordPiece, proveniência por segmento
+  e fusão RRF normalizada; integração opt-in ao grafo existente e reabertura privada.
+- Preservados prompts, parsers, modelo, índices e contratos históricos; novos
+  fingerprints correntes por ponto de extensão explícito. Sem documentos reais/LIVE.
+- [Contrato e limites](docs/multi-query-retrieval-v1.md).

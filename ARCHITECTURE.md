@@ -921,3 +921,11 @@ Runtime histórico, Resource Semantics v2 e contratos científicos preservados; 
 SDK cloud, nova seleção, serviço público ou inferência nos 60. Receita de VM é
 parametrizável, sem transferência antes da autorização do ambiente concreto.
 Resultados e limites efetivos em [development](docs/development.md#provisionamento-local-protegido--s30).
+
+## Recuperação multiconsulta prospectiva P0-B1-T
+
+[Contrato](docs/multi-query-retrieval-v1.md): estratégia explícita opcional em
+S48; o caminho legado continua padrão. A composição `multi_query` reutiliza os nós
+S48/S49 e o único construtor StateGraph S42, encoder e índice S48. Possui política,
+contexto e verificador próprios, sem substituir a evidência primária. Mudança de
+fingerprint corrente exige plano novo; bundles antigos usam código correspondente.

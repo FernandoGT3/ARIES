@@ -6,7 +6,7 @@ from copy import deepcopy
 from dataclasses import asdict
 from datetime import datetime, timezone
 from time import perf_counter
-from typing import Any
+from typing import Any, Protocol
 
 from langsmith import tracing_context
 from s42_m.graph import GraphState, build, initial
@@ -22,12 +22,27 @@ from aries.classification.contracts import ClassificationResult, Decision, Label
 from aries.contracts import ContractError
 from aries.extraction.contracts import ExtractionResult
 from aries.functional_pipeline.contracts import stage
+from aries.preprocessing import PreparedDocument
 from aries.preprocessing.contracts import fingerprint
 from aries.summarization.contracts import SummaryResult
 
 from .governance import validate as validate_grant
 from .governance import verify_snapshot
 from .retrieval import SemanticRetriever, context, verify_index
+
+
+class RetrievalStrategy(Protocol):
+    """Opt-in prospective retrieval and pure context proof; legacy remains default."""
+
+    def retrieve(self, document: PreparedDocument) -> dict[str, Any]: ...
+
+    def context(
+        self,
+        retrieved: dict[str, Any] | None,
+        index: dict[str, Any],
+        document: PreparedDocument,
+        options: ContextOptions,
+    ) -> dict[str, Any]: ...
 
 
 def access_effect(chunks: list[dict[str, Any]]) -> dict[str, Any]:
@@ -116,6 +131,7 @@ def execute(
     execution_id: str,
     *,
     ports: Any = None,
+    strategy: RetrievalStrategy | None = None,
 ) -> GraphState:
     (ports.validate_config if ports is not None else validate_config)(settings)
     make_request = ports.request if ports is not None else request
@@ -137,8 +153,10 @@ def execute(
             verify_index(index)
             if settings["failure"] == "retrieval":
                 raise ContractError("CONTROLLED_RETRIEVAL_FAILURE")
-            retrieved = search.retrieve(doc) if options.enabled else None
-            value = context(retrieved, index, doc, options)
+            retrieved = (strategy or search).retrieve(doc) if options.enabled else None
+            value = (strategy.context if strategy is not None else context)(
+                retrieved, index, doc, options
+            )
             recovered = stage({"retrieved": retrieved, "included": value})
             failed, errors = False, current["errors"]
         except Exception as error:
@@ -246,7 +264,9 @@ def execute(
                 None,
             )
         result = {**current, "row": row, "failed": False if stopped else current["failed"]}
-        validate_state(result, snapshot, index, settings, execution_id, ports=ports)
+        validate_state(
+            result, snapshot, index, settings, execution_id, ports=ports, strategy=strategy
+        )
         return {
             "row": row,
             "failed": result["failed"],
@@ -275,6 +295,7 @@ def validate_state(
     execution_id: str,
     *,
     ports: Any = None,
+    strategy: RetrievalStrategy | None = None,
 ) -> None:
     """Pure persisted-contract replay; no preparation, embedding, FAISS or consumer."""
     (ports.validate_config if ports is not None else validate_config)(settings)
@@ -309,7 +330,7 @@ def validate_state(
             raise ContractError("INVALID_RETRIEVAL_FAILURE")
     else:
         recovered = state["retrieval"]["result"]
-        selected = context(
+        selected = (strategy.context if strategy is not None else context)(
             recovered["retrieved"], index, doc, ContextOptions(**settings["context"])
         )
         if state["retrieval"] != stage({"retrieved": recovered["retrieved"], "included": selected}):
