@@ -1,5 +1,47 @@
 # P0-B1-D — ponte governada multiconsulta v1
 
+## Composição prospectiva de bundles e direitos
+
+`governed_multi_query.manifest` acrescenta os contratos
+`p0-composed-manifest-v1`, `p0-preparation-reference-v1` e
+`p0-context-reference-v1`. Uma referência corrente reabre o PREPARE/INDEX pelo
+produtor atual; uma referência histórica reexecuta o verificador original
+hash-pinned e confere a prova selada. A composição declara posições 0–5 e rejeita
+duplicação, ausência, ordem implícita, estratos incorretos, recibos alterados ou
+produtores divergentes. Os registros continuam em seus três bundles: a visão
+lógica não copia documentos nem constitui outro PREPARE.
+
+`p0-prospective-use-rights-v1` é uma referência privada separada, vinculada à
+identidade, versão, hashes de snapshot/conteúdo/preparado, direitos originais e
+referência PREPARE. A decisão delimita embeddings temporários de consulta,
+recuperação local contra R1, processamento SIMULATED e exibição técnica interna.
+Ela mantém indexação persistente de consultas, S50 e TRANSMIT como false. O grant
+histórico fica intacto; a execução, se futuramente autorizada, usa uma visão
+derivada que conserva exatamente o RawDocument e PreparedDocument. TEST_ONLY é
+aceito apenas para fixtures autorais. Expiração, revogação, artefato divergente ou
+decisão ausente bloqueiam o manifesto.
+
+O inventário `p0-reserved-inventory-v2` distingue `CONSTITUTED`,
+`REFERENCE_ONLY` e, exclusivamente para S51, `NOT_CONSTITUTED`. Este último exige
+`members=null`, as sete identidades exatas do piloto/contexto, hash das exclusões,
+evidência datada e compromisso de confrontá-las quando a amostra for constituída.
+Não afirma isolamento contra membros ainda inexistentes. Inventários históricos
+somente referenciados permanecem bloqueadores até normalização canônica.
+
+O envelope `p0-composed-execution-v1` só pode ser projetado quando o manifesto
+estiver `READY_FOR_EXECUTION_PLAN`. Mesmo assim, `governed_multi_query.run` mantém
+a decisão independente `EXECUTE_SIMULATED`; nenhuma aprovação PREPARE, INDEX,
+transição ou direito posterior a substitui. O rascunho real de 31/10/2026 ficou
+`BLOCKED`: faltam direitos N2/C1R para EMBED temporário, PROCESS_SIMULATED e
+DISPLAY interno, além da normalização de CALIBRATION_60 e inventários históricos.
+Nenhum plano executável ou HUMAN_DECISION foi criado.
+
+O manifesto fixa ainda a política multiconsulta completa, inclusive RRF e limites,
+`governed-primary-input-v1` e `governed-a08-budget-v2`. Uma projeção composta só
+gera plano com essa política multiconsulta e com A08 v2 explícito; divergências
+falham antes de qualquer decisão ou execução. O fingerprint corrente inclui S48,
+P0-A, P0-B1-T e todos os módulos `governed_multi_query` envolvidos.
+
 ## Estado corrente após PREPARE editorial
 
 N2 e C1R foram preparados e reabertos em bundles privados após decisões PREPARE

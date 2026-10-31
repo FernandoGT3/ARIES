@@ -715,3 +715,12 @@ P0-B1-D, transição de versões: PREPARE/INDEX históricos →
 interfaces correntes concordaram sobre quatro preparados, R1 e seu índice já
 existente. Prova privada separada, direitos revalidados e
 `execution_authorization=false`; nenhuma fase real, embedding ou agente executado.
+
+# P0-B1-D — composição prospectiva de artefatos
+
+| Evidência | Vínculo | Estado |
+| --- | --- | --- |
+| `p0-composed-manifest-v1` | três PREPAREs, seis posições e R1 existente | verificado com fixtures; real BLOCKED |
+| `p0-prospective-use-rights-v1` | identidade, conteúdo, versão, PREPARE e operações locais | contrato verificado; nenhuma decisão real criada |
+| `p0-reserved-inventory-v2` | EXCLUDE_RELATED e S51 NOT_CONSTITUTED | exclusões exatas exigidas; inventários históricos ainda não normalizados |
+| `p0-composed-execution-v1` | mesmo StateGraph e `governed_multi_query` | projetável somente após todos os gates; EXECUTE_SIMULATED não autorizado |

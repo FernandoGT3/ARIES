@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — P0-B1-D composed manifest
+
+- Added a versioned, read-only composition for three immutable PREPARE bundles,
+  exact historical transition evidence and the existing R1 index.
+- Added artifact-bound prospective use-rights references and explicit S51
+  `NOT_CONSTITUTED` isolation without fabricating members or execution approval.
+- Kept the six-document manifest blocked while N2/C1R rights and normalized
+  calibration/historical inventories remain unresolved; no execution occurred.
+
 ## P0-B1-D — PREPARE editorial concluído localmente
 
 - As decisões específicas PREPARE de N2 e C1R produziram dois bundles privados,

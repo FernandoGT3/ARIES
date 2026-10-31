@@ -25,7 +25,12 @@ from aries.extraction.workflow import file_hash
 from aries.preprocessing.contracts import fingerprint
 
 from . import SCHEMA
-from .input_policy import InputPolicy, policy_from_mapping
+from .input_policy import A08Policy, InputPolicy, policy_from_mapping
+from .manifest import (
+    EXECUTION_SCHEMA,
+    source_directories,
+    validate_execution_base,
+)
 
 
 def implementation() -> dict[str, Any]:
@@ -40,6 +45,8 @@ def implementation() -> dict[str, Any]:
 def plan(
     base: dict[str, Any], policy: Policy = Policy(), *, input_policy: InputPolicy | None = None
 ) -> dict[str, Any]:
+    if base.get("schema") == EXECUTION_SCHEMA and input_policy is None:
+        input_policy = A08Policy()
     value = deepcopy(
         {"schema": SCHEMA, "base": base, "policy": asdict(policy), "software": implementation()}
     )
@@ -60,7 +67,15 @@ def validate(value: dict[str, Any]) -> None:
         raise ContractError("GOVERNED_MULTI_QUERY_IDENTITY")
     Policy(**value["policy"])
     # Reopens actual PREPARE and INDEX decisions and exact receipt lineage.
-    validate_base(value["base"])
+    if value["base"].get("schema") == EXECUTION_SCHEMA:
+        validate_execution_base(value["base"])
+        if (
+            value["policy"] != value["base"]["policies"]["multi_query"]
+            or value.get("input_policy") != value["base"]["policies"]["a08_budget"]
+        ):
+            raise ContractError("COMPOSED_EXECUTION_POLICY_MISMATCH")
+    else:
+        validate_base(value["base"])
     if any(
         r["candidate"]["permissions"]["TRANSMIT"] is not False
         for r in value["base"]["records"] + value["base"]["context"]
@@ -145,16 +160,17 @@ def run(
         if unseal(output / "plan.json") != value:
             raise ContractError("EXECUTION_PLAN_CONFLICT")
         return result
-    context_dir = Path(base["context_receipt"]["directory"])
-    create(
-        output,
-        (
+    if base.get("schema") == EXECUTION_SCHEMA:
+        protected = (*source_directories(base), approval.path.parent)
+    else:
+        context_dir = Path(base["context_receipt"]["directory"])
+        protected = (
             Path(base["preparation"]["directory"]),
             context_dir,
             Path(unseal(context_dir / "plan.json")["preparation"]["directory"]),
             approval.path.parent,
-        ),
-    )
+        )
+    create(output, protected)
     save(output / "plan.json", value)
     save(output / "approval.json", decision)
     rows = []

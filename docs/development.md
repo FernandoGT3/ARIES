@@ -9440,3 +9440,27 @@ pendentes. Não existem ainda HTML, offsets, hashes de faixas, snapshots ou deci
 para esses candidatos. A08 continua podendo falhar com `S49_PROMPT_BUDGET`; seus
 contribuintes existentes são instrução do agente, documento primário integral,
 contexto, resultados upstream, referências permitidas e serialização JSON.
+
+# P0-B1-D — composição de bundles e manifesto prospectivo
+
+Em 31/10/2026 foi implementada localmente a composição versionada dos três bundles
+PREPARE sem reprocessar os seis documentos. A referência histórica reexecuta o
+verificador produtor hash-pinned; N2/C1R usam seus recibos correntes; R1 e o índice
+de nove chunks permanecem byte a byte. A composição valida posições, categorias,
+identidades, recibos, produtores, grupos e índice antes de projetar qualquer base.
+
+Direitos posteriores agora possuem contrato privado próprio, ligado ao artefato,
+conteúdo, versão e PREPARE originais. O contrato não edita grants históricos e não
+emite decisão. Fixtures autorais comprovaram grant válido, expiração, revogação,
+alvo errado e TRANSMIT indevido. S51 `NOT_CONSTITUTED` exige exclusões exatas e
+compromisso futuro; inventários conhecidos sem identidades normalizadas bloqueiam.
+
+O manifesto privado final `data/p0-b1-d-composed-manifest-20261031-v3/` foi selado e
+reaberto como `BLOCKED`. Bloqueios: direitos de uso posterior de N2/C1R e
+normalização dos inventários CALIBRATION_60/históricos. Não existe plano
+EXECUTE_SIMULATED nem HUMAN_DECISION. Nenhum PREPARE, INDEX, embedding, recuperação,
+agente, LIVE, GCP, commit ou publicação foi executado neste incremento.
+Hash lógico `b98070172a011ed692e1f0d6194da2f4eec749d241e55886669ba55152036ca5`,
+arquivo `d156a8e77ec445d27724584690d39c0fa30a2964f7878934b0e4826d7cd9d640`,
+software composto `e61480b859afebda9c74f3a2fdf86c3810d58578125225bdc61dd900293d4bde`
+e índice R1 `1439343f80e0cd508d334b7bd31447aca661aac7bfa3683b6f4f49def192cdc8`.

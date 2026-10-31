@@ -1,5 +1,20 @@
 # ARIES Agent Instructions
 
+## P0-B1-D — composição prospectiva local / manifesto real bloqueado
+
+`p0-composed-manifest-v1` compõe referências imutáveis de três bundles PREPARE,
+incluindo a prova histórica hash-pinned, sem criar PREPARE fictício nem copiar os
+PreparedDocuments. `p0-prospective-use-rights-v1` permite representar uma decisão
+posterior ligada ao artefato, conteúdo e recibo originais; não edita grants antigos,
+não cria decisão e preserva TRANSMIT/DISPLAY_S50/INDEX de consultas como false.
+S51 pode ser `NOT_CONSTITUTED` somente com as sete exclusões exatas e compromisso
+de conferência futura; inventário vazio não prova isolamento. Fixtures autorais
+validam composição, direitos, revogação, persistência e bloqueio sem aprovação.
+O manifesto privado dos seis documentos foi reaberto como `BLOCKED`: N2/C1R ainda
+precisam de EMBED temporário, PROCESS_SIMULATED e DISPLAY interno; CALIBRATION_60
+e históricos ainda precisam normalização de identidades. Nenhum plano executável,
+HUMAN_DECISION, agente, embedding, PREPARE/INDEX, LIVE, GCP, commit ou push.
+
 ## P0-B1-D — seis consultas preparadas / execução ainda bloqueada
 
 As decisões PREPARE específicas de N2 e C1R foram consumidas em 30/10/2026:
