@@ -1,0 +1,251 @@
+"""A separate authorization boundary, never a bypass of the TEST_ONLY runner."""
+
+from copy import deepcopy
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+from multi_query.retrieval import MultiQuery
+from multi_query.segmentation import Policy, Segmenter
+from multi_query.workflow import implementation as inherited
+from prospective_batch.admission import Approval, boundary
+from prospective_batch.workflow import validate_plan as validate_base
+from s39_p.storage import create, hashes, private, save, unseal
+from s48.embedding import Encoder
+from s48.governance import verify_snapshot
+from s48.graph import execute, validate_state
+from s48.workflow import status
+from s49.executor import SimulatedExecutor
+from s49.graph import GraphPorts
+from s49.workflow import logical_state
+
+from aries.classification.contracts import object_fields
+from aries.contracts import ContractError
+from aries.extraction.workflow import file_hash
+from aries.preprocessing.contracts import fingerprint
+
+from . import SCHEMA
+from .input_policy import InputPolicy, policy_from_mapping
+
+
+def implementation() -> dict[str, Any]:
+    value = inherited()
+    root = Path(__file__).resolve().parents[2]
+    for path in sorted(Path(__file__).parent.glob("*.py")):
+        value["files"][str(path.relative_to(root))] = file_hash(path)
+    return value
+
+
+@boundary
+def plan(
+    base: dict[str, Any], policy: Policy = Policy(), *, input_policy: InputPolicy | None = None
+) -> dict[str, Any]:
+    value = deepcopy(
+        {"schema": SCHEMA, "base": base, "policy": asdict(policy), "software": implementation()}
+    )
+    if input_policy is not None:
+        value["input_policy"] = asdict(input_policy)
+    validate(value)
+    return value
+
+
+@boundary
+def validate(value: dict[str, Any]) -> None:
+    fields = {"schema", "base", "policy", "software"}
+    if "input_policy" in value:
+        fields.add("input_policy")
+        policy_from_mapping(value["input_policy"])
+    object_fields(value, fields)
+    if value["schema"] != SCHEMA or value["software"] != implementation():
+        raise ContractError("GOVERNED_MULTI_QUERY_IDENTITY")
+    Policy(**value["policy"])
+    # Reopens actual PREPARE and INDEX decisions and exact receipt lineage.
+    validate_base(value["base"])
+    if any(
+        r["candidate"]["permissions"]["TRANSMIT"] is not False
+        for r in value["base"]["records"] + value["base"]["context"]
+    ):
+        raise ContractError("EXTERNAL_TRANSMISSION_MUST_BE_DISABLED")
+
+
+def origins(value: dict[str, Any]) -> set[str]:
+    return {r["candidate"]["origin"] for r in value["base"]["records"] + value["base"]["context"]}
+
+
+def execution_id(value: dict[str, Any], position: int) -> str:
+    return fingerprint({"plan_sha256": fingerprint(value), "position": position})
+
+
+def item_result(
+    value: dict[str, Any], position: int, state: dict[str, Any] | None
+) -> dict[str, Any]:
+    record = value["base"]["records"][position]
+    result = {
+        "position": position,
+        "origin": record["candidate"]["origin"],
+        "snapshot_sha256": fingerprint(record["snapshot"]),
+        "state": state,
+        "status": status(state) if state is not None else record["status"],
+        "logical_sha256": logical_state(state) if state is not None else None,
+        "provenance": "SIMULATED" if state is not None else "NOT_EXECUTED",
+    }
+    if "input_policy" in value:
+        policy = policy_from_mapping(value["input_policy"])
+        doc = verify_snapshot(record["snapshot"]) if state is not None else None
+        result["input_budgets"] = {
+            name: policy.budget(step["attempt"]["request"], doc)
+            if doc is not None and step["attempt"] is not None
+            else {"code": "NOT_ATTEMPTED"}
+            for name, step in (state["row"]["experimental"].items() if state else [])
+        }
+    return result
+
+
+def ports_for(
+    value: dict[str, Any], snapshot: dict[str, Any], settings: dict[str, Any], *, executing: bool
+) -> GraphPorts:
+    doc = verify_snapshot(snapshot)
+    if "input_policy" not in value:
+        executor = (
+            SimulatedExecutor(settings["failure"], settings["failure_agent"]) if executing else None
+        )
+        return GraphPorts(doc, "SIMULATED", executor)
+    policy = policy_from_mapping(value["input_policy"])
+    builder = policy.payload
+    limit = policy.message_limit({"agent": "summarization"})
+    executor = (
+        SimulatedExecutor(
+            settings["failure"],
+            settings["failure_agent"],
+            payload_builder=builder,
+            summarization_message_limit=limit,
+        )
+        if executing
+        else None
+    )
+    return GraphPorts(
+        doc, "SIMULATED", executor, payload_builder=builder, summarization_message_limit=limit
+    )
+
+
+@boundary
+def run(
+    value: dict[str, Any], approval: Approval, encoder: Encoder, tokenizer: Path, output: Path
+) -> dict[str, Any]:
+    value = deepcopy(value)
+    validate(value)
+    decision = approval.check(value, "EXECUTE_SIMULATED", origins(value))
+    segmenter = Segmenter(tokenizer)
+    base = value["base"]
+    if encoder.identity != base["index"]["model"]:
+        raise ContractError("MODEL_IDENTITY_MISMATCH")
+    output = private(output)
+    if output.exists():
+        result = reopen(output, tokenizer)
+        if unseal(output / "plan.json") != value:
+            raise ContractError("EXECUTION_PLAN_CONFLICT")
+        return result
+    context_dir = Path(base["context_receipt"]["directory"])
+    create(
+        output,
+        (
+            Path(base["preparation"]["directory"]),
+            context_dir,
+            Path(unseal(context_dir / "plan.json")["preparation"]["directory"]),
+            approval.path.parent,
+        ),
+    )
+    save(output / "plan.json", value)
+    save(output / "approval.json", decision)
+    rows = []
+    for position, record in enumerate(base["records"]):
+        approval.check(value, "EXECUTE_SIMULATED", origins(value))
+        validate(value)
+        state = None
+        if record["status"] == "PREPARED":
+            snapshot, settings = record["snapshot"], record["candidate"]["settings"]
+            strategy = MultiQuery.online_local(
+                segmenter, Policy(**value["policy"]), base["index"], encoder
+            )
+            ports = ports_for(value, snapshot, settings, executing=True)
+            assert strategy.search is not None
+            observed = execute(
+                snapshot,
+                base["index"],
+                strategy.search,
+                settings,
+                execution_id(value, position),
+                ports=ports,
+                strategy=strategy,
+            )
+            state = {k: v for k, v in observed.items() if k != "raw"}
+        row = item_result(value, position, state)
+        save(output / f"record-{position}.json", row)
+        rows.append(row)
+    approval.check(value, "EXECUTE_SIMULATED", origins(value))
+    result = {
+        "schema": SCHEMA,
+        "plan_sha256": fingerprint(value),
+        "documents": rows,
+        "provenance": "SIMULATED",
+        "real_generation_calls": 0,
+        "scientific_evaluation": "NOT_PERFORMED",
+        "access": "PRIVATE_INTERNAL_ONLY",
+    }
+    save(output / "result.json", result)
+    names = ("plan.json", "approval.json", "result.json", *(f"record-{i}.json" for i in range(6)))
+    save(output / "receipt.json", {"schema": SCHEMA, "files": hashes(output, names)})
+    return reopen(output, tokenizer)
+
+
+@boundary
+def reopen(output: Path, tokenizer: Path, *, revoked: bool = False) -> dict[str, Any]:
+    if revoked:
+        raise ContractError("RIGHTS_REVOKED")
+    output = private(output)
+    names = ("plan.json", "approval.json", "result.json", *(f"record-{i}.json" for i in range(6)))
+    if (
+        any(p.is_symlink() for p in output.rglob("*"))
+        or {p.name for p in output.iterdir()} != set(names) | {"receipt.json"}
+        or unseal(output / "receipt.json") != {"schema": SCHEMA, "files": hashes(output, names)}
+    ):
+        raise ContractError("GOVERNED_RECEIPT_MISMATCH")
+    value, result = unseal(output / "plan.json"), unseal(output / "result.json")
+    validate(value)
+    decision = unseal(output / "approval.json")
+    Approval(output / "approval.json", fingerprint(decision)).check(
+        value, "EXECUTE_SIMULATED", origins(value), active=False
+    )
+    strategy = MultiQuery(Segmenter(tokenizer), Policy(**value["policy"]))
+    rows = []
+    for position, record in enumerate(value["base"]["records"]):
+        row = unseal(output / f"record-{position}.json")
+        state = row["state"]
+        if record["status"] == "PREPARED":
+            snapshot = record["snapshot"]
+            validate_state(
+                state,
+                snapshot,
+                value["base"]["index"],
+                record["candidate"]["settings"],
+                execution_id(value, position),
+                ports=ports_for(value, snapshot, record["candidate"]["settings"], executing=False),
+                strategy=strategy,
+            )
+        elif state is not None:
+            raise ContractError("UNPREPARED_RECORD_EXECUTED")
+        if row != item_result(value, position, state):
+            raise ContractError("GOVERNED_RESULT_MISMATCH")
+        rows.append(row)
+    expected = {
+        "schema": SCHEMA,
+        "plan_sha256": fingerprint(value),
+        "documents": rows,
+        "provenance": "SIMULATED",
+        "real_generation_calls": 0,
+        "scientific_evaluation": "NOT_PERFORMED",
+        "access": "PRIVATE_INTERNAL_ONLY",
+    }
+    if result != expected or type(result["real_generation_calls"]) is not int:
+        raise ContractError("GOVERNED_RESULT_MISMATCH")
+    return result

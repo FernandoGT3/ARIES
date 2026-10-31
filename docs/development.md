@@ -1,5 +1,163 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## P0-B1-D — PREPARE N2/C1R concluído, 30/10/2026
+
+Após a materialização dos planos registrados na seção histórica seguinte, duas
+decisões HUMAN_DECISION específicas autorizaram somente PREPARE. N2 e C1R foram
+preparados em bundles privados independentes e reabertos sem reprocessamento. N2
+produziu PreparedDocument `16fec067f4fd1692b37f8fd7e1793ddee21a4ff91edb6bd0aaadfda86047c542`;
+C1R, `70a043e75d431554bd84c4426b9fad99b445fb64aa4e61fcdb81767ad123cc71`.
+O tokenizador fixado mediu 986/7 segmentos para N2 e 1.129/8 para C1R; todos os
+segmentos ficaram abaixo de 256 WordPiece com especiais. Ambos excedem o legado
+S37 de 4.000 caracteres, mas cabem no primário prospectivo de 8.000. O envelope
+completo A05/A06/A08 continua não observado, pois depende de resultados upstream.
+
+Os quatro preparados históricos A1/A2/N1R/C2 e o contexto/index R1 conservaram
+seus hashes e provas de transição. N2/C1R mantêm EMBED, DISPLAY,
+PROCESS_SIMULATED e TRANSMIT negados. Não houve INDEX adicional, execução do
+grafo, inferência, GCP ou publicação de dados privados. O manifesto das seis
+posições e a autorização EXECUTE_SIMULATED continuam pendentes.
+
+## P0-B1-D — admissão editorial e planos PREPARE, 30/10/2026
+
+`prospective_batch.admission` reconhece `editorial_excerpt` somente com o bloco
+`p0-editorial-excerpt-admission-v1`. O verificador reabre a resposta privada exata,
+confere URL/versão/hash, aplica o `reviewed-editorial-ranges-v2`, exige cobertura
+contígua INCLUDE/EXCLUDE com motivos e compara a recomposição, metadata, omissões,
+direitos e permissões ao RawDocument. Os cinco escopos anteriores não mudaram.
+PreparationService e PreparedDocument permanecem os existentes.
+
+Fixtures autorais cobrem resposta alterada, hash, gap/overlap/tail, resultado,
+justificativa, direitos, permissão, NEWS/OFFICIAL_COMMUNICATION e reabertura. Os
+dois snapshots privados existentes também foram reabertos: N2 4.857 caracteres,
+SHA `c15b7858d45e49a5e6b9b86977c91aa83cf7b901118108d2867ff8209a2793a1`;
+C1R 5.600, SHA `dbab38f9d9854ea1b83fb069f885396fbf40bf648824e3eda095ef0268d1474f`.
+Os planos PREPARE separados têm hashes lógicos
+`39d9921e0d2b5b3d24906bb08a2053e238d3d13ca6d06c1dc98739b6d34e6905`
+(N2) e `a9c0cb01860c7f7adb99f6ff5a1ee8f65599bd0c9cd42735dccf5033125e48fd`
+(C1R). O produtor prospectivo corrente é
+`0ffdd2a5e0bd97dbdb2b4f7dc7a1cf074e9ba965bfc65e720a6559f61ccbd3cc`;
+o destino planejado `governed_multi_query`, ainda sem autorização de consumo, é
+`d71fdc94c66c2bc64a361871fedf2bc64e9a92064002cebd56385fc5ac185125`.
+Não foi criado HUMAN_DECISION e `prepare()` não foi chamado.
+
+Uma primeira materialização não aprovada foi preservada e supersedida antes de
+qualquer decisão porque a verificação final adicionou o modo privado obrigatório
+da resposta ao fingerprint produtor. Somente o diretório privado v2 e os hashes
+acima constituem a proposta final; nenhum dos dois conjuntos foi executado.
+
+Os rascunhos BLOCKED anteriores permanecem históricos. R1, os cinco preparados,
+as duas provas de transição e os arquivos de aquisição mantiveram seus hashes.
+A08 32K continua igual. Não houve INDEX, agente, LIVE, GCP, commit, push ou CI.
+[Contrato](governed-multi-query-v1.md#admissão-prospectiva-de-editorial_excerpt).
+
+## P0-B1-D — A08 32K e recortes editoriais, 30/10/2026
+
+Política opt-in `governed-a08-budget-v2` implementada no builder, plano, executor
+SIMULATED e reabertura existentes. A05/A06 continuam em 16.000; A08 admite até
+32.000 codepoints das mensagens exatas, com primário até 8.000. S37 legado 4.000
+e caminho LIVE preservados. Nenhum prompt, parser ou modelo alterado.
+Fixture longa atravessa o orçamento A08; a resposta padrão sintética integral
+continua inválida pelo teto de saída de 1.200. Seleção literal autoral separada
+passa pelo parser, sem alegação científica. [Contrato e composição](governed-multi-query-v1.md#a08-orçamento-prospectivo-v2-e-aquisição-editorial).
+
+Aquisição autorizada de somente duas páginas GOV.UK: HTTP 200, canonical esperado,
+indicação OGL e faixas reais verificadas por recomposição. N2: 4.857 caracteres;
+C1R: 5.600, incluindo qualificadores e notas de amicacina. HTMLs, atribuições,
+faixas e candidatos permanecem privados. Nenhum anexo ou fonte adicional.
+
+Bloqueio comprovado naquele checkpoint: P0-A não admitia `editorial_excerpt`. Os dois rascunhos de
+revisão estão BLOCKED/CONTENT_SCOPE_REQUIRED; não são planos PREPARE aprováveis.
+Nenhuma decisão humana foi criada, nem escopo falseado como full_text.
+A extensão e os planos por hash foram fechados depois, na seção corrente acima.
+
+Os 29 arquivos PREPARE/INDEX e quatro arquivos da transição anterior mantiveram
+hashes. Novo vínculo separado revalida o produtor original contra o destino
+corrente, preservando a prova lógica. Índice R1 inalterado, sem reindexação.
+Runtime LIVE continua gate P0-B2: 32.768 tokens configurados na receita local
+não equivalem a 32.000 caracteres admissíveis, nem confirmam o runtime atual.
+Sem agentes sobre documentos reais, PREPARE/INDEX adicionais, GCP, Git ou CI remoto.
+
+Verificações finais: 295 testes direcionados/regressivos aprovados, um opt-in S48
+ignorado e um teste loopback separado aprovado (296 casos aprovados no total).
+Ruff/format, mypy de oito fontes, compileall, 1.584 links/âncoras e diff-check
+aprovados. Fingerprint corrente da ponte:
+`1c11b0a9bacb83826ac451830f396714c83e5c9c7a8599dde181dd391273ad4d`.
+Os valores históricos continuam ligados ao código produtor original. O índice
+Git permaneceu vazio e os arquivos privados ignorados.
+
+## P0-B1-D — compatibilidade prospectiva de entrada
+
+Em 30/10/2026, política opt-in e hooks limitados ao executor SIMULATED e
+verificador GraphPorts permitem um primário até 8.000, sem alterar 4.000 legado
+ou 16.000 nas mensagens. A política é parte do plano e da reabertura. Nenhum
+novo grafo/executor; LIVE rejeita o hook. Projeção por etapa diferencia orçamento
+do resultado do parser. [Contrato](governed-multi-query-v1.md#evolução-prospectiva-de-entrada-30102026).
+
+Fixture autoral equivalente a 7.707 caracteres passa A05/A06, mas A08 excede
+16.000 com upstream válido; bloqueio antes da chamada, sem corte do documento.
+Isso não mede resultados de N1R real. R1 não foi reconstruído; 29 arquivos
+PREPARE/INDEX privados mantiveram hashes e passaram com verificador original.
+Naquele checkpoint, o software corrente ainda exigia a transição governada
+explícita agora registrada ao fim deste documento; não foram alterados
+planos/decisões históricos. N2/C1R têm propostas de blocos
+editoriais, sem HTML materializado, offsets inventados, snapshots ou PREPARE.
+
+Validação final deste incremento: 272 testes direcionados/regressivos aprovados,
+um skip opcional do encoder fixado. Ruff/format, mypy dos sete módulos envolvidos,
+compileall, 1.581 links/âncoras e diff --check aprovados. Socket loopback do teste
+S49 exigiu execução fora da restrição de sockets do sandbox; nenhum endpoint
+externo ou recurso GCP foi acionado. Não houve execução de agentes sobre documentos
+reais, commit, push ou CI remoto.
+
+## P0-B1-D — ponte governada local
+
+Baseline observada `42ece6753b92552897a56a76bdb7c53c6bf82b46`, main alinhada à
+referência local origin/main. P0-B1-T já publicado; a referência d94 do pedido
+representa sua baseline anterior. Nenhum commit ou push nesta entrega.
+
+[Contrato](governed-multi-query-v1.md), extensão `extensions/governed_multi_query/`
+e `tests/test_governed_multi_query.py`: plano próprio envolve recibos reais P0-A,
+mantém permissões por fase e usa MultiQuery no StateGraph existente em SIMULATED.
+Fixtures autorais verificam rotas, limites, direitos, concorrência, bundles
+incompletos/adulterados e reabertura sem agentes/encoder. Encoder da composição
+substituído nos testes; não se afirma execução real MiniLM sobre os candidatos.
+
+Aquisição delimitada de 30/10 produziu snapshots privados A1/A2/N1R/C2 e contexto
+R1, com licença, regra de extração, datas e hashes. N2/C1R permanecem bloqueados
+por citações de terceiros sem licença individual identificada. Não há aprovação
+INDEX ou EXECUTE_SIMULATED. As decisões PREPARE posteriormente autorizadas por
+hash produziram cinco PreparedDocuments e foram reabertas com recibos íntegros.
+Nenhum índice, embedding, recuperação ou agente real foi executado.
+
+Medição com o tokenizador WordPiece fixado: A1 416 tokens/3 segmentos; A2 391/3;
+N1R 1.571/10; C2 781/5; R1 217/1. A1/A2/C2/R1 são compatíveis com o envelope A05
+sem contexto. N1R soma 7.707 caracteres de título+corpo e falha no limite S37 de
+4.000 com `INPUT_TOO_LARGE`; nenhum truncamento foi aplicado. A06/A08 aguardam
+upstream e índice. Plano INDEX R1 `6f5d6defafe6e67e25a1989f7b659f715e4b670dba45ad09d1b7edf6c1cd90d8`
+foi materializado sem autorização ou execução.
+S51 recebe somente exclusões prospectivas, sem inventar os 30 membros.
+
+Históricos e módulos S48/S49/functional_batch/prospective_batch/multi_query não
+foram editados. Software corrente e fingerprints históricos não se confundem.
+S50-A deverá aplicar permissões de exibição; S51-A permanece independente.
+
+Verificação final local:
+
+- 14 testes próprios aprovados; regressão combinada anterior de ponte/P0-A/v1/
+  multiconsulta: 154 aprovados e um opt-in ignorado (antes do teste editorial).
+- Suíte geral: 2.395 aprovados, 82 subtestes, dois opt-ins ignorados e 55 falhas
+  ambientais de sockets no sandbox. Reexecução dos módulos demo_ui/S38/S49 com
+  sockets locais permitidos: 170 aprovados, incluindo todas as 55 falhas.
+- Os dois opt-ins MiniLM/ONNX/FAISS foram executados separadamente: dois aprovados
+  com fixtures autorais; nenhum documento real preparado ou indexado.
+- Ruff, format (452 arquivos), mypy core (142) e extensão (3), compileall,
+  1.575 links/âncoras e git diff --check aprovados.
+- Oito referências de inventário/planos históricos consultadas mantiveram hashes.
+  Fingerprint da ponte: `d4bdc576569935afce13c4a8f6ea24e57169d5592be4bb2e07445f4ceecdbed4`.
+  Fingerprints correntes dos módulos herdados permaneceram iguais ao início;
+  não substituem os fingerprints históricos vinculados às baselines originais.
+
 ## P0-A — composição prospectiva local
 
 Baseline observada: `3cfb59053e6ff1d9b21ae538a0f32748c27b3fad`, main alinhada à
@@ -9245,3 +9403,40 @@ P0-B2 exige seu próprio controle LIVE. Não se declara integração real conclu
 Estado: **P0-B1-T MULTI-QUERY RETRIEVAL IMPLEMENTED LOCALLY / PROVENANCE VERIFIED /
 STATEGRAPH INTEGRATED / HISTORICAL ARTIFACTS PRESERVED / REAL-DOCUMENT EXECUTION
 PENDING / NO LIVE / NO GCP / NO GIT PUBLICATION**.
+## P0-B1-D — INDEX R1 e diagnóstico editorial, 30/10/2026
+
+INDEX aprovado por hash e executado com encoder fixado local: nove chunks de R1,
+384 dimensões, FAISS existente, reabertura sem encoder. Recibos privados e
+PREPAREs reabertos; nenhum agente ou documento de consulta indexado.
+Extração editorial v2 local usa faixas explícitas e provas de integridade, testadas
+com fixtures autorais; nenhum recorte real criado. N1R mantém o primário integral
+e falha no gate S37 de 4.000 caracteres, distinto de WordPiece e do envelope S49.
+Alternativas e próximos gates no [contrato](governed-multi-query-v1.md#n1r-unidade-do-limite-e-alternativas).
+Sem execução do lote, LIVE, GCP, commit ou push. Verificação direcionada: 93 testes
+aprovados; Ruff, format, mypy dos quatro módulos, compileall e 1.578 links/âncoras
+aprovados. Fingerprints herdados inalterados; novo fingerprint próprio da ponte
+`075bf684039c5f1d140638ff2d4253fcbdc3ef3dd2c7c0b1929c97d91cd62d1d`.
+
+## P0-B1-D — transição governada de versões, 30/10/2026
+
+O contrato `p0-artifact-transition-v1` reabriu os dois PREPAREs e o INDEX R1 com
+uma exportação privada, imutável e hash-pinned do verificador produtor. A mesma
+prova foi confrontada com as interfaces atuais de registros, direitos, finalidade,
+isolamento e índice. O resultado privado marcou quatro consultas e um contexto
+como `ELIGIBLE_FOR_PROSPECTIVE_COMPOSITION`, sempre com
+`execution_authorization=false`.
+
+O índice R1 permaneceu `1439343f80e0cd508d334b7bd31447aca661aac7bfa3683b6f4f49def192cdc8`:
+nenhum encoder, FAISS, PREPARE, agente ou execução foi invocado. Plano e prova de
+transição são independentes dos históricos; reabertura repete o verificador
+original e o corrente. Testes autorais cobrem versão/fingerprint incorretos,
+adulteração, alteração de plano, direitos vencidos/revogados, contexto/índice
+incorretos, concorrência e tentativa de usar o vínculo como Approval.
+
+A proposta editorial privada N2/C1R preserva objetivos/temas/condições e resultados
+VARSS/qualificadores/notas de amicacina, respectivamente. Falas e interfaces
+administrativas ficam explicitamente omitidas; direitos de terceiros permanecem
+pendentes. Não existem ainda HTML, offsets, hashes de faixas, snapshots ou decisões
+para esses candidatos. A08 continua podendo falhar com `S49_PROMPT_BUDGET`; seus
+contribuintes existentes são instrução do agente, documento primário integral,
+contexto, resultados upstream, referências permitidas e serialização JSON.

@@ -1,5 +1,69 @@
 # ARIES Agent Instructions
 
+## P0-B1-D — seis consultas preparadas / execução ainda bloqueada
+
+As decisões PREPARE específicas de N2 e C1R foram consumidas em 30/10/2026:
+ambos os `editorial_excerpt` foram preparados e reabertos em bundles privados,
+sem INDEX, embeddings ou agentes. Com A1/A2/N1R/C2 históricos, existem seis
+documentos de consulta preparados; R1 e seu índice de nove chunks permanecem
+inalterados. N2/C1R continuam com EMBED, DISPLAY, PROCESS_SIMULATED e TRANSMIT
+negados. O manifesto de seis posições não foi congelado e EXECUTE_SIMULATED não
+foi autorizado. Os checkpoints abaixo preservam o estado de cada etapa anterior.
+
+## P0-B1-D — admissão editorial local / planos PREPARE pendentes de aprovação
+
+Opt-in `governed-a08-budget-v2` mantém primário até 8.000 e A05/A06 em 16.000;
+somente A08 SIMULATED pode usar até 32.000 caracteres de conteúdo das mensagens.
+Plano, executor, verificador e projeção usam a mesma política. Legado e LIVE
+permanecem com seus limites. Fixture longa atravessa o orçamento; resposta padrão
+do simulador ainda pode falhar no parser de resumo de 1.200 caracteres.
+N2/C1R foram adquiridos privadamente nas duas URLs autorizadas e recompostos com
+`reviewed-editorial-ranges-v2`. São `editorial_excerpt`, nunca full_text. A admissão
+prospectiva agora exige resposta hash-pinned, identidade da origem, regra e faixas
+completas, recomposição exata, omissões/limitações e direitos PREPARE. Planos
+separados foram materializados para revisão; não existe HUMAN_DECISION e PREPARE
+não foi executado. R1, cinco PreparedDocuments e transições históricas permanecem
+byte a byte. A08 32K foi preservado. Sem INDEX adicional, agentes reais, LIVE,
+GCP, commit ou push. Registros seguintes são históricos.
+
+## P0-B1-D — transição exata de artefatos verificada localmente
+
+`governed-primary-input-v1` permite até 8.000 caracteres primários em SIMULATED,
+preservando 4.000 no legado e 16.000 nas mensagens. Mesmos executor/parser/grafo;
+política vinculada ao plano, execução e reabertura. Fixtures de 7.707 caracteres
+passaram A05/A06 e bloquearam A08 por orçamento; não é prova sobre N1R real.
+R1 e PREPAREs intactos foram reabertos com o código original hash-pinned. O contrato
+`p0-artifact-transition-v1` liga exatamente essa versão produtora às interfaces
+correntes, revalida direitos e índice e persiste prova separada; não reescreve
+históricos, não reindexa e sempre retorna `execution_authorization=false`.
+N2/C1R têm proposta editorial privada pronta para decisão, sem aquisição, snapshots
+ou PREPARE novos. Faltam fechar seis posições e autorizar fases futuras. Sem
+execução real, LIVE, GCP ou Git.
+Detalhes no [contrato](docs/governed-multi-query-v1.md#transição-governada-dos-artefatos-prepareindex).
+
+## P0-B1-D — INDEX R1 verificado / escopos restantes pendentes
+
+INDEX R1 autorizado e executado localmente: nove chunks MiniLM/ONNX/FAISS,
+reabertura sem encoder; zero consultas ou agentes. Regra editorial v2 testada
+somente com fixtures autorais, sem snapshots N2/C1R. N1R continua bloqueado no
+gate primário S37 de 4.000 caracteres; evolução prospectiva exige revisão própria.
+PREPARE histórico preservado. EXECUTE_SIMULATED/LIVE não autorizados.
+Detalhes no [contrato](docs/governed-multi-query-v1.md#index-r1-e-extração-editorial-prospectiva).
+Os checkpoints abaixo preservam os estados anteriores.
+
+## P0-B1-D — ponte governada local / decisões pendentes
+
+[Contrato](docs/governed-multi-query-v1.md): `governed_multi_query` liga os recibos
+P0-A à multiconsulta no mesmo StateGraph, somente SIMULATED. TEST_ONLY continua
+restrito a fixtures; origem real exige decisões efetivas por fase/hash. Aquisição
+delimitada produziu cinco snapshots privados; N2/C1R bloqueados por escopo de
+terceiros. Os dois planos PREPARE autorizados produziram e reabriram cinco
+PreparedDocuments. N1R segmenta corretamente, mas excede o limite S37 de 4.000
+caracteres e permanece bloqueado para execução. Nesse checkpoint, INDEX e
+EXECUTE_SIMULATED ainda não tinham sido autorizados; o INDEX R1 foi depois
+executado e preservado, conforme a seção acima. Sem LIVE, GCP, publicação,
+S50/S51 ou alteração dos históricos.
+
 ## P0-B1-T — recuperação multiconsulta local
 
 [Contrato prospectivo](docs/multi-query-retrieval-v1.md): composição TEST_ONLY com

@@ -41,7 +41,7 @@ Cada candidato tem schema fechado:
 | `policy_reference` | Evidência/política compartilhável por vários documentos; não dispensa vínculo individual dos direitos ao hash |
 | `decision`, `reason` | INCLUDE/EXCLUDE e justificativa; exclusão não executa preparação |
 | `duplicate_group` | Grupo declarado de relação documental; não é confirmação epidemiológica |
-| `content_scope` | abstract, feed_summary, full_text, title_only ou metadata_only |
+| `content_scope` | abstract, feed_summary, full_text, title_only, metadata_only ou editorial_excerpt governado |
 | `event_date` | null ou valor textual e citação literal no corpo; não inferido da coleta |
 | `permissions` | ACQUIRE, USE_SNAPSHOT, PREPARE, EMBED, PROCESS_SIMULATED, DISPLAY, TRANSMIT; bool ou null, sem coerção de inteiros |
 | `allowed_fields`, `display_fields` | normalized_title/prepared_text; nenhuma redação silenciosa do input |
@@ -53,6 +53,15 @@ aparentemente divergentes permanecem como recebidas; não são completadas nem
 corrigidas automaticamente. A anotação opcional de evento é evidência textual,
 não validação de cronologia ou normalização temporal universal. Conteúdo ausente
 permanece ausente, com warnings/abstenção conforme os componentes históricos.
+
+`editorial_excerpt` é uma extensão prospectiva fechada e não pode ser obtido por
+simples troca de rótulo. Exige `p0-editorial-excerpt-admission-v1` com identidade
+do documento de origem, URL e versão hash da resposta adquirida, resposta privada
+imutável, regra `reviewed-editorial-ranges-v2`, faixas INCLUDE/EXCLUDE completas,
+offsets/hashes/motivos, recomposição exata, omissões e caráter parcial explícitos.
+O RawDocument e sua metadata devem coincidir com essa prova. USE_SNAPSHOT e
+PREPARE precisam estar autorizáveis e o direito de armazenamento deve ser válido.
+A prova não concede HUMAN_DECISION, INDEX, execução SIMULATED, exibição ou LIVE.
 
 `prepare(candidates, approval, output)` exige decisão PREPARE vinculada ao plano,
 USE_SNAPSHOT/PREPARE e armazenamento permitido. Persiste raw/prepared SQLite,

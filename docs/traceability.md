@@ -1,5 +1,52 @@
 # Matriz de rastreabilidade
 
+P0-B1-D, estado corrente de preparação: as decisões PREPARE específicas de N2 e
+C1R produziram e reabriram dois PreparedDocuments privados. Somados a
+A1/A2/N1R/C2, há seis consultas preparadas; R1 continua sendo o único contexto
+indexado. N2/C1R não possuem EMBED, DISPLAY, PROCESS_SIMULATED ou TRANSMIT. Os
+recibos e conteúdos reais permanecem privados. Manifesto final, inventários,
+direitos de execução e EXECUTE_SIMULATED continuam pendentes; sem agentes, LIVE,
+GCP ou avaliação científica.
+
+P0-B1-D, admissão editorial: `prospective_batch.editorial` vincula o RawDocument
+parcial à resposta privada, identidade da fonte, regra/faixas v2, recomposição,
+omissões, metadata, direitos e permissões; `tests/test_editorial_excerpt_admission.py`
+cobre adulterações e PreparedDocument. N2/C1R têm planos PREPARE separados por
+hash, ainda sem HUMAN_DECISION ou execução. A08 32K, R1 e históricos preservados.
+[Contrato](governed-multi-query-v1.md#admissão-prospectiva-de-editorial_excerpt).
+
+P0-B1-D, A08 v2: `InputPolicy` v1 preservada; `A08Policy` opt-in em
+`extensions/governed_multi_query/input_policy.py`, hooks SIMULATED S49 e regressões
+em `tests/test_governed_input_policy.py`. Plano/hash, limite por agente, consumo e
+reabertura correspondem à mesma política. N2/C1R adquiridos privadamente como
+editorial_excerpt; naquele checkpoint, admissão bloqueada por CONTENT_SCOPE_REQUIRED,
+sem PREPARE ou autorização. A seção corrente acima registra a extensão posterior;
+índice R1 e históricos permanecem intactos.
+[Limites e próximo gate](governed-multi-query-v1.md#a08-orçamento-prospectivo-v2-e-aquisição-editorial).
+
+P0-B1-D, compatibilidade prospectiva: `InputPolicy` em plano, builder no mesmo
+SimulatedExecutor/GraphPorts, projeção `input_budgets` revalidada; evidência em
+`tests/test_governed_input_policy.py`. Primário integral e limites independentes,
+sem geração real. R1/decisões preservados; a ligação de fingerprints foi depois
+fechada pelo contrato exato de transição, sem autorizar execução. Seleção editorial
+N2/C1R é proposta, não snapshot aprovado.
+[Contrato](governed-multi-query-v1.md#evolução-prospectiva-de-entrada-30102026).
+
+## P0-B1-D — ponte governada multiconsulta
+
+| Vínculo | Evidência | Limite |
+| --- | --- | --- |
+| FR-001/002/010; NFR-004 | editorial.extract/ranges; snapshots privados, cinco recibos PREPARE e INDEX R1 verificado | N2/C1R bloqueados; recortes só testados com fixtures |
+| FR-003/004/005/011 | governed_multi_query.workflow; MultiQuery e StateGraph S48 | SIMULATED; primário preservado; nenhum LIVE |
+| NFR-005/007/010 | plano por hash, recibos exclusivos, reopen e regressões autorais | sem exactly-once distribuído |
+| S50/S51 | registros privados, direitos por artefato e exclusões prospectivas | sem frontend, membros S51 ou avaliação científica |
+
+Limite observado nesse checkpoint: N1R segmenta em 10 partes, mas excede o gate
+independente S37 de 4.000 caracteres. O plano INDEX de R1 então aguardava revisão;
+foi posteriormente aprovado e executado conforme o registro abaixo.
+
+[Contrato](governed-multi-query-v1.md) e [checkpoint](development.md#p0-b1-d--ponte-governada-local).
+
 ## P0-A — engenharia prospectiva local
 
 | Vínculo | Evidência | Limite |
@@ -655,3 +702,16 @@ RR-006 → [contrato prospectivo](multi-query-retrieval-v1.md) →
 `tests/test_multi_query.py`. Proveniência, cobertura e integração SIMULATED são
 engenharia local; não promovem qualidade RAG, A09, S50/S51 ou execução real P0-B.
 Evidência histórica S49 v18 continua na implementação e fingerprint originais.
+P0-B1-D, checkpoint 30/10/2026: INDEX privado R1 verificado com MiniLM/ONNX real
+e FAISS; extração editorial por faixas validada apenas com fixtures autorais.
+[Contrato e gates](governed-multi-query-v1.md#index-r1-e-extração-editorial-prospectiva),
+`tests/test_editorial_ranges.py`, `tests/test_governed_transport_limits.py`.
+N1R continua bloqueado; N2/C1R sem novos snapshots; execução do lote não autorizada.
+
+P0-B1-D, transição de versões: PREPARE/INDEX históricos →
+[`p0-artifact-transition-v1`](governed-multi-query-v1.md#transição-governada-dos-artefatos-prepareindex)
+→ `extensions/governed_multi_query/transition.py` →
+`tests/test_artifact_transition.py`. O verificador original hash-pinned e as
+interfaces correntes concordaram sobre quatro preparados, R1 e seu índice já
+existente. Prova privada separada, direitos revalidados e
+`execution_authorization=false`; nenhuma fase real, embedding ou agente executado.

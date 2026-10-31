@@ -1,5 +1,67 @@
 # Changelog
 
+## P0-B1-D — PREPARE editorial concluído localmente
+
+- As decisões específicas PREPARE de N2 e C1R produziram dois bundles privados,
+  independentes e reabertos; RawDocument, PreparedDocument, direitos, recortes e
+  recibos permanecem fora do Git.
+- O conjunto contém seis consultas preparadas e o índice R1 anterior preservado.
+  N2/C1R continuam sem EMBED, DISPLAY, PROCESS_SIMULATED ou TRANSMIT.
+- Manifesto final e EXECUTE_SIMULATED permanecem pendentes; nenhum INDEX novo,
+  agente sobre documento real, inferência LIVE ou operação GCP ocorreu.
+
+## P0-B1-D — admissão prospectiva de recortes editoriais, local
+
+- Adiciona `p0-editorial-excerpt-admission-v1`: origem/resposta hash-pinned, regra
+  `reviewed-editorial-ranges-v2`, faixas completas, recomposição, omissões e
+  limitações obrigatórias antes de admitir `editorial_excerpt`.
+- Mantém os cinco escopos históricos e o PreparationService; testes autorais
+  falham fechados para adulteração de HTML, hashes, offsets, direitos e permissões.
+- Gera planos PREPARE privados separados para N2/C1R, sem HUMAN_DECISION e sem
+  executar PREPARE. R1, cinco preparados e transições anteriores permanecem
+  inalterados; sem INDEX, agentes, LIVE, GCP ou publicação Git.
+
+## P0-B1-D — orçamento A08 prospectivo e recortes editoriais privados
+
+- Opt-in versionado até 32.000 em A08 SIMULATED; A05/A06 em 16.000, legado S37
+  em 4.000, primário prospectivo até 8.000. Mesmos prompts, parser e grafo.
+- Orçamento exato persistido/reaberto; resposta sintética longa continua sujeita
+  ao parser de saída. Capacidade LIVE por tokens permanece gate P0-B2.
+- N2/C1R adquiridos e recompostos privadamente. Escopo editorial_excerpt bloqueado
+  na admissão P0-A atual; nenhum PREPARE ou HUMAN_DECISION criado.
+- Novo vínculo de transição independente; R1 e artefatos anteriores preservados.
+  Sem agentes reais, LIVE, GCP ou publicação Git.
+
+## P0-B1-D — transição exata de artefatos, local
+
+- Adiciona `p0-artifact-transition-v1`, restrito aos fingerprints e à exportação
+  histórica necessários ao P0-B1-D, sem allowlist genérica.
+- Reabre PREPARE/INDEX com o verificador original isolado e hash-pinned; confirma
+  as interfaces e direitos atuais e persiste uma prova prospectiva independente.
+- Reutiliza R1 sem embeddings ou reindexação e mantém o vínculo incapaz de
+  autorizar EXECUTE_SIMULATED. N2/C1R permanecem apenas proposta editorial.
+- Nenhuma fase real, agente, LIVE, GCP, commit, push ou CI foi executado.
+
+## P0-B1-D — compatibilidade prospectiva de entrada, local
+
+- Política explícita 8.000/16.000, legado 4.000; hooks SIMULATED no executor e
+  verificador existentes, sem alterar mensagens, parser, modelo ou StateGraph.
+- Orçamentos por etapa persistidos e reabertos; fixture longa bloqueia A08 antes
+  da chamada, sem truncamento. N1R real não executado.
+- Propostas editoriais N2/C1R privadas, sem offsets fictícios ou novos snapshots.
+- R1/PREPARE preservados e verificados no código original; naquele checkpoint,
+  a transição governada ainda estava pendente e foi fechada na seção acima.
+
+## P0-B1-D — engenharia local governada, sem publicação
+
+- Composição de planos P0-A e recuperação multiconsulta no StateGraph existente,
+  com decisão por hash, persistência exclusiva e verificador próprio.
+- Extrator editorial local limitado e testes autorais; snapshots privados separados
+  da preparação, indexação e execução que dependem de decisões humanas efetivas.
+- Dois planos PREPARE autorizados materializaram cinco preparados privados. N1R
+  excede o limite S37 de entrada; plano INDEX de R1 aguarda aprovação independente.
+- Nenhuma inferência LIVE, GCP, execução real dos agentes ou alteração histórica.
+
 ## P0-A — admissão prospectiva local, sem publicação
 
 - Adiciona extensão separada de pré-admissão, preparação, índice e manifesto
@@ -1057,3 +1119,6 @@ O histórico anterior do desenvolvimento não foi fornecido. Esta data identific
 - Preservados prompts, parsers, modelo, índices e contratos históricos; novos
   fingerprints correntes por ponto de extensão explícito. Sem documentos reais/LIVE.
 - [Contrato e limites](docs/multi-query-retrieval-v1.md).
+P0-B1-D (local, 30/10/2026): INDEX R1 autorizado e verificado; extração editorial
+v2 com faixas/hash/offsets explícitos e testes autorais. Diagnóstico N1R preserva
+gate S37 e envelope S49; nenhuma execução de agentes ou alteração histórica.

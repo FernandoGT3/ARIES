@@ -17,6 +17,8 @@ from aries.classification.contracts import digest, instant_from_json, object_fie
 from aries.contracts import ContractError, RawDocument
 from aries.preprocessing.contracts import fingerprint, raw_fingerprint
 
+from .editorial import validate_editorial_provenance
+
 PURPOSE = "P0_TECHNICAL_PILOT_LOCAL"
 OPERATIONS = {
     "ACQUIRE",
@@ -51,26 +53,26 @@ def text(value: Any) -> None:
 def validate_candidate(value: dict[str, Any], *, revoked: bool = False) -> RawDocument:
     """No prepared hash is required here; source admission contains only raw/rights."""
     try:
-        object_fields(
-            value,
-            {
-                "grant",
-                "origin",
-                "category",
-                "duplicate_group",
-                "decision",
-                "reason",
-                "content_scope",
-                "event_date",
-                "policy_reference",
-                "purpose",
-                "permissions",
-                "allowed_fields",
-                "display_fields",
-                "rag_policy",
-                "settings",
-            },
-        )
+        fields = {
+            "grant",
+            "origin",
+            "category",
+            "duplicate_group",
+            "decision",
+            "reason",
+            "content_scope",
+            "event_date",
+            "policy_reference",
+            "purpose",
+            "permissions",
+            "allowed_fields",
+            "display_fields",
+            "rag_policy",
+            "settings",
+        }
+        if isinstance(value, dict) and value.get("content_scope") == "editorial_excerpt":
+            fields.add("editorial_provenance")
+        object_fields(value, fields)
         grant = object_fields(value["grant"], {"admission", "purpose", "authorization"})
         admission = object_fields(
             grant["admission"], {"raw", "rights", "authorization", "purpose", "valid_until"}
@@ -95,7 +97,14 @@ def validate_candidate(value: dict[str, Any], *, revoked: bool = False) -> RawDo
         for name in ("duplicate_group", "reason", "policy_reference"):
             text(value[name])
         scope = value["content_scope"]
-        if scope not in {"abstract", "feed_summary", "full_text", "title_only", "metadata_only"}:
+        if scope not in {
+            "abstract",
+            "feed_summary",
+            "full_text",
+            "title_only",
+            "metadata_only",
+            "editorial_excerpt",
+        }:
             raise ContractError("CONTENT_SCOPE_REQUIRED")
         metadata = json.loads(raw.metadata_json) if raw.metadata_json else {}
         if metadata.get("content_scope", scope) != scope:
@@ -139,6 +148,10 @@ def validate_candidate(value: dict[str, Any], *, revoked: bool = False) -> RawDo
             permissions["DISPLAY"] is not True or rights.may_display_internal is not True
         ):
             raise ContractError("DISPLAY_NOT_AUTHORIZED")
+        if scope == "editorial_excerpt":
+            if permissions["USE_SNAPSHOT"] is not True or permissions["PREPARE"] is not True:
+                raise ContractError("EDITORIAL_PREPARATION_PERMISSION_REQUIRED")
+            validate_editorial_provenance(value["editorial_provenance"], raw, metadata)
         if value["rag_policy"] not in {"QUERY_ONLY", "CONTEXT_AUTHORIZED"}:
             raise ContractError("RAG_POLICY_INVALID")
         from s48.graph import validate_config

@@ -1,5 +1,15 @@
 # ARIES Architecture
 
+## P0-B1-D — composição governada multiconsulta
+
+[Contrato](docs/governed-multi-query-v1.md): fronteira independente envolve o plano
+P0-A e seus recibos, injeta MultiQuery no mesmo grafo S48/S42 com portas S49
+SIMULATED e verifica a proveniência por segmento na reabertura. Não modifica os
+runners históricos, nem adiciona transporte LIVE. Extração editorial pontual é
+local, limitada a subárvore revisada; aquisição não concede decisão de fase. A
+preparação real é store-only até novas decisões: índice, recuperação e grafo não
+são efeitos implícitos. Limites multiconsulta e do transporte S37 são independentes.
+
 ## P0-A — composição prospectiva em duas fases
 
 [Contrato](docs/prospective-batch-v1.md): `prospective_batch` adiciona admissão
@@ -10,6 +20,11 @@ PREPARE/INDEX/EXECUTE_SIMULATED; não cria caminho GCP/LIVE nem outro grafo.
 Preparação store-only é possível, mas a fronteira S48 preserva seu requisito de
 exibição interna. `functional_batch` histórico não muda. Capacidade prospectiva
 local; execução de documentos reais depende de P0-B e direitos efetivos.
+O escopo prospectivo `editorial_excerpt` não é uma forma abreviada de `full_text`:
+sua admissão reabre a resposta adquirida e exige a prova versionada completa de
+faixas INCLUDE/EXCLUDE, recomposição, omissões e identidade da fonte. O mesmo
+PreparationService recebe o RawDocument parcial verificado; nenhum extrator,
+preparador, grafo ou índice adicional foi criado.
 
 ## Integração funcional por lote — composição offline
 

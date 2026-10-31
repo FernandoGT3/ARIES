@@ -24,7 +24,22 @@ class GraphPorts:
         mode: str,
         executor: Executor | None = None,
         gate: Callable[[], None] | None = None,
+        *,
+        payload_builder: Callable[
+            [dict[str, Any], PreparedDocument], dict[str, Any]
+        ] = protocol.http_payload,
+        summarization_message_limit: int = 16000,
     ) -> None:
+        if (
+            type(summarization_message_limit) is not int
+            or not 16000 <= summarization_message_limit <= 32000
+        ):
+            raise ContractError("PROSPECTIVE_MESSAGE_LIMIT_INVALID")
+        if summarization_message_limit != 16000 and (
+            mode != "SIMULATED" or payload_builder is protocol.http_payload
+        ):
+            raise ContractError("PROSPECTIVE_INPUT_SIMULATED_ONLY")
+        self.summarization_message_limit = summarization_message_limit
         if mode not in {"SIMULATED", "LIVE"}:
             # S41 historic recordings have a different prompt/task. They cannot
             # stand in for contextual classification, extraction, or summarization.
@@ -32,6 +47,9 @@ class GraphPorts:
         if executor is not None and executor.mode != mode:
             raise ContractError("EXECUTOR_MODE_MISMATCH")
         self.document, self.mode, self.executor, self.gate = document, mode, executor, gate
+        if mode != "SIMULATED" and payload_builder is not protocol.http_payload:
+            raise ContractError("PROSPECTIVE_INPUT_SIMULATED_ONLY")
+        self.payload_builder = payload_builder
         self.checkpoints: Checkpoints | None = None
         self.pending: tuple[dict[str, Any], dict[str, Any]] | None = None
 
@@ -101,9 +119,15 @@ class GraphPorts:
         return result.final, access
 
     def verify_access(self, access: dict[str, Any], request: dict[str, Any], wire: str) -> None:
-        result = verify_generation(
-            access["generation"], protocol.http_payload(request, self.document), self.mode
+        payload = self.payload_builder(request, self.document)
+        if payload["messages"] != request["messages"]:
+            raise ContractError("PROSPECTIVE_MESSAGES_CHANGED")
+        limit = (
+            self.summarization_message_limit if request.get("agent") == "summarization" else 16000
         )
+        if sum(len(m["content"]) for m in payload["messages"]) > limit:
+            raise ContractError("S49_PROMPT_BUDGET")
+        result = verify_generation(access["generation"], payload, self.mode)
         envelope = json.loads(request["messages"][1]["content"])
         refs = protocol.context_references({"chunks": envelope["retrieved_context"]["chunks"]})
         if (

@@ -42,13 +42,38 @@ class Executor(Protocol):
 class SimulatedExecutor:
     mode = "SIMULATED"
 
-    def __init__(self, failure: str | None = None, agent: str = "classification") -> None:
+    def __init__(
+        self,
+        failure: str | None = None,
+        agent: str = "classification",
+        *,
+        payload_builder: Callable[
+            [dict[str, Any], PreparedDocument], dict[str, Any]
+        ] = http_payload,
+        summarization_message_limit: int = 16000,
+    ) -> None:
+        if (
+            type(summarization_message_limit) is not int
+            or not 16000 <= summarization_message_limit <= 32000
+        ):
+            raise ContractError("PROSPECTIVE_MESSAGE_LIMIT_INVALID")
+        if summarization_message_limit != 16000 and payload_builder is http_payload:
+            raise ContractError("PROSPECTIVE_BUILDER_REQUIRED")
+        self.summarization_message_limit = summarization_message_limit
         self.inner = SyntheticExecutor(failure, agent)
+        self.payload_builder = payload_builder
         self.calls = 0
 
     def invoke(self, request: dict[str, Any], doc: PreparedDocument) -> Generation:
         began = monotonic()
-        payload = http_payload(request, doc)
+        payload = self.payload_builder(request, doc)
+        if payload["messages"] != request["messages"]:
+            raise ContractError("PROSPECTIVE_MESSAGES_CHANGED")
+        limit = (
+            self.summarization_message_limit if request.get("agent") == "summarization" else 16000
+        )
+        if sum(len(m["content"]) for m in payload["messages"]) > limit:
+            raise ContractError("S49_PROMPT_BUDGET")
         self.calls += 1
         final = self.inner.invoke(request)
         # Pass even simulated replies through the real HTTP completion validator.
