@@ -9,6 +9,7 @@ from s37_gcp.protocol import request as base_request
 
 from aries.contracts import ContractError
 from aries.preprocessing import PreparedDocument
+from aries.summarization.baseline import sentences
 
 
 @dataclass(frozen=True)
@@ -41,6 +42,12 @@ class InputPolicy:
 
     def message_limit(self, request: dict[str, Any]) -> int:
         return self.max_message_characters
+
+    def message_limits(self) -> dict[str, int]:
+        return {
+            agent: self.message_limit({"agent": agent})
+            for agent in ("classification", "extraction", "summarization")
+        }
 
     def payload(self, request: dict[str, Any], doc: PreparedDocument) -> dict[str, Any]:
         value = base_request(doc, Settings(max_input_chars=self.max_primary_characters))
@@ -85,9 +92,102 @@ class A08Policy(InputPolicy):
         }
 
 
+@dataclass(frozen=True)
+class AgentBudgetPolicy(InputPolicy):
+    """Plan-bound SIMULATED limits; historical v1/v2 and LIVE stay unchanged."""
+
+    version: str = "governed-agent-budget-v3"
+    max_classification_characters: int = 32000
+    max_extraction_characters: int = 32000
+    max_summarization_characters: int = 32000
+
+    def __post_init__(self) -> None:
+        InputPolicy(
+            max_primary_characters=self.max_primary_characters,
+            max_message_characters=self.max_message_characters,
+        )
+        limits = (
+            self.max_classification_characters,
+            self.max_extraction_characters,
+            self.max_summarization_characters,
+        )
+        if self.version != "governed-agent-budget-v3" or any(
+            type(limit) is not int or limit != 32000 for limit in limits
+        ):
+            raise ContractError("PROSPECTIVE_INPUT_POLICY_INVALID")
+
+    def message_limit(self, request: dict[str, Any]) -> int:
+        agent = request.get("agent")
+        limits = {
+            "classification": self.max_classification_characters,
+            "extraction": self.max_extraction_characters,
+            "summarization": self.max_summarization_characters,
+        }
+        return (
+            limits.get(agent, self.max_message_characters)
+            if isinstance(agent, str)
+            else self.max_message_characters
+        )
+
+    def budget(self, request: dict[str, Any], doc: PreparedDocument) -> dict[str, Any]:
+        return {
+            **super().budget(request, doc),
+            "message_limit": self.message_limit(request),
+            "unit": "unicode_codepoints_in_message_contents",
+            "policy_version": self.version,
+        }
+
+
+@dataclass(frozen=True)
+class SummarySimulationPolicy:
+    """Opt-in literal output fixture; it does not change the S49 parser."""
+
+    version: str = "governed-simulated-summary-v1"
+    max_units: int = 3
+    max_characters: int = 1200
+
+    def __post_init__(self) -> None:
+        if (
+            self.version != "governed-simulated-summary-v1"
+            or self.max_units != 3
+            or self.max_characters != 1200
+        ):
+            raise ContractError("SIMULATED_SUMMARY_POLICY_INVALID")
+
+    def select(self, document: PreparedDocument) -> dict[str, Any]:
+        text = document.prepared_text or ""
+        if not text.strip() and not (document.normalized_title or "").strip():
+            return {"status": "TEXT_UNAVAILABLE", "evidence": []}
+        if document.language not in {"en", "eng"}:
+            return {"status": "UNSUPPORTED_LANGUAGE", "evidence": []}
+        selected: list[dict[str, str]] = []
+        total = 0
+        for unit in sentences(text):
+            separator = 2 if selected else 0
+            if total + separator + len(unit.text) > self.max_characters:
+                continue
+            selected.append({"field": unit.span.field, "quote": unit.text})
+            total += separator + len(unit.text)
+            if len(selected) == self.max_units:
+                break
+        title = (document.normalized_title or "").strip()
+        if not selected and title and len(title) <= self.max_characters:
+            selected.append({"field": "normalized_title", "quote": title})
+        return {
+            "status": "SUMMARIZED" if selected else "NO_SUITABLE_SENTENCE",
+            "evidence": selected,
+        }
+
+
+def summary_policy_from_mapping(value: dict[str, Any]) -> SummarySimulationPolicy:
+    return SummarySimulationPolicy(**value)
+
+
 def policy_from_mapping(value: dict[str, Any]) -> InputPolicy:
     return (
-        A08Policy(**value)
+        AgentBudgetPolicy(**value)
+        if value.get("version") == "governed-agent-budget-v3"
+        else A08Policy(**value)
         if value.get("version") == "governed-a08-budget-v2"
         else InputPolicy(**value)
     )

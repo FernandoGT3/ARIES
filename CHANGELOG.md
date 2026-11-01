@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — P0-B1-D post-pilot persistence
+
+- Corrige prospectivamente P0-B1-D com `result.json` compacto e reabertura dos
+  seis registros completos, sem elevar o limite S39 de 1 MiB; adiciona seleção
+  literal A08 SIMULATED opt-in e orçamento plan-bound de 32K para A05/A06/A08,
+  preservando primário 8K, três chunks RRF e a execução real parcial original.
+
 ## Unreleased — P0-B1-D composed manifest
 
 - Added a versioned, read-only composition for three immutable PREPARE bundles,

@@ -155,6 +155,7 @@ def test_three_bundles_and_s51_not_constituted_are_valid(composed):
     assert value["reserved"]["S51"]["members"] is None
     assert value["policies"]["primary_input"]["version"] == "governed-primary-input-v1"
     assert value["policies"]["a08_budget"]["version"] == "governed-a08-budget-v2"
+    assert value["policies"]["agent_budget"]["version"] == "governed-agent-budget-v3"
     assert value["policies"]["multi_query"]["rrf_k"] == 60
     assert value["rights_lineage"][2]["kind"] == "PROSPECTIVE_USE_RIGHTS"
     assert (
@@ -296,7 +297,7 @@ def test_composed_execution_requires_exact_policies(composed):
     base = execution_base(value)
     target = governed_plan(base)
     assert target["policy"] == base["policies"]["multi_query"]
-    assert target["input_policy"] == base["policies"]["a08_budget"]
+    assert target["input_policy"] == base["policies"]["agent_budget"]
     changed = deepcopy(base)
     changed["policies"]["multi_query"]["rrf_k"] = 61
     with pytest.raises(ContractError):

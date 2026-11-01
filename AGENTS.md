@@ -1,5 +1,20 @@
 # ARIES Agent Instructions
 
+## P0-B1-D — correção pós-piloto verificada localmente
+
+A primeira EXECUTE_SIMULATED real permanece parcial e imutável: seis registros
+individuais válidos, persistência final acima de 1 MiB, sem reabertura canônica.
+Prospectivamente, resultado v2 compacto referencia e revalida os seis registros;
+a API reconstruída continua expandida. A08 SIMULATED opt-in seleciona até três
+unidades literais completas/1.200 caracteres; parser, LIVE e legado permanecem
+inalterados. Diagnóstico read-only mediu excesso A05 em N1R/N2/C1R; nenhuma
+política de redução de contexto foi adotada. Prospectivamente,
+`governed-agent-budget-v3` mantém primário 8K, três chunks/RRF e define 32K para
+A05/A06/A08 somente em SIMULATED; fixture com upstream máximo mediu até 26.341 e
+os A05 históricos até 20.871, portanto 64K não foi necessário. Novo fingerprint
+exige plano e autorização próprios. Sem retry real, HUMAN_DECISION, LIVE, GCP,
+commit ou push.
+
 ## P0-B1-D — composição prospectiva local / manifesto real bloqueado
 
 `p0-composed-manifest-v1` compõe referências imutáveis de três bundles PREPARE,

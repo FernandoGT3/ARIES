@@ -10,7 +10,14 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
-from governed_multi_query.workflow import plan, reopen, run
+from governed_multi_query.workflow import (
+    RESULT_SCHEMA,
+    _compact_result,
+    _expanded_result,
+    plan,
+    reopen,
+    run,
+)
 from multi_query.segmentation import Policy
 from s39_p.storage import hashes, save, seal, unseal
 from s48.embedding import Encoder
@@ -20,6 +27,7 @@ from test_prospective_batch import batch as batch
 from test_prospective_batch import prospective as prospective
 
 from aries.contracts import ContractError
+from aries.extraction.workflow import file_hash
 
 
 def execute(prospective, tokenizer):
@@ -45,6 +53,71 @@ def test_integrated_reopen_without_execution(prospective, tokenizer):
     ):
         assert reopen(args[-1], tokenizer) == result
         assert run(*args) == result
+
+
+def test_compact_result_references_complete_records(prospective, tokenizer):
+    args = execute(prospective, tokenizer)
+    expanded = run(*args)
+    output = args[-1]
+    compact = unseal(output / "result.json")
+    assert compact["schema"] == RESULT_SCHEMA
+    assert "documents" not in compact
+    assert [item["position"] for item in compact["records"]] == list(range(6))
+    assert all(
+        item["record_file"] == f"record-{item['position']}.json" for item in compact["records"]
+    )
+    assert all(
+        item["record_file_sha256"] == file_hash(output / item["record_file"])
+        for item in compact["records"]
+    )
+    assert (output / "result.json").stat().st_size < 1_048_576
+    assert reopen(output, tokenizer) == expanded
+
+
+def test_compact_projection_stays_bounded_above_incident_volume(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    output = tmp_path / "data" / "large-projection"
+    output.mkdir(parents=True, mode=0o700)
+    rows = []
+    for position in range(6):
+        row = {
+            "position": position,
+            "origin": "NEW_AUTHOR_FIXTURE",
+            "snapshot_sha256": f"{position + 1}" * 64,
+            "state": {
+                "row": {
+                    "route": "STOP_FAILURE",
+                    "experimental": {
+                        "classification": {"status": "FAILED", "fixture": "x" * 240_000}
+                    },
+                },
+                "retrieval": {"status": "SUCCEEDED"},
+            },
+            "status": "FAILED",
+            "logical_sha256": None,
+            "provenance": "SIMULATED",
+            "input_budgets": {"classification": {"code": "PASS"}},
+        }
+        save(output / f"record-{position}.json", row)
+        rows.append(row)
+    target = {"authored_fixture_plan": True}
+    expanded = _expanded_result(target, rows)
+    compact = _compact_result(target, rows, output)
+    expanded_bytes = len(__import__("json").dumps(seal(expanded), indent=2).encode())
+    save(output / "result.json", compact)
+    assert expanded_bytes > 1_407_612
+    assert (output / "result.json").stat().st_size < 1_048_576
+
+
+def test_legacy_expanded_result_remains_readable(prospective, tokenizer):
+    args = execute(prospective, tokenizer)
+    expanded = run(*args)
+    output = args[-1]
+    (output / "result.json").write_text(__import__("json").dumps(seal(expanded)))
+    receipt = unseal(output / "receipt.json")
+    receipt["files"] = hashes(output, tuple(receipt["files"]))
+    (output / "receipt.json").write_text(__import__("json").dumps(seal(receipt)))
+    assert reopen(output, tokenizer) == expanded
 
 
 @pytest.mark.parametrize("change", ["wrong_phase", "base_approval", "real", "transmit", "policy"])
@@ -73,6 +146,17 @@ def test_fail_before_claim(prospective, tokenizer, change):
     assert not out.exists()
 
 
+def test_consumed_decision_cannot_authorize_changed_plan(prospective, tokenizer):
+    args = list(execute(prospective, tokenizer))
+    changed = deepcopy(args[0])
+    changed["policy"]["top_k"] = 2
+    changed["policy"]["max_hits"] = 2
+    args[0] = changed
+    with pytest.raises(ContractError, match="APPROVAL_BINDING_INVALID"):
+        run(*args)
+    assert not args[-1].exists()
+
+
 @pytest.mark.parametrize("change", ["origin", "state", "usage", "missing", "extra"])
 def test_reopen_tampering(prospective, tokenizer, change):
     args = execute(prospective, tokenizer)
@@ -96,6 +180,26 @@ def test_reopen_tampering(prospective, tokenizer, change):
     else:
         save(out / "unexpected.json", {})
     (out / "record-0.json").write_text(__import__("json").dumps(seal(row)))
+    receipt["files"] = hashes(out, tuple(receipt["files"]))
+    (out / "receipt.json").write_text(__import__("json").dumps(seal(receipt)))
+    with pytest.raises(ContractError):
+        reopen(out, tokenizer)
+
+
+@pytest.mark.parametrize("change", ["missing_position", "duplicate_position", "record_hash"])
+def test_compact_projection_tampering(prospective, tokenizer, change):
+    args = execute(prospective, tokenizer)
+    run(*args)
+    out = args[-1]
+    result = unseal(out / "result.json")
+    if change == "missing_position":
+        result["records"].pop()
+    elif change == "duplicate_position":
+        result["records"][5]["position"] = 4
+    else:
+        result["records"][0]["record_file_sha256"] = "0" * 64
+    (out / "result.json").write_text(__import__("json").dumps(seal(result)))
+    receipt = unseal(out / "receipt.json")
     receipt["files"] = hashes(out, tuple(receipt["files"]))
     (out / "receipt.json").write_text(__import__("json").dumps(seal(receipt)))
     with pytest.raises(ContractError):

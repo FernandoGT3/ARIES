@@ -1,5 +1,26 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## P0-B1-D — correção pós-piloto local
+
+A primeira `EXECUTE_SIMULATED` real permanece preservada como resultado parcial:
+seis registros individuais válidos, sem `result.json`/`receipt.json` final porque
+o agregado expandido excedeu 1 MiB. A correção prospectiva persiste um resultado
+v2 compacto referenciando os registros completos e os revalida na reabertura;
+mantém compatibilidade de leitura com resultados v1 curtos. A opção SIMULATED A08
+agora seleciona até três unidades literais completas/1.200 caracteres sem alterar
+o parser ou o caminho histórico. Diagnóstico read-only confirmou excessos A05 de
+4.871/1.006/1.629 caracteres para N1R/N2/C1R. Nenhum retry real, decisão, PREPARE,
+INDEX, LIVE, GCP, commit ou push. Plano novo e autorização independente continuam
+obrigatórios após publicação futura do software.
+
+O candidato `governed-agent-budget-v3` eleva prospectivamente A05/A06/A08 para
+32.000 caracteres apenas no plano composto SIMULATED. Primário 8.000, três chunks,
+RRF, mensagens, parser e LIVE permanecem iguais. Os envelopes A05 preservados
+medem 20.871/17.006/17.629. Fixture autoral de 7.707 caracteres, três chunks e
+upstream completo mediu A05 19.253, A06 17.303 e A08 26.341. Logo 32K basta sem
+truncamento ou omissão; 64K não foi adotado. O excedente em 32.001 falha antes da
+chamada.
+
 ## P0-B1-D — PREPARE N2/C1R concluído, 30/10/2026
 
 Após a materialização dos planos registrados na seção histórica seguinte, duas

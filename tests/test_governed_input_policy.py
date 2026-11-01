@@ -3,7 +3,7 @@
 import json
 import sys
 from copy import deepcopy
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -12,7 +12,13 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
-from governed_multi_query.input_policy import A08Policy, InputPolicy, composition
+from governed_multi_query.input_policy import (
+    A08Policy,
+    AgentBudgetPolicy,
+    InputPolicy,
+    SummarySimulationPolicy,
+    composition,
+)
 from governed_multi_query.workflow import plan, reopen, run
 from prospective_batch.workflow import (
     build_context,
@@ -237,6 +243,46 @@ def test_integrated_persistence_policy_and_budget_tampering(batch, tokenizer, ex
         reopen(output, tokenizer)
 
 
+def test_compact_persistence_exceeds_failed_aggregate_volume(batch, tokenizer):
+    manifest, _, encoder, output = batch
+    for position, current in enumerate(manifest["documents"]):
+        text = f"Document {position}. " + long_text(7690)
+        manifest["documents"][position] = entry(
+            authored(text[:7707], f"large-{position}"), current["category"]
+        )
+    context_text = " ".join(
+        f"Context unit {index} about possible antimicrobial resistance " + "x" * 330 + "."
+        for index in range(9)
+    )
+    manifest["context"][0] = entry(
+        authored(context_text, "large-context"),
+        manifest["context"][0]["category"],
+        manifest["context"][0]["dataset"],
+    )
+    candidates = [candidate(value) for value in manifest["documents"]]
+    contexts = [candidate(value) for value in manifest["context"]]
+    root = output.parent
+    prep, ctx, idx = root / "prep-large", root / "ctx-large", root / "idx-large"
+    prepare(candidates, approval(root, preparation_plan(candidates), "PREPARE"), prep)
+    prepare(contexts, approval(root, preparation_plan(contexts), "PREPARE"), ctx)
+    build_context(ctx, encoder, approval(root, context_plan(ctx), "INDEX"), idx)
+    base = execution_plan("large-compact", prep, idx, manifest["reserved"])
+    target = plan(
+        base,
+        input_policy=A08Policy(),
+        summary_simulation_policy=SummarySimulationPolicy(),
+    )
+    result = run(target, approval(root, target, "EXECUTE_SIMULATED"), encoder, tokenizer, output)
+    legacy_bytes = len(
+        (
+            json.dumps({"value": result, "sha256": "0" * 64}, ensure_ascii=True, indent=2) + "\n"
+        ).encode()
+    )
+    assert legacy_bytes > 1_048_576
+    assert (output / "result.json").stat().st_size < 1_048_576
+    assert reopen(output, tokenizer) == result
+
+
 def test_unicode_envelope_overflow_stops_before_call_and_skips(batch):
     _, index, encoder, _ = batch
     text = "Antibiotic resistance was not detected. "
@@ -292,6 +338,94 @@ def test_a08_exact_boundaries(agent, limit, over):
         assert policy.payload(req, doc)["messages"] == req["messages"]
 
 
+@pytest.mark.parametrize("agent", ["classification", "extraction", "summarization"])
+@pytest.mark.parametrize("over", [0, 1])
+def test_agent_budget_v3_exact_boundaries(agent, over):
+    doc = verify_snapshot(authored("Author fixture.", "boundary-v3"))
+    req = {"agent": agent, "messages": [{"content": "x" * (32000 + over)}]}
+    policy = AgentBudgetPolicy()
+    assert policy.budget(req, doc)["message_limit"] == 32000
+    executor = SimulatedExecutor(
+        payload_builder=policy.payload,
+        message_limits=policy.message_limits(),
+    )
+    if over:
+        with pytest.raises(ContractError, match="S49_PROMPT_BUDGET"):
+            policy.payload(req, doc)
+        with pytest.raises(ContractError, match="S49_PROMPT_BUDGET"):
+            executor.invoke(req, doc)
+        assert executor.calls == 0
+    else:
+        assert policy.payload(req, doc)["messages"] == req["messages"]
+
+
+def test_agent_budget_v3_full_sequence_keeps_three_chunks_and_upstream():
+    text = (
+        "Antibiotic resistance was not detected in Escherichia coli in Brazil. "
+        + " ".join(
+            f"Author sentence {index} preserves distinct contextual evidence."
+            for index in range(180)
+        )
+    )[:7707]
+    doc = verify_snapshot(authored(text, "agent-budget-v3"))
+    context = {
+        "chunks": [
+            {
+                "id": str(index + 1) * 64,
+                "sha256": str(index + 4) * 64,
+                "text": "Authored AMR context with uncertainty. " * 10,
+                "authored_metadata": "m" * 1300,
+            }
+            for index in range(3)
+        ]
+    }
+    policy = AgentBudgetPolicy()
+    executor = SimulatedExecutor(
+        payload_builder=policy.payload,
+        message_limits=policy.message_limits(),
+        summary_simulation=SummarySimulationPolicy().select,
+    )
+    ports = GraphPorts(
+        doc,
+        "SIMULATED",
+        executor,
+        payload_builder=policy.payload,
+        message_limits=policy.message_limits(),
+    )
+    upstream = {}
+    observed = {}
+    for agent in ("classification", "extraction", "summarization"):
+        request = protocol.request(agent, doc, context, upstream)
+        observed[agent] = policy.budget(request, doc)
+        assert observed[agent]["code"] == "PASS"
+        assert observed[agent]["message_characters"] <= 32000
+        assert (
+            len(json.loads(request["messages"][1]["content"])["retrieved_context"]["chunks"]) == 3
+        )
+        wire, _ = ports.invoke(request)
+        parsed, _ = ports.parse(
+            agent,
+            wire,
+            doc,
+            context,
+            upstream,
+            datetime.now(timezone.utc),
+            "fixture-config",
+        )
+        upstream[agent] = parsed
+    assert executor.calls == 3
+    assert ports.message_limits == policy.message_limits()
+    assert {agent: budget["message_characters"] for agent, budget in observed.items()} == {
+        "classification": 19253,
+        "extraction": 17303,
+        "summarization": 26341,
+    }
+    assert (
+        observed["summarization"]["message_characters"]
+        > observed["extraction"]["message_characters"]
+    )
+
+
 @pytest.mark.parametrize("context_enabled", [False, True])
 def test_a08_long_fixture_valid_upstream(context_enabled):
     doc = verify_snapshot(authored(long_text(), "a08-v2"))
@@ -337,6 +471,55 @@ def test_a08_long_fixture_valid_upstream(context_enabled):
     assert ex.calls == 3
 
 
+def test_prospective_summary_simulation_selects_complete_literal_units():
+    text = (
+        "Resistance was not detected in this sample. "
+        "Possible resistance may require review. "
+        "A third complete sentence records uncertainty. "
+        "A fourth sentence must not be selected."
+    )
+    doc = verify_snapshot(authored(text, "summary-selection"))
+    policy = SummarySimulationPolicy()
+    selected = policy.select(doc)
+    assert selected["status"] == "SUMMARIZED"
+    assert len(selected["evidence"]) == 3
+    assert "not detected" in selected["evidence"][0]["quote"]
+    assert "may require" in selected["evidence"][1]["quote"]
+    assert sum(len(item["quote"]) for item in selected["evidence"]) + 4 <= 1200
+    assert all(item["quote"] in text for item in selected["evidence"])
+
+
+def test_prospective_summary_simulation_abstains_without_complete_unit():
+    doc = verify_snapshot(authored("x" * 1300, "summary-no-unit"))
+    doc = replace(doc, normalized_title=None)
+    assert SummarySimulationPolicy().select(doc) == {
+        "status": "NO_SUITABLE_SENTENCE",
+        "evidence": [],
+    }
+
+
+def test_opt_in_simulated_summary_passes_unchanged_parser():
+    text = "Resistance was not detected. Possible resistance may require review."
+    doc = verify_snapshot(authored(text, "summary-wire"))
+    context = {"chunks": []}
+    policy = A08Policy()
+    executor = SimulatedExecutor(
+        payload_builder=policy.payload,
+        summarization_message_limit=32000,
+        summary_simulation=SummarySimulationPolicy().select,
+    )
+    upstream = {}
+    for agent in ("classification", "extraction", "summarization"):
+        request = protocol.request(agent, doc, context, upstream)
+        generation = executor.invoke(request, doc)
+        parsed, _ = protocol.parse(
+            agent, generation.final, doc, context, upstream, datetime.now(timezone.utc)
+        )
+        upstream[agent] = parsed
+    assert upstream["summarization"]["status"] == "SUMMARIZED"
+    assert len(upstream["summarization"]["evidence"]) == 2
+
+
 def test_a08_opt_in_not_legacy_or_live():
     doc = verify_snapshot(authored("Author.", "v2-block"))
     with pytest.raises(ContractError):
@@ -349,6 +532,15 @@ def test_a08_opt_in_not_legacy_or_live():
         A08Policy(max_summarization_characters=32001)
     with pytest.raises(ContractError):
         InputPolicy(max_message_characters=32000)
+    with pytest.raises(ContractError):
+        AgentBudgetPolicy(max_classification_characters=64000)
+    with pytest.raises(ContractError):
+        GraphPorts(
+            doc,
+            "LIVE",
+            payload_builder=AgentBudgetPolicy().payload,
+            message_limits=AgentBudgetPolicy().message_limits(),
+        )
     ex = SimulatedExecutor(payload_builder=A08Policy().payload)
     with pytest.raises(ContractError, match="S49_PROMPT_BUDGET"):
         ex.invoke({"agent": "summarization", "messages": [{"content": "x" * 16001}]}, doc)

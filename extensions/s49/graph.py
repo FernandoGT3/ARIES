@@ -29,6 +29,7 @@ class GraphPorts:
             [dict[str, Any], PreparedDocument], dict[str, Any]
         ] = protocol.http_payload,
         summarization_message_limit: int = 16000,
+        message_limits: dict[str, int] | None = None,
     ) -> None:
         if (
             type(summarization_message_limit) is not int
@@ -39,7 +40,26 @@ class GraphPorts:
             mode != "SIMULATED" or payload_builder is protocol.http_payload
         ):
             raise ContractError("PROSPECTIVE_INPUT_SIMULATED_ONLY")
-        self.summarization_message_limit = summarization_message_limit
+        if message_limits is not None:
+            if (
+                summarization_message_limit != 16000
+                or set(message_limits) != {"classification", "extraction", "summarization"}
+                or any(
+                    type(limit) is not int or not 16000 <= limit <= 32000
+                    for limit in message_limits.values()
+                )
+                or mode != "SIMULATED"
+                or payload_builder is protocol.http_payload
+            ):
+                raise ContractError("PROSPECTIVE_INPUT_SIMULATED_ONLY")
+            self.message_limits = dict(message_limits)
+        else:
+            self.message_limits = {
+                "classification": 16000,
+                "extraction": 16000,
+                "summarization": summarization_message_limit,
+            }
+        self.summarization_message_limit = self.message_limits["summarization"]
         if mode not in {"SIMULATED", "LIVE"}:
             # S41 historic recordings have a different prompt/task. They cannot
             # stand in for contextual classification, extraction, or summarization.
@@ -122,9 +142,8 @@ class GraphPorts:
         payload = self.payload_builder(request, self.document)
         if payload["messages"] != request["messages"]:
             raise ContractError("PROSPECTIVE_MESSAGES_CHANGED")
-        limit = (
-            self.summarization_message_limit if request.get("agent") == "summarization" else 16000
-        )
+        agent = request.get("agent")
+        limit = self.message_limits.get(agent, 16000) if isinstance(agent, str) else 16000
         if sum(len(m["content"]) for m in payload["messages"]) > limit:
             raise ContractError("S49_PROMPT_BUDGET")
         result = verify_generation(access["generation"], payload, self.mode)

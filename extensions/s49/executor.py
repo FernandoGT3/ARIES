@@ -1,5 +1,6 @@
 """Typed generative port using the existing HTTP envelope and S41 killable worker."""
 
+import json
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from math import isfinite
@@ -51,6 +52,8 @@ class SimulatedExecutor:
             [dict[str, Any], PreparedDocument], dict[str, Any]
         ] = http_payload,
         summarization_message_limit: int = 16000,
+        message_limits: dict[str, int] | None = None,
+        summary_simulation: Callable[[PreparedDocument], dict[str, Any]] | None = None,
     ) -> None:
         if (
             type(summarization_message_limit) is not int
@@ -59,9 +62,28 @@ class SimulatedExecutor:
             raise ContractError("PROSPECTIVE_MESSAGE_LIMIT_INVALID")
         if summarization_message_limit != 16000 and payload_builder is http_payload:
             raise ContractError("PROSPECTIVE_BUILDER_REQUIRED")
-        self.summarization_message_limit = summarization_message_limit
+        if message_limits is not None:
+            if (
+                summarization_message_limit != 16000
+                or set(message_limits) != {"classification", "extraction", "summarization"}
+                or any(
+                    type(limit) is not int or not 16000 <= limit <= 32000
+                    for limit in message_limits.values()
+                )
+                or payload_builder is http_payload
+            ):
+                raise ContractError("PROSPECTIVE_MESSAGE_LIMIT_INVALID")
+            self.message_limits = dict(message_limits)
+        else:
+            self.message_limits = {
+                "classification": 16000,
+                "extraction": 16000,
+                "summarization": summarization_message_limit,
+            }
+        self.summarization_message_limit = self.message_limits["summarization"]
         self.inner = SyntheticExecutor(failure, agent)
         self.payload_builder = payload_builder
+        self.summary_simulation = summary_simulation
         self.calls = 0
 
     def invoke(self, request: dict[str, Any], doc: PreparedDocument) -> Generation:
@@ -69,13 +91,16 @@ class SimulatedExecutor:
         payload = self.payload_builder(request, doc)
         if payload["messages"] != request["messages"]:
             raise ContractError("PROSPECTIVE_MESSAGES_CHANGED")
-        limit = (
-            self.summarization_message_limit if request.get("agent") == "summarization" else 16000
-        )
+        agent = request.get("agent")
+        limit = self.message_limits.get(agent, 16000) if isinstance(agent, str) else 16000
         if sum(len(m["content"]) for m in payload["messages"]) > limit:
             raise ContractError("S49_PROMPT_BUDGET")
         self.calls += 1
         final = self.inner.invoke(request)
+        if request.get("agent") == "summarization" and self.summary_simulation is not None:
+            wire = json.loads(final)
+            wire["result"].update(self.summary_simulation(doc))
+            final = json.dumps(wire, ensure_ascii=True)
         # Pass even simulated replies through the real HTTP completion validator.
         wire = {
             "model": Settings().model,

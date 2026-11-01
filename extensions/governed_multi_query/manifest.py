@@ -34,7 +34,7 @@ from aries.extraction.workflow import file_hash
 from aries.preprocessing.contracts import fingerprint, raw_fingerprint
 
 from . import transition
-from .input_policy import A08Policy, InputPolicy
+from .input_policy import A08Policy, AgentBudgetPolicy, InputPolicy, SummarySimulationPolicy
 
 SCHEMA = "p0-composed-manifest-v1"
 EXECUTION_SCHEMA = "p0-composed-execution-v1"
@@ -55,6 +55,8 @@ POLICIES = {
     "multi_query": asdict(Policy()),
     "primary_input": asdict(InputPolicy()),
     "a08_budget": asdict(A08Policy()),
+    "agent_budget": asdict(AgentBudgetPolicy()),
+    "simulated_summary": asdict(SummarySimulationPolicy()),
 }
 
 

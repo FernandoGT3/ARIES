@@ -1,5 +1,56 @@
 # P0-B1-D — ponte governada multiconsulta v1
 
+## Persistência compacta prospectiva após o primeiro piloto
+
+A primeira `EXECUTE_SIMULATED` real de 31/10/2026 permanece imutável como
+`PARTIAL_RESULT / FINAL_PERSISTENCE_FAILED / NO_CANONICAL_REOPEN`. Seus seis
+`record-N.json` foram validados individualmente, mas o resultado expandido teria
+1.407.612 bytes e excedeu o limite S39 de 1 MiB antes de `result.json` e
+`receipt.json`. Esses arquivos ausentes não podem ser completados ou resselados
+retroativamente.
+
+Prospectivamente, `p0-governed-multi-query-result-v2` persiste somente seis
+referências compactas: posição, nome e hashes lógico/físico do registro, identidade
+do snapshot, status, rota e projeções de status/orçamento. Os estados completos
+continuam exclusivos em `record-N.json`. O receipt cobre plano, decisão, agregado
+e os seis registros. `reopen()` exige o conjunto exato, valida novamente cada
+estado com `validate_state()`/`item_result()`, recompõe a projeção compacta e
+devolve a mesma visão expandida em memória, sem encoder, FAISS, agente ou
+inferência. Resultados expandidos v1 curtos continuam distinguíveis e reabríveis;
+novas escritas usam somente v2. Persistência de `FAILED`, `INVALID_RESPONSE` ou
+`SKIPPED` é evidência técnica válida, nunca promoção do agente.
+
+O ajuste SIMULATED de A08 é opt-in e ligado ao plano pela política
+`governed-simulated-summary-v1`. Ele seleciona no máximo três sentenças literais
+completas, em ordem, totalizando até 1.200 caracteres; preserva cláusulas de
+negação/incerteza, usa o título integral somente como fallback e produz
+`NO_SUITABLE_SENTENCE` quando não existe unidade admissível. O parser S49, o modo
+LIVE e o `SyntheticExecutor` histórico sem opt-in não foram flexibilizados.
+
+Diagnóstico read-only dos requests consumidos confirmou que A05 excedeu 16.000
+caracteres por 4.871 em N1R, 1.006 em N2 e 1.629 em C1R. O primário permaneceu
+integral; contexto e referências RAG explicam a parcela variável. N2/C1R caberiam
+com os dois primeiros chunks ranqueados; N1R ainda excederia com um chunk e só
+caberia sem contexto. Isso não autoriza remover contexto: uma eventual seleção
+deve ser uma política explícita, determinística, vinculada ao plano e registrar
+hits omitidos. Nenhuma nova execução real foi realizada.
+
+### Orçamento prospectivo A05/A06/A08
+
+`governed-agent-budget-v3` é uma política explícita do plano composto SIMULATED:
+A05, A06 e A08 recebem limite de 32.000 caracteres de mensagens, enquanto o
+documento primário continua limitado a 8.000. Os três chunks multiconsulta, RRF,
+metadados, referências e conteúdo permanecem integrais. `InputPolicy`, executor e
+`GraphPorts` aplicam a mesma projeção serializada; 32.001 falha antes da chamada.
+O modo LIVE e as políticas históricas v1/v2 continuam em 16K/16K/16K e
+16K/16K/32K, respectivamente.
+
+Os A05 históricos preservados medem N1R 20.871, N2 17.006 e C1R 17.629. Uma
+fixture autoral de 7.707 caracteres, com três chunks e upstream que inclui
+extração longa, mediu A05 19.253, A06 17.303 e A08 26.341. Portanto 32K acomoda a
+sequência observada e a projeção adversa sem remover RAG; não há justificativa
+para 64K neste incremento.
+
 ## Composição prospectiva de bundles e direitos
 
 `governed_multi_query.manifest` acrescenta os contratos
