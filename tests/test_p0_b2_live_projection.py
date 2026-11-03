@@ -1,5 +1,6 @@
 """P0-B2-T contracts: authored fixtures only; no network, LIVE or cloud."""
 
+import os
 import sys
 from copy import deepcopy
 from dataclasses import asdict
@@ -34,7 +35,12 @@ from aries.contracts import ContractError
 from aries.preprocessing.contracts import fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
-TOKENIZER = ROOT / "data/s48-model-minilm-1110a243/tokenizer.json"
+TOKENIZER = Path(
+    os.environ.get(
+        "ARIES_S48_TOKENIZER",
+        ROOT / "data/s48-model-minilm-1110a243/tokenizer.json",
+    )
+).resolve()
 
 
 @pytest.fixture
@@ -62,6 +68,29 @@ def authored_env(tmp_path, monkeypatch):
     context = [authored("Author context about resistance and uncertainty.", "p0-b2-context")]
     index = build_index(context, encoder)
     return snapshot, index, encoder, tmp_path / "data/result"
+
+
+@pytest.fixture
+def portable_strategy_validation():
+    """Isolate rights/authorization contracts from the private WordPiece artifact."""
+    unsigned = {
+        "schema": "test-only-portable-strategy-reference-v1",
+        "scope": "RIGHTS_AND_AUTHORIZATION_CONTRACTS_ONLY",
+    }
+    strategy = {**unsigned, "sha256": fingerprint(unsigned)}
+    with (
+        patch("s49.live_projection.validate_strategy"),
+        patch("s49.session.validate_retrieval_strategy"),
+    ):
+        yield strategy
+
+
+def _configured_strategy(index, policy=None, *, tokenizer_path=None):
+    """Run the pinned integration when present; absence alone is optional."""
+    tokenizer_path = tokenizer_path or TOKENIZER
+    if not tokenizer_path.exists():
+        pytest.skip(f"pinned private tokenizer unavailable: {tokenizer_path}")
+    return configure(tokenizer_path, index, policy)
 
 
 def _right(artifact: str, destination: str, *, kind: str = "TEST_ONLY") -> dict:
@@ -94,7 +123,7 @@ def _limits() -> Limits:
 
 def test_multi_query_strategy_is_sealed_executed_and_replayed(authored_env):
     snapshot, index, encoder, output = authored_env
-    strategy = configure(TOKENIZER, index, Policy(max_segments=8))
+    strategy = _configured_strategy(index, Policy(max_segments=8))
     result = run(snapshot, index, encoder, output, retrieval_strategy=strategy)
     retrieved = result["state"]["retrieval"]["result"]["retrieved"]
     assert retrieved["schema"] == "p0-multi-query-v1"
@@ -114,9 +143,19 @@ def test_multi_query_strategy_is_sealed_executed_and_replayed(authored_env):
         )
 
 
-def test_governed_projection_binds_every_author_context_right(authored_env):
+def test_present_invalid_tokenizer_fails_instead_of_skipping(authored_env, tmp_path):
+    _, index, _, _ = authored_env
+    invalid = tmp_path / "invalid-tokenizer.json"
+    invalid.write_text("{}")
+    with pytest.raises(ContractError, match="TOKENIZER_ARTIFACT_MISMATCH"):
+        _configured_strategy(index, tokenizer_path=invalid)
+
+
+def test_governed_projection_binds_every_author_context_right(
+    authored_env, portable_strategy_validation
+):
     snapshot, index, _, output = authored_env
-    strategy = configure(TOKENIZER, index)
+    strategy = portable_strategy_validation
     destination = "private-loopback-gpt-oss-20b"
     primary = _right(fingerprint(snapshot), destination)
     contexts = [_right(fingerprint(source), destination) for source in index["sources"]]
@@ -161,9 +200,11 @@ def test_governed_projection_binds_every_author_context_right(authored_env):
         )
 
 
-def test_test_only_projection_cannot_cross_live_workload_boundary(authored_env):
+def test_test_only_projection_cannot_cross_live_workload_boundary(
+    authored_env, portable_strategy_validation
+):
     snapshot, index, encoder, output = authored_env
-    strategy = configure(TOKENIZER, index)
+    strategy = portable_strategy_validation
     destination = "private-loopback-gpt-oss-20b"
     projection = build(
         snapshot,
