@@ -1,5 +1,11 @@
 # P0-B1-D — ponte governada multiconsulta v1
 
+> Continuidade prospectiva: P0-B2-T reutiliza `MultiQuery` no caminho S49 LIVE
+> existente somente para fixtures autorais e com direitos por artefato/destino.
+> O contrato e os limites estão em
+> [`p0-b2-governed-live-projection-v1`](p0-b2-governed-live-projection-v1.md).
+> O runner deste documento permanece exclusivamente SIMULATED.
+
 ## Ponte histórica para PREPARE individual
 
 `p0-historical-individual-preparation-v1` representa exatamente um bundle

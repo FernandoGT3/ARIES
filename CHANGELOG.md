@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — P0-B2-T governed LIVE projection
+
+- Adiciona projeção prospectiva de direitos autorais/destino para o plano S49,
+  sempre separada da aprovação operacional e bloqueando TEST_ONLY em LIVE.
+- Sela e reabre a opção MultiQuery no caminho S49 existente, sem novo grafo,
+  índice, executor ou busca durante a verificação; recuperação simples segue padrão.
+- Adiciona preflight exato injetável antes de cada chamada LIVE. Substitutos
+  TEST_ONLY permanecem PENDING; runtime/GGUF não foi carregado e nenhuma geração,
+  GCP ou transmissão externa ocorreu.
+
 ## Unreleased — P0-B1-D individual historical PREPARE bridge
 
 - Adiciona `p0-historical-individual-preparation-v1`, com verificador isolado do

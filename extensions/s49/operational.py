@@ -15,6 +15,7 @@ from s43_p.safety import AdministrativeShutdownGuard, ShutdownPlan
 from s48.embedding import Encoder
 
 from aries.classification.contracts import instant_from_json
+from aries.contracts import ContractError
 from aries.preprocessing.contracts import fingerprint
 
 from .authorization import validate_bundle
@@ -93,6 +94,16 @@ def preflight(
     source = directory / "graph-plan"
     plan, _ = reopen(source)
     require(fingerprint(plan) == dossier["graph_plan_sha256"], "GRAPH_PLAN_CHANGED")
+    if plan.get("live_projection") is not None:
+        # P0-B2-T has the exact-count contract and a worker-side injection point,
+        # but this canonical driver does not yet own the pinned llama.cpp/GGUF
+        # counter. Fail before approval consumption, cloud reads or mutations.
+        require(
+            plan["live_projection"]["rights_kind"] == "HUMAN_DECISION"
+            and plan.get("token_preflight", {}).get("test_only") is False,
+            "P0_B2_LIVE_RIGHTS_OR_TOKEN_CONTRACT_PENDING",
+        )
+        raise ContractError("P0_B2_EXACT_TOKENIZER_RUNTIME_PENDING")
     config_value = storage.unseal(directory / "config.json")
     require(fingerprint(config_value) == dossier["config_sha256"], "CONFIG_CHANGED")
     config_value["prompt_tokens"] = tuple(config_value["prompt_tokens"])

@@ -25,6 +25,8 @@ from .checkpoints import Checkpoints
 from .executor import Executor, SimulatedExecutor
 from .graph import GraphPorts
 from .protocol import configuration
+from .retrieval_strategy import online as online_strategy
+from .retrieval_strategy import replay as replay_strategy
 
 FILES = ("plan.json", "index.json", "result.json")
 
@@ -57,6 +59,7 @@ def run(
     executor: Executor | None = None,
     session: dict[str, Any] | None = None,
     gate: Callable[[], None] | None = None,
+    retrieval_strategy: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     settings = deepcopy(config() if settings is None else settings)
     doc = verify_snapshot(snapshot)
@@ -84,6 +87,7 @@ def run(
             or approved_plan["index"] != index
             or approved_plan["config"] != settings
             or gate is None
+            or approved_plan.get("retrieval_strategy") != retrieval_strategy
         ):
             raise ContractError("SUPERVISED_PLAN_MISMATCH")
     executor = executor or SimulatedExecutor(settings["failure"], settings["failure_agent"])
@@ -98,6 +102,8 @@ def run(
         "session": session,
         "generation": configuration(),
     }
+    if retrieval_strategy is not None:
+        plan["retrieval_strategy"] = retrieval_strategy
     output = private(output)
     if output.exists():
         value = reopen(output)
@@ -110,8 +116,19 @@ def run(
     persist(output / "plan.json", plan)
     persist(output / "index.json", index)
     ports.checkpoints = Checkpoints(output, plan)
+    strategy = (
+        online_strategy(retrieval_strategy, index, encoder)
+        if retrieval_strategy is not None
+        else None
+    )
     state = execute(
-        snapshot, index, SemanticRetriever(index, encoder), settings, fingerprint(plan), ports=ports
+        snapshot,
+        index,
+        SemanticRetriever(index, encoder),
+        settings,
+        fingerprint(plan),
+        ports=ports,
+        strategy=strategy,
     )
     stored = {k: v for k, v in state.items() if k != "raw"}
     value = {
@@ -135,9 +152,18 @@ def reopen(output: Path, *, revoked: bool = False) -> dict[str, Any]:
         if unseal(output / "receipt.json") != {"schema": SCHEMA, "files": hashes(output, FILES)}:
             raise ContractError("RECEIPT_MISMATCH")
         plan, index, value = (unseal(output / n) for n in FILES)
+        required = {
+            "schema",
+            "snapshot",
+            "index_sha256",
+            "config",
+            "software",
+            "session",
+            "generation",
+        }
         if (
-            set(plan)
-            != {"schema", "snapshot", "index_sha256", "config", "software", "session", "generation"}
+            not set(plan) - required <= {"retrieval_strategy"}
+            or not required <= set(plan)
             or set(value)
             != {
                 "schema",
@@ -160,6 +186,11 @@ def reopen(output: Path, *, revoked: bool = False) -> dict[str, Any]:
             raise ContractError("BUNDLE_LINEAGE_MISMATCH")
         doc = verify_snapshot(plan["snapshot"], revoked=revoked)
         verify_index(index, revoked=revoked)
+        strategy = (
+            replay_strategy(plan["retrieval_strategy"], index)
+            if "retrieval_strategy" in plan
+            else None
+        )
         validate_state(
             value["state"],
             plan["snapshot"],
@@ -167,6 +198,7 @@ def reopen(output: Path, *, revoked: bool = False) -> dict[str, Any]:
             plan["config"],
             fingerprint(plan),
             ports=GraphPorts(doc, value["provenance"]),
+            strategy=strategy,
         )
         if logical_state(value["state"]) != value["logical_sha256"] or value[
             "processing_status"

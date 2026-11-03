@@ -1,0 +1,55 @@
+# P0-B2-T — projeção governada LIVE e multiconsulta
+
+## Escopo
+
+`p0-b2-governed-live-projection-v1` é uma composição prospectiva do caminho S49.
+Ela não cria executor, StateGraph, índice, parser, persistência ou aprovação. O
+documento primário e cada fonte do índice precisam ser autorais e possuir
+`PROCESS_LIVE=true` e `TRANSMIT=true` para o mesmo destino privado. A projeção
+preserva as decisões completas e seus hashes, liga cada chunk à decisão da fonte,
+vincula snapshot, índice e estratégia
+e continua com `operational_approval=false` e `execution_authorization=false`.
+
+Uma decisão `TEST_ONLY` permite testar os contratos com fixtures, mas é rejeitada
+pela fronteira LIVE do `GraphWorkload`. Uma futura sessão exige, separadamente,
+direitos HUMAN_DECISION, plano S49, autorização operacional B, Recovery A quando
+aplicável e todos os gates S41/S42/S43.
+
+## Recuperação
+
+`s49-multi-query-strategy-v1` sela o tokenizador WordPiece fixado, o encoder
+MiniLM/ONNX, o índice, `Policy` e a marca de contexto não confiável. A execução
+opcional usa `MultiQuery.online_local()` sobre o mesmo `SemanticRetriever` e o
+hook `strategy` já existente em `s48.graph.execute()`. O caminho sem essa opção
+continua usando a recuperação simples histórica.
+
+O plano e o bundle do grafo persistem a identidade da estratégia. A reabertura
+reconstrói `MultiQuery` sem search, encoder ou FAISS e verifica segmentação, provas
+S48 por segmento, RRF, chunks, hashes e contexto persistido. Alteração de política,
+tokenizador, índice, segmento ou chunk falha fechada.
+
+## Preflight de tokens
+
+`s49-exact-token-preflight-v1` vincula contador, modelo `gpt-oss-20b`, hash do
+modelo, commit do runtime, template, janela de 32.768 tokens, saída reservada de
+1.024 e reasoning `low`. O `LiveExecutor` mantém os limites históricos de 16.000
+caracteres, bytes conservadores, três chamadas, 60.000 tokens acumulados e zero
+retry/fallback. Quando fornecido, o preflight exato ocorre antes de consumir a
+tentativa e volta a ocorrer para A06/A08 com o upstream efetivo.
+
+Um contador controlado `TEST_ONLY` sempre retorna
+`S49_EXACT_TOKEN_PREFLIGHT_PENDING`; não pode produzir PASS nem autorizar LIVE.
+O GGUF/tokenizador generativo exato não foi carregado neste incremento. Portanto,
+a verificação do envelope renderizado pelo runtime continua pendente para um
+dossiê futuro. O preflight operacional canônico bloqueia esses planos antes de
+aprovação, leitura cloud ou mutação até existir o adaptador exato. A política
+SIMULATED de 32K não foi transportada para LIVE.
+
+## Evidência local e limites
+
+Fixtures autorais atravessam o único grafo com multiconsulta e reabrem sem nova
+recuperação. Regressões cobrem direitos ausentes/revogados/destino divergente,
+estratégia adulterada, bloqueio TEST_ONLY, janela de contexto e caminho histórico.
+Não houve documento real, transmissão externa, geração, endpoint, GCP, PREPARE,
+INDEX, S50 ou S51. O índice R1 e os seis documentos P0-B1-D não são admitidos por
+este contrato.

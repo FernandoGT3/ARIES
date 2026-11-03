@@ -1,5 +1,38 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## P0-B2-T — projeção governada e preflight, 03/11/2026
+
+O contrato [`p0-b2-governed-live-projection-v1`](p0-b2-governed-live-projection-v1.md)
+compõe apenas fixtures autorais com decisões PROCESS_LIVE/TRANSMIT vinculadas ao
+mesmo destino. A projeção, mesmo HUMAN_DECISION, não é aprovação operacional; em
+TEST_ONLY ela é rejeitada antes do executor LIVE. O plano S49 agora aceita uma
+identidade MultiQuery opcional e versionada. Execução usa o hook já presente em
+S48, e reabertura recompõe segmentação/RRF sem encoder, FAISS ou busca. Planos sem
+a opção conservam o schema e o comportamento históricos.
+
+O preflight injetável sela modelo/runtime/template/janela/saída e ocorre antes de
+consumir cada tentativa. O contador generativo real não está disponível neste
+checkout; substitutos controlados retornam PENDING e não podem aprovar LIVE.
+O preflight operacional bloqueia um plano P0-B2 antes de aprovação ou cloud até
+que o driver receba o contador exato fixado.
+Permanecem 16K caracteres, reserva de bytes, 1024 tokens de saída, três chamadas,
+60K acumulados e zero retry/fallback. Nenhuma política 32K SIMULATED foi portada.
+
+Testes direcionados S49/MultiQuery passaram com 164 casos e um skip opcional; o
+único erro inicial foi a proibição de socket loopback pelo sandbox, e o caso
+isolado passou em ambiente local autorizado. As regressões de composição,
+transições, lote prospectivo e isolamento passaram com 149 casos. Nenhum endpoint
+externo, geração, documento real, GCP, PREPARE, INDEX, commit ou push foi usado.
+
+Fingerprint prospectivo S49/P0-B2-T:
+`56e5dd3a9ca53203b202526617f2aca8267a95eda804618d299109adb0656f2c`.
+Os fingerprints históricos S49
+`ea17cb23e441fc5939d1c6dd719d3faac89b3b11c612fb99a0b2973ece001083`
+e P0-B1-D
+`0d63d9be54348703927da6aea196184a7b5153d3ade9675e963a15321c571da6`
+continuam evidências das respectivas baselines e exigem seus verificadores
+originais; não foram reinterpretados como fingerprints do checkout prospectivo.
+
 ## P0-B1-D — ponte histórica individual N2/C1R, 03/11/2026
 
 O commit produtor `e99abd941e0d2f7064d02dbfb4b19af5329ae776` reproduziu o

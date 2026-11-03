@@ -1,5 +1,19 @@
 # ARIES Agent Instructions
 
+## P0-B2-T — projeção LIVE governada verificada offline
+
+`p0-b2-governed-live-projection-v1` vincula fixture/contexto autorais, direitos
+PROCESS_LIVE+TRANSMIT por artefato e destino, estratégia MultiQuery e o plano S49;
+continua sem aprovação operacional. S49 sela WordPiece/MiniLM/índice/política,
+executa opcionalmente pelo hook `strategy` do único grafo e reabre as provas sem
+encoder/FAISS. O caminho simples histórico permanece padrão. O preflight de tokens
+é injetável antes de cada chamada; contador TEST_ONLY falha como PENDING e o
+tokenizador/runtime generativo exato ainda não foi verificado. LIVE mantém 16K
+caracteres, bytes, 1024 de saída, três chamadas/60K e zero retry/fallback; a
+política SIMULATED 32K não migrou. Somente fixtures e testes offline; sem geração,
+GCP, documentos reais, commit ou push. O preflight operacional bloqueia P0-B2
+antes de cloud até existir o contador exato. [Contrato](docs/p0-b2-governed-live-projection-v1.md).
+
 ## P0-B1-D — ponte histórica individual verificada localmente
 
 `p0-historical-individual-preparation-v1` reabre um PREPARE individual com o

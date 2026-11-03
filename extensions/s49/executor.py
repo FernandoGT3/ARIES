@@ -22,6 +22,7 @@ from aries.preprocessing.contracts import fingerprint
 
 from .diagnostics import Journal, failure
 from .protocol import http_payload
+from .token_preflight import Preflight
 
 
 @dataclass(frozen=True)
@@ -246,6 +247,7 @@ class LiveExecutor:
         max_calls: int,
         max_total_tokens: int,
         diagnostics: Journal | None = None,
+        token_preflight: Preflight | None = None,
     ) -> None:
         if (
             type(timeout) not in (float, int)
@@ -261,6 +263,7 @@ class LiveExecutor:
         self.max_calls, self.max_total_tokens = max_calls, max_total_tokens
         self.calls = self.tokens = 0
         self.diagnostics = diagnostics
+        self.token_preflight = token_preflight
 
     def invoke(self, request: dict[str, Any], doc: PreparedDocument) -> Generation:
         try:
@@ -279,6 +282,15 @@ class LiveExecutor:
         bound = sum(len(m["content"].encode()) for m in payload["messages"]) + 1024 + 256
         if bound + self.tokens > self.max_total_tokens or bound > 32768:
             raise ContractError("S49_TOKEN_RESERVE_REQUIRED")
+        if self.token_preflight is not None:
+            evidence = self.token_preflight.check(payload, self.tokens)
+            if (
+                evidence["prompt_tokens"] + evidence["output_reserve_tokens"] + self.tokens
+                > self.max_total_tokens
+            ):
+                raise ContractError("S49_SESSION_TOKEN_RESERVE_EXCEEDED")
+            if self.diagnostics is not None:
+                self.diagnostics.emit({"stage": "token_preflight", "evidence": evidence})
         self.calls += 1  # uncertain transport failure consumes this attempt, never retry
         if self.diagnostics is not None:
             self.diagnostics.attempt = self.calls
