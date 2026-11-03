@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — P0-B1-D individual historical PREPARE bridge
+
+- Adiciona `p0-historical-individual-preparation-v1`, com verificador isolado do
+  produtor original, prova física/lógica selada e revalidação pela interface
+  corrente, sem PREPARE, direitos novos ou autorização de execução.
+- Adiciona referência explícita para N2/C1R no compositor, preservando o vínculo
+  dos direitos com a referência PREPARE original e mantendo o caminho
+  `CURRENT_PREPARATION` estrito.
+- Verifica privadamente N2/C1R e a composição das seis posições; não persiste
+  novo manifesto/plano, não executa documentos, LIVE ou GCP.
+
 ## Unreleased — P0-B1-D post-pilot persistence
 
 - Corrige prospectivamente P0-B1-D com `result.json` compacto e reabertura dos

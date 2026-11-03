@@ -1,5 +1,19 @@
 # ARIES Agent Instructions
 
+## P0-B1-D — ponte histórica individual verificada localmente
+
+`p0-historical-individual-preparation-v1` reabre um PREPARE individual com o
+produtor original em exportação Git hash-pinned, sela plano/aprovação/resultado e
+revalida RawDocument/PreparedDocument pela interface corrente. Não altera
+`CURRENT_PREPARATION`, não reprocessa e sempre mantém
+`execution_authorization=false`. N2/C1R preservam o produtor `0ffdd2a5...` e têm
+provas privadas independentes; o consumidor corrente permanece distinto. A
+referência histórica reconstrói e confere o hash da referência PREPARE já ligado
+aos direitos, sem exigir ou fabricar novo grant. Com as duas referências, a
+composição de seis posições passou em memória com direitos, inventários,
+`EXCLUDE_RELATED` e políticas atuais; nenhum manifesto/plano novo foi persistido.
+Primeira execução parcial intacta. Sem EXECUTE_SIMULATED, LIVE, GCP, commit/push.
+
 ## P0-B1-D — correção pós-piloto verificada localmente
 
 A primeira EXECUTE_SIMULATED real permanece parcial e imutável: seis registros

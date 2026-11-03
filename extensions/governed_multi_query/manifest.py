@@ -33,7 +33,7 @@ from aries.contracts import ContractError, RawDocument
 from aries.extraction.workflow import file_hash
 from aries.preprocessing.contracts import fingerprint, raw_fingerprint
 
-from . import transition
+from . import individual_transition, transition
 from .input_policy import A08Policy, AgentBudgetPolicy, InputPolicy, SummarySimulationPolicy
 
 SCHEMA = "p0-composed-manifest-v1"
@@ -111,6 +111,49 @@ def transition_bundle_reference(directory: Path, positions: list[int]) -> dict[s
     }
 
 
+def individual_transition_bundle_reference(directory: Path, position: int) -> dict[str, Any]:
+    """Bind one old PREPARE through its own version-pinned verifier proof."""
+    directory = private(directory)
+    plan, proof, records = _stable_individual_transition(directory)
+    if len(records) != 1 or not 0 <= position < 6:
+        raise ContractError("COMPOSITION_POSITION_COUNT_MISMATCH")
+    original_reference = _individual_original_reference(plan, proof, records, position)
+    return {
+        "schema": REFERENCE_SCHEMA,
+        "kind": "HISTORICAL_INDIVIDUAL_PREPARATION",
+        **_reference(directory),
+        "producer_sha256": plan["producer_software_sha256"],
+        "consumer_sha256": individual_transition.implementation_sha256(),
+        "plan_sha256": fingerprint(plan),
+        "approval_sha256": proof["historical"]["artifact"]["approval_sha256"],
+        "proof_sha256": fingerprint(proof),
+        "rights_source_reference_sha256": fingerprint(original_reference),
+        "records_sha256": fingerprint(records),
+        "positions": [position],
+    }
+
+
+def _individual_original_reference(
+    plan: dict[str, Any],
+    proof: dict[str, Any],
+    records: list[dict[str, Any]],
+    position: int,
+) -> dict[str, Any]:
+    """Reconstruct the exact PREPARE reference already bound by use rights."""
+    historical = proof["historical"]["artifact"]
+    return {
+        "schema": REFERENCE_SCHEMA,
+        "kind": "CURRENT_PREPARATION",
+        "directory": plan["artifact"]["directory"],
+        "receipt_sha256": plan["artifact"]["receipt_sha256"],
+        "producer_sha256": plan["producer_software_sha256"],
+        "plan_sha256": historical["plan_sha256"],
+        "approval_sha256": historical["approval_sha256"],
+        "records_sha256": fingerprint(records),
+        "positions": [position],
+    }
+
+
 def current_context_reference(directory: Path) -> dict[str, Any]:
     directory = private(directory)
     value = reopen_context(directory)
@@ -182,6 +225,23 @@ def _stable_transition(directory: Path) -> tuple[dict[str, Any], dict[str, Any]]
     return plan, proof
 
 
+def _stable_individual_transition(
+    directory: Path,
+) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    individual_transition.reopen(directory)
+    plan = unseal(directory / "plan.json")
+    proof = unseal(directory / "proof.json")
+    projected = individual_transition.inputs(directory)
+    records = projected["records"]
+    if (
+        projected["execution_authorization"] is not False
+        or projected["producer_software_sha256"] != plan["producer_software_sha256"]
+        or len(records) != 1
+    ):
+        raise ContractError("INDIVIDUAL_TRANSITION_PROOF_MISMATCH")
+    return plan, proof, records
+
+
 def _transition_inputs(
     plan: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
@@ -198,20 +258,27 @@ def _transition_inputs(
 
 
 def _load_bundle(reference: dict[str, Any]) -> list[dict[str, Any]]:
-    object_fields(
-        reference,
-        {
-            "schema",
-            "kind",
-            "directory",
-            "receipt_sha256",
-            "producer_sha256",
-            "plan_sha256",
-            "approval_sha256",
-            "records_sha256",
-            "positions",
-        },
-    )
+    common_fields = {
+        "schema",
+        "kind",
+        "directory",
+        "receipt_sha256",
+        "producer_sha256",
+        "plan_sha256",
+        "approval_sha256",
+        "records_sha256",
+        "positions",
+    }
+    if reference.get("kind") == "HISTORICAL_INDIVIDUAL_PREPARATION":
+        object_fields(
+            reference,
+            common_fields | {"consumer_sha256", "proof_sha256", "rights_source_reference_sha256"},
+        )
+        digest(reference["consumer_sha256"])
+        digest(reference["proof_sha256"])
+        digest(reference["rights_source_reference_sha256"])
+    else:
+        object_fields(reference, common_fields)
     if reference["schema"] != REFERENCE_SCHEMA:
         raise ContractError("COMPOSITION_REFERENCE_INVALID")
     for value in (
@@ -242,6 +309,20 @@ def _load_bundle(reference: dict[str, Any]) -> list[dict[str, Any]]:
             plan["producer_software_sha256"] != reference["producer_sha256"]
             or fingerprint(plan) != reference["plan_sha256"]
             or fingerprint(proof["historical"]["preparations"][0]) != reference["approval_sha256"]
+        ):
+            raise ContractError("COMPOSITION_PRODUCER_MISMATCH")
+    elif reference["kind"] == "HISTORICAL_INDIVIDUAL_PREPARATION":
+        plan, proof, records = _stable_individual_transition(directory)
+        if (
+            plan["producer_software_sha256"] != reference["producer_sha256"]
+            or individual_transition.implementation_sha256() != reference["consumer_sha256"]
+            or fingerprint(plan) != reference["plan_sha256"]
+            or proof["historical"]["artifact"]["approval_sha256"] != reference["approval_sha256"]
+            or fingerprint(proof) != reference["proof_sha256"]
+            or fingerprint(
+                _individual_original_reference(plan, proof, records, reference["positions"][0])
+            )
+            != reference["rights_source_reference_sha256"]
         ):
             raise ContractError("COMPOSITION_PRODUCER_MISMATCH")
     else:
@@ -349,7 +430,9 @@ def rights_target(record: dict[str, Any], reference: dict[str, Any]) -> dict[str
         "prepared_sha256": record["snapshot"]["prepared"]["output_sha256"],
         "content_sha256": record["snapshot"]["prepared"]["content_sha256"],
         "original_rights_sha256": fingerprint(record["candidate"]["grant"]["admission"]["rights"]),
-        "preparation_reference_sha256": fingerprint(reference),
+        "preparation_reference_sha256": reference.get(
+            "rights_source_reference_sha256", fingerprint(reference)
+        ),
     }
 
 

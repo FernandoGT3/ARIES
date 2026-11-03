@@ -1,5 +1,39 @@
 # P0-B1-D — ponte governada multiconsulta v1
 
+## Ponte histórica para PREPARE individual
+
+`p0-historical-individual-preparation-v1` representa exatamente um bundle
+PREPARE produzido por uma revisão anterior. Ele é separado de
+`p0-artifact-transition-v1`, que continua reservado ao conjunto histórico de
+consultas, contexto e índice. Também não flexibiliza `CURRENT_PREPARATION`: essa
+referência ainda exige que o plano reabra pelo produtor corrente.
+
+O plano individual liga diretório/receipt, produtor original e uma exportação Git
+hash-pinned. Um subprocesso isolado carrega somente `src/`, `extensions/` e
+`experimental/` dessa exportação, executa o verificador original e projeta hashes
+lógicos e físicos do plano, aprovação, resultado, receipt, registros e snapshot.
+A prova selada é comparada a uma revalidação separada dos RawDocument e
+PreparedDocument pelas interfaces públicas atuais. O fingerprint do consumidor
+não substitui o produtor na prova; uma mudança legítima do consumidor exige nova
+referência/composição e volta a executar a validação da interface.
+
+`HISTORICAL_INDIVIDUAL_PREPARATION` acrescenta ao compositor produtor, consumidor,
+plano, aprovação, prova, registros e posição. A referência reconstrói ainda a
+referência `CURRENT_PREPARATION` original e confere seu hash. Assim, decisões
+prospectivas de direitos já vinculadas àquela referência permanecem exatas sem
+ser reemitidas ou ampliadas. Receipt, produtor, prova, posição ou registro
+divergente falham fechados. A prova nunca contém autorização de execução e não é
+aceita por `Approval.check()`.
+
+N2 e C1R foram verificados privadamente contra a exportação do commit
+`e99abd941e0d2f7064d02dbfb4b19af5329ae776`, cujo produtor é
+`0ffdd2a5e0bd97dbdb2b4f7dc7a1cf074e9ba965bfc65e720a6559f61ccbd3cc`.
+As provas independentes preservam seus registros originais. Uma composição
+read-only das seis posições, usando o bundle histórico anterior mais essas duas
+referências, passou direitos, inventários, isolamento e políticas correntes.
+Nenhum manifesto ou plano novo foi persistido e nenhuma fase documental ou
+agente foi executado.
+
 ## Persistência compacta prospectiva após o primeiro piloto
 
 A primeira `EXECUTE_SIMULATED` real de 31/10/2026 permanece imutável como

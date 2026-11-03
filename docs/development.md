@@ -1,5 +1,34 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## P0-B1-D — ponte histórica individual N2/C1R, 03/11/2026
+
+O commit produtor `e99abd941e0d2f7064d02dbfb4b19af5329ae776` reproduziu o
+fingerprint PREPARE histórico
+`0ffdd2a5e0bd97dbdb2b4f7dc7a1cf074e9ba965bfc65e720a6559f61ccbd3cc`.
+Uma exportação Git privada e hash-pinned permitiu reabrir N2/C1R pelo código
+original em subprocesso isolado. O contrato
+`p0-historical-individual-preparation-v1` sela plano, aprovação, resultado,
+receipt, hashes físicos/lógicos e snapshot; a interface corrente revalida o
+registro sem alterar a identidade do produtor.
+
+As provas privadas independentes mantêm `execution_authorization=false`. A nova
+referência `HISTORICAL_INDIVIDUAL_PREPARATION` distingue produtor e consumidor,
+confere posição/recibo/registros/prova e preserva o hash da referência PREPARE ao
+qual os direitos prospectivos já estavam vinculados. `CURRENT_PREPARATION`
+continua rejeitando software antigo. Em memória, a composição real com o bundle
+histórico de quatro registros, N2 na posição 3 e C1R na posição 4 resultou
+`READY_FOR_EXECUTION_PLAN`, com CALIBRATION_60=60, históricos=8, sete exclusões
+S51, `EXCLUDE_RELATED`, direitos ativos e políticas atuais.
+
+Foram 47 regressões direcionadas aprovadas. A regressão ampliada passou com 360
+testes e dois skips opcionais; a única falha inicial foi ambiental, pois o sandbox
+bloqueou o socket loopback S49, e o teste isolado passou com permissão local. A
+suíte completa fechou com 2.585 testes, 82 subtestes e dois skips opcionais. Ruff,
+format, mypy core e extensão, compileall, 1.586 links/âncoras, dependências e diff
+check passaram. Nenhum manifesto ou plano da segunda execução foi persistido,
+nenhum PREPARE/INDEX/embedding/agente foi executado e não houve LIVE, GCP, commit,
+push ou CI remoto.
+
 ## P0-B1-D — correção pós-piloto local
 
 A primeira `EXECUTE_SIMULATED` real permanece preservada como resultado parcial:
