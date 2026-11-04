@@ -65,7 +65,8 @@ def install():
             record("close")
             return super().close(deadline)
 
-    def preflight(directory, expected):
+    def preflight(directory, expected, *, token_preflight=None):
+        assert token_preflight is None
         record("preflight")
         dossier = unseal(directory / "dossier.json")
         from aries.preprocessing.contracts import fingerprint

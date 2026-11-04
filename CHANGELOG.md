@@ -1,14 +1,26 @@
 # Changelog
 
-## Unreleased — P0-B2-T governed LIVE projection
+## Unreleased — P0-B2 exact generative tokenizer
+
+- Adiciona adaptador mínimo de tokenização gpt-oss-20b que verifica hash integral
+  do GGUF, árvore/binário llama.cpp b11429 e template Jinja antes de contar o
+  envelope S49 com `llama-tokenize`, sem geração.
+- Liga o contador ao preflight, workload e driver existentes; identidade arbitrária,
+  TEST_ONLY, payload/modelo/runtime/template divergente ou artefato ausente falham
+  antes de cloud, output, auditoria, scheduling, watchdog ou consumo de autorização.
+- Preserva 16K LIVE, reserva total de 1.024 tokens para reasoning+final, três
+  chamadas/60K e zero retry/fallback. Nenhum LIVE, GCP, documento real, commit ou
+  push foi executado.
+
+## P0-B2-T — governed LIVE projection
 
 - Adiciona projeção prospectiva de direitos autorais/destino para o plano S49,
   sempre separada da aprovação operacional e bloqueando TEST_ONLY em LIVE.
 - Sela e reabre a opção MultiQuery no caminho S49 existente, sem novo grafo,
   índice, executor ou busca durante a verificação; recuperação simples segue padrão.
-- Adiciona preflight exato injetável antes de cada chamada LIVE. Substitutos
-  TEST_ONLY permanecem PENDING; runtime/GGUF não foi carregado e nenhuma geração,
-  GCP ou transmissão externa ocorreu.
+- Adiciona preflight exato injetável antes de cada chamada LIVE. Nesse checkpoint,
+  substitutos TEST_ONLY permaneciam PENDING e o runtime/GGUF ainda não haviam sido
+  carregados; o incremento P0-B2 acima preserva esse registro histórico.
 
 ## Unreleased — P0-B1-D individual historical PREPARE bridge
 

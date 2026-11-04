@@ -6,7 +6,7 @@ from copy import deepcopy
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -21,8 +21,13 @@ from s48.embedding import Encoder, descriptor
 from s48.governance import verify_snapshot
 from s48.graph import config
 from s48.retrieval import build_index
-from s49 import protocol
-from s49.executor import LiveExecutor
+from s49 import operational, protocol
+from s49.executor import Generation, LiveExecutor
+from s49.generative_tokens import (
+    LlamaCppTokenCounter,
+    expected_counter_identity,
+    render_chat,
+)
 from s49.live_projection import RIGHTS_SCHEMA, build
 from s49.retrieval_strategy import configure
 from s49.session import PURPOSE, GraphApproval, GraphWorkload, prepare
@@ -254,12 +259,22 @@ def test_test_only_projection_cannot_cross_live_workload_boundary(
 
 
 class _Counter:
-    def __init__(self, *, exact: bool, count: int = 100) -> None:
-        self.identity = {"name": "CONTROLLED_COUNTER"}
+    def __init__(
+        self,
+        *,
+        exact: bool,
+        count: int = 100,
+        identity: dict | None = None,
+    ) -> None:
+        self.identity = identity or (
+            expected_counter_identity() if exact else {"name": "CONTROLLED_COUNTER"}
+        )
         self.exact = exact
         self.value = count
+        self.seen = []
 
     def count(self, payload):
+        self.seen.append(fingerprint(payload))
         return self.value
 
 
@@ -297,14 +312,190 @@ def test_token_preflight_is_exact_fail_closed_and_before_attempt(authored_env):
 
 @pytest.mark.parametrize("field", ["runtime_commit", "template", "model_sha256", "counter"])
 def test_token_preflight_rejects_runtime_template_model_or_tokenizer_drift(field):
-    value = contract({"name": "PINNED_TOKENIZER", "sha256": "a" * 64}, exact=True)
+    identity = expected_counter_identity()
+    value = contract(identity, exact=True)
     changed = deepcopy(value)
     changed[field] = {"name": "OTHER"} if field == "counter" else "other"
-    with pytest.raises(ContractError, match="S49_TOKEN_PREFLIGHT_CONTRACT_MISMATCH"):
+    code = (
+        "S49_EXACT_TOKENIZER_IDENTITY_MISMATCH"
+        if field == "counter"
+        else "S49_TOKEN_PREFLIGHT_CONTRACT_MISMATCH"
+    )
+    with pytest.raises(ContractError, match=code):
         validate_token_contract(changed)
 
+    mismatched = deepcopy(identity)
+    mismatched["tokenizer_binary_sha256"] = "0" * 64
     with pytest.raises(ContractError, match="S49_TOKENIZER_IDENTITY_MISMATCH"):
-        Preflight(value, _Counter(exact=True))
+        Preflight(value, _Counter(exact=True, identity=mismatched))
+
+
+def test_claimed_exactness_cannot_cross_operational_boundary():
+    controlled = _Counter(exact=True)
+    preflight = Preflight(contract(controlled.identity, exact=True), controlled)
+    with pytest.raises(ContractError, match="S49_EXACT_TOKENIZER_RUNTIME_PENDING"):
+        preflight.operational()
+
+
+def test_each_agent_rechecks_effective_upstream_before_attempt(authored_env):
+    snapshot, _, _, _ = authored_env
+    doc = verify_snapshot(snapshot)
+    counter = _Counter(exact=True)
+    executor = LiveExecutor(
+        Path("unused"),
+        lambda: None,
+        timeout=185,
+        max_calls=3,
+        max_total_tokens=60000,
+        token_preflight=Preflight(contract(counter.identity, exact=True), counter),
+    )
+    requests = [
+        protocol.request("classification", doc, {"chunks": []}, {}),
+        protocol.request(
+            "extraction", doc, {"chunks": []}, {"classification": {"label": "relevant"}}
+        ),
+        protocol.request(
+            "summarization",
+            doc,
+            {"chunks": []},
+            {
+                "classification": {"label": "relevant"},
+                "extraction": {"mentions": [], "events": []},
+            },
+        ),
+    ]
+    generation = Generation(
+        "{}",
+        "LIVE",
+        "0" * 64,
+        0.01,
+        {"prompt_tokens": 100, "completion_tokens": 10, "total_tokens": 110},
+        True,
+    )
+    with patch(
+        "s49.executor.attempt",
+        return_value={"error": None, "generation": asdict(generation)},
+    ):
+        for request in requests:
+            executor.invoke(request, doc)
+    assert executor.calls == 3 and executor.tokens == 330
+    assert len(counter.seen) == len(set(counter.seen)) == 3
+
+
+def test_exact_renderer_rejects_payload_model_or_template_parameters(authored_env):
+    snapshot, _, _, _ = authored_env
+    doc = verify_snapshot(snapshot)
+    payload = protocol.http_payload(
+        protocol.request("classification", doc, {"chunks": []}, {}), doc
+    )
+    rendered = render_chat(payload, "2026-11-03")
+    assert rendered.startswith("<|start|>system<|message|>")
+    assert rendered.endswith("<|start|>assistant")
+    assert "Reasoning: low" in rendered
+    assert "every message.<|end|><|start|>developer" in rendered
+    for field, value in (
+        ("model", "other"),
+        ("reasoning_effort", "medium"),
+        ("max_tokens", 2048),
+    ):
+        changed = deepcopy(payload)
+        changed[field] = value
+        with pytest.raises(ContractError, match="S49_TOKEN_PAYLOAD_IDENTITY_MISMATCH"):
+            render_chat(changed, "2026-11-03")
+
+
+def test_exact_private_runtime_counts_without_generation(authored_env):
+    runtime = ROOT / "data/s27-provisioned-v1/runtime/llama-b11429"
+    model = ROOT / "data/s30-weights-v1/gpt-oss-20b-MXFP4.gguf"
+    if not runtime.is_dir() or not model.is_file():
+        pytest.skip("private pinned llama.cpp/GGUF artifacts unavailable")
+    snapshot, _, _, _ = authored_env
+    doc = verify_snapshot(snapshot)
+    counter = LlamaCppTokenCounter(
+        runtime,
+        model,
+        clock=lambda: datetime(2026, 11, 3, tzinfo=timezone.utc),
+    )
+    payload = protocol.http_payload(
+        protocol.request("classification", doc, {"chunks": []}, {}), doc
+    )
+    preflight = Preflight(contract(counter.identity, exact=True), counter)
+    preflight.operational()
+    evidence = preflight.check(payload, 0)
+    assert evidence["prompt_tokens"] > 0
+    assert evidence["counter_evidence"]["template_date_utc"] == "2026-11-03"
+    assert evidence["counter_evidence"]["tokenization_only"] is True
+    assert evidence["counter_evidence"]["raw_streams_persisted"] is False
+
+
+@pytest.mark.parametrize("case", ["absent", "invalid", "divergent", "test_only"])
+def test_operational_token_gate_precedes_all_cloud_and_output(tmp_path, monkeypatch, case):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data").mkdir(mode=0o700)
+    root = tmp_path / "data/dossier"
+    root.mkdir(mode=0o700)
+    exact_identity = expected_counter_identity()
+    exact_specification = contract(exact_identity, exact=True)
+    plan = {
+        "live_projection": {"rights_kind": "HUMAN_DECISION"},
+        "token_preflight": exact_specification,
+    }
+    dossier = {"graph_plan_sha256": fingerprint(plan)}
+    save(root / "dossier.json", dossier)
+    monkeypatch.setattr(operational, "reopen", lambda _: (plan, []))
+    cloud = Mock()
+    cloud.operations = Mock(side_effect=AssertionError("cloud access forbidden"))
+    value = None
+    expected = "P0_B2_EXACT_TOKENIZER_RUNTIME_PENDING"
+    if case == "invalid":
+        counter = _Counter(exact=True)
+        value = Preflight(exact_specification, counter)
+        expected = "S49_EXACT_TOKENIZER_RUNTIME_PENDING"
+    elif case == "divergent":
+        counter = object.__new__(LlamaCppTokenCounter)
+        counter.identity = exact_identity
+        counter.last_evidence = None
+        value = Preflight(exact_specification, counter)
+        value.specification = {**exact_specification, "context_tokens": 32767}
+        expected = "S49_TOKEN_PREFLIGHT_CONTRACT_MISMATCH"
+    elif case == "test_only":
+        counter = _Counter(exact=False)
+        plan["token_preflight"] = contract(counter.identity, exact=False)
+        dossier = {"graph_plan_sha256": fingerprint(plan)}
+        (root / "dossier.json").unlink()
+        save(root / "dossier.json", dossier)
+        value = Preflight(plan["token_preflight"], counter)
+        expected = "P0_B2_LIVE_RIGHTS_OR_TOKEN_CONTRACT_PENDING"
+    before = sorted(path.name for path in root.iterdir())
+    with (
+        patch.object(
+            operational,
+            "validate_bundle",
+            side_effect=AssertionError("authorization access forbidden"),
+        ) as authorization,
+        patch.object(
+            operational,
+            "GraphSessionControl",
+            side_effect=AssertionError("scheduling/watchdog access forbidden"),
+        ) as session,
+        patch(
+            "s49.executor.LiveExecutor.invoke",
+            side_effect=AssertionError("model access forbidden"),
+        ) as model,
+        pytest.raises(ContractError, match=expected),
+    ):
+        operational.preflight(
+            root,
+            fingerprint(dossier),
+            cloud=cloud,
+            token_preflight=value,
+        )
+    assert sorted(path.name for path in root.iterdir()) == before
+    assert not (root / "execution-intent.json").exists()
+    cloud.operations.assert_not_called()
+    authorization.assert_not_called()
+    session.assert_not_called()
+    model.assert_not_called()
 
 
 def test_historical_s49_plan_shape_remains_unchanged(authored_env):

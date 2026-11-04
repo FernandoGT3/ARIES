@@ -39,17 +39,25 @@ tentativa e volta a ocorrer para A06/A08 com o upstream efetivo.
 
 Um contador controlado `TEST_ONLY` sempre retorna
 `S49_EXACT_TOKEN_PREFLIGHT_PENDING`; não pode produzir PASS nem autorizar LIVE.
-O GGUF/tokenizador generativo exato não foi carregado neste incremento. Portanto,
-a verificação do envelope renderizado pelo runtime continua pendente para um
-dossiê futuro. O preflight operacional canônico bloqueia esses planos antes de
-aprovação, leitura cloud ou mutação até existir o adaptador exato. A política
-SIMULATED de 32K não foi transportada para LIVE.
+Esse era o estado do checkpoint P0-B2-T. Prospectivamente,
+`s49-llama-cpp-exact-token-counter-v1` confere o GGUF integral, a árvore e o
+binário b11429, a versão/commit e o template embutido. O subconjunto Jinja S49
+sem ferramentas foi comparado ao template real extraído do GGUF; a contagem usa
+o próprio `llama-tokenize`, com especiais, roles, delimitadores, data UTC e
+reasoning `low`, sem geração. Apenas a classe verificada atravessa
+`Preflight.operational()`; um objeto que declara `exact=True` continua bloqueado.
+
+O driver versionado exige runtime/GGUF privados, reconstrói o contador e compara a
+identidade com o plano antes de cloud. Payload, modelo, runtime, template ou
+identidade divergente falham fechados. A política SIMULATED de 32K não foi
+transportada para LIVE; a reserva de 1.024 cobre conjuntamente reasoning e final.
 
 ## Evidência local e limites
 
 Fixtures autorais atravessam o único grafo com multiconsulta e reabrem sem nova
 recuperação. Regressões cobrem direitos ausentes/revogados/destino divergente,
-estratégia adulterada, bloqueio TEST_ONLY, janela de contexto e caminho histórico.
+estratégia adulterada, bloqueio TEST_ONLY, janela de contexto, payload e identidade
+do contador, ausência total de acesso cloud antes do gate e caminho histórico.
 Não houve documento real, transmissão externa, geração, endpoint, GCP, PREPARE,
 INDEX, S50 ou S51. O índice R1 e os seis documentos P0-B1-D não são admitidos por
 este contrato.

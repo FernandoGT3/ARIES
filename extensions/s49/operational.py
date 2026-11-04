@@ -15,12 +15,12 @@ from s43_p.safety import AdministrativeShutdownGuard, ShutdownPlan
 from s48.embedding import Encoder
 
 from aries.classification.contracts import instant_from_json
-from aries.contracts import ContractError
 from aries.preprocessing.contracts import fingerprint
 
 from .authorization import validate_bundle
 from .observer import Observer
 from .session import GraphWorkload, approve, reopen
+from .token_preflight import Preflight
 from .verification import inspect
 
 VERSIONED_LIVE_ENTRYPOINT = "s49.operational_driver"
@@ -85,7 +85,11 @@ class GraphSessionControl(GovernedRehearsalControl):
 
 
 def preflight(
-    directory: Path, expected_dossier_sha256: str, *, cloud: GCloud | None = None
+    directory: Path,
+    expected_dossier_sha256: str,
+    *,
+    cloud: GCloud | None = None,
+    token_preflight: Preflight | None = None,
 ) -> tuple[dict[str, Any], GraphSessionControl]:
     """Read-only deterministic/admin gates. Requires real approvals; creates nothing."""
     directory = storage.private(directory)
@@ -95,15 +99,18 @@ def preflight(
     plan, _ = reopen(source)
     require(fingerprint(plan) == dossier["graph_plan_sha256"], "GRAPH_PLAN_CHANGED")
     if plan.get("live_projection") is not None:
-        # P0-B2-T has the exact-count contract and a worker-side injection point,
-        # but this canonical driver does not yet own the pinned llama.cpp/GGUF
-        # counter. Fail before approval consumption, cloud reads or mutations.
         require(
             plan["live_projection"]["rights_kind"] == "HUMAN_DECISION"
             and plan.get("token_preflight", {}).get("test_only") is False,
             "P0_B2_LIVE_RIGHTS_OR_TOKEN_CONTRACT_PENDING",
         )
-        raise ContractError("P0_B2_EXACT_TOKENIZER_RUNTIME_PENDING")
+        require(token_preflight is not None, "P0_B2_EXACT_TOKENIZER_RUNTIME_PENDING")
+        assert token_preflight is not None
+        token_preflight.operational()
+        require(
+            token_preflight.specification == plan["token_preflight"],
+            "S49_TOKEN_PREFLIGHT_CONTRACT_MISMATCH",
+        )
     config_value = storage.unseal(directory / "config.json")
     require(fingerprint(config_value) == dossier["config_sha256"], "CONFIG_CHANGED")
     config_value["prompt_tokens"] = tuple(config_value["prompt_tokens"])
@@ -157,7 +164,11 @@ def preflight(
 
 
 def execute(
-    directory: Path, expected_dossier_sha256: str, *, enable_live: bool = False
+    directory: Path,
+    expected_dossier_sha256: str,
+    *,
+    enable_live: bool = False,
+    token_preflight: Preflight | None = None,
 ) -> dict[str, Any]:
     """Explicit future operation, never called by demo, query or preparation.
 
@@ -166,7 +177,12 @@ def execute(
     """
     require(enable_live is True, "LIVE_DISABLED_BY_DEFAULT")
     require_versioned_live_entrypoint()
-    dossier, control = preflight(directory, expected_dossier_sha256)
+    if token_preflight is None:
+        dossier, control = preflight(directory, expected_dossier_sha256)
+    else:
+        dossier, control = preflight(
+            directory, expected_dossier_sha256, token_preflight=token_preflight
+        )
     control.execution_window_gate()
     observer = Observer(
         Path(dossier["audit_directory"] + "-observer"),
@@ -212,6 +228,7 @@ def execute(
             workload=GraphWorkload(
                 Encoder(Path(dossier["embedding_model_directory"])),
                 directory / "graph-authorization.json",
+                token_preflight=token_preflight,
             ),
         )
         inspect(Path(dossier["output_directory"]))

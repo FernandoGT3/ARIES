@@ -1,5 +1,34 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## P0-B2 — tokenizer generativo exato, 03/11/2026
+
+`s49.generative_tokens.LlamaCppTokenCounter` reutiliza o preflight, executor,
+workload e driver S49. Na construção, confere o GGUF de 12.109.566.624 bytes e
+SHA-256 `27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901`,
+a árvore runtime `9c4cc8eeaf5828fabc5e0a57be56bd6f09488016bb387103c7caecd995ebfd60`,
+o `llama-tokenize` `87bc2f547db1444bb90ffb7237b6851fc0f743830f7b068a5df2b7c410e73393`,
+build 11429/commit `d81235049384534c167caea52b85a694f6103d14` e o template
+`a4c9919cbbd4acdd51ccffe22da049264b1b73e59055fa58811a99efbd7c8146`.
+O renderer restrito às duas mensagens S49, sem ferramentas e reasoning `low`, foi
+comparado byte a byte com o Jinja efetivo extraído do GGUF. Uma fixture autoral foi
+tokenizada pelo binário real sem geração; o prompt inclui roles, delimitadores,
+tokens especiais e data UTC do template.
+
+O driver versionado recebe os caminhos privados do runtime e GGUF, instancia o
+contador e exige identidade igual à selada no plano. `Preflight.operational()`
+rejeita objetos controlados que apenas declarem `exact=True`. Contador ausente,
+TEST_ONLY ou divergente falha antes de qualquer leitura cloud, criação de output/
+audit, START_INTENT, scheduling, watchdog, autorização ou transporte. A05 conta o
+payload efetivo; A06/A08 repetem o mesmo gate após seus upstreams. Permanecem 16K
+caracteres LIVE, proteção por bytes, janela 32.768, reserva integral de 1.024 para
+reasoning+final, três chamadas, 60K acumulados e zero retry/fallback.
+
+O adaptador e a fronteira foram verificados apenas com fixtures e artefatos locais.
+Nenhuma geração, endpoint, GCP, documento real, autorização, commit ou push ocorreu.
+Uma futura sessão ainda exige plano novo com a identidade exata, direitos
+HUMAN_DECISION, autorização operacional, readback guest de runtime/GGUF/`--jinja`
+e todos os gates S41/S42/S43.
+
 ## P0-B2-T — projeção governada e preflight, 03/11/2026
 
 O contrato [`p0-b2-governed-live-projection-v1`](p0-b2-governed-live-projection-v1.md)
@@ -11,10 +40,8 @@ S48, e reabertura recompõe segmentação/RRF sem encoder, FAISS ou busca. Plano
 a opção conservam o schema e o comportamento históricos.
 
 O preflight injetável sela modelo/runtime/template/janela/saída e ocorre antes de
-consumir cada tentativa. O contador generativo real não está disponível neste
-checkout; substitutos controlados retornam PENDING e não podem aprovar LIVE.
-O preflight operacional bloqueia um plano P0-B2 antes de aprovação ou cloud até
-que o driver receba o contador exato fixado.
+consumir cada tentativa. Naquele checkpoint, o contador generativo real ainda não
+estava integrado; a seção P0-B2 acima registra a evolução prospectiva posterior.
 Permanecem 16K caracteres, reserva de bytes, 1024 tokens de saída, três chamadas,
 60K acumulados e zero retry/fallback. Nenhuma política 32K SIMULATED foi portada.
 

@@ -9,6 +9,8 @@ from aries.classification.contracts import object_fields
 from aries.contracts import ContractError
 from aries.preprocessing.contracts import fingerprint
 
+from .generative_tokens import LlamaCppTokenCounter, validate_counter_identity
+
 SCHEMA = "s49-exact-token-preflight-v1"
 
 
@@ -20,6 +22,8 @@ class Counter(Protocol):
 
 
 def contract(counter_identity: dict[str, Any], *, exact: bool) -> dict[str, Any]:
+    if exact:
+        validate_counter_identity(counter_identity)
     settings = Settings()
     value = {
         "schema": SCHEMA,
@@ -69,6 +73,10 @@ class Preflight:
         validate(self.specification)
         if self.counter.identity != self.specification["counter"]:
             raise ContractError("S49_TOKENIZER_IDENTITY_MISMATCH")
+        if not self.specification["test_only"]:
+            validate_counter_identity(self.counter.identity)
+            if self.counter.exact is not True:
+                raise ContractError("S49_EXACT_TOKEN_PREFLIGHT_PENDING")
 
     def check(self, payload: dict[str, Any], consumed_tokens: int) -> dict[str, Any]:
         if not self.counter.exact or self.specification["test_only"]:
@@ -87,5 +95,12 @@ class Preflight:
             "context_tokens": self.specification["context_tokens"],
             "session_tokens_before": consumed_tokens,
             "counter": self.counter.identity,
+            "counter_evidence": getattr(self.counter, "last_evidence", None),
             "status": "PASS",
         }
+
+    def operational(self) -> None:
+        """Reject claimed exactness unless the verified adapter owns the counter."""
+        if type(self.counter) is not LlamaCppTokenCounter:
+            raise ContractError("S49_EXACT_TOKENIZER_RUNTIME_PENDING")
+        validate_counter_identity(self.counter.identity)
