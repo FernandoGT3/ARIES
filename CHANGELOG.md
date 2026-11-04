@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — P0-B2 v5 A06 generation contract
+
+- Preserva a rejeição histórica de A06 e reforça prospectivamente o prompt com
+  exemplos sintéticos mínimos para citações literais, arrays vazios e vínculos de
+  eventos, sem coerção, reparo, retry ou relaxamento do parser.
+- Mantém parsers, agentes, RAG, parâmetros LIVE, direitos e históricos inalterados;
+  constrained decoding permanece fora do escopo até validação do runtime/modelo.
+
 ## Unreleased — P0-B2 v4 token preflight journal
 
 - Corrige a rejeição de `token_preflight` antes do consumo da tentativa A05.

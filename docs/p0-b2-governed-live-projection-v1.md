@@ -112,3 +112,29 @@ Ruff check/format globais, mypy canônico e do módulo alterado, compileall e
 `git diff --check` passaram; 1.589 links/âncoras sem problemas. A suíte completa
 do repositório não foi reexecutada. Os 68 arquivos inventariados da v4 permaneceram
 idênticos; o journal histórico também foi reaberto pelo verificador atualizado.
+
+## Pós-v5 — contrato de geração A06 (correção local)
+
+A v5 permanece `ABORTED / GRAPH_INCOMPLETE / TERMINATED`: A05 foi aceito, A06
+realizou uma chamada LIVE e foi rejeitado, e A08 ficou `SKIPPED`, sem retry ou
+fallback. A reprodução com o parser original identifica primeiro
+`mentions[4].quote=""`, com `field=prepared_text`; removido somente esse objeto
+em cópia de análise, a rejeição seguinte é a citação parafraseada de um evento,
+ausente do documento. Sem esses dois objetos, os quatro mentions literais restantes
+passam no parser original. A completion histórica não foi reparada nem reclassificada.
+
+Isso difere da v16: o request v5 já continha o contrato
+`s49-explicit-source-fields-v2`, e todos os `field` observados eram canônicos. O
+modelo desobedeceu as regras já expressas para citações não vazias/literais e para
+eventos sustentados. Não há defeito demonstrado no localizador ou no parser, que
+falharam fechados. Prospectivamente, `s49-explicit-source-fields-v3` acrescenta
+somente exemplos sintéticos mínimos de formato válido e inválido, inclusive arrays
+vazios, citação vazia/parafraseada e evento sem mention ligada. Não cria evidência,
+coerção, reparo, retry ou alteração dos contratos científicos.
+
+O runtime fixado documenta JSON schema/grammar, mas o adaptador S49 publicado usa
+somente `response_format=json_object`; a combinação de schema nativo com o modelo,
+reasoning e contador exato não foi exercitada. Por isso constrained decoding não é
+introduzido nesta correção delimitada. Parser, RAG, FAISS, MultiQuery, direitos,
+limites e S41/S42/S43 permanecem inalterados. Nova publicação, Recovery A e sessão
+LIVE exigem autorizações próprias.

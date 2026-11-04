@@ -22,7 +22,7 @@ from . import SCHEMA
 
 CONTEXT_REFERENCE_CONTRACT = "s49-exact-context-reference-v2"
 EXTRACTION_INSTRUCTION = (
-    " S49 extraction evidence contract v2: every mention and event field must be exactly "
+    " S49 extraction evidence contract v3: every mention and event field must be exactly "
     "prepared_text or normalized_title, the keys of untrusted_document. field is a "
     "canonical source-field identifier, never an entity name, category, event type, "
     "quote, context chunk id or list of fields. quote must be a nonempty exact literal "
@@ -32,6 +32,13 @@ EXTRACTION_INSTRUCTION = (
     "use exactly explicit or not_detected, never null. Only location_index and "
     "date_index may be null. Preserve qualifiers and return empty mentions/events "
     "arrays when no supported extraction exists; never invent evidence or identifiers."
+    " Format examples are synthetic schema fragments, not document evidence: "
+    'valid unsupported extraction is {"mentions":[],"events":[]}; a valid mention uses '
+    '{"category":"microorganism","field":"prepared_text","quote":"Organism X"} '
+    "only when Organism X occurs exactly once in prepared_text. Invalid examples include "
+    'an empty quote, a paraphrased quote, field="Organism X", or an event with no linked '
+    "mention. An event quote must itself be one complete literal document clause, and every "
+    "mention_indices entry must refer to a mention contained within that same clause."
 )
 REFERENCE_INSTRUCTION = (
     " S49 context reference contract: context_references may contain only exact objects "
@@ -74,7 +81,7 @@ def configuration() -> dict[str, Any]:
         "classification_parser": "s37-final-quotes-v2",
         "contextual_parser": "s43-with-s49-identity-and-complete-summary-units",
         "context_reference_contract": CONTEXT_REFERENCE_CONTRACT,
-        "extraction_evidence_contract": "s49-explicit-source-fields-v2",
+        "extraction_evidence_contract": "s49-explicit-source-fields-v3",
         "observed_model": None,
         "observed_runtime": None,
         "retries": 0,

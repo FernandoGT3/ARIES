@@ -1721,6 +1721,7 @@ def test_launcher_loss_veto_and_observer_verification(env):
         ("tampered", "INVALID_EVIDENCE_SCHEMA"),
         ("missing_quote", "INVALID_EVIDENCE_SCHEMA"),
         ("absent_quote", "EVIDENCE_NOT_FOUND"),
+        ("event_absent_quote", "EVIDENCE_NOT_FOUND"),
         ("identity", "RESPONSE_IDENTITY_MISMATCH"),
         ("structure", "RESPONSE_SCHEMA_MISMATCH"),
         ("uncertainty", "INVALID_EXTRACTION_QUALIFIER"),
@@ -1752,6 +1753,8 @@ def test_a06_evidence_contract_diagnostics_and_downstream_gate(env, mutation, co
                 mention["quote"] = ""
             elif mutation == "absent_quote":
                 mention["quote"] = "Only in retrieved context"
+            elif mutation == "event_absent_quote":
+                result["events"][0]["quote"] = "Paraphrased event absent from document"
             elif mutation == "identity":
                 result["prepared_id"] = "0" * 64
             elif mutation == "structure":
@@ -1792,11 +1795,15 @@ def test_a06_prompt_explicit_source_fields_and_qualifiers(env):
     prepared = verify_snapshot(doc)
     request = protocol.request("extraction", prepared, reference_context(), {})
     instruction = request["messages"][0]["content"]
+    assert "S49 extraction evidence contract v3" in instruction
     assert "prepared_text or normalized_title" in instruction
     assert "never null" in instruction
     assert "Retrieved context cannot supply document evidence" in instruction
+    assert 'valid unsupported extraction is {"mentions":[],"events":[]}' in instruction
+    assert "an empty quote, a paraphrased quote" in instruction
+    assert "event with no linked mention" in instruction
     assert (
-        protocol.configuration()["extraction_evidence_contract"] == "s49-explicit-source-fields-v2"
+        protocol.configuration()["extraction_evidence_contract"] == "s49-explicit-source-fields-v3"
     )
     assert protocol.http_payload(request, prepared)["max_tokens"] == 1024
 
