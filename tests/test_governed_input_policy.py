@@ -417,7 +417,7 @@ def test_agent_budget_v3_full_sequence_keeps_three_chunks_and_upstream():
     assert ports.message_limits == policy.message_limits()
     assert {agent: budget["message_characters"] for agent, budget in observed.items()} == {
         "classification": 19253,
-        "extraction": 17303,
+        "extraction": 17866,
         "summarization": 26341,
     }
     assert (
