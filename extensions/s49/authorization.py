@@ -17,6 +17,7 @@ from aries.preprocessing.contracts import fingerprint
 from .session import PURPOSE, GraphApproval
 
 SESSION_AUTHORIZATION_SCHEMA = "s49-live-session-authorization-v1"
+SESSION_AUTHORIZATION_SCHEMA_V2 = "s49-live-session-authorization-v2"
 SESSION_AUTHORIZATION_FIELDS = {
     "schema",
     "session_id",
@@ -37,6 +38,47 @@ SESSION_AUTHORIZATION_FIELDS = {
     "expires_at",
     "revoked",
 }
+SESSION_AUTHORIZATION_FIELDS_V2 = SESSION_AUTHORIZATION_FIELDS | {"grant_artifacts"}
+
+
+def _grant_contract(graph_plan: dict[str, Any]) -> tuple[str, list[str]]:
+    """Return the only two grant compositions admitted by the LIVE boundary."""
+    try:
+        grant = graph_plan["grant"]
+        sources = graph_plan["index"]["sources"]
+        expected = [
+            fingerprint(graph_plan["snapshot"]),
+            *[fingerprint(source) for source in sources],
+        ]
+    except (KeyError, TypeError) as error:
+        raise ContractError("S49_GRANT_MISMATCH") from error
+    require(
+        grant.get("purpose") == PURPOSE
+        and grant.get("requires_explicit_adoption") is True
+        and isinstance(grant.get("artifacts"), list),
+        "S49_GRANT_MISMATCH",
+    )
+    optional = ("retrieval_strategy", "live_projection", "token_preflight")
+    present = tuple(key for key in optional if key in graph_plan)
+    if not present:
+        require(
+            len(sources) == 1 and grant["artifacts"] == expected and len(expected) == 2,
+            "S49_GRANT_MISMATCH",
+        )
+        return SESSION_AUTHORIZATION_SCHEMA, expected
+    require(
+        present == optional and graph_plan.get("mode") == "LIVE" and len(sources) == 3,
+        "S49_GRANT_MISMATCH",
+    )
+    try:
+        expected.extend(graph_plan[key]["sha256"] for key in optional)
+    except (KeyError, TypeError) as error:
+        raise ContractError("S49_GRANT_MISMATCH") from error
+    require(
+        grant["artifacts"] == expected and len(expected) == 7,
+        "S49_GRANT_MISMATCH",
+    )
+    return SESSION_AUTHORIZATION_SCHEMA_V2, expected
 
 
 def prospective_reference(session_id: str) -> str:
@@ -94,13 +136,13 @@ def validate_bundle(
     operations = _load(directory / "operations-approval.json")
     shutdown = _load(directory / "shutdown-authorization.json")
 
-    require(set(session) == SESSION_AUTHORIZATION_FIELDS, "S49_SESSION_AUTHORIZATION_INVALID")
-    require(
-        graph_plan["grant"]["purpose"] == PURPOSE
-        and graph_plan["grant"]["requires_explicit_adoption"] is True
-        and len(graph_plan["grant"]["artifacts"]) == 2,
-        "S49_GRANT_MISMATCH",
+    session_schema, grant_artifacts = _grant_contract(graph_plan)
+    session_fields = (
+        SESSION_AUTHORIZATION_FIELDS
+        if session_schema == SESSION_AUTHORIZATION_SCHEMA
+        else SESSION_AUTHORIZATION_FIELDS_V2
     )
+    require(set(session) == session_fields, "S49_SESSION_AUTHORIZATION_INVALID")
     expected_limits = {
         "maximum_starts": 1,
         "maximum_calls": dossier["max_calls"],
@@ -113,7 +155,7 @@ def validate_bundle(
         "fallback": graph_plan["policy"]["fallback"],
     }
     require(
-        session["schema"] == SESSION_AUTHORIZATION_SCHEMA
+        session["schema"] == session_schema
         and session["session_id"] == dossier["session_id"]
         and session["dossier_sha256"] == fingerprint(dossier)
         and session["shutdown_plan_sha256"] == shutdown_plan.sha256
@@ -122,8 +164,12 @@ def validate_bundle(
         and session["watchdog_lease_sha256"] == dossier["watchdog_lease_sha256"]
         and session["diagnostics_configuration_sha256"] == dossier["diagnostics_config_sha256"]
         and session["software_sha256"] == dossier["software_sha256"]
-        and session["input_sha256"] == graph_plan["grant"]["artifacts"][0]
-        and session["grant_context_sha256"] == graph_plan["grant"]["artifacts"][1]
+        and session["input_sha256"] == grant_artifacts[0]
+        and session["grant_context_sha256"] == grant_artifacts[1]
+        and (
+            session_schema == SESSION_AUTHORIZATION_SCHEMA
+            or session["grant_artifacts"] == grant_artifacts
+        )
         and session["index_sha256"] == fingerprint(graph_plan["index"])
         and session["purpose"] == dossier["grant_purpose"] == PURPOSE
         and session["limits"] == expected_limits

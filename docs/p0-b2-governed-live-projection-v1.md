@@ -15,6 +15,15 @@ pela fronteira LIVE do `GraphWorkload`. Uma futura sessão exige, separadamente,
 direitos HUMAN_DECISION, plano S49, autorização operacional B, Recovery A quando
 aplicável e todos os gates S41/S42/S43.
 
+O recibo B histórico `s49-live-session-authorization-v1` permanece restrito à
+composição exata de documento primário e uma fonte contextual. A composição P0-B2
+usa `s49-live-session-authorization-v2`: além de preservar `input_sha256` e
+`grant_context_sha256` para os dois primeiros elementos, adota em ordem a lista
+completa e exata de sete artefatos do plano — documento, três fontes contextuais,
+estratégia MultiQuery, projeção de direitos e preflight de tokens. Artefato ausente,
+extra, alterado ou divergente entre plano e recibo falha antes de acesso cloud. A
+versão v2 não aceita comprimentos arbitrários e não concede aprovação por si só.
+
 ## Recuperação
 
 `s49-multi-query-strategy-v1` sela o tokenizador WordPiece fixado, o encoder
