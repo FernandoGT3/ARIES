@@ -1,7 +1,10 @@
 """Small bounded gcloud boundary; no shell, provisioning or generation commands."""
 
+import base64
+import binascii
 import os
 import signal
+import stat
 import subprocess
 import time
 from datetime import datetime, timedelta, timezone
@@ -23,6 +26,7 @@ BASE = f"https://www.googleapis.com/compute/v1/projects/{PROJECT}"
 RESOURCE = f"{BASE}/zones/{ZONE}/instances/{INSTANCE}"
 
 SSH_FAILURE_MARKERS = (
+    (b"public key was not found", "SSH_PUBLIC_KEY_REQUIRED", False),
     (b"permission denied", "SSH_ACCESS_DENIED", False),
     (b"host key verification failed", "SSH_HOST_KEY_REJECTED", False),
     (b"remote host identification has changed", "SSH_HOST_KEY_CHANGED", False),
@@ -39,6 +43,90 @@ SSH_FAILURE_MARKERS = (
 SSH_DIAGNOSTIC_LIMIT = 65536
 SSH_MARKER_TAIL = max(len(marker) for marker, _, _ in SSH_FAILURE_MARKERS) - 1
 _CAPTURE_ATTRIBUTE = "_aries_stderr_capture"
+SSH_PRIVATE_KEY_MAX_BYTES = 65536
+SSH_PUBLIC_KEY_MAX_BYTES = 16384
+SSH_KEYGEN_TIMEOUT_SECONDS = 5.0
+
+
+def _read_key_file(path: Path, *, public: bool) -> bytes:
+    """Read one bounded regular key file without following symlinks."""
+    code = "SSH_PUBLIC_KEY_REQUIRED" if public else "SSH_KEY_REQUIRED"
+    maximum = SSH_PUBLIC_KEY_MAX_BYTES if public else SSH_PRIVATE_KEY_MAX_BYTES
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        descriptor = os.open(path, flags)
+    except OSError:
+        raise ContractError(code) from None
+    try:
+        metadata = os.fstat(descriptor)
+        require(stat.S_ISREG(metadata.st_mode), code)
+        if public:
+            require(metadata.st_mode & 0o022 == 0, code)
+        else:
+            require(metadata.st_mode & 0o077 == 0, code)
+        require(0 < metadata.st_size <= maximum, code)
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            value = stream.read(maximum + 1)
+        require(0 < len(value) <= maximum and len(value) == metadata.st_size, code)
+        return value
+    except OSError:
+        raise ContractError(code) from None
+    finally:
+        os.close(descriptor)
+
+
+def _public_key_identity(value: bytes) -> tuple[str, str]:
+    """Return algorithm/material only; comments are deliberately excluded."""
+    try:
+        lines = [line for line in value.decode("ascii").splitlines() if line.strip()]
+        require(len(lines) == 1, "SSH_KEYPAIR_MISMATCH")
+        fields = lines[0].split()
+        require(len(fields) >= 2, "SSH_KEYPAIR_MISMATCH")
+        algorithm, material = fields[:2]
+        decoded = base64.b64decode(material, validate=True)
+        require(len(decoded) >= 4, "SSH_KEYPAIR_MISMATCH")
+        size = int.from_bytes(decoded[:4], "big")
+        require(0 < size <= len(decoded) - 4, "SSH_KEYPAIR_MISMATCH")
+        embedded = decoded[4 : 4 + size].decode("ascii")
+        require(embedded == algorithm, "SSH_KEYPAIR_MISMATCH")
+        return algorithm, material
+    except (UnicodeDecodeError, binascii.Error, ValueError):
+        raise ContractError("SSH_KEYPAIR_MISMATCH") from None
+
+
+def validate_ssh_keypair(private_key: Path) -> str:
+    """Validate a complete non-interactive OpenSSH pair and return its public identity hash."""
+    public_key = Path(str(private_key) + ".pub")
+    private_before = _read_key_file(private_key, public=False)
+    public_before = _read_key_file(public_key, public=True)
+    expected = _public_key_identity(public_before)
+    environment = dict(os.environ)
+    environment["SSH_ASKPASS_REQUIRE"] = "never"
+    try:
+        process = subprocess.run(
+            ["ssh-keygen", "-y", "-P", "", "-f", str(private_key)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=SSH_KEYGEN_TIMEOUT_SECONDS,
+            check=False,
+            env=environment,
+        )
+    except (OSError, subprocess.SubprocessError):
+        raise ContractError("SSH_KEYPAIR_MISMATCH") from None
+    require(
+        process.returncode == 0 and len(process.stdout) <= SSH_PUBLIC_KEY_MAX_BYTES,
+        "SSH_KEYPAIR_MISMATCH",
+    )
+    derived = _public_key_identity(process.stdout)
+    require(derived == expected, "SSH_KEYPAIR_MISMATCH")
+    # Detect local replacement while ssh-keygen was deriving the public identity.
+    require(
+        _read_key_file(private_key, public=False) == private_before
+        and _read_key_file(public_key, public=True) == public_before,
+        "SSH_KEYPAIR_MISMATCH",
+    )
+    return fingerprint({"algorithm": expected[0], "material": expected[1]})
 
 
 def firewall_fingerprint(value: object) -> str:
@@ -202,11 +290,19 @@ class Commands:
 
 def tunnel_failure(process: subprocess.Popen[bytes]) -> tuple[str, bool]:
     """Classify a finished SSH attempt without persisting or returning raw stderr."""
+    code, transient, _ = tunnel_diagnostic(process)
+    return code, transient
+
+
+def tunnel_diagnostic(process: subprocess.Popen[bytes]) -> tuple[str, bool, int | None]:
+    """Return a sanitized category and numeric exit status, never stderr."""
     require(process.poll() is not None, "TUNNEL_STILL_RUNNING")
+    returncode = process.returncode if type(process.returncode) is int else None
     capture = getattr(process, _CAPTURE_ATTRIBUTE, None)
     if not isinstance(capture, StderrCapture):
-        return "SSH_DIAGNOSTIC_UNAVAILABLE", False
-    return capture.finish()
+        return "SSH_DIAGNOSTIC_UNAVAILABLE", False, returncode
+    code, transient = capture.finish()
+    return code, transient, returncode
 
 
 def identity(value: dict[str, Any]) -> str:

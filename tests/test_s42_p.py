@@ -527,6 +527,29 @@ def test_permanent_ssh_failure_does_not_retry(setup, monkeypatch, message, code)
     assert c.cloud.actions == ["start", "stop"] and c.confirmed
 
 
+def test_public_key_wrapper_failure_is_sanitized_and_not_retried(setup, monkeypatch):
+    c, _, commands = make_readiness(
+        setup,
+        monkeypatch,
+        [(0, b"A public key was not found for the selected private key")],
+    )
+    c.preflight()
+    with pytest.raises(ContractError, match="SSH_PUBLIC_KEY_REQUIRED"):
+        c.open(c.stop_at.isoformat())
+    record = storage.unseal(next(c.audit.glob("ssh-readiness-*.json")))
+    assert {
+        key: record[key] for key in ("attempt", "origin", "result", "returncode", "transient")
+    } == {
+        "attempt": 1,
+        "origin": "SSH_IAP",
+        "result": "SSH_PUBLIC_KEY_REQUIRED",
+        "returncode": 255,
+        "transient": False,
+    }
+    assert len(commands.attempts) == 1
+    assert c.cloud.actions == ["start", "stop"] and c.confirmed
+
+
 @pytest.mark.parametrize("code", ["HTTP_UNAUTHORIZED", "HTTP_FORBIDDEN"])
 def test_health_authentication_failure_does_not_retry_tunnel(setup, monkeypatch, code):
     c, _, commands = make_readiness(setup, monkeypatch, [(None, b"")])

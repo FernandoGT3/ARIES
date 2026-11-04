@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Event, Thread
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 import pytest
@@ -1386,10 +1386,17 @@ def operational_env(env):
             now=now,
         ),
     )
-    for name in ("ssh", "api"):
-        path = root / name
-        path.write_text("0" * 64)
-        path.chmod(0o600)
+    key = root / "ssh"
+    subprocess.run(
+        ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+        check=True,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    key.chmod(0o600)
+    (root / "api").write_text("0" * 64)
+    (root / "api").chmod(0o600)
     cfg = control_module.Config(
         str(root / "graph-plan"),
         sha,
@@ -1495,6 +1502,18 @@ def test_concrete_preflight_s41_s42_s43_projection(operational_env):
     output.with_name("audit").rmdir()
     cloud.value["status"] = "RUNNING"
     with pytest.raises(ContractError):
+        preflight(root, fingerprint(dossier), cloud=cloud)
+
+
+def test_p0_b2_missing_public_key_rejected_before_cloud(operational_env):
+    from s49.operational import preflight
+
+    root, dossier, cloud, _, _ = operational_env
+    Path(str(root / "ssh") + ".pub").unlink()
+    cloud.operations = Mock(side_effect=AssertionError("NO CLOUD BEFORE KEYPAIR"))
+    cloud.describe = Mock(side_effect=AssertionError("NO CLOUD BEFORE KEYPAIR"))
+    cloud.firewall = Mock(side_effect=AssertionError("NO CLOUD BEFORE KEYPAIR"))
+    with pytest.raises(ContractError, match="SSH_PUBLIC_KEY_REQUIRED"):
         preflight(root, fingerprint(dossier), cloud=cloud)
 
 

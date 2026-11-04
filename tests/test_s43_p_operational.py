@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import copy
 import shutil
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 
@@ -194,7 +196,13 @@ def environment(
     (tmp_path / "data").mkdir()
     directory = storage.create(tmp_path / "data" / SESSION)
     key = tmp_path / "ssh-key"
-    key.write_text("test-only", encoding="utf-8")
+    subprocess.run(
+        ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+        check=True,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
     key.chmod(0o600)
     plan = safety.prepare_shutdown_plan(
         instance(),
@@ -284,6 +292,22 @@ def test_live_execution_is_disabled_by_default(
 ) -> None:
     with pytest.raises(ContractError, match="LIVE_MAINTENANCE_DISABLED_BY_DEFAULT"):
         operational.execute_maintenance(environment[0])
+
+
+def test_missing_public_key_is_rejected_before_s43_cloud_reads(
+    environment: tuple[Path, safety.ShutdownPlan], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory, plan = environment
+    Path(str(directory.parent.parent / "ssh-key") + ".pub").unlink()
+    fake = FakeCloud(plan)
+    fake.operations = Mock(side_effect=AssertionError("NO CLOUD BEFORE KEYPAIR"))
+    fake.describe = Mock(side_effect=AssertionError("NO CLOUD BEFORE KEYPAIR"))
+    fake.firewall = Mock(side_effect=AssertionError("NO CLOUD BEFORE KEYPAIR"))
+    with pytest.raises(ContractError, match="SSH_PUBLIC_KEY_REQUIRED"):
+        run(environment, monkeypatch, fake=fake)
+    fake.operations.assert_not_called()
+    fake.describe.assert_not_called()
+    fake.firewall.assert_not_called()
 
 
 def test_concrete_adapter_end_to_end_success(

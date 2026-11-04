@@ -9,7 +9,7 @@ from s39_p import storage
 from s41_p.contracts import Limits, Observation, require
 from s41_p.workflow import run as supervised_run
 from s42_p.cloud import GCloud, utc
-from s42_p.control import Config
+from s42_p.control import Config, validate_live_credentials
 from s43_p.rehearsal import GovernedRehearsalControl
 from s43_p.safety import AdministrativeShutdownGuard, ShutdownPlan
 from s48.embedding import Encoder
@@ -144,6 +144,9 @@ def preflight(
         and not audit.exists(),
         "OUTPUT_MUST_BE_NEW_AND_INDEPENDENT",
     )
+    # Reject incomplete/mismatched local credentials before operations(),
+    # describe(), firewall reads or any later scheduling mutation.
+    validate_live_credentials(config)
     backend = cloud or GCloud()
     require(not backend.operations(15), "CONCURRENT_OPERATION")
     control = GraphSessionControl(

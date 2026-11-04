@@ -38,8 +38,9 @@ from .cloud import (
     identity,
     stop_confirm,
     terminate,
-    tunnel_failure,
+    tunnel_diagnostic,
     utc,
+    validate_ssh_keypair,
 )
 from .watchdog import build_lease, validate_lease
 
@@ -60,6 +61,14 @@ def guest_probe_command(full: bool, timer_expectation: dict[str, Any] | None = N
 
 def software() -> dict[str, str]:
     return {p.name: file_hash(p) for p in sorted(Path(__file__).parent.glob("*.py"))}
+
+
+def validate_live_credentials(config: "Config") -> str | None:
+    """Validate only LIVE local credentials, before any administrative request."""
+    if config.mode != "LIVE":
+        return None
+    HttpTransport(Settings(), Path(config.api_key_path))
+    return validate_ssh_keypair(Path(config.ssh_key_path))
 
 
 @dataclass(frozen=True)
@@ -165,6 +174,7 @@ class GcpSessionControl:
         self.lifecycle_events = 0
         self.first_failure: dict[str, Any] | None = None
         self.cleanup_failures: list[dict[str, str]] = []
+        self.ssh_public_key_sha256: str | None = None
 
     def plan_authorization_gate(self) -> None:
         """Reopen the S41 authorization; diagnostic subclasses may narrow this gate."""
@@ -313,6 +323,7 @@ class GcpSessionControl:
         limits = self.gates()
         # Validate estimates before arming or opening; historical, not current guest observation.
         self.observation(self.config.guest_history_evidence, limits)
+        self.ssh_public_key_sha256 = validate_live_credentials(self.config)
         value = self.cloud.describe(self.config.command_seconds)
         self.shape(value)
         require(identity(value) == "TERMINATED", "INSTANCE_MUST_BE_TERMINATED")
@@ -321,14 +332,6 @@ class GcpSessionControl:
             == self.config.firewall_sha256,
             "FIREWALL_CHANGED",
         )
-        if self.mode == "LIVE":
-            # Constructor validates local key without making a request.
-            HttpTransport(Settings(), Path(self.config.api_key_path))
-            key = Path(self.config.ssh_key_path)
-            require(
-                key.is_file() and not key.is_symlink() and key.stat().st_mode & 0o077 == 0,
-                "SSH_KEY_REQUIRED",
-            )
         self._validate_audit_target()
         stop_at, finish_at = self.session_window(limits)
         current = utc()
@@ -412,6 +415,11 @@ class GcpSessionControl:
                     "state": "TERMINATED",
                     "guest_evidence": "HISTORICAL_ONLY",
                     "cost": "APPROVED_ESTIMATE_NOT_BILLING",
+                    **(
+                        {"ssh_public_key_sha256": self.ssh_public_key_sha256}
+                        if self.ssh_public_key_sha256 is not None
+                        else {}
+                    ),
                 },
             )
             return self.observation(evidence, limits)
@@ -562,15 +570,23 @@ class GcpSessionControl:
             )
             health_entered = False
             while time.monotonic() < boot_until:
+                # The subprocess boundary remains SSH/IAP until it is proven alive.
+                self.lifecycle_stage = "ssh_readiness"
                 self.gates()
                 self.guard_alive()
                 if self.tunnel.poll() is not None:
-                    code, transient = tunnel_failure(self.tunnel)
+                    code, transient, returncode = tunnel_diagnostic(self.tunnel)
                     close_tunnel(self.tunnel)
                     self.tunnel = None
                     self.record(
                         "ssh-readiness",
-                        {"attempt": attempt, "result": code, "transient": transient},
+                        {
+                            "attempt": attempt,
+                            "result": code,
+                            "transient": transient,
+                            "origin": "SSH_IAP",
+                            "returncode": returncode,
+                        },
                     )
                     if not transient:
                         raise ContractError(code)

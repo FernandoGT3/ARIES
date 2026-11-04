@@ -24,6 +24,7 @@ from s42_p.cloud import (
     stop_confirm,
     terminate,
     utc,
+    validate_ssh_keypair,
 )
 from s42_p.control import guest_probe_command
 from s42_p.watchdog import build_lease
@@ -300,6 +301,7 @@ class GcpMaintenancePort:
             (stop - current).total_seconds() >= MIN_EXECUTION_SECONDS,
             "MAINTENANCE_RESERVE_INSUFFICIENT",
         )
+        validate_ssh_keypair(self.inputs.ssh_key_path)
         require(not self.cloud.operations(self.command_seconds), "CONCURRENT_OPERATION")
         require(
             firewall_fingerprint(self.cloud.firewall(self.command_seconds))
@@ -332,13 +334,9 @@ class GcpMaintenancePort:
             current >= instant_from_json(self.plan.start_not_before_utc),
             "SESSION_START_NOT_YET_AUTHORIZED",
         )
+        validate_ssh_keypair(self.inputs.ssh_key_path)
         require(not self.cloud.operations(self.command_seconds), "CONCURRENT_OPERATION")
         self.guard.verify_configured(self.cloud.describe(self.command_seconds), self.plan)
-        key = self.inputs.ssh_key_path
-        require(
-            key.is_file() and not key.is_symlink() and key.stat().st_mode & 0o077 == 0,
-            "SSH_KEY_REQUIRED",
-        )
         lease = build_lease(
             provenance=self.cloud.provenance,
             config_sha256=fingerprint(

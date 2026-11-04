@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import shutil
+import subprocess
 import sys
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
@@ -294,9 +295,16 @@ def rehearsal_environment(env: Path) -> tuple[Path, FakeCloud]:
     )
     ssh_key = env / "ssh-key"
     api_key = env / "api-key"
-    for path in (ssh_key, api_key):
-        path.write_text("0" * 64, encoding="ascii")
-        path.chmod(0o600)
+    subprocess.run(
+        ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(ssh_key)],
+        check=True,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    ssh_key.chmod(0o600)
+    api_key.write_text("0" * 64, encoding="ascii")
+    api_key.chmod(0o600)
     config = control.Config(
         str(env / "plan"),
         plan_sha256,
