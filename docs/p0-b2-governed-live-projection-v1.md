@@ -70,3 +70,45 @@ do contador, ausência total de acesso cloud antes do gate e caminho histórico.
 Não houve documento real, transmissão externa, geração, endpoint, GCP, PREPARE,
 INDEX, S50 ou S51. O índice R1 e os seis documentos P0-B1-D não são admitidos por
 este contrato.
+
+## Pós-v4 — journal do token preflight (correção local)
+
+A v4 de 04/11/2026 permanece ABORTED/GRAPH_INCOMPLETE, com A05
+OPERATIONAL_ERROR/EXECUTOR_FAILED, A06/A08 SKIPPED, zero chamadas gerativas e
+TERMINATED. SSH/IAP, health/modelo e recuperação foram observados. O diagnóstico
+original preservou ContractError/UNCLASSIFIED_ERROR, sem a mensagem específica.
+Não é possível recuperar retroativamente essa mensagem.
+
+O produtor histórico emite `token_preflight`, mas seu journal não aceita esse
+estágio. A reprodução offline com o request A05 persistido, contexto original e
+contador exato confirmou `INVALID_DIAGNOSTIC_STAGE`, zero tentativas e zero
+transporte. O payload tem 10.152 caracteres, reserva conservadora de 11.432 bytes
+(incluindo as reservas do executor), 3.699 tokens exatos e saída reservada de
+1.024. Cabe em 16.000 caracteres, 32.768 tokens de contexto e 60.000 tokens por
+sessão. Isso confirma um defeito suficiente para explicar a falha e compatível
+com os recibos; não transforma o código sanitizado histórico em mensagem observada.
+
+Prospectivamente, o journal aceita `token_preflight` e valida uma evidência com
+campos fechados: contagens inteiras e limites, identidade fixa do contador,
+hashes de payload/renderização, data UTC e flags de tokenização sem geração.
+A prova recebe hash próprio e é revalidada na reabertura. Prompts, streams,
+reasoning, credenciais e campos arbitrários são rejeitados na evidência; extras
+do envelope de diagnóstico não são persistidos. Estágios desconhecidos continuam
+falhando e `INVALID_DIAGNOSTIC_STAGE` ganha classificação explícita.
+
+Regressões portáveis interceptam o transporte e verificam a ordem
+`token_preflight → attempt_started → executor_error`, consumo de uma tentativa
+na falha simulada de transporte e ausência de retry. Não comprovam LIVE nem
+concedem direitos ou aprovação operacional. Eventos históricos sem token preflight
+continuam válidos; bundles antigos exigem seu produtor original por fingerprint.
+A correção não altera parser, agentes, RAG, limites ou gates S41/S42/S43.
+Publicação e qualquer sessão posterior dependem de autorizações próprias.
+
+Validação local desta correção: `pytest` em `test_s49_diagnostics.py`,
+`test_p0_b2_live_projection.py`, `test_s49.py` e `test_s49_authorization.py`:
+169 passes e um bloqueio ambiental de socket no sandbox. O teste de loopback
+isolado passou após liberação do socket local (resposta sintética, sem modelo).
+Ruff check/format globais, mypy canônico e do módulo alterado, compileall e
+`git diff --check` passaram; 1.589 links/âncoras sem problemas. A suíte completa
+do repositório não foi reexecutada. Os 68 arquivos inventariados da v4 permaneceram
+idênticos; o journal histórico também foi reaberto pelo verificador atualizado.

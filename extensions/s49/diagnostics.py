@@ -1,6 +1,6 @@
 """Private append-only evidence, never exception messages, credentials or payloads."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -8,6 +8,9 @@ from s39_p import storage
 
 from aries.classification.contracts import instant_from_json
 from aries.contracts import ContractError
+from aries.preprocessing.contracts import fingerprint
+
+from .generative_tokens import COUNTER_SCHEMA, validate_counter_identity
 
 SCHEMA = "s49-executor-diagnostics-v1"
 CODES = frozenset(
@@ -25,10 +28,11 @@ CODES = frozenset(
     "INVALID_LITERAL_EVIDENCE INVALID_EVIDENCE_SCHEMA EVIDENCE_NOT_FOUND EVIDENCE_AMBIGUOUS "
     "INVALID_EXTRACTION_QUALIFIER RESPONSE_IDENTITY_MISMATCH INVALID_CONTEXT_REFERENCE "
     "INVALID_JSON_RESPONSE INVALID_RESPONSE_SIZE INVALID_MENTION_INDEX QUALIFIER_OMITTED "
-    "EXTRACTION_BUDGET RESPONSE_SCHEMA_MISMATCH".split()
+    "EXTRACTION_BUDGET RESPONSE_SCHEMA_MISMATCH INVALID_DIAGNOSTIC_STAGE "
+    "INVALID_TOKEN_PREFLIGHT_EVIDENCE".split()
 )
 STAGES = frozenset(
-    "attempt_started worker_started transport_init connect connection_established request_sent "
+    "token_preflight attempt_started worker_started transport_init connect connection_established request_sent "
     "response_headers response_body completion_parse worker_result ipc_send worker_exit "
     "supervisor_gate attempt_error executor_error parser_error persistence_error graph_error graph_persisted".split()
 )
@@ -65,6 +69,74 @@ def failure(error: BaseException) -> dict[str, str]:
     }
 
 
+TOKEN_FIELDS = {
+    "schema",
+    "payload_sha256",
+    "prompt_tokens",
+    "output_reserve_tokens",
+    "context_tokens",
+    "session_tokens_before",
+    "counter",
+    "counter_evidence",
+    "status",
+}
+COUNTER_FIELDS = {
+    "schema",
+    "payload_sha256",
+    "rendered_prompt_sha256",
+    "template_date_utc",
+    "prompt_tokens",
+    "tokenization_only",
+    "raw_streams_persisted",
+    "reasoning_persisted",
+}
+
+
+def token_evidence(value: object) -> dict[str, Any]:
+    """Validate a bounded, text-free token proof before persistence and on reopen."""
+    code = "INVALID_TOKEN_PREFLIGHT_EVIDENCE"
+    if not isinstance(value, dict) or set(value) != TOKEN_FIELDS:
+        raise ContractError(code)
+    counter = value["counter_evidence"]
+    if not isinstance(counter, dict) or set(counter) != COUNTER_FIELDS:
+        raise ContractError(code)
+    validate_counter_identity(value["counter"])
+    for digest in (value["payload_sha256"], counter["rendered_prompt_sha256"]):
+        if (
+            not isinstance(digest, str)
+            or len(digest) != 64
+            or any(c not in "0123456789abcdef" for c in digest)
+        ):
+            raise ContractError(code)
+    try:
+        day = counter["template_date_utc"]
+        if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
+            raise ValueError
+    except ValueError:
+        raise ContractError(code) from None
+    numeric = ("prompt_tokens", "output_reserve_tokens", "context_tokens", "session_tokens_before")
+    if (
+        any(type(value[k]) is not int for k in numeric)
+        or value["schema"] != "s49-exact-token-preflight-v1"
+        or value["status"] != "PASS"
+        or value["output_reserve_tokens"] != 1024
+        or value["context_tokens"] != 32768
+        or not 0 < value["prompt_tokens"] <= 32768 - 1024
+        or not 0 <= value["session_tokens_before"] <= 60000
+        or value["prompt_tokens"] + 1024 + value["session_tokens_before"] > 60000
+        or counter["schema"] != COUNTER_SCHEMA
+        or counter["payload_sha256"] != value["payload_sha256"]
+        or type(counter["prompt_tokens"]) is not int
+        or counter["prompt_tokens"] != value["prompt_tokens"]
+        or counter["tokenization_only"] is not True
+        or counter["raw_streams_persisted"] is not False
+        or counter["reasoning_persisted"] is not False
+    ):
+        raise ContractError(code)
+    # All retained strings are static identities, validated hashes or an ISO date.
+    return {**value, "counter": dict(value["counter"]), "counter_evidence": dict(counter)}
+
+
 class Journal:
     def __init__(self, directory: Path, plan_sha256: str) -> None:
         self.plan_sha256 = plan_sha256
@@ -88,6 +160,9 @@ class Journal:
             "agent": self.agent,
             "stage": stage,
         }
+        if stage == "token_preflight":
+            value["evidence"] = token_evidence(event.get("evidence"))
+            value["evidence_sha256"] = fingerprint(value["evidence"])
         for name in ("pid", "exitcode", "http_status"):
             item = event.get(name)
             if type(item) is int:
@@ -177,7 +252,15 @@ def verify(directory: Path, expected_plan_sha256: str | None = None) -> dict[str
                 "exception_type",
                 "usage",
                 "artifact",
+                "evidence",
+                "evidence_sha256",
             }
         ):
+            raise ContractError("INVALID_DIAGNOSTIC_EVENT")
+        if event["stage"] == "token_preflight":
+            evidence = token_evidence(event.get("evidence"))
+            if event.get("evidence_sha256") != fingerprint(evidence):
+                raise ContractError("INVALID_TOKEN_PREFLIGHT_EVIDENCE")
+        elif "evidence" in event or "evidence_sha256" in event:
             raise ContractError("INVALID_DIAGNOSTIC_EVENT")
     return {"schema": SCHEMA, "events": len(names), "integrity": "VERIFIED"}

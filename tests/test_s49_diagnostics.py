@@ -157,3 +157,169 @@ def test_worker_deadline_preserved(env, tmp_path):  # noqa: F811
     events = [unseal(journal.directory / n) for n in journal.names]
     assert any(e.get("code") == "ATTEMPT_DEADLINE" for e in events)
     assert any(e.get("cancelled_by_parent") for e in events)
+
+
+def token_proof():
+    """Authorial test proof; never operational authorization or real tokenization."""
+    from s49.generative_tokens import COUNTER_SCHEMA, expected_counter_identity
+
+    return {
+        "schema": "s49-exact-token-preflight-v1",
+        "payload_sha256": "1" * 64,
+        "prompt_tokens": 3699,
+        "output_reserve_tokens": 1024,
+        "context_tokens": 32768,
+        "session_tokens_before": 0,
+        "counter": expected_counter_identity(),
+        "counter_evidence": {
+            "schema": COUNTER_SCHEMA,
+            "payload_sha256": "1" * 64,
+            "rendered_prompt_sha256": "2" * 64,
+            "template_date_utc": "2026-11-04",
+            "prompt_tokens": 3699,
+            "tokenization_only": True,
+            "raw_streams_persisted": False,
+            "reasoning_persisted": False,
+        },
+        "status": "PASS",
+    }
+
+
+def test_token_preflight_journal_reopen_and_sanitization(env, tmp_path):  # noqa: F811
+    from aries.preprocessing.contracts import fingerprint
+
+    journal = Journal(tmp_path / "data" / "tokens", "0" * 64)
+    proof = token_proof()
+    journal.emit({"stage": "token_preflight", "evidence": proof, "payload": "SECRET"})
+    journal.close()
+    row = unseal(journal.directory / "000000.json")
+    assert row["evidence"] == proof
+    assert row["evidence_sha256"] == fingerprint(proof)
+    assert "SECRET" not in (journal.directory / "000000.json").read_text()
+    assert verify(journal.directory, "0" * 64)["integrity"] == "VERIFIED"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"prompt_tokens": True},
+        {"prompt_tokens": 31745},
+        {"session_tokens_before": 60000},
+        {"output_reserve_tokens": 2048},
+        {"context_tokens": 65536},
+        {"payload_sha256": "secret"},
+        {"status": "FAIL"},
+        {"prompt": "SECRET"},
+        {"counter_evidence": None},
+    ],
+)
+def test_invalid_token_evidence_fails_before_write(env, tmp_path, change):  # noqa: F811
+    journal = Journal(tmp_path / "data" / "tokens", "0" * 64)
+    with pytest.raises(ContractError):
+        journal.emit({"stage": "token_preflight", "evidence": token_proof() | change})
+    assert not journal.names
+
+
+def test_token_evidence_semantic_tampering_resealed(env, tmp_path):  # noqa: F811
+    from s39_p.storage import hashes, seal
+
+    journal = Journal(tmp_path / "data" / "tokens", "0" * 64)
+    journal.emit({"stage": "token_preflight", "evidence": token_proof()})
+    journal.close()
+    row = unseal(journal.directory / "000000.json")
+    row["evidence"]["counter_evidence"]["prompt_tokens"] += 1
+    (journal.directory / "000000.json").write_text(json.dumps(seal(row)))
+    receipt = {"schema": row["schema"], "files": hashes(journal.directory, journal.names)}
+    (journal.directory / "receipt.json").write_text(json.dumps(seal(receipt)))
+    with pytest.raises(ContractError, match="INVALID_TOKEN_PREFLIGHT_EVIDENCE"):
+        verify(journal.directory)
+
+
+def test_unknown_stage_explicit_failure_and_historical_events(env, tmp_path):  # noqa: F811
+    journal = Journal(tmp_path / "data" / "legacy", "0" * 64)
+    with pytest.raises(ContractError, match="INVALID_DIAGNOSTIC_STAGE") as caught:
+        journal.emit({"stage": "unknown"})
+    assert failure(caught.value)["code"] == "INVALID_DIAGNOSTIC_STAGE"
+    journal.emit({"stage": "executor_error", "code": "UNCLASSIFIED_ERROR"})
+    journal.emit({"stage": "graph_persisted"})
+    journal.close()
+    assert verify(journal.directory)["events"] == 2
+
+
+def test_live_pretransport_token_journal_and_single_transport_failure(env, tmp_path):  # noqa: F811
+    from s49.executor import LiveExecutor
+    from s49.protocol import request
+    from test_s49 import reference_context
+
+    doc = verify_snapshot(env[0])
+    journal = Journal(tmp_path / "data" / "live-boundary", "0" * 64)
+    preflight = Mock()
+    preflight.check.return_value = token_proof()
+    executor = LiveExecutor(
+        tmp_path / "absent-key",
+        lambda: None,
+        timeout=185,
+        max_calls=3,
+        max_total_tokens=60000,
+        diagnostics=journal,
+        token_preflight=preflight,
+    )
+    with patch("s49.executor.attempt", return_value={"error": "TRANSPORT_FAILED"}) as transport:
+        with pytest.raises(InferenceError, match="TRANSPORT_FAILED"):
+            executor.invoke(request("classification", doc, reference_context(), {}), doc)
+    transport.assert_called_once()
+    assert executor.calls == 1 and executor.tokens == 0
+    journal.close()
+    rows = [unseal(journal.directory / name) for name in journal.names]
+    assert [row["stage"] for row in rows] == [
+        "token_preflight",
+        "attempt_started",
+        "executor_error",
+    ]
+    assert verify(journal.directory)["integrity"] == "VERIFIED"
+
+
+@pytest.mark.parametrize(
+    "content,consumed,code",
+    [
+        ("x" * 16001, 0, "S49_PROMPT_BUDGET"),
+        ("界" * 11000, 0, "S49_TOKEN_RESERVE_REQUIRED"),
+        ("x", 60000, "S49_CALL_OR_TOKEN_LIMIT"),
+        ("x", 59000, "S49_TOKEN_RESERVE_REQUIRED"),
+    ],
+)
+def test_live_limits_before_transport(env, tmp_path, content, consumed, code):  # noqa: F811
+    from s49.executor import LiveExecutor
+
+    executor = LiveExecutor(
+        tmp_path / "absent", lambda: None, timeout=185, max_calls=3, max_total_tokens=60000
+    )
+    executor.tokens = consumed
+    with patch("s49.executor.attempt") as transport:
+        with pytest.raises(ContractError, match=code):
+            executor.invoke(
+                {
+                    "agent": "classification",
+                    "messages": [
+                        {"role": "user", "content": content},
+                    ],
+                },
+                verify_snapshot(env[0]),
+            )
+    transport.assert_not_called()
+    assert executor.calls == 0
+
+
+def test_token_evidence_hash_and_stage_binding(env, tmp_path):  # noqa: F811
+    from s39_p.storage import hashes, seal
+
+    journal = Journal(tmp_path / "data" / "tokens", "0" * 64)
+    journal.emit({"stage": "token_preflight", "evidence": token_proof()})
+    journal.close()
+    row = unseal(journal.directory / "000000.json")
+    for change in ({"evidence_sha256": "0" * 64}, {"stage": "graph_persisted"}):
+        (journal.directory / "000000.json").write_text(json.dumps(seal(row | change)))
+        receipt = {"schema": row["schema"], "files": hashes(journal.directory, journal.names)}
+        (journal.directory / "receipt.json").write_text(json.dumps(seal(receipt)))
+        with pytest.raises(ContractError):
+            verify(journal.directory)

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — P0-B2 v4 token preflight journal
+
+- Corrige a rejeição de `token_preflight` antes do consumo da tentativa A05.
+- Valida evidência sanitizada de tokens e seu hash na gravação e reabertura;
+  preserva eventos históricos e rejeição de estágios desconhecidos.
+- Reproduz o defeito offline com o payload v4 e tokenizador exato; testes
+  interceptam transporte, sem geração, GCP, retry ou alteração dos históricos.
+
 ## Unreleased — P0-B2 exact generative tokenizer
 
 - Adiciona adaptador mínimo de tokenização gpt-oss-20b que verifica hash integral
