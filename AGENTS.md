@@ -1,5 +1,18 @@
 # ARIES Agent Instructions
 
+## P0-B2 v8 — encerramento técnico e administrativo
+
+A sessão autoral `p0-b2-live-20261105T193000Z-v8` foi reaberta com o software
+produtor: A05/A06/A08 `SUCCEEDED`, três chamadas LIVE, 11.745 tokens, grafo
+`COMPLETE`, zero retry/fallback e shutdown `TERMINATED`. O contrato A06 v3 passou
+na fixture; o evento segue `TEXTUAL_CANDIDATE_NOT_CONFIRMED`, a negação de A08 é
+observação do caso e MultiQuery/RRF executou uma única consulta. Avaliação
+científica permanece `NOT_PERFORMED`; sem promoção A09 ou benefício causal do RAG.
+Recovery A v2 executou uma única limpeza, com claim/intent/consumo prévios, e
+confirmou baseline limpa, zero operações e firewall preservado. Autorizações
+operacionais estão consumidas; históricos privados imutáveis.
+[Fechamento e roadmap funcional](docs/p0-b2-v8-technical-closure.md).
+
 ## P0-B2 — tokenizer generativo exato integrado localmente
 
 `p0-b2-governed-live-projection-v1` vincula fixture/contexto autorais, direitos

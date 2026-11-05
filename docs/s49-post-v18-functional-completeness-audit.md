@@ -1,11 +1,19 @@
 # Auditoria de completude funcional após S49 v18
 
-**FUNCTIONAL GAP AUDIT COMPLETED / NO NEW LIVE.** Esta auditoria usa código,
-entrypoints, testes e execuções registradas; presença em arquitetura ou roadmap não
-basta. `IMPLEMENTED` significa componente executável no alcance indicado,
+**HISTORICAL POST-V18 AUDIT / CURRENT STATUS UPDATED AFTER P0-B2 V8.** Esta
+auditoria original usa código, entrypoints, testes e execuções registradas;
+presença em arquitetura ou roadmap não basta. `IMPLEMENTED` significa componente
+executável no alcance indicado,
 `PARTIAL` significa uma fatia real com integração/abrangência pendente, `PLANNED`
 significa especificação sem fluxo funcional correspondente e `BLOCKED` indica que
 um gate externo impede a demonstração exigida.
+
+> Atualização de 05/11/2026: P0-B1-D concluiu a integração offline governada de
+> seis documentos reais e P0-B2 v8 concluiu uma sessão LIVE autoral posterior,
+> seguida de Recovery A. A matriz corrente das sete frentes do TCC II, os limites
+> científicos e a sequência mínima estão no
+> [fechamento P0-B2 v8](p0-b2-v8-technical-closure.md). A tabela histórica abaixo
+> permanece como fotografia da auditoria imediatamente após S49 v18.
 
 ## Matriz TCC I versus evidência atual
 

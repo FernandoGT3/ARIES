@@ -1,5 +1,20 @@
 # Roadmap
 
+## Marco atual — P0-B2 v8 encerrado / retomada funcional do TCC II
+
+A sessão autoral P0-B2 v8 concluiu A05/A06/A08 LIVE no mesmo grafo com três
+chamadas, 11.745 tokens, persistência/reabertura e shutdown verificados. A
+Recovery A v2 consumida removeu o scheduling expirado e confirmou VM
+`TERMINATED`, zero operações, baseline limpa e firewall preservado. Este é um
+marco governado posterior; S49 v18 permanece a primeira convergência generativa
+comprovada. Avaliação científica continua `NOT_PERFORMED`.
+
+O [fechamento P0-B2 v8](p0-b2-v8-technical-closure.md) atualiza a matriz funcional.
+Prioridade: S50-A read-only, A09 consultivo na projeção, S50-B append-only,
+monitoramento temporal local, constituição S51-A e somente então S51-B. Essas
+frentes não exigem nova sessão LIVE para começar e preservam direitos, StateGraph,
+RAG, parsers e históricos existentes.
+
 ## P0-A — capacidade prospectiva implementada localmente
 
 [Contrato](prospective-batch-v1.md): admissão/preparação em duas fases, índice e
