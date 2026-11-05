@@ -138,3 +138,28 @@ reasoning e contador exato não foi exercitada. Por isso constrained decoding n�
 introduzido nesta correção delimitada. Parser, RAG, FAISS, MultiQuery, direitos,
 limites e S41/S42/S43 permanecem inalterados. Nova publicação, Recovery A e sessão
 LIVE exigem autorizações próprias.
+
+## Pós-v6 — vínculo prospectivo da evidência Recovery A
+
+A v6 permanece encerrada em NO-GO antes de qualquer mutação: o preflight inerte
+concluiu seus gates locais/administrativos, mas o driver exigiu um
+`recovery-result.json` não montado no diretório da sessão. Foram zero scheduling,
+START, SSH/IAP, chamadas e consumption; os quatro recibos B v6 não são reutilizáveis
+em outra janela.
+
+A causa combina montagem incompleta e contrato inconsistente. O driver inerte
+aceitava qualquer objeto local com `status=RECOVERED` após o preflight, enquanto o
+caminho LIVE não aplicava esse gate. `s49-prior-recovery-evidence-v1` passa a ser
+parte hash-bound do próximo dossiê P0-B2 e reabre a Recovery A histórica completa:
+plano, autorização consumida, manifesto físico/lógico, resultado, readback anterior
+e readback independente posterior. Identidade da instância, scheduling observado,
+baseline limpa, firewall, hashes, expiração histórica e ausência de START/geração
+são conferidos sem reutilizar a aprovação A.
+
+O `preflight()` compartilhado pelos modos inerte e LIVE valida essa prova antes de
+cloud. Em seguida, o readback administrativo atual precisa continuar `TERMINATED`,
+sem concorrência, com firewall e scheduling limpo compatíveis com o novo Shutdown
+Plan; o comando de scheduling é apenas construído e validado nessa etapa, sem ser
+executado. Evidência ausente, adulterada, vinculada a outro plano/instance ID ou
+com scheduling residual falha fechada. A v6 e todos os seus artefatos históricos
+permanecem inalterados; nova sessão exige novo fingerprint, dossiê, janela e B.

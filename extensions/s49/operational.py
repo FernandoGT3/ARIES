@@ -19,6 +19,7 @@ from aries.preprocessing.contracts import fingerprint
 
 from .authorization import validate_bundle
 from .observer import Observer
+from .recovery_evidence import validate as validate_recovery_evidence
 from .session import GraphWorkload, approve, reopen
 from .token_preflight import Preflight
 from .verification import inspect
@@ -98,6 +99,7 @@ def preflight(
     source = directory / "graph-plan"
     plan, _ = reopen(source)
     require(fingerprint(plan) == dossier["graph_plan_sha256"], "GRAPH_PLAN_CHANGED")
+    recovery_evidence: dict[str, Any] | None = None
     if plan.get("live_projection") is not None:
         require(
             plan["live_projection"]["rights_kind"] == "HUMAN_DECISION"
@@ -111,11 +113,23 @@ def preflight(
             token_preflight.specification == plan["token_preflight"],
             "S49_TOKEN_PREFLIGHT_CONTRACT_MISMATCH",
         )
+        evidence = dossier.get("recovery_evidence")
+        require(isinstance(evidence, dict), "RECOVERY_EVIDENCE_REQUIRED")
+        recovery_evidence = evidence
+        validate_recovery_evidence(recovery_evidence)
     config_value = storage.unseal(directory / "config.json")
     require(fingerprint(config_value) == dossier["config_sha256"], "CONFIG_CHANGED")
     config_value["prompt_tokens"] = tuple(config_value["prompt_tokens"])
     config = Config(**config_value)
     shutdown = ShutdownPlan(**storage.unseal(directory / "shutdown-plan.json"))
+    if recovery_evidence is not None:
+        require(
+            recovery_evidence["baseline_scheduling_sha256"]
+            == shutdown.previous_scheduling_sha256
+            == shutdown.baseline_scheduling_sha256
+            and recovery_evidence["firewall_sha256"] == config.firewall_sha256,
+            "RECOVERY_EVIDENCE_DOSSIER_MISMATCH",
+        )
     require(
         shutdown.sha256 == dossier["shutdown_plan_sha256"]
         and config.plan_sha256 == fingerprint(plan)
@@ -160,7 +174,16 @@ def preflight(
         enable_mutations=True,
         cloud=backend,
     )
-    control.validate_before_scheduling()
+    current = control.validate_before_scheduling()
+    # The historical Recovery A proves how the previous scheduling was cleared.
+    # This fresh readback independently proves the new session still starts from
+    # the same clean baseline before an execution intent or cloud mutation.
+    AdministrativeShutdownGuard(backend).application_command(
+        current,
+        shutdown,
+        storage.unseal(directory / "shutdown-authorization.json"),
+        utc(),
+    )
     control.confirm_watchdog_lease_before_scheduling()
     require(fingerprint(asdict(config)) == dossier["config_sha256"], "CONFIG_CHANGED")
     return dossier, control

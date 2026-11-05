@@ -588,18 +588,11 @@ def test_operational_driver_calls_preflight_exactly_once(tmp_path, capsys):
         stop_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
         finish_at=datetime(2026, 1, 1, 0, 1, tzinfo=timezone.utc),
     )
-    with (
-        patch.object(
-            operational_driver,
-            "preflight",
-            return_value=({"session_id": "offline-test"}, control),
-        ) as checked,
-        patch.object(
-            operational_driver.storage,
-            "unseal",
-            return_value={"status": "RECOVERED"},
-        ),
-    ):
+    with patch.object(
+        operational_driver,
+        "preflight",
+        return_value=({"session_id": "offline-test"}, control),
+    ) as checked:
         assert operational_driver.main([str(directory), "a" * 64]) == 0
     assert checked.call_count == 1
     assert json.loads(capsys.readouterr().out)["mutations"] == 0
@@ -1503,6 +1496,18 @@ def test_concrete_preflight_s41_s42_s43_projection(operational_env):
     cloud.value["status"] = "RUNNING"
     with pytest.raises(ContractError):
         preflight(root, fingerprint(dossier), cloud=cloud)
+
+
+def test_preflight_rejects_residual_scheduling_before_mutation(operational_env):
+    from s49.operational import preflight
+
+    root, dossier, cloud, shutdown, _ = operational_env
+    cloud.value["scheduling"]["terminationTime"] = shutdown.termination_time_utc
+    cloud.value["scheduling"]["instanceTerminationAction"] = "STOP"
+    with pytest.raises(ContractError, match="SCHEDULING_CONCURRENT_CHANGE"):
+        preflight(root, fingerprint(dossier), cloud=cloud)
+    assert not cloud.actions
+    assert not (root / "execution-intent.json").exists()
 
 
 def test_p0_b2_missing_public_key_rejected_before_cloud(operational_env):

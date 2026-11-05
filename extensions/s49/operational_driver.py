@@ -11,7 +11,6 @@ import json
 from pathlib import Path
 from typing import Any, Sequence
 
-from s39_p import storage
 from s41_p.contracts import require
 
 from .generative_tokens import LlamaCppTokenCounter
@@ -61,8 +60,6 @@ def run(
         dossier, control = preflight(directory, expected_dossier_sha256)
     else:
         dossier, control = preflight(directory, expected_dossier_sha256, token_preflight=exact)
-    recovered = storage.unseal(directory / "recovery-result.json")
-    require(recovered.get("status") == "RECOVERED", "RECOVERY_NOT_CONFIRMED")
     return {
         "status": "PASS",
         "session_id": dossier["session_id"],

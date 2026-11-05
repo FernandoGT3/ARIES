@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — P0-B2 v6 Recovery A evidence binding
+
+- Substitui o gate inerte baseado apenas em `recovery-result.json/status` por
+  `s49-prior-recovery-evidence-v1`, que reabre plano, autorização, manifesto,
+  resultado e readbacks físico/lógicos da Recovery A anterior.
+- Aplica o mesmo validador no `preflight()` compartilhado pelos caminhos inerte
+  e LIVE e confirma novamente a baseline limpa no readback atual antes de intent
+  ou mutação cloud.
+- Rejeita ausência, adulteração, plano/instância divergente e scheduling residual;
+  preserva Recovery A consumida como evidência histórica, sem convertê-la em
+  autorização operacional da nova sessão.
+
 ## Unreleased — P0-B2 v5 A06 generation contract
 
 - Preserva a rejeição histórica de A06 e reforça prospectivamente o prompt com
