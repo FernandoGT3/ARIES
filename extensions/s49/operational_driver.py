@@ -8,13 +8,16 @@ the whole preflight in the child. This module deliberately performs no work unti
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any, Sequence
 
 from s41_p.contracts import require
 
+from aries.contracts import ContractError
+
 from .generative_tokens import LlamaCppTokenCounter
-from .operational import execute, preflight
+from .operational import execute, readiness
 from .session import reopen
 from .token_preflight import Preflight
 
@@ -56,17 +59,20 @@ def run(
             "shutdown": result.get("shutdown"),
             "result_sha256": result.get("result_sha256"),
         }
-    if exact is None:
-        dossier, control = preflight(directory, expected_dossier_sha256)
-    else:
-        dossier, control = preflight(directory, expected_dossier_sha256, token_preflight=exact)
+    dossier, _, _, _, window = readiness(
+        directory,
+        expected_dossier_sha256,
+        token_preflight=exact,
+    )
     return {
-        "status": "PASS",
+        "status": "READINESS_PASS",
         "session_id": dossier["session_id"],
-        "recovery": "RECOVERED",
-        "stop_at": control.stop_at.isoformat(),
-        "finish_at": control.finish_at.isoformat(),
+        "prior_recovery_evidence": "VERIFIED",
+        "stop_at": window.stop_at.isoformat(),
+        "termination_at": window.termination_at.isoformat(),
+        "finish_at": window.finish_at.isoformat(),
         "mutations": 0,
+        "authorization_consumed": False,
     }
 
 
@@ -77,7 +83,7 @@ def parser() -> argparse.ArgumentParser:
     value.add_argument(
         "--execute-live",
         action="store_true",
-        help="Use the existing hash-bound LIVE path; omitted means read-only preflight",
+        help="Use the existing hash-bound LIVE path; omitted means pure offline readiness",
     )
     value.add_argument(
         "--tokenizer-runtime",
@@ -94,13 +100,24 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
-    result = run(
-        args.directory,
-        args.expected_dossier_sha256,
-        execute_live=args.execute_live,
-        tokenizer_runtime=args.tokenizer_runtime,
-        model=args.model,
-    )
+    try:
+        result = run(
+            args.directory,
+            args.expected_dossier_sha256,
+            execute_live=args.execute_live,
+            tokenizer_runtime=args.tokenizer_runtime,
+            model=args.model,
+        )
+    except ContractError as error:
+        result = {
+            "status": "FAIL",
+            "code": str(error),
+            "mutations": 0,
+            "authorization_consumed": False,
+        }
+        print(str(error), file=sys.stderr)
+        print(json.dumps(result, sort_keys=True))
+        return 2
     print(json.dumps(result, sort_keys=True))
     return 0
 

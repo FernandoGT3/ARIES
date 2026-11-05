@@ -163,3 +163,31 @@ Plan; o comando de scheduling é apenas construído e validado nessa etapa, sem 
 executado. Evidência ausente, adulterada, vinculada a outro plano/instance ID ou
 com scheduling residual falha fechada. A v6 e todos os seus artefatos históricos
 permanecem inalterados; nova sessão exige novo fingerprint, dossiê, janela e B.
+
+## Pós-v7 — consistência temporal canônica antes da revisão B
+
+A v7 permanece `NO_GO_BEFORE_MUTATION / ZERO LIVE CALLS`: o gate LIVE rejeitou
+`SESSION_DEADLINE`, sem criar intent, consumir recibos B ou realizar mutação GCP.
+Consultas administrativas somente leitura são distintas: o readback independente
+posterior confirmou a VM `TERMINATED` e o scheduling limpo. A
+reconstituição identificou a causa no script privado efêmero
+`/tmp/build_p0_b2_v7.py`: ele passou a `session.prepare()` os `Limits` reabertos
+do plano v6, preservando `deadline_utc=2026-11-05T13:16:00Z`, mas construiu
+Shutdown Plan, watchdog e dossiê v7 com G=`2026-11-05T15:06:00Z`. O preparador
+validou cada artefato isoladamente e registrou `GO_FOR_B_REVIEW`, sem chamar
+`s43_p.rehearsal.validate_temporal_projection()`. Não existe saída terminal
+preservada que sustente o PASS inerte anteriormente relatado.
+
+Prospectivamente, `bind_temporal_limits()` deriva `session_seconds`, reserva e
+deadline do mesmo Shutdown Plan explícito. A prontidão offline reabre plano,
+shutdown, watchdog e dossiê persistidos, aplica o validador S41/S43 já canônico e
+confere t0/L/G/H, hashes e vínculos antes de B ou cloud. Essa prontidão não espera
+t0, não admite uma sessão LIVE, não consome autorização e não cria arquivos. O
+preflight LIVE reutiliza a mesma validação e mantém os gates temporais existentes.
+
+O driver sem `--execute-live` agora produz um único JSON terminal
+`READINESS_PASS` com exit code 0, ou `FAIL` com o código contratual e exit code 2.
+Processo interrompido, ausência de stdout terminal ou exit code diferente de zero
+não constituem PASS. A v7, seus planos e seus quatro recibos B permanecem
+imutáveis; nenhuma correção retroativa é admitida. Nova sessão exige janela,
+dossiê e autorizações próprios após publicação independente desta evolução.

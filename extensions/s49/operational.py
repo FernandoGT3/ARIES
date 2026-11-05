@@ -1,7 +1,7 @@
 """S49 plan gates over the already verified S42/S43 control; no cloud CLI."""
 
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +10,12 @@ from s41_p.contracts import Limits, Observation, require
 from s41_p.workflow import run as supervised_run
 from s42_p.cloud import GCloud, utc
 from s42_p.control import Config, validate_live_credentials
-from s43_p.rehearsal import GovernedRehearsalControl
+from s42_p.watchdog import validate_lease
+from s43_p.rehearsal import (
+    GovernedRehearsalControl,
+    RehearsalWindow,
+    validate_temporal_projection,
+)
 from s43_p.safety import AdministrativeShutdownGuard, ShutdownPlan
 from s48.embedding import Encoder
 
@@ -25,6 +30,157 @@ from .token_preflight import Preflight
 from .verification import inspect
 
 VERSIONED_LIVE_ENTRYPOINT = "s49.operational_driver"
+
+
+def bind_temporal_limits(
+    template: Limits,
+    shutdown: ShutdownPlan,
+    hard_success_deadline: str,
+) -> Limits:
+    """Derive S41 limits from one explicit S43 window; never inherit its times."""
+    start = instant_from_json(shutdown.start_not_before_utc)
+    stop = instant_from_json(shutdown.planned_stop_utc)
+    termination = instant_from_json(shutdown.termination_time_utc)
+    derived = replace(
+        template,
+        session_seconds=(termination - start).total_seconds(),
+        shutdown_reserve_seconds=(termination - stop).total_seconds(),
+        deadline_utc=shutdown.termination_time_utc,
+    )
+    validate_temporal_projection(
+        derived,
+        shutdown,
+        instant_from_json(hard_success_deadline),
+    )
+    return derived
+
+
+def validate_prepared_temporal_projection(
+    dossier: dict[str, Any],
+    plan: dict[str, Any],
+    shutdown: ShutdownPlan,
+    watchdog_lease: dict[str, Any],
+) -> RehearsalWindow:
+    """Reopen-time temporal binding for P0-B2 preparation, without time admission."""
+    window = validate_temporal_projection(
+        Limits(**plan["limits"]),
+        shutdown,
+        instant_from_json(dossier["hard_success_deadline_utc"]),
+    )
+    start = instant_from_json(shutdown.start_not_before_utc)
+    finish = instant_from_json(dossier["hard_success_deadline_utc"])
+    require(
+        dossier.get("start_not_before_utc") == shutdown.start_not_before_utc
+        and dossier.get("planned_stop_utc") == shutdown.planned_stop_utc
+        and dossier.get("termination_time_utc") == shutdown.termination_time_utc
+        and dossier.get("graph_plan_sha256") == fingerprint(plan)
+        and dossier.get("shutdown_plan_sha256") == shutdown.sha256
+        and dossier.get("max_seconds") == int((finish - start).total_seconds()),
+        "S49_TEMPORAL_DOSSIER_MISMATCH",
+    )
+    lease_hash = dossier.get("watchdog_lease_sha256")
+    require(isinstance(lease_hash, str), "S49_WATCHDOG_DOSSIER_MISMATCH")
+    stop_at, finish_at = validate_lease(
+        watchdog_lease,
+        lease_hash,
+        require_real_cloud=True,
+    )
+    require(
+        watchdog_lease.get("config_sha256") == dossier.get("config_sha256")
+        and watchdog_lease.get("plan_sha256") == fingerprint(plan)
+        and stop_at == window.termination_at
+        and finish_at == window.finish_at,
+        "S49_WATCHDOG_DOSSIER_MISMATCH",
+    )
+    return window
+
+
+def readiness(
+    directory: Path,
+    expected_dossier_sha256: str,
+    *,
+    token_preflight: Preflight | None = None,
+) -> tuple[dict[str, Any], dict[str, Any], Config, ShutdownPlan, RehearsalWindow]:
+    """Pure offline readiness: reopen persisted artifacts without B, cloud or time admission."""
+    directory = storage.private(directory)
+    dossier = storage.unseal(directory / "dossier.json")
+    require(fingerprint(dossier) == expected_dossier_sha256, "DOSSIER_CHANGED")
+    source = directory / "graph-plan"
+    plan, _ = reopen(source)
+    require(fingerprint(plan) == dossier["graph_plan_sha256"], "GRAPH_PLAN_CHANGED")
+
+    p0_b2 = plan.get("live_projection") is not None
+    recovery_evidence: dict[str, Any] | None = None
+    if p0_b2:
+        require(
+            plan["live_projection"]["rights_kind"] == "HUMAN_DECISION"
+            and plan.get("token_preflight", {}).get("test_only") is False,
+            "P0_B2_LIVE_RIGHTS_OR_TOKEN_CONTRACT_PENDING",
+        )
+        require(token_preflight is not None, "P0_B2_EXACT_TOKENIZER_RUNTIME_PENDING")
+        assert token_preflight is not None
+        token_preflight.operational()
+        require(
+            token_preflight.specification == plan["token_preflight"],
+            "S49_TOKEN_PREFLIGHT_CONTRACT_MISMATCH",
+        )
+        evidence = dossier.get("recovery_evidence")
+        require(isinstance(evidence, dict), "RECOVERY_EVIDENCE_REQUIRED")
+        assert isinstance(evidence, dict)
+        recovery_evidence = evidence
+        validate_recovery_evidence(recovery_evidence)
+
+    config_value = storage.unseal(directory / "config.json")
+    require(fingerprint(config_value) == dossier["config_sha256"], "CONFIG_CHANGED")
+    config_value["prompt_tokens"] = tuple(config_value["prompt_tokens"])
+    config = Config(**config_value)
+    config.validate()
+    shutdown = ShutdownPlan(**storage.unseal(directory / "shutdown-plan.json"))
+    shutdown.validate()
+    require(
+        shutdown.sha256 == dossier["shutdown_plan_sha256"]
+        and config.plan_sha256 == fingerprint(plan)
+        and Path(config.plan_directory) == source
+        and Path(config.authorization_path) == directory / "shutdown-authorization.json",
+        "DOSSIER_BINDING_MISMATCH",
+    )
+    require(
+        dossier["max_calls"] == 3
+        and dossier["max_seconds"] == 2400
+        and dossier["max_cost_usd"] == 1
+        and plan["mode"] == config.mode == "LIVE",
+        "S49_SCOPE_MISMATCH",
+    )
+    if recovery_evidence is not None:
+        require(
+            recovery_evidence["baseline_scheduling_sha256"]
+            == shutdown.previous_scheduling_sha256
+            == shutdown.baseline_scheduling_sha256
+            and recovery_evidence["firewall_sha256"] == config.firewall_sha256,
+            "RECOVERY_EVIDENCE_DOSSIER_MISMATCH",
+        )
+
+    if p0_b2:
+        lease = storage.unseal(directory / "watchdog-lease.json")
+        window = validate_prepared_temporal_projection(dossier, plan, shutdown, lease)
+    else:
+        window = validate_temporal_projection(
+            Limits(**plan["limits"]),
+            shutdown,
+            instant_from_json(dossier["hard_success_deadline_utc"]),
+        )
+
+    output = storage.private(Path(dossier["output_directory"]))
+    audit = storage.private(Path(dossier["audit_directory"]))
+    require(
+        output.parent == directory.parent == audit.parent
+        and len({output, audit, directory}) == 3
+        and not output.exists()
+        and not audit.exists(),
+        "OUTPUT_MUST_BE_NEW_AND_INDEPENDENT",
+    )
+    validate_live_credentials(config)
+    return dossier, plan, config, shutdown, window
 
 
 def require_versioned_live_entrypoint(name: str | None = None) -> None:
@@ -94,73 +250,16 @@ def preflight(
 ) -> tuple[dict[str, Any], GraphSessionControl]:
     """Read-only deterministic/admin gates. Requires real approvals; creates nothing."""
     directory = storage.private(directory)
-    dossier = storage.unseal(directory / "dossier.json")
-    require(fingerprint(dossier) == expected_dossier_sha256, "DOSSIER_CHANGED")
-    source = directory / "graph-plan"
-    plan, _ = reopen(source)
-    require(fingerprint(plan) == dossier["graph_plan_sha256"], "GRAPH_PLAN_CHANGED")
-    recovery_evidence: dict[str, Any] | None = None
-    if plan.get("live_projection") is not None:
-        require(
-            plan["live_projection"]["rights_kind"] == "HUMAN_DECISION"
-            and plan.get("token_preflight", {}).get("test_only") is False,
-            "P0_B2_LIVE_RIGHTS_OR_TOKEN_CONTRACT_PENDING",
-        )
-        require(token_preflight is not None, "P0_B2_EXACT_TOKENIZER_RUNTIME_PENDING")
-        assert token_preflight is not None
-        token_preflight.operational()
-        require(
-            token_preflight.specification == plan["token_preflight"],
-            "S49_TOKEN_PREFLIGHT_CONTRACT_MISMATCH",
-        )
-        evidence = dossier.get("recovery_evidence")
-        require(isinstance(evidence, dict), "RECOVERY_EVIDENCE_REQUIRED")
-        recovery_evidence = evidence
-        validate_recovery_evidence(recovery_evidence)
-    config_value = storage.unseal(directory / "config.json")
-    require(fingerprint(config_value) == dossier["config_sha256"], "CONFIG_CHANGED")
-    config_value["prompt_tokens"] = tuple(config_value["prompt_tokens"])
-    config = Config(**config_value)
-    shutdown = ShutdownPlan(**storage.unseal(directory / "shutdown-plan.json"))
-    if recovery_evidence is not None:
-        require(
-            recovery_evidence["baseline_scheduling_sha256"]
-            == shutdown.previous_scheduling_sha256
-            == shutdown.baseline_scheduling_sha256
-            and recovery_evidence["firewall_sha256"] == config.firewall_sha256,
-            "RECOVERY_EVIDENCE_DOSSIER_MISMATCH",
-        )
-    require(
-        shutdown.sha256 == dossier["shutdown_plan_sha256"]
-        and config.plan_sha256 == fingerprint(plan)
-        and Path(config.plan_directory) == source
-        and Path(config.authorization_path) == directory / "shutdown-authorization.json",
-        "DOSSIER_BINDING_MISMATCH",
-    )
-    require(
-        dossier["max_calls"] == 3
-        and dossier["max_seconds"] == 2400
-        and dossier["max_cost_usd"] == 1
-        and plan["mode"] == config.mode == "LIVE",
-        "S49_SCOPE_MISMATCH",
+    dossier, plan, config, shutdown, _ = readiness(
+        directory,
+        expected_dossier_sha256,
+        token_preflight=token_preflight,
     )
     # Validate the actual serialized B approval bundle before cloud reads, output
     # creation, exclusive claims, scheduling or START. TEST ONLY in-memory
     # approvals cannot substitute this check.
     validate_bundle(directory, dossier, plan, config, shutdown, utc())
-    # Prepared output and audit must be independent siblings of the immutable plan.
-    output = storage.private(Path(dossier["output_directory"]))
     audit = storage.private(Path(dossier["audit_directory"]))
-    require(
-        output.parent == directory.parent == audit.parent
-        and len({output, audit, directory}) == 3
-        and not output.exists()
-        and not audit.exists(),
-        "OUTPUT_MUST_BE_NEW_AND_INDEPENDENT",
-    )
-    # Reject incomplete/mismatched local credentials before operations(),
-    # describe(), firewall reads or any later scheduling mutation.
-    validate_live_credentials(config)
     backend = cloud or GCloud()
     require(not backend.operations(15), "CONCURRENT_OPERATION")
     control = GraphSessionControl(

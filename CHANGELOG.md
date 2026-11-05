@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — P0-B2 v7 canonical temporal readiness
+
+- Deriva limites S41 da janela S43 explícita e cruza plano, Shutdown Plan,
+  watchdog e dossiê persistidos antes da revisão B ou de qualquer leitura cloud.
+- Separa prontidão offline de admissão LIVE: o modo inerte não espera t0, não
+  valida/consome B e emite JSON terminal com exit code verificável; ausência de
+  resultado terminal não é PASS.
+- Preserva os gates LIVE e a v7 histórica, rejeitada por deadline v6 herdado antes
+  de intent, cloud ou geração; não reescreve dossiê nem recibos B selados.
+
 ## Unreleased — P0-B2 v6 Recovery A evidence binding
 
 - Substitui o gate inerte baseado apenas em `recovery-result.json/status` por

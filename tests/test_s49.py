@@ -57,6 +57,7 @@ def import_probe(channel, marker: str, directory: str, module: str) -> None:
         raise AssertionError("IMPORT_SIDE_EFFECT")
 
     with (
+        patch("s49.operational.readiness", side_effect=forbidden),
         patch("s49.operational.preflight", side_effect=forbidden),
         patch("s49.operational.execute", side_effect=forbidden),
     ):
@@ -577,25 +578,74 @@ def test_spawn_import_probe_detects_deliberate_side_effect(tmp_path):
     assert marker.read_text() == "SEEN"
 
 
-def test_operational_driver_calls_preflight_exactly_once(tmp_path, capsys):
+def test_operational_driver_calls_readiness_exactly_once(tmp_path, capsys):
     from types import SimpleNamespace
 
     from s49 import operational_driver
 
     directory = tmp_path / "private-dossier"
     directory.mkdir()
-    control = SimpleNamespace(
+    window = SimpleNamespace(
         stop_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
-        finish_at=datetime(2026, 1, 1, 0, 1, tzinfo=timezone.utc),
+        termination_at=datetime(2026, 1, 1, 0, 1, tzinfo=timezone.utc),
+        finish_at=datetime(2026, 1, 1, 0, 2, tzinfo=timezone.utc),
     )
     with patch.object(
         operational_driver,
-        "preflight",
-        return_value=({"session_id": "offline-test"}, control),
+        "readiness",
+        return_value=({"session_id": "offline-test"}, {}, None, None, window),
     ) as checked:
         assert operational_driver.main([str(directory), "a" * 64]) == 0
     assert checked.call_count == 1
-    assert json.loads(capsys.readouterr().out)["mutations"] == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "READINESS_PASS"
+    assert result["mutations"] == 0
+    assert result["authorization_consumed"] is False
+
+
+def test_operational_driver_reports_terminal_readiness_failure(tmp_path, capsys):
+    from s49 import operational_driver
+
+    directory = tmp_path / "private-dossier"
+    directory.mkdir()
+    with patch.object(
+        operational_driver,
+        "readiness",
+        side_effect=ContractError("S41_S43_TEMPORAL_PROJECTION_MISMATCH"),
+    ) as checked:
+        assert operational_driver.main([str(directory), "a" * 64]) == 2
+    assert checked.call_count == 1
+    captured = capsys.readouterr()
+    result = json.loads(captured.out)
+    assert result == {
+        "authorization_consumed": False,
+        "code": "S41_S43_TEMPORAL_PROJECTION_MISMATCH",
+        "mutations": 0,
+        "status": "FAIL",
+    }
+    assert captured.err == "S41_S43_TEMPORAL_PROJECTION_MISMATCH\n"
+
+
+def test_offline_readiness_has_no_b_cloud_or_filesystem_effects(operational_env):
+    from s49.operational import readiness
+
+    root, dossier, _, shutdown, _ = operational_env
+    before = {
+        path.relative_to(root): path.read_bytes() for path in root.rglob("*") if path.is_file()
+    }
+    with (
+        patch("s49.operational.validate_bundle") as bundle,
+        patch("s49.operational.GCloud") as cloud,
+    ):
+        reopened, _, _, _, window = readiness(root, fingerprint(dossier))
+    after = {
+        path.relative_to(root): path.read_bytes() for path in root.rglob("*") if path.is_file()
+    }
+    assert reopened["session_id"] == dossier["session_id"]
+    assert window.termination_at.isoformat() == shutdown.termination_time_utc
+    assert before == after
+    bundle.assert_not_called()
+    cloud.assert_not_called()
 
 
 @pytest.mark.parametrize("name", [None, "__main__", "private_s49_wrapper"])
