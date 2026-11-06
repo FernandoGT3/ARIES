@@ -1,5 +1,13 @@
 # Avaliação
 
+## Limite do feedback operacional S50-B
+
+[S50-B](s50-b-human-feedback-v1.md) registra decisões e correções consultivas
+autenticadas localmente. Fixtures TEST_ONLY e testes de interface não comprovam
+participação humana. Feedback não é anotação independente, adjudicação, agreement,
+calibração, confirmação epidemiológica ou avaliação S51. Reuso científico futuro
+exige protocolo, direitos, referência e autorização próprios. NOT_PERFORMED.
+
 ## Prontidão científica após S49 v18
 
 A [convergência técnica v18](s49-v18-technical-closure.md) comprovou três agentes

@@ -2,9 +2,17 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 import { createLogger } from "vite";
-import { backendTarget, localBoundary } from "./dev/security.ts";
+import {
+  backendTarget,
+  localBoundary,
+  sanitizeReadonlyProxy,
+} from "./dev/security.ts";
+import { feedbackBoundary, sanitizeFeedbackProxy } from "./dev/feedback.ts";
 
 const target = backendTarget(process.env.ARIES_API_TARGET);
+const feedbackTarget = process.env.ARIES_FEEDBACK_TARGET
+  ? backendTarget(process.env.ARIES_FEEDBACK_TARGET)
+  : undefined;
 const logger = createLogger();
 const originalError = logger.error.bind(logger);
 logger.error = (message, options) => {
@@ -20,7 +28,12 @@ logger.error = (message, options) => {
 };
 export default defineConfig({
   customLogger: logger,
-  plugins: [localBoundary(5173), react(), tailwind()],
+  plugins: [
+    feedbackBoundary(feedbackTarget),
+    localBoundary(5173),
+    react(),
+    tailwind(),
+  ],
   server: {
     host: "127.0.0.1",
     port: 5173,
@@ -28,14 +41,25 @@ export default defineConfig({
     cors: false,
     fs: { strict: true, allow: ["."] },
     proxy: {
+      ...(feedbackTarget
+        ? {
+            "/feedback": {
+              target: feedbackTarget,
+              changeOrigin: true,
+              configure(proxy: import("vite").HttpProxy.ProxyServer) {
+                proxy.on("proxyReq", (request) => {
+                  sanitizeFeedbackProxy(request, feedbackTarget);
+                });
+              },
+            },
+          }
+        : {}),
       "/api": {
         target,
         changeOrigin: true,
         configure(proxy) {
           proxy.on("proxyReq", (request) => {
-            request.setHeader("Origin", target);
-            request.removeHeader("cookie");
-            request.removeHeader("authorization");
+            sanitizeReadonlyProxy(request, target);
           });
         },
       },

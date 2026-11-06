@@ -1,5 +1,14 @@
 # S50-A — apresentação read-only de lotes persistidos
 
+## Checkpoint de encerramento técnico
+
+[S50-A/A09 encerrados no escopo demonstrado](s50-a09-technical-closure.md).
+Aceite desktop e caso experimental A09 preservados; checks finais de UI/UX adiados.
+O [S50-B local](s50-b-human-feedback-v1.md) usa boundary e persistência próprios,
+sem mudar este envelope read-only nem recalcular o assessment. A09 continua
+`review_performed=NOT_OBSERVED` na projeção histórica; o painel de feedback mostra
+separadamente os eventos humanos. [Runbook](s50-a09-local-demo-runbook.md).
+
 ## Decisão arquitetural
 
 S50-A estende o servidor local S38 com uma interface isolada e versionada. O

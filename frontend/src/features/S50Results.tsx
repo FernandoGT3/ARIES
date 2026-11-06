@@ -11,6 +11,7 @@ import {
 } from "../components/ui";
 import { s50Api } from "../services/api";
 import { A09Consultative } from "./A09Consultative";
+import { S50Feedback } from "./S50Feedback";
 import {
   s50SourceSchema,
   type S50Document,
@@ -239,6 +240,10 @@ function ResultDetail({ value }: { value: S50Document }) {
           ))}
         </ul>
       </Panel>
+      <S50Feedback
+        key={`${value.source_kind}:${value.query_identity}`}
+        value={value}
+      />
     </div>
   );
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — S50-B local e encerramento técnico S50-A/A09
+
+- Registra fechamento funcional S50-A/A09, com verificações UI/UX explicitamente
+  adiadas, e runbook sanitizado sem distribuição de bundles privados.
+- Acrescenta boundary local opt-in para feedback autenticado, ticket de vista,
+  reabertura canônica, SQLite append-only, idempotência e correções encadeadas.
+- Integra painel funcional de revisão ao detalhe, separado de A09 e da ciência.
+  S38 e rotas `/api` permanecem read-only. Sem inferência, GCP ou publicação.
+- Testes e demonstração autoral são TEST_ONLY; não representam especialistas.
+
 ## Unreleased — A09 consultative explanation
 
 - Acrescenta explicação allowlisted de resultados A09 persistidos: elegibilidade,

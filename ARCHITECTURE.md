@@ -1,5 +1,18 @@
 # ARIES Architecture
 
+## S50-B — revisão operacional local, prospectiva
+
+[Contrato](docs/s50-b-human-feedback-v1.md): `demo/s50_b` autentica posse de
+credencial local configurada pelo operador, reabre `demo/s50` e emite ticket
+vinculado à vista e ao resultado. SQLite privado serializa eventos e correções;
+não reutiliza tabelas de documentos ou protocolos científicos S15–S24. S38 segue
+read-only. Vite mantém `/api` GET/HEAD e habilita somente `/feedback/context`
+GET e `/feedback/events` POST em boundary independente explicitamente configurado.
+UI S50Feedback exibe histórico separado de A09; nenhuma prioridade é recalculada.
+Sem autenticação institucional, ciência ou alertas. Implementação local.
+[Fechamento S50-A/A09](docs/s50-a09-technical-closure.md) preserva backlog UI/UX.
+As seções anteriores abaixo descrevem checkpoints históricos.
+
 ## S50-A — projeção consultiva read-only
 
 [Contrato](docs/s50-a-read-only-presentation-v1.md): `demo/s50/` reabre os

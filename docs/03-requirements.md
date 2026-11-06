@@ -1,5 +1,14 @@
 # Requisitos
 
+## Checkpoint S50-B local
+
+FR-008 recebe implementação local de feedback operacional autenticado,
+versionado e append-only; FR-009 recebe consulta do histórico no detalhe.
+Notificações/alertas continuam bloqueados. Isso não conclui RR-005 nem S51.
+Publicação e participação humana efetiva permanecem pendentes.
+[Contrato e limites](s50-b-human-feedback-v1.md).
+[S50-A/A09 encerrados tecnicamente](s50-a09-technical-closure.md), UI/UX adiada.
+
 ## Integração funcional por lote — alcance offline
 
 [Contrato provisório](functional-batch-offline-v1.md): FR-001/002/003/004/005/006/

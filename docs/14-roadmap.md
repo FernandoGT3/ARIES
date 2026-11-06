@@ -1,5 +1,16 @@
 # Roadmap
 
+## Checkpoint — S50-A/A09 encerrados; S50-B implementado localmente
+
+[Encerramento](s50-a09-technical-closure.md): escopo técnico/desktop demonstrado,
+avaliação científica NOT_PERFORMED e cinco checks UI/UX DEFERRED/NOT_VERIFIED.
+Não bloqueiam frentes independentes; não autorizam aceite visual integral.
+Phase 9/P9-01 recebe o [incremento S50-B](s50-b-human-feedback-v1.md): revisão
+operacional autenticada localmente, persistência e histórico corretivo, sem
+reanálise automática. Revisão Git/CI e inspeção visual S50-B continuam pendentes.
+Monitoramento temporal e S51-A/B seguem próprios; nenhuma nova arquitetura,
+inferência ou permissão de dados reais é inferida. Checkpoints abaixo preservados.
+
 ## Incremento local — A09 consultivo explicável
 
 A apresentação S50-A consolida elegibilidade, razões, política, referências

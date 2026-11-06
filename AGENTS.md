@@ -1,5 +1,16 @@
 # ARIES Agent Instructions
 
+## S50-A/A09 encerrados; S50-B local
+
+[Fechamento](docs/s50-a09-technical-closure.md): desktop e caso experimental
+A09 demonstrados; cinco verificações UI/UX adiadas, não um aceite visual integral.
+[S50-B](docs/s50-b-human-feedback-v1.md) acrescenta feedback autenticado local em
+boundary separado, sem ampliar POST no S38. Reabre S50-A, vincula vista/resultado,
+persiste eventos SQLite append-only e correções por predecessor. Configuração
+privada e ativação explícita; TEST_ONLY não é participação humana real. Não muda
+A09, ciência, direitos ou alertas. Implementação local, publicação pendente.
+Checkpoints anteriores abaixo permanecem históricos.
+
 ## A09 — explicabilidade consultiva local
 
 S50-A projeta `s50-a09-explanation-v1` com elegibilidade, justificativa, revisão
