@@ -25,6 +25,43 @@ const a09Schema = z
     limitations: z.array(text).optional(),
   })
   .strict();
+const a09ExplanationSchema = z
+  .object({
+    schema: z.literal("s50-a09-explanation-v1"),
+    eligibility: z.enum(["ELIGIBLE", "NOT_ELIGIBLE", "NOT_OBSERVED"]),
+    review_status: z.enum(["REQUIRED", "NOT_INDICATED", "NOT_OBSERVED"]),
+    review_performed: z.literal("NOT_OBSERVED"),
+    reference_status: z.enum(["AVAILABLE", "NOT_AVAILABLE", "REDACTED"]),
+    assessment_sha256: sha.optional(),
+    references: z.array(
+      z
+        .object({
+          kind: z.enum(["mention", "event"]),
+          id: text,
+          evidence_id: sha.optional(),
+        })
+        .strict(),
+    ),
+    event_reviews: z.array(
+      z
+        .object({
+          event_id: text,
+          reason_code: text,
+          negation: text,
+          uncertainty: text,
+        })
+        .strict(),
+    ),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    if (
+      (value.eligibility === "ELIGIBLE" && !value.assessment_sha256) ||
+      (value.reference_status === "REDACTED" &&
+        (value.references.length > 0 || value.event_reviews.length > 0))
+    )
+      ctx.addIssue({ code: "custom", message: "Explicação A09 incompatível." });
+  });
 const envelope = z.object({
   presentation_version: z.literal("s50-a-presentation-v1"),
   presentation_sha256: sha,
@@ -155,6 +192,7 @@ export const s50DocumentSchema = envelope.extend({
       }),
       normalization: z.unknown().nullable(),
       a09: a09Schema,
+      a09_explanation: a09ExplanationSchema.optional(),
     }),
     evidence: z.array(evidenceSchema),
     rag: z.object({

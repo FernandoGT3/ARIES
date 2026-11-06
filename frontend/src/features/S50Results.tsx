@@ -10,6 +10,7 @@ import {
   Panel,
 } from "../components/ui";
 import { s50Api } from "../services/api";
+import { A09Consultative } from "./A09Consultative";
 import {
   s50SourceSchema,
   type S50Document,
@@ -171,7 +172,7 @@ function ResultDetail({ value }: { value: S50Document }) {
         ) : (
           <ul className="s50-evidence-list">
             {document.evidence.map((entry) => (
-              <li key={entry.evidence_id}>
+              <li key={entry.evidence_id} id={`evidence-${entry.evidence_id}`}>
                 <Badge>{entry.stage}</Badge> <strong>{entry.kind}</strong>
                 {entry.text && <blockquote>{entry.text}</blockquote>}
                 {entry.span && (
@@ -227,29 +228,10 @@ function ResultDetail({ value }: { value: S50Document }) {
           </dl>
         ))}
       </Panel>
-      <Panel title="A09 consultivo">
-        <p>
-          <strong>Score:</strong>{" "}
-          {document.processing.a09.score === null
-            ? "não elegível"
-            : `${document.processing.a09.score} (ordinal consultivo)`}
-        </p>
-        <p>
-          <strong>Revisão humana:</strong>{" "}
-          {document.processing.a09.requires_human_review === false
-            ? "não indicada"
-            : "necessária ou não observada"}
-        </p>
-        <p>
-          <strong>Estado:</strong>{" "}
-          {document.processing.a09.state ?? "indisponível"}
-        </p>
-        <p>
-          <strong>Justificativa:</strong>{" "}
-          {document.processing.a09.reason ?? "não observada"}
-        </p>
-        <Badge tone="warning">alert_authorized=false</Badge>
-      </Panel>
+      <A09Consultative
+        value={document.processing.a09}
+        explanation={document.processing.a09_explanation}
+      />
       <Panel title="Limitações">
         <ul>
           {document.limitations.map((item) => (

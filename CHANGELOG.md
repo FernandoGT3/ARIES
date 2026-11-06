@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased — S50-A read-only batch presentation
+## Unreleased — A09 consultative explanation
+
+- Acrescenta explicação allowlisted de resultados A09 persistidos: elegibilidade,
+  política, justificativas, referências permitidas, exclusões de eventos e revisão
+  humana indicada, sem recalcular score durante consultas S50-A.
+- Diferencia score zero, ausência, abstenção, irrelevância, incompletude e falha;
+  preserva scores experimentais nulos, candidatos não confirmados e alertas
+  desabilitados. Painel React mantém códigos em detalhes técnicos.
+- Preserva S34/S47, parsers, direitos, origens S35/S37 e históricos. Testes
+  autorais não constituem avaliação científica nem aceite manual mobile/teclado.
+
+## S50-A read-only batch presentation — published
 
 - Reabre lotes funcionais e prospectivos pelos validadores de origem e projeta
   `s50-a-presentation-v1` por allowlist, com redação por direitos e falha fechada.
@@ -8,6 +19,9 @@
   overview, detalhe A05/A06/A08, evidências, RAG e A09 consultivo.
 - Preserva S35/S37 e não executa coleta, pipeline, agentes, feedback S50-B, LIVE
   ou GCP; validação local usa apenas fixtures autorais.
+- Publicada em `ca0ff8d327c97e8e1fd6159428cd2b9199036755`; hotfix Vite
+  `46a1a83f16816634648838f19d2962b747a04e2d`. Aceite desktop observado; detalhe
+  redigido, troca de origem, mobile e teclado permanecem verificações manuais.
 
 ## Unreleased — P0-B2 v7 canonical temporal readiness
 

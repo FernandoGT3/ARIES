@@ -84,6 +84,51 @@ de score não é zero, probabilidade, risco ou confirmação epidemiológica.
 
 ## Portal
 
+### A09 — explicabilidade consultiva prospectiva
+
+A projeção acrescenta `processing.a09_explanation` opcional, identificado por
+`s50-a09-explanation-v1`; o objeto estrito `processing.a09` publicado permanece
+inalterado. Assim, o frontend novo aceita envelopes anteriores sem a explicação,
+e o cliente publicado ignora o novo campo irmão sem rejeitar o A09. Não há mudança
+no contrato de origem, no priorizador, na gramática ou no cálculo 0/1/2. O adaptador
+lê o assessment persistido e confere sua
+representação selada, método/versão, score e vínculos disponíveis de identidade e
+hashes upstream. Não chama `assess()` nem `decide()` para explicar a avaliação.
+
+| Antes | Depois |
+| --- | --- |
+| Score nulo descrito genericamente | Motivo distingue extração experimental, abstenção, irrelevância, incompletude, falha e ausência de observação. |
+| Estado técnico e revisão ambígua | Rótulos legíveis, necessidade de revisão separada de revisão realizada (não observada). |
+| Justificativa S34 aninhada ausente no painel | Política, versão, razão, limitações e hash da avaliação expostos por allowlist, quando presentes. |
+| Referências de suporte não conectadas | IDs persistidos de menções/eventos ligam somente à evidência permitida já projetada; ausência não é reconstruída de texto livre. |
+| Qualificadores sem motivo de exclusão A09 | Eventos negados/incertos preservam razão de exclusão de score 2; candidatos continuam não confirmados. |
+
+`eligibility` distingue `ELIGIBLE`, `NOT_ELIGIBLE` e `NOT_OBSERVED`;
+`review_status` distingue `REQUIRED`, `NOT_INDICATED` e `NOT_OBSERVED`.
+`review_performed=NOT_OBSERVED` não afirma que um pesquisador revisou o resultado.
+`reference_status` distingue `AVAILABLE`, `NOT_AVAILABLE` e `REDACTED`.
+O overview preserva exatamente o A09 publicado e não inclui a explicação. O detalhe
+usa os IDs das evidências
+exibíveis. Campos de texto, avaliação integral e conteúdo não autorizado não são
+copiados para a explicação. Linhas redigidas omitem IDs de suporte e revisões de
+eventos. Referências ausentes permanecem explicitamente indisponíveis.
+
+Scores legados sem assessment permanecem como metadado da origem, mas não ganham
+política, justificativa ou elegibilidade comprovada artificialmente. Os lotes
+experimentais atualmente aceitos pelas duas origens exigem score nulo: os testes
+0/1/2 usam assessments S34 autorais isolados, não um novo modo de admissão de lote.
+Não se amplia o runner para servir casos incompatíveis com seu contrato.
+
+Score 0 não comprova ausência epidemiológica; scores 1/2 são prioridades de
+revisão. Eventos A06 permanecem candidatos textuais, sem normalização ou
+confirmação independente. `alert_authorized=false` é invariável. Revisão
+autenticada e feedback pertencem ao S50-B; calibração e métricas científicas
+continuam dependentes de avaliação independente.
+
+O aceite anterior permanece `S50_A_DESKTOP_VISUAL_PASS / FINAL_CHECKS_PENDING`:
+detalhe redigido, troca de origem, mobile e teclado aguardam verificação manual.
+Testes automatizados desta extensão não encerram essas pendências.
+
 A rota `/s50` oferece seleção da origem, overview do lote, lista de documentos e
 detalhe das etapas, evidências, RAG, A09 e limitações. Não há aprovação, feedback,
 edição, alerta ou ação operacional. Trocar origem cancela requisições e remove o

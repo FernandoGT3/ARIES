@@ -1,15 +1,28 @@
 # ARIES Agent Instructions
 
-## S50-A — integração read-only local
+## A09 — explicabilidade consultiva local
+
+S50-A projeta `s50-a09-explanation-v1` com elegibilidade, justificativa, revisão
+indicada/não observada e referências permitidas de assessments persistidos.
+Não recalcula prioridade. S34 0/1/2 é testado com fixtures isoladas; os lotes
+experimentais continuam sem score e com `alert_authorized=false`. Não promover
+evento textual a confirmação epidemiológica nem revisão indicada a feedback
+concluído. S50-B e avaliação científica permanecem próprios. Aceite desktop S50-A
+mantém quatro verificações manuais pendentes. Implementação local, sem publicação,
+GCP ou LIVE. [Contrato](docs/s50-a-read-only-presentation-v1.md).
+
+## S50-A — integração read-only publicada
 
 `s50-a-presentation-v1` reabre resultados persistidos de `functional_batch` e
 `prospective_batch` pelos validadores canônicos e projeta somente campos
 allowlisted para endpoints locais e a rota React `/s50`. S35/S37 permanecem
 separados. Direitos de exibição redigem conteúdo por documento; RAG expõe apenas
-referências/hashes/ranks/scores observados. A09 exige score nulo e
+referências/hashes/ranks/scores observados. A09 experimental exige score nulo e
 `alert_authorized=false`. Não executa coleta, PREPARE, embeddings, índice,
 retrieval, grafo ou agentes. Fixtures autorais e testes locais; sem S50-B, GCP,
-LIVE, commit ou push. [Contrato](docs/s50-a-read-only-presentation-v1.md).
+LIVE. Publicação base `ca0ff8d327c97e8e1fd6159428cd2b9199036755` e hotfix
+Vite `46a1a83f16816634648838f19d2962b747a04e2d`, ambos com Quality aprovado.
+[Contrato](docs/s50-a-read-only-presentation-v1.md).
 
 ## P0-B2 v8 — encerramento técnico e administrativo
 

@@ -9,6 +9,8 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any, cast
 
+from demo.s50.priority import explain
+
 from aries.contracts import ContractError
 from aries.preprocessing.contracts import fingerprint
 
@@ -307,33 +309,9 @@ class Presentation:
 
     @staticmethod
     def _a09(row: dict[str, Any]) -> dict[str, Any]:
-        value = row.get("priority")
-        if value is None:
-            return {"score": None, "alert_authorized": False}
-        if not isinstance(value, dict) or value.get("alert_authorized") is not False:
-            raise ContractError("S50_A09_NOT_CONSULTATIVE")
-        score = value.get("score")
-        if score is not None and (
-            type(score) is not int
-            or score not in range(3)
-            or value.get("state") != "S34_COMPATIBLE"
-        ):
-            raise ContractError("S50_A09_SCORE_NOT_ELIGIBLE")
-        result = {"score": score, "alert_authorized": False}
-        result.update(
-            _optional(
-                value,
-                (
-                    "state",
-                    "method",
-                    "version",
-                    "requires_human_review",
-                    "reason",
-                    "limitations",
-                ),
-            )
-        )
-        return result
+        value = explain(row, [])
+        value.pop("explanation")
+        return value
 
     def overview(self) -> dict[str, Any]:
         origin = self._reopen()
@@ -439,6 +417,7 @@ class Presentation:
                     "agents": agents,
                     "normalization": normalization,
                     "a09": self._a09(row),
+                    "a09_explanation": explain(row, evidence)["explanation"],
                 },
                 "evidence": evidence,
                 "rag": _rag(row),

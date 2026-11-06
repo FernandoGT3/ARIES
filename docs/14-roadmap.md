@@ -1,14 +1,30 @@
 # Roadmap
 
-## Marco atual — S50-A implementado localmente / revisão pendente
+## Incremento local — A09 consultivo explicável
+
+A apresentação S50-A consolida elegibilidade, razões, política, referências
+permitidas e revisão humana indicada, sem executar o priorizador nas consultas.
+S34 e a escala ordinal permanecem preservados; extrações experimentais recebem
+score nulo. Casos S34 isolados não ampliam a admissão dos lotes experimentais.
+O S50-A publicado e seu hotfix têm aceite desktop relatado pelo operador;
+detalhe redigido, troca de origem, mobile e teclado seguem pendentes.
+[Extensão consultiva](s50-a-read-only-presentation-v1.md#a09--explicabilidade-consultiva-prospectiva).
+Próximos trabalhos independentes: revisão/publicação desta extensão, feedback
+humano autenticado S50-B e avaliação metodológica S51. Nenhum deles é concluído
+pela exibição do A09; não há alerta automático ou risco calibrado.
+
+## Checkpoint anterior — S50-A publicado / aceite desktop observado
 
 O adaptador `s50-a-presentation-v1` reabre lotes funcionais e prospectivos pelos
 validadores de origem e fornece overview/detalhe read-only ao portal React. A
-implementação preserva S35/S37, direitos de exibição, redação, RAG somente por
+implementação publicada e seu hotfix preservam S35/S37, direitos de exibição,
+redação e RAG somente por
 referências e A09 consultivo com `alert_authorized=false`. Testes usam fixtures
-autorais; não houve novo processamento, inferência, GCP ou publicação.
-[Contrato S50-A](s50-a-read-only-presentation-v1.md). Próximo gate é revisão e
-autorização Git/CI próprias; S50-B permanece incremento independente.
+autorais; não houve novo processamento, inferência ou GCP. Base
+`ca0ff8d327c97e8e1fd6159428cd2b9199036755` e hotfix
+`46a1a83f16816634648838f19d2962b747a04e2d` foram publicados com Quality
+aprovado. O aceite desktop foi observado; quatro verificações manuais permanecem.
+[Contrato S50-A](s50-a-read-only-presentation-v1.md). S50-B permanece independente.
 
 ## Marco anterior — P0-B2 v8 encerrado / retomada funcional do TCC II
 

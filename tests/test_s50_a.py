@@ -63,6 +63,7 @@ def forbid_processing(monkeypatch):
     monkeypatch.setattr(Encoder, "encode", forbidden)
     monkeypatch.setattr("s48.retrieval.SemanticRetriever.retrieve", forbidden)
     monkeypatch.setattr("s48.retrieval.build_index", forbidden)
+    monkeypatch.setattr("aries.prioritization.baseline.ConservativePrioritizer.assess", forbidden)
 
 
 def test_reopens_both_origins_without_processing(functional, prospective_output, monkeypatch):
