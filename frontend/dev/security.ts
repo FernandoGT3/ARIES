@@ -45,9 +45,13 @@ export function allowedRequest(
   if (req.url.startsWith("/api")) {
     const url = new URL(req.url, `http://${host}`);
     if (
-      !["/api/overview", "/api/document", "/api/evidence"].includes(
-        url.pathname,
-      )
+      ![
+        "/api/overview",
+        "/api/document",
+        "/api/evidence",
+        "/api/s50/overview",
+        "/api/s50/document",
+      ].includes(url.pathname)
     )
       return false;
   }
