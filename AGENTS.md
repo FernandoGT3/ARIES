@@ -1,5 +1,16 @@
 # ARIES Agent Instructions
 
+## S50-A — integração read-only local
+
+`s50-a-presentation-v1` reabre resultados persistidos de `functional_batch` e
+`prospective_batch` pelos validadores canônicos e projeta somente campos
+allowlisted para endpoints locais e a rota React `/s50`. S35/S37 permanecem
+separados. Direitos de exibição redigem conteúdo por documento; RAG expõe apenas
+referências/hashes/ranks/scores observados. A09 exige score nulo e
+`alert_authorized=false`. Não executa coleta, PREPARE, embeddings, índice,
+retrieval, grafo ou agentes. Fixtures autorais e testes locais; sem S50-B, GCP,
+LIVE, commit ou push. [Contrato](docs/s50-a-read-only-presentation-v1.md).
+
 ## P0-B2 v8 — encerramento técnico e administrativo
 
 A sessão autoral `p0-b2-live-20261105T193000Z-v8` foi reaberta com o software

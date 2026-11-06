@@ -1,5 +1,27 @@
 # Desenvolvimento local — Foundation, ingestão e preparação
 
+## S50-A — apresentação read-only de lotes, 05/11/2026
+
+Implementação local em `demo/s50/` reabre `functional-batch-query-v1` e
+`prospective-batch-query-v1` pelos próprios validadores e gera a projeção
+allowlisted `s50-a-presentation-v1`. O servidor S38 ganhou endpoints isolados que
+aceitam somente origem configurada e identidade SHA-256; nenhum caminho vem do
+navegador. O frontend ganhou schemas Zod próprios, rota `/s50`, overview, lista,
+detalhe A05/A06/A08, evidências, RAG, A09 consultivo e limitações. S35/S37 seguem
+inalterados.
+
+Direitos de exibição redigem resultados e evidências por documento. O adaptador
+não expõe texto de chunks, prompts, respostas brutas, grants, credenciais ou URIs
+internas. Reabertura falha fechada em adulteração, revogação explicitamente
+fornecida ao contrato de origem ou incompatibilidade; não existe consulta a um
+registro externo de revogações. Expiração segue exatamente a semântica do
+validador da origem;
+troca/falha de origem cancela e elimina cache S50. A implementação não executa
+coleta, preparação, embeddings, indexação, recuperação, grafo ou agentes.
+
+[Contrato, operação e limites](s50-a-read-only-presentation-v1.md). Testes usam
+fixtures autorais; nenhuma GCP, LIVE, documento novo, commit ou push foi realizado.
+
 ## P0-B2 — tokenizer generativo exato, 03/11/2026
 
 `s49.generative_tokens.LlamaCppTokenCounter` reutiliza o preflight, executor,

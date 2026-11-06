@@ -1,7 +1,8 @@
-# ARIES frontend — S39-UI / S40-UI
+# ARIES frontend — S39-UI / S40-UI / S50-A
 
 Fundação da aplicação consultiva duradoura. Dashboard, documentos, detalhe e
-evidências consomem **somente** as três consultas S38 existentes. React não executa
+evidências preservam as consultas S38 existentes. A rota S50-A consome separadamente
+as projeções read-only de lotes persistidos. React não executa
 análise, validação científica, aquisição ou escrita em bundles. S36/S38 permanecem
 intactos. [ADR-042](../docs/15-decisions.md#adr-042--fundação-frontend-independente-e-consulta-s38).
 
@@ -14,9 +15,12 @@ ou versão 22 posterior compatível. Dependências exatas em package.json/lockfi
 Na raiz, configure os dois bundles existentes e autorizados:
 
 ```sh
-PYTHONPATH=src:extensions:. .venv/bin/python -m demo.s38.server \
+PYTHONPATH=src:extensions:experimental:. .venv/bin/python -m demo.s38.server \
   --historical-bundle "$ARIES_S35_OUTPUT" \
-  --prospective-bundle "$ARIES_S37_OUTPUT" --host 127.0.0.1 --port 8766
+  --prospective-bundle "$ARIES_S37_OUTPUT" \
+  --s50-functional-batch "$ARIES_FUNCTIONAL_BATCH_OUTPUT" \
+  --s50-prospective-batch "$ARIES_PROSPECTIVE_BATCH_OUTPUT" \
+  --host 127.0.0.1 --port 8766
 ```
 
 Em outro terminal, na raiz:
@@ -53,14 +57,16 @@ Radix é usado onde resolve foco/modal; não se gerou catálogo shadcn sem consu
 ```text
 src/app/          providers, origem, router e shell
 src/components/   elementos compartilhados de apresentação
-src/features/     dashboard, documentos, evidências, triagem e execuções
-src/services/     cliente HTTP e projeções Zod/TypeScript do S38
+src/features/     dashboard, documentos, evidências, triagem, execuções e S50-A
+src/services/     cliente HTTP e projeções Zod/TypeScript isoladas S38/S50-A
 src/styles/       tokens semânticos e padrões responsivos
 dev/              fronteira same-origin do proxy de desenvolvimento
 tests/            fixtures exclusivamente autorais e testes offline
 ```
 
 HTTP: GET overview(kind), document(kind,id), evidence(kind,id,stage,index).
+S50-A acrescenta GET s50/overview(source) e s50/document(source,id), sem aceitar
+caminhos do navegador. [Contrato e demonstração](../docs/s50-a-read-only-presentation-v1.md).
 Timeout 30 s, abort, sem retries, sem redirects, credenciais omitidas, no-store.
 Respostas inválidas/erros são sanitizados, sem logs de conteúdo. Projeção valida
 campos consumidos, envelope, versões, identidades e estados; não recalcula ciência.
@@ -71,8 +77,10 @@ Query conserva somente memória, gcTime=0/staleTime=0, sem persistência. Erro d
 consulta remove dados em cache da mesma origem. Troca de
 origem cancela consultas, limpa cache e navega ao dashboard. Reconsulta oculta a
 vista anterior enquanto verifica, inclusive no foco da janela; erro não exibe
-snapshot anterior. Não há polling: uma revogação externa só é conhecida na próxima
-consulta. Não há localStorage, sessionStorage, IndexedDB nem service worker.
+snapshot anterior. Não há polling nem consulta a registro externo de revogações;
+uma mudança só é conhecida quando o validador da origem a recebe e a próxima
+consulta reabre o contrato. Não há localStorage, sessionStorage, IndexedDB nem
+service worker.
 
 ## Funcionalidade e limites
 

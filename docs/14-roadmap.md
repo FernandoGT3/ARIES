@@ -1,6 +1,16 @@
 # Roadmap
 
-## Marco atual — P0-B2 v8 encerrado / retomada funcional do TCC II
+## Marco atual — S50-A implementado localmente / revisão pendente
+
+O adaptador `s50-a-presentation-v1` reabre lotes funcionais e prospectivos pelos
+validadores de origem e fornece overview/detalhe read-only ao portal React. A
+implementação preserva S35/S37, direitos de exibição, redação, RAG somente por
+referências e A09 consultivo com `alert_authorized=false`. Testes usam fixtures
+autorais; não houve novo processamento, inferência, GCP ou publicação.
+[Contrato S50-A](s50-a-read-only-presentation-v1.md). Próximo gate é revisão e
+autorização Git/CI próprias; S50-B permanece incremento independente.
+
+## Marco anterior — P0-B2 v8 encerrado / retomada funcional do TCC II
 
 A sessão autoral P0-B2 v8 concluiu A05/A06/A08 LIVE no mesmo grafo com três
 chamadas, 11.745 tokens, persistência/reabertura e shutdown verificados. A
@@ -10,8 +20,10 @@ marco governado posterior; S49 v18 permanece a primeira convergência generativa
 comprovada. Avaliação científica continua `NOT_PERFORMED`.
 
 O [fechamento P0-B2 v8](p0-b2-v8-technical-closure.md) atualiza a matriz funcional.
-Prioridade: S50-A read-only, A09 consultivo na projeção, S50-B append-only,
-monitoramento temporal local, constituição S51-A e somente então S51-B. Essas
+Prioridade após a revisão de S50-A: consolidação funcional própria do A09
+consultivo, S50-B append-only, monitoramento temporal local, constituição S51-A e
+somente então S51-B. A exibição S50-A não conclui a integração consultiva, a
+validação dos critérios nem a calibração científica do A09. Essas
 frentes não exigem nova sessão LIVE para começar e preservam direitos, StateGraph,
 RAG, parsers e históricos existentes.
 

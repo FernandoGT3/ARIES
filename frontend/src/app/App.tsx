@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import { SourceProvider } from "./context";
 import { Layout } from "./Layout";
@@ -8,6 +9,13 @@ import { EvidenceExplorer } from "../features/EvidenceExplorer";
 import { Triage } from "../features/Triage";
 import { Runs } from "../features/Runs";
 import { Settings, Unavailable } from "../features/Unavailable";
+import { LoadingState } from "../components/ui";
+
+const S50Results = lazy(() =>
+  import("../features/S50Results").then((module) => ({
+    default: module.S50Results,
+  })),
+);
 export function App() {
   return (
     <SourceProvider>
@@ -19,6 +27,14 @@ export function App() {
           <Route path="evidence" element={<EvidenceExplorer />} />
           <Route path="triage" element={<Triage />} />
           <Route path="runs" element={<Runs />} />
+          <Route
+            path="s50"
+            element={
+              <Suspense fallback={<LoadingState />}>
+                <S50Results />
+              </Suspense>
+            }
+          />
           <Route
             path="experiments"
             element={

@@ -6,6 +6,11 @@ import {
   type EvidenceStage,
   type Kind,
 } from "./contracts";
+import {
+  s50DocumentSchema,
+  s50OverviewSchema,
+  type S50Source,
+} from "./s50-contracts";
 
 export class QueryError extends Error {
   constructor(
@@ -73,11 +78,13 @@ export async function request<T>(
       );
     const envelope = parsed.data as {
       bundle_kind?: string;
+      source_kind?: string;
       query_identity?: string | null;
       stage?: string;
     };
     if (
       envelope.bundle_kind !== params.kind ||
+      (params.source && envelope.source_kind !== params.source) ||
       (params.id && envelope.query_identity !== params.id) ||
       (params.stage && envelope.stage !== params.stage)
     )
@@ -127,4 +134,10 @@ export const api = {
       evidenceSchema,
       signal,
     ),
+};
+export const s50Api = {
+  overview: (source: S50Source, signal?: AbortSignal) =>
+    request("s50/overview", { source }, s50OverviewSchema, signal),
+  document: (source: S50Source, id: string, signal?: AbortSignal) =>
+    request("s50/document", { source, id }, s50DocumentSchema, signal),
 };

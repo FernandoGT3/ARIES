@@ -1,5 +1,15 @@
 # ARIES Architecture
 
+## S50-A — projeção consultiva read-only
+
+[Contrato](docs/s50-a-read-only-presentation-v1.md): `demo/s50/` reabre os
+resultados persistidos pelos validadores de `functional_batch` ou
+`prospective_batch` e cria `s50-a-presentation-v1` por allowlist. A API isolada
+no servidor S38 aceita origem e identidade opacas, jamais caminho do navegador.
+Schemas Zod e rota React próprios preservam S35/S37. Direitos de exibição,
+redação, proveniência SIMULATED, avaliação não realizada e A09 consultivo são
+mantidos; não há pipeline, RAG novo, agente, escrita, S50-B ou operação cloud.
+
 ## P0-B1-D — composição governada multiconsulta
 
 [Contrato](docs/governed-multi-query-v1.md): fronteira independente envolve o plano
@@ -32,8 +42,8 @@ preparador, grafo ou índice adicional foi criado.
 compõe admissão fechada, Collector de snapshots locais, ingestão/S11 e bundles
 S49 SIMULATED no único StateGraph S42/S48. Repositórios SQLite e persistência
 S39 existentes; diretório exclusivo por lote, reabertura sem reprocessamento.
-A projeção privada `functional-batch-query-v1` é uma porta futura para S50-A,
-sem modificar frontend, autenticação, API ou contratos históricos. O runner
+A projeção privada `functional-batch-query-v1` alimenta o adaptador S50-A local,
+sem modificar autenticação ou contratos históricos. O runner
 bloqueia documentos reais e modos LIVE nesta primeira etapa. Nenhum novo índice,
 modelo, supervisor ou plataforma foi introduzido. S50/S51 preservados, sem S52.
 

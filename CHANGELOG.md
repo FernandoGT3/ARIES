@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — S50-A read-only batch presentation
+
+- Reabre lotes funcionais e prospectivos pelos validadores de origem e projeta
+  `s50-a-presentation-v1` por allowlist, com redação por direitos e falha fechada.
+- Integra endpoints same-origin e a rota React `/s50` com schemas Zod próprios,
+  overview, detalhe A05/A06/A08, evidências, RAG e A09 consultivo.
+- Preserva S35/S37 e não executa coleta, pipeline, agentes, feedback S50-B, LIVE
+  ou GCP; validação local usa apenas fixtures autorais.
+
 ## Unreleased — P0-B2 v7 canonical temporal readiness
 
 - Deriva limites S41 da janela S43 explícita e cruza plano, Shutdown Plan,

@@ -8,6 +8,8 @@ from urllib.parse import parse_qs, urlsplit
 
 from demo.s36 import server as legacy
 from demo.s38.presentation import KINDS, Presentation
+from demo.s50.presentation import KINDS as S50_KINDS
+from demo.s50.presentation import Presentation as S50Presentation
 
 STATIC = Path(__file__).parent / "static"
 
@@ -45,8 +47,17 @@ def asset(path: str) -> tuple[bytes, str]:
 
 
 class DemoServer(legacy.DemoServer):
-    def __init__(self, bundles: dict[str, Path], port: int = 8766) -> None:
+    def __init__(
+        self,
+        bundles: dict[str, Path],
+        port: int = 8766,
+        *,
+        s50_sources: dict[str, Path] | None = None,
+    ) -> None:
         self.adapters = {kind: Presentation(kind, path) for kind, path in bundles.items()}
+        self.s50_adapters = {
+            kind: S50Presentation(kind, path) for kind, path in (s50_sources or {}).items()
+        }
         ThreadingHTTPServer.__init__(self, ("127.0.0.1", port), Handler)
 
 
@@ -79,6 +90,25 @@ class Handler(legacy.Handler):
         if url.path in {"/", "/styles.css", "/base.js", "/s38.js"} and not params:
             content, mime = asset(url.path)
             self.respond(200, content, mime)
+            return
+        if url.path in {"/api/s50/overview", "/api/s50/document"}:
+            expected = {"source"} if url.path.endswith("overview") else {"source", "id"}
+            if set(params) != expected or any(len(v) != 1 for v in params.values()):
+                self.fail(400, "INVALID_REQUEST", "Parâmetros inválidos.")
+                return
+            source = params["source"][0]
+            adapter = getattr(self.server, "s50_adapters", {}).get(source)
+            if source not in S50_KINDS or adapter is None:
+                self.fail(503, "S50_SOURCE_UNAVAILABLE", "Origem S50-A não configurada.")
+                return
+            if url.path.endswith("overview"):
+                self.json(200, adapter.overview())
+                return
+            identity = params["id"][0]
+            if re.fullmatch(r"[0-9a-f]{64}", identity) is None:
+                self.fail(400, "INVALID_ID", "Identidade inválida.")
+                return
+            self.json(200, adapter.document(identity))
             return
         allowed = {
             "/api/overview": {"kind"},
@@ -116,14 +146,25 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--historical-bundle", type=Path, required=True)
     parser.add_argument("--prospective-bundle", type=Path, required=True)
+    parser.add_argument("--s50-functional-batch", type=Path)
+    parser.add_argument("--s50-prospective-batch", type=Path)
     parser.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8766)
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("porta inválida")
     try:
+        s50_sources = {
+            kind: path
+            for kind, path in zip(
+                S50_KINDS, (args.s50_functional_batch, args.s50_prospective_batch)
+            )
+            if path is not None
+        }
         with DemoServer(
-            dict(zip(KINDS, (args.historical_bundle, args.prospective_bundle))), args.port
+            dict(zip(KINDS, (args.historical_bundle, args.prospective_bundle))),
+            args.port,
+            s50_sources=s50_sources,
         ) as server:
             print(
                 f"ARIES S38 — http://127.0.0.1:{server.server_port} — Ctrl+C para encerrar",

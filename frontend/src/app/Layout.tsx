@@ -13,6 +13,7 @@ import {
   Menu,
   Settings2,
   ShieldCheck,
+  SearchCheck,
   X,
 } from "lucide-react";
 import { kindNames, useSource } from "./context";
@@ -25,6 +26,7 @@ const navigation = [
   ["/evidence", "Evidências", BookOpen],
   ["/triage", "Triagem", Layers3],
   ["/runs", "Execuções", Activity],
+  ["/s50", "Resultados S50-A", SearchCheck],
   ["/experiments", "Experimentos", FlaskConical],
   ["/settings", "Configurações", Settings2],
 ] as const;
@@ -131,21 +133,23 @@ export function Layout() {
           </div>
         </header>
         <main ref={main} tabIndex={-1} id="main-content">
-          <div className="source-bar">
-            <Badge tone="teal">Somente leitura</Badge>
-            <label htmlFor="source-kind">Origem dos resultados</label>
-            <select
-              id="source-kind"
-              value={kind}
-              onChange={(e) => change(kindSchema.parse(e.target.value))}
-            >
-              {Object.entries(kindNames).map(([value, name]) => (
-                <option key={value} value={value}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </div>
+          {!location.pathname.startsWith("/s50") && (
+            <div className="source-bar">
+              <Badge tone="teal">Somente leitura</Badge>
+              <label htmlFor="source-kind">Origem dos resultados</label>
+              <select
+                id="source-kind"
+                value={kind}
+                onChange={(e) => change(kindSchema.parse(e.target.value))}
+              >
+                {Object.entries(kindNames).map(([value, name]) => (
+                  <option key={value} value={value}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div key={kind}>{changing ? <LoadingState /> : <Outlet />}</div>
           <footer className="page-footer">
             <span>ARIES / Antimicrobial Resistance Intelligence</span>
