@@ -1,5 +1,13 @@
 # Avaliação
 
+## S51-A — instrumentos locais de preparação
+
+[Protocolo A operacional v1](s51-a-protocol-a-v1.md) conecta contratos existentes
+a seleção prospectiva, inventários e freeze específico. Não duplica evaluator,
+parser ou anotação; não aprova benchmark incompatível. Corpus real NOT_CONSTITUTED,
+protocolo NOT_FROZEN, avaliação NOT_PERFORMED. Protocolo B continua condicional;
+engenharia sintética não produz métricas científicas ou autorização S51-B.
+
 ## Limite do feedback operacional S50-B
 
 [S50-B](s50-b-human-feedback-v1.md) registra decisões e correções consultivas

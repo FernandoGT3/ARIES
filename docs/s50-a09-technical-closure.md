@@ -36,4 +36,11 @@ antes de reivindicar aceite completo de UI/UX. Não registrar
 O próximo incremento é [S50-B](s50-b-human-feedback-v1.md): feedback operacional
 autenticado, com histórico, sem converter recomendações automáticas em decisões
 humanas ou validação científica. Sua implementação e testes locais são separados
-do aceite visual anterior e ainda exigem revisão para publicação Git/CI.
+do aceite visual anterior e, naquele checkpoint, exigiam revisão para publicação Git/CI.
+
+Adendo de 06/11/2026: S50-B publicado em
+`3a8feb1451c124a5f164e8a0618375848993a8dd`, com
+[Quality 42289766113](https://github.com/FernandoGT3/ARIES/actions/runs/42289766113)
+quality/frontend success. Substitui somente a pendência de publicação:
+TEST_ONLY_VALIDATED / VISUAL_REVIEW_PENDING. Os cinco checks acima e ausência de
+participação humana científica permanecem preservados.

@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — S51-A, preparação metodológica
+
+- Especifica Protocolo A operacional, corpus prospectivo 10/10/10 e instrumentos
+  A05/A06/A07/A08/A09/RAG, sem executar avaliação ou constituir corpus real.
+- Reutiliza contratos de candidatos, direitos, identidades, seleção determinística
+  e persistência privada; acrescenta aliases, isolamento e freeze específico.
+- Ficha MOOD-AMR bloqueada para métricas enquanto compatibilidade/direitos não
+  forem comprovados. Protocolo B e históricos preservados.
+
+## Retificação documental — publicação S50-B, 06/11/2026
+
+- S50-B foi publicado em `3a8feb1451c124a5f164e8a0618375848993a8dd`, parent
+  `7971392683112619a01a5d40bd8f84e5d3b769d6`; Quality `42289766113`,
+  quality/frontend completed/success. O registro Unreleased abaixo é histórico
+  anterior ao push e sua pendência de publicação fica substituída por este adendo.
+- TEST_ONLY_VALIDATED / VISUAL_REVIEW_PENDING; sem participação científica humana,
+  inferência nova ou promoção das cinco verificações UI/UX adiadas.
+
 ## Unreleased — S50-B local e encerramento técnico S50-A/A09
 
 - Registra fechamento funcional S50-A/A09, com verificações UI/UX explicitamente

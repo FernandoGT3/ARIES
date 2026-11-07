@@ -9,7 +9,9 @@ não reutiliza tabelas de documentos ou protocolos científicos S15–S24. S38 s
 read-only. Vite mantém `/api` GET/HEAD e habilita somente `/feedback/context`
 GET e `/feedback/events` POST em boundary independente explicitamente configurado.
 UI S50Feedback exibe histórico separado de A09; nenhuma prioridade é recalculada.
-Sem autenticação institucional, ciência ou alertas. Implementação local.
+Sem autenticação institucional, ciência ou alertas. Operação local, código
+publicado em `3a8feb1451c124a5f164e8a0618375848993a8dd` (06/11/2026), Quality
+`42289766113` success; sem deploy institucional, revisão visual pendente.
 [Fechamento S50-A/A09](docs/s50-a09-technical-closure.md) preserva backlog UI/UX.
 As seções anteriores abaixo descrevem checkpoints históricos.
 

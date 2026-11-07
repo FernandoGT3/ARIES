@@ -1,6 +1,14 @@
 # ARIES Agent Instructions
 
-## S50-A/A09 encerrados; S50-B local
+## S51-A — instrumentos prospectivos locais, corpus real não constituído
+
+[Protocolo A v1](docs/s51-a-protocol-a-v1.md): seleção 10/10/10, direitos,
+aliases/grupos e inventários selados, freeze específico e reabertura sem execução.
+Fixtures TEST_ONLY não constituem S51 real. Protocolo, fontes, consultas, seed,
+direitos reais e freeze permanecem pendentes; S51-B não autorizado. Protocolo B
+histórico intacto. MOOD-AMR NOT_APPROVED_FOR_S51_METRICS. Sem GCP ou inferência.
+
+## S50-A/A09 encerrados; S50-B publicado
 
 [Fechamento](docs/s50-a09-technical-closure.md): desktop e caso experimental
 A09 demonstrados; cinco verificações UI/UX adiadas, não um aceite visual integral.
@@ -9,7 +17,10 @@ boundary separado, sem ampliar POST no S38. Reabre S50-A, vincula vista/resultad
 persiste eventos SQLite append-only e correções por predecessor. Configuração
 privada e ativação explícita; TEST_ONLY não é participação humana real. Não muda
 A09, ciência, direitos ou alertas. Implementação local, publicação pendente.
-Checkpoints anteriores abaixo permanecem históricos.
+Atualização de 06/11/2026: publicado em `3a8feb1451c124a5f164e8a0618375848993a8dd`,
+Quality `42289766113` quality/frontend success. Este adendo substitui somente a
+pendência de publicação acima: TEST_ONLY_VALIDATED / VISUAL_REVIEW_PENDING,
+participação humana científica NOT_PERFORMED. Checkpoints anteriores preservados.
 
 ## A09 — explicabilidade consultiva local
 

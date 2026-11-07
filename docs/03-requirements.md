@@ -5,7 +5,9 @@
 FR-008 recebe implementação local de feedback operacional autenticado,
 versionado e append-only; FR-009 recebe consulta do histórico no detalhe.
 Notificações/alertas continuam bloqueados. Isso não conclui RR-005 nem S51.
-Publicação e participação humana efetiva permanecem pendentes.
+Atualização em 06/11/2026: publicação `3a8feb1451c124a5f164e8a0618375848993a8dd`
+e Quality `42289766113` quality/frontend success confirmados. Participação humana
+efetiva e inspeção visual S50-B permanecem pendentes; validação é TEST_ONLY.
 [Contrato e limites](s50-b-human-feedback-v1.md).
 [S50-A/A09 encerrados tecnicamente](s50-a09-technical-closure.md), UI/UX adiada.
 

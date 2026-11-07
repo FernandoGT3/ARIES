@@ -1,5 +1,25 @@
 # Roadmap
 
+## S51-A — preparação metodológica local, 06/11/2026
+
+[Instrumentos e contratos prospectivos](s51-a-protocol-a-v1.md) reutilizam seleção,
+identidade, direitos, isolamento e persistência. Testes sintéticos não constituem
+os 30 documentos reais. S51-A permanece PARTIAL: protocolo/corpus NOT_FROZEN,
+corpus NOT_CONSTITUTED e avaliação NOT_PERFORMED. Próximo gate: decisões de
+fontes/janela/língua/seed e direitos; aquisição/preparação/freeze em tarefa própria.
+S51-B depende de corpus e execução autorizados; B confirmatório permanece condicional.
+
+## Retificação S50-B — publicação confirmada, 06/11/2026
+
+O checkpoint seguinte descreve o estado anterior ao push. S50-B está publicado
+em `3a8feb1451c124a5f164e8a0618375848993a8dd`, parent
+`7971392683112619a01a5d40bd8f84e5d3b769d6`, com
+[Quality 42289766113](https://github.com/FernandoGT3/ARIES/actions/runs/42289766113)
+quality/frontend completed/success. Estado: TECHNICALLY_IMPLEMENTED / PUBLISHED /
+CI_VERIFIED / TEST_ONLY_VALIDATED / VISUAL_REVIEW_PENDING. Este adendo prevalece
+somente sobre a pendência Git/CI; não declara participação humana real, avaliação
+científica ou aceite UI/UX integral. Nenhuma operação institucional foi implantada.
+
 ## Checkpoint — S50-A/A09 encerrados; S50-B implementado localmente
 
 [Encerramento](s50-a09-technical-closure.md): escopo técnico/desktop demonstrado,

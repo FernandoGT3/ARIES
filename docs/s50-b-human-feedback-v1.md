@@ -1,5 +1,15 @@
 # S50-B — feedback humano auditável local
 
+## Adendo de publicação — 06/11/2026
+
+Código publicado no commit `3a8feb1451c124a5f164e8a0618375848993a8dd`, parent
+`7971392683112619a01a5d40bd8f84e5d3b769d6`;
+[Quality 42289766113](https://github.com/FernandoGT3/ARIES/actions/runs/42289766113)
+quality/frontend completed/success. Substitui a pendência Git/CI do checkpoint
+abaixo: TECHNICALLY_IMPLEMENTED / PUBLISHED / CI_VERIFIED / TEST_ONLY_VALIDATED /
+VISUAL_REVIEW_PENDING. Operação continua local e opt-in, sem deploy institucional.
+Participação humana científica e avaliação permanecem NOT_PERFORMED.
+
 ## Escopo e decisão arquitetural
 
 Incremento local para FR-008, parcela de FR-009 e Phase 9/P9-01; publicação

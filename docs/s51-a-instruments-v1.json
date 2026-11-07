@@ -1,0 +1,58 @@
+{
+  "schema": "s51-a-review-instruments-v1",
+  "protocol": "docs/s51-a-protocol-a-v1.md",
+  "state": "DRAFT_FOR_HUMAN_REVIEW",
+  "real_corpus_state": "NOT_CONSTITUTED",
+  "scientific_evaluation": "NOT_PERFORMED",
+  "execution_authorization": false,
+  "proposal_not_approved": {
+    "languages": ["en"],
+    "translation": false,
+    "publication_start": "2026-09-01",
+    "publication_end": "2026-10-31",
+    "quotas": {"NEWS": 10, "SCIENTIFIC_ARTICLE": 10, "OFFICIAL_COMMUNICATION": 10},
+    "sources": null,
+    "queries": null,
+    "seed": null,
+    "optional_rag_subset": {"size": 12, "per_stratum": 4, "approved": false}
+  },
+  "candidate_inventory_columns": [
+    "candidate.prepared", "candidate.rights", "raw", "prepared", "category", "origin",
+    "purpose", "valid_until", "revoked", "content_scope", "fields", "record.identity",
+    "record.aliases", "record.group_evidence"
+  ],
+  "outcome_sheet_columns": [
+    "prepared_reference", "round_id", "condition", "software_sha256", "model_sha256",
+    "prompt_sha256", "parser_version", "limits_sha256", "reference_kind", "reference_sha256",
+    "agent", "route", "state", "reason_code", "attempts", "request_sha256",
+    "response_sha256", "checkpoint_sha256", "usage_input", "usage_output", "latency_seconds"
+  ],
+  "a06_review_columns": [
+    "snapshot_sha256", "field", "category", "start", "end", "literal_evidence",
+    "reference_item_id", "prediction_item_id", "match_exact", "relation_type", "arguments",
+    "negation", "uncertainty", "routing_loss", "error_category", "review_provenance"
+  ],
+  "a08_review_columns": [
+    "prepared_reference", "summary_sha256", "reference_units_sha256", "reviewer_reference",
+    "reviewed_at", "fidelity_qualifiers_0_2", "coverage_0_2", "clarity_0_2", "concision_0_2",
+    "triage_utility_0_2", "unsupported_claim_count", "covered_units", "essential_units", "notes"
+  ],
+  "a09_review_columns": [
+    "assessment_sha256", "eligibility", "method_version", "upstream_hashes", "score",
+    "justification", "allowed_evidence_ids", "reference_status", "review_indicated",
+    "review_performed", "alert_authorized"
+  ],
+  "rag_review_columns": [
+    "prepared_reference", "condition", "index_sha256", "isolation_report_sha256",
+    "retrieval_proof_sha256", "queries_count", "retrieved_references", "included_references",
+    "sent_references", "cited_references", "validated_references"
+  ],
+  "records": [],
+  "rules": [
+    "Column lists are blank instruments, not new annotation or result schemas.",
+    "Reuse canonical EvidenceSpan, PreparedReference and persisted agent results.",
+    "No generated reviewer, timestamp, label or gold; unavailable observations stay null.",
+    "S34 score requires eligible assessment; experimental score is null and alerts false.",
+    "A08 ordinal rubric is not a clinical aggregate score or observed human validation."
+  ]
+}
