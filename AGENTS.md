@@ -1,5 +1,14 @@
 # ARIES Agent Instructions
 
+## S51-A v2 — desenho prospectivo local 3/10/10
+
+[Política v2](docs/s51-a-protocol-a-v2.md) fixa 23 posições, seed string
+`20261106`, inglês e janela setembro–outubro/2026, com schema/aprovação próprios.
+V1 publicado em `46c149b` e seus pacotes permanecem históricos. Os 79 candidatos
+de pesquisa não são corpus admitido; três grupos NEWS são provisórios. Direitos,
+isolamento e freeze real pendentes; ablação RAG 4/estrato requer nova decisão.
+Implementação v2 somente local/TEST_ONLY, sem seleção real, S51-B, GCP ou LIVE.
+
 ## S51-A — instrumentos prospectivos locais, corpus real não constituído
 
 [Protocolo A v1](docs/s51-a-protocol-a-v1.md): seleção 10/10/10, direitos,

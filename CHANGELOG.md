@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — S51-A v2, desenho prospectivo 3/10/10
+
+- Acrescenta schema `s51-prospective-corpus-v2`, política fixa de 23 documentos
+  e aprovação `s51-corpus-freeze-approval-v2`; compartilha direitos, inventários
+  e seleção S15/S21 sem alterar o desenho v1.
+- Preserva reabertura de produtor histórico e protocolo v1; valida quotas, seed,
+  idioma e janela próprios da v2, sem redução automática ou autorização experimental.
+- Incorpora decisões documentais de pesquisa como contexto, sem importar CSVs,
+  admitir documentos ou transformar evidências de licença em direitos operacionais.
+  Nova ablação RAG pendente; testes exclusivamente autorais TEST_ONLY.
+
 ## Unreleased — S51-A, preparação metodológica
 
 - Especifica Protocolo A operacional, corpus prospectivo 10/10/10 e instrumentos

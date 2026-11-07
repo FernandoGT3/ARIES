@@ -19,6 +19,8 @@ from aries.preprocessing import PreparedDocument
 from aries.preprocessing.contracts import fingerprint
 
 SCHEMA = "s51-prospective-corpus-v1"
+SCHEMA_V2 = "s51-prospective-corpus-v2"
+POLICY_V2 = "s51-exploratory-23-v2"
 PURPOSE = "S51_PROTOCOL_A_INTERNAL_REVIEW"
 INVENTORIES = {
     "P0_PILOTS",
@@ -31,6 +33,31 @@ INVENTORIES = {
 
 def protocol_hash() -> str:
     return file_hash(Path(__file__).resolve().parents[2] / "docs/s51-a-protocol-a-v1.md")
+
+
+def protocol_path(schema: str) -> str:
+    if schema == SCHEMA:
+        return "docs/s51-a-protocol-a-v1.md"
+    if schema == SCHEMA_V2:
+        return "docs/s51-a-protocol-a-v2.md"
+    raise ContractError("S51_SCOPE_INVALID")
+
+
+def protocol_digest(schema: str) -> str:
+    path = protocol_path(schema)
+    return (
+        protocol_hash()
+        if schema == SCHEMA
+        else file_hash(Path(__file__).resolve().parents[2] / path)
+    )
+
+
+def selection_design(schema: str) -> tuple[tuple[str, ...], tuple[int, ...]]:
+    """Dois desenhos fechados; não aceita políticas ou margens arbitrárias."""
+    protocol_path(schema)
+    if schema == SCHEMA:
+        return CATEGORIES, (10, 10, 10)
+    return ("NEWS", "SCIENTIFIC_ARTICLE", "OFFICIAL_COMMUNICATION"), (3, 10, 10)
 
 
 def implementation() -> dict[str, str]:
@@ -113,7 +140,10 @@ def inspect(request: dict[str, Any], *, now: datetime | None = None) -> dict[str
     """Valida entradas e inventários completos; nunca consulta predictions."""
     now = now or datetime.now(timezone.utc)
     object_fields(request, {"schema", "mode", "policy", "candidates", "inventories"})
-    if request["schema"] != SCHEMA or request["mode"] not in {"TEST_ONLY", "REAL_DOCUMENT"}:
+    categories, margins = selection_design(request["schema"])
+    quotas = dict(zip(categories, margins, strict=True))
+    total = sum(margins)
+    if request["mode"] not in {"TEST_ONLY", "REAL_DOCUMENT"}:
         raise ContractError("S51_SCOPE_INVALID")
     policy = object_fields(
         request["policy"],
@@ -131,7 +161,7 @@ def inspect(request: dict[str, Any], *, now: datetime | None = None) -> dict[str
         },
     )
     digest(policy["protocol_sha256"])
-    if policy["protocol_sha256"] != protocol_hash():
+    if policy["protocol_sha256"] != protocol_digest(request["schema"]):
         raise ContractError("S51_PROTOCOL_VERSION_MISMATCH")
     for key in ("seed", "version"):
         text(policy[key])
@@ -144,10 +174,19 @@ def inspect(request: dict[str, Any], *, now: datetime | None = None) -> dict[str
             text(value)
         if len(set(policy[key])) != len(policy[key]):
             raise ContractError("S51_POLICY_DUPLICATE")
-    if policy["quotas"] != {c: 10 for c in CATEGORIES} or any(
-        type(v) is not int for v in policy["quotas"].values()
-    ):
+    if policy["quotas"] != quotas or any(type(v) is not int for v in policy["quotas"].values()):
         raise ContractError("S51_QUOTAS_INVALID")
+    if request["schema"] == SCHEMA_V2 and any(
+        policy[key] != expected
+        for key, expected in {
+            "version": POLICY_V2,
+            "seed": "20261106",
+            "languages": ["en"],
+            "start": "2026-09-01",
+            "end": "2026-10-31",
+        }.items()
+    ):
+        raise ContractError("S51_POLICY_VERSION_MISMATCH")
     start, end = date.fromisoformat(policy["start"]), date.fromisoformat(policy["end"])
     if start > end:
         raise ContractError("S51_WINDOW_INVALID")
@@ -319,14 +358,14 @@ def inspect(request: dict[str, Any], *, now: datetime | None = None) -> dict[str
     order = sorted(range(len(eligible)), key=lambda i: eligible[i][0])
     options = [
         Option(
-            CATEGORIES.index(eligible[i][1]["category"]), str(root(positions[eligible[i][2]["id"]]))
+            categories.index(eligible[i][1]["category"]), str(root(positions[eligible[i][2]["id"]]))
         )
         for i in order
     ]
     # Reuse S21's exact oracle: one source margin, three populated stratum cells.
-    exact = choose(options, (30, 0), (10, 10, 10, 0))
+    exact = choose(options, (total, 0), (*margins, 0))
     if exact is not None:
-        verify_preference(options, exact, (30, 0), (10, 10, 10, 0))
+        verify_preference(options, exact, (total, 0), (*margins, 0))
     chosen_groups = set()
     for pos, i in enumerate(order):
         _, row, decision = eligible[i]
@@ -334,7 +373,7 @@ def inspect(request: dict[str, Any], *, now: datetime | None = None) -> dict[str
         group = root(positions[decision["id"]])
         if group in chosen_groups:
             decision["reason"] = "RELATED_CANDIDATE_EXCLUDED"
-        elif counts[category] >= 10:
+        elif counts[category] >= quotas[category]:
             decision["reason"] = "QUOTA_REACHED"
         elif exact is not None and pos not in exact:
             decision["reason"] = "EXACT_QUOTA_LOOKAHEAD"
@@ -344,13 +383,13 @@ def inspect(request: dict[str, Any], *, now: datetime | None = None) -> dict[str
             counts[category] += 1
             decision["reason"] = "SELECTED"
     return {
-        "schema": SCHEMA,
+        "schema": request["schema"],
         "software_sha256": fingerprint(implementation()),
         "request_sha256": fingerprint(request),
         "counts": counts,
         "selected": [r["candidate"]["example_id"] for r in selected],
         "decisions": sorted(decisions, key=lambda d: d["id"]),
-        "status": "READY_FOR_FREEZE_REVIEW" if len(selected) == 30 else "BLOCKED_QUOTAS",
+        "status": "READY_FOR_FREEZE_REVIEW" if len(selected) == total else "BLOCKED_QUOTAS",
         "execution_authorization": False,
         "scientific_evaluation": "NOT_PERFORMED",
     }
@@ -360,6 +399,12 @@ def inspect(request: dict[str, Any], *, now: datetime | None = None) -> dict[str
 def validate_approval(
     request: dict[str, Any], report: dict[str, Any], approval: dict[str, Any], now: datetime
 ) -> None:
+    selection_design(request["schema"])
+    approval_schema = (
+        "s51-corpus-freeze-approval-v1"
+        if request["schema"] == SCHEMA
+        else "s51-corpus-freeze-approval-v2"
+    )
     object_fields(
         approval,
         {
@@ -377,7 +422,8 @@ def validate_approval(
     for key in ("approved_by", "reference"):
         text(approval[key])
     if (
-        approval["schema"] != "s51-corpus-freeze-approval-v1"
+        approval["schema"] != approval_schema
+        or report["schema"] != request["schema"]
         or approval["kind"]
         != {"TEST_ONLY": "TEST_ONLY", "REAL_DOCUMENT": "HUMAN_DECISION"}[request["mode"]]
         or approval["request_sha256"] != fingerprint(request)
@@ -401,12 +447,12 @@ def freeze(request: dict[str, Any], approval: dict[str, Any], output: Path) -> d
         "report": report,
         "approval": approval,
         "frozen_at": now.isoformat(),
-        "schema": SCHEMA,
+        "schema": request["schema"],
         "producer": {
             "software": implementation(),
             "protocol": {
-                "path": "docs/s51-a-protocol-a-v1.md",
-                "sha256": protocol_hash(),
+                "path": protocol_path(request["schema"]),
+                "sha256": protocol_digest(request["schema"]),
             },
         },
     }
@@ -423,7 +469,7 @@ def reopen(output: Path) -> dict[str, Any]:
     at = instant_from_json(value["frozen_at"])
     producer = object_fields(value["producer"], {"software", "protocol"})
     protocol = object_fields(producer["protocol"], {"path", "sha256"})
-    if protocol["path"] != "docs/s51-a-protocol-a-v1.md":
+    if protocol["path"] != protocol_path(value["schema"]):
         raise ContractError("S51_PROTOCOL_IDENTITY_INVALID")
     digest(protocol["sha256"])
     if (
@@ -436,7 +482,7 @@ def reopen(output: Path) -> dict[str, Any]:
         digest(sha256)
     report = value["report"]
     if (
-        value["schema"] != SCHEMA
+        value["schema"] != value["request"]["schema"]
         or value["request"]["policy"]["protocol_sha256"] != protocol["sha256"]
         or report["software_sha256"] != fingerprint(producer["software"])
         or report["request_sha256"] != fingerprint(value["request"])
@@ -449,7 +495,7 @@ def reopen(output: Path) -> dict[str, Any]:
     # Um produtor futuro confere envelope/dependências e usa a identidade hash-pinned.
     if (
         fingerprint(implementation()) == report["software_sha256"]
-        and protocol_hash() == protocol["sha256"]
+        and protocol_digest(value["schema"]) == protocol["sha256"]
     ):
         if inspect(value["request"], now=at) != report:
             raise ContractError("S51_FREEZE_INTEGRITY")

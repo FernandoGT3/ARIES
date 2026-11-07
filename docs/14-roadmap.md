@@ -1,5 +1,14 @@
 # Roadmap
 
+## S51-A v2 — meta prospectiva revisada, 06/11/2026
+
+A v1 foi publicada em `46c149bb78c2a5a0db765715d8a25d5c5fcef0c8`, Quality
+`42317609247` aprovado. A [política v2](s51-a-protocol-a-v2.md) implementa localmente
+3 NEWS/10 artigos/10 comunicados, total condicional 23, preservando v1 e S15/S21.
+Os 79 registros de pesquisa não são admitidos; grupos NEWS, direitos e isolamento
+permanecem pendentes. Sem seleção real, freeze ou S51-B; ablação 4/estrato não
+se aplica à v2 e exige decisão própria. O checkpoint seguinte preserva a v1.
+
 ## S51-A — preparação metodológica local, 06/11/2026
 
 [Instrumentos e contratos prospectivos](s51-a-protocol-a-v1.md) reutilizam seleção,
