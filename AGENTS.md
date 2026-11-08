@@ -1,5 +1,33 @@
 # ARIES Agent Instructions
 
+## S51-A v2 encerrado / S51-B C0 executada localmente
+
+Estado corrente de 07/11/2026: o corpus real E23 foi congelado e reaberto com o
+hash lógico `67009260c71c8417f5ab971d4efdcc8dc6e5c8dd33df623db46cf57b9f0f7c89`.
+São 23 documentos (3 NEWS, 10 SCIENTIFIC_ARTICLE e 10 OFFICIAL_COMMUNICATION),
+selecionados deterministicamente por S15/S21, com inventários, isolamento,
+direitos e aprovação específica de freeze registrados em pacotes privados. Não
+reconstruir, reenriquecer, reagrupar ou congelar novamente o E23. Freeze técnico
+não equivale a validação científica.
+
+O adaptador S51-B local consome diretamente os PreparedDocuments congelados e
+preserva agentes e contratos existentes. A condição C0 `RULE_BASELINE` processou
+23 documentos: A05 18 `SUCCEEDED`/5 `ABSTAINED` (11 relevantes, 7 irrelevantes,
+5 abstenções), A06 11 `SUCCEEDED`/12 `SKIPPED`, A08 11 `SUCCEEDED`/12 `SKIPPED`,
+86 menções, zero eventos candidatos e 33 spans de resumo; zero erros, retries ou
+fallbacks. São denominadores operacionais, sem gold, métricas supervisionadas ou
+validação epidemiológica. Código e resultados permanecem locais e privados, sem
+publicação Git/CI.
+
+C1 `gpt-oss-20b` não foi executada. O preflight exato contou 44.502 tokens de
+entrada para os 23 A05; A06/A08 exigem upstream real. O teto proposto de 1.504.726
+tokens de entrada mais 70.656 de saída (1.575.382 total) não é autorização de
+consumo. Runtime/tokenizador/modelo/template foram conferidos, mas não havia
+listener em `127.0.0.1:8080`; loopback sintético não comprova LLM.
+`PROCESS_LOCAL_LLM` continua não autorizado. Sem RAG, embeddings, indexação, GCP
+ou inferência. Os checkpoints S51 abaixo permanecem históricos; este resumo
+substitui somente suas pendências já resolvidas pelo freeze E23 e pela C0.
+
 ## S51-A v2 — desenho prospectivo local 3/10/10
 
 [Política v2](docs/s51-a-protocol-a-v2.md) fixa 23 posições, seed string

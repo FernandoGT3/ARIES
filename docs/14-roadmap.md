@@ -1,5 +1,37 @@
 # Roadmap
 
+## S51-A v2 concluído / S51-B C0 executada localmente, 07/11/2026
+
+O S51-A v2 foi tecnicamente concluído com o corpus real E23 congelado e reaberto
+em pacote privado. O corpus lógico
+`67009260c71c8417f5ab971d4efdcc8dc6e5c8dd33df623db46cf57b9f0f7c89`
+contém 23 documentos: 3 NEWS, 10 SCIENTIFIC_ARTICLE e 10
+OFFICIAL_COMMUNICATION. A composição foi obtida pela seleção determinística
+S15/S21, com grupos, inventários, isolamento, direitos e aprovação específica de
+freeze documentados. O corpus e os pacotes anteriores permanecem imutáveis. O
+freeze encerra a preparação técnica do E23; não constitui validação científica.
+
+O primeiro incremento S51-B implementa localmente um adaptador experimental que
+consome os PreparedDocuments congelados e reutiliza os componentes determinísticos
+existentes. Na condição C0 `RULE_BASELINE`, 23 documentos foram processados: A05
+teve 18 `SUCCEEDED` e 5 `ABSTAINED` (11 relevantes, 7 irrelevantes e 5
+abstenções); A06 teve 11 `SUCCEEDED` e 12 `SKIPPED`; A08 teve 11 `SUCCEEDED` e
+12 `SKIPPED`. Foram persistidas 86 menções, zero eventos candidatos e 33 spans de
+resumo, com zero erros, retries ou fallbacks. Esses denominadores são resultados
+operacionais, sem gold independente, accuracy, precision, recall, F1 ou validação
+epidemiológica. O código e os resultados seguem locais, sem publicação Git/CI.
+
+A condição C1 `gpt-oss-20b` não foi executada. O preflight exato contou 44.502
+tokens de entrada nos 23 payloads A05. A06 e A08 dependem do upstream efetivo e
+exigem nova contagem antes de cada chamada. O teto conservador proposto é
+1.504.726 tokens de entrada mais 70.656 de reserva de saída, total 1.575.382;
+isso não autoriza consumo. Runtime, tokenizador, modelo e template foram
+conferidos, mas não havia listener em `127.0.0.1:8080`; a resposta sintética de
+loopback não comprova inferência. `PROCESS_LOCAL_LLM` permanece não autorizado.
+RAG, embeddings, indexação e GCP não foram executados. A primeira comparação
+continua C0 determinística versus C1 LLM local sem RAG; eventual condição RAG
+exige desenho e autorização próprios. Os checkpoints abaixo são históricos.
+
 ## S51-A v2 — meta prospectiva revisada, 06/11/2026
 
 A v1 foi publicada em `46c149bb78c2a5a0db765715d8a25d5c5fcef0c8`, Quality

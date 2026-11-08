@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — S51-B baseline determinística sobre E23
+
+- Registra o encerramento técnico do S51-A v2 com corpus real E23 congelado e
+  reaberto: 23 documentos (3 NEWS, 10 SCIENTIFIC_ARTICLE e 10
+  OFFICIAL_COMMUNICATION), selecionados por S15/S21 com isolamento e autorização
+  de freeze específicos. A política v2 foi publicada em
+  `458aee73386e7b76102252c177159000a3f8fff4`, com Quality `42330611504`
+  aprovado. O freeze não constitui validação científica.
+- Acrescenta adaptador experimental local que consome os PreparedDocuments
+  congelados e executa a condição C0 `RULE_BASELINE`. Em 23 documentos, A05 teve
+  18 sucessos e 5 abstenções; A06 e A08 tiveram 11 sucessos e 12 skips cada. O
+  pacote privado registra 86 menções, zero eventos candidatos, 33 spans de resumo
+  e zero erros, retries ou fallbacks. Não há gold nem métricas supervisionadas.
+- Prepara, sem executar, a condição C1 local `gpt-oss-20b`: 44.502 tokens exatos
+  nos 23 payloads A05 e teto conservador proposto de 1.575.382 tokens totais.
+  A06/A08 ainda exigem contagem com upstream efetivo; não havia listener local e
+  `PROCESS_LOCAL_LLM` não foi autorizado. Sem RAG, embeddings, índice, GCP,
+  publicação Git/CI ou inferência LLM.
+
 ## Unreleased — S51-A v2, desenho prospectivo 3/10/10
 
 - Acrescenta schema `s51-prospective-corpus-v2`, política fixa de 23 documentos

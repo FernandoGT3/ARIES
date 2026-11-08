@@ -1,5 +1,51 @@
 # Avaliação
 
+## S51-A v2 E23 e primeira condição S51-B, 07/11/2026
+
+O corpus real E23 do S51-A v2 foi congelado e reaberto com o hash lógico
+`67009260c71c8417f5ab971d4efdcc8dc6e5c8dd33df623db46cf57b9f0f7c89`.
+Sua composição é 3 NEWS, 10 SCIENTIFIC_ARTICLE e 10 OFFICIAL_COMMUNICATION,
+selecionados deterministicamente por S15/S21 após validação de grupos,
+inventários, isolamento, direitos e aprovação específica de freeze. Esse marco
+encerra a preparação técnica do corpus; não fornece referência gold nem valida o
+sistema científica ou epidemiologicamente.
+
+A condição C0 S51-B executou `RULE_BASELINE` nos 23 documentos. Os denominadores
+operacionais observados foram:
+
+| Etapa/estado | Contagem |
+|---|---:|
+| Documentos processados | 23 |
+| A05 `SUCCEEDED` | 18 |
+| A05 `ABSTAINED` | 5 |
+| Classificação relevante | 11 |
+| Classificação irrelevante | 7 |
+| Abstenções | 5 |
+| A06 `SUCCEEDED` / `SKIPPED` | 11 / 12 |
+| A08 `SUCCEEDED` / `SKIPPED` | 11 / 12 |
+| Menções extraídas | 86 |
+| Eventos candidatos | 0 |
+| Spans de evidência dos resumos | 33 |
+| Erros / retries / fallbacks | 0 / 0 / 0 |
+
+Essas contagens descrevem cobertura, roteamento e validade operacional da
+baseline determinística. Sem rótulos independentes compatíveis, accuracy,
+precision, recall, F1 e conclusões epidemiológicas permanecem `NOT_EVALUATED`.
+`RULE_BASELINE` não deve ser descrita como SIMULATED ou LIVE. Os resultados reais
+estão em pacote privado e não foram publicados no repositório.
+
+A condição C1 `gpt-oss-20b` permanece `NOT_EXECUTED`. O preflight exato contou
+44.502 tokens de entrada para os 23 requests A05. Os requests A06/A08 dependem
+das saídas upstream e precisam ser contados novamente antes de qualquer chamada.
+O teto conservador proposto separa 1.504.726 tokens de entrada e 70.656 de reserva
+máxima de saída, total 1.575.382; não é autorização de consumo. Runtime,
+tokenizador, modelo e template foram verificados, sem listener observado em
+`127.0.0.1:8080`. Uma resposta sintética de loopback prova apenas a fronteira de
+teste, não inferência. `PROCESS_LOCAL_LLM` não foi autorizado, e não houve RAG,
+embeddings, indexação ou GCP. A comparação primária planejada continua C0
+determinística versus C1 LLM local sem RAG; eventual condição RAG requer desenho
+próprio.
+
 ## S51-A — instrumentos locais de preparação
 
 [Protocolo A operacional v1](s51-a-protocol-a-v1.md) conecta contratos existentes
