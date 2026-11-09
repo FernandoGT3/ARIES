@@ -86,3 +86,18 @@ bloqueada. Antes de uma C1 generativa serão necessários autorização e evidê
 de execução próprias, runtime local fisicamente validado, contador exato real,
 orçamento definitivo e revisão do pacote de execução. Esta entrega não concede
 essas condições e não processa o E23.
+
+## Verificação prospectiva do contador operacional
+
+A revisão local posterior à publicação reproduziu, com fixtures e runtime
+simulado, a passagem de um `TokenPreflight` genérico com contagem arbitrária até
+a fábrica de executor. A correção local exige o tipo concreto `Preflight`,
+revalida sua especificação e chama `Preflight.operational()` antes do runtime,
+da criação do pacote e do ledger. O gate é repetido antes de cada contagem;
+contadores fictícios, subclasses e métodos de instância substituídos não são
+aceitos no caminho operacional. TEST_ONLY preserva seus contadores sintéticos.
+
+Esta correção não inicia o modelo nem materializa decisões operacionais. Sua
+publicação é independente da prontidão de direitos, runtime físico e orçamento
+do lote. Autorizações administrativas prospectivas não alteram os RightsRecords
+históricos nem suprem direitos de terceiros não demonstrados.

@@ -11,6 +11,7 @@ from typing import Any, Protocol
 from s39_p.storage import create, hashes, private, save, unseal
 from s49.executor import Executor, verify_generation
 from s49.protocol import http_payload, parse, request
+from s49.token_preflight import Preflight
 
 from aries.classification.contracts import (
     ClassificationResult,
@@ -60,6 +61,15 @@ def runner_implementation() -> dict[str, str]:
         root / "extensions/s49/token_preflight.py",
     ]
     return {str(path.relative_to(root)): file_hash(path) for path in sorted(paths)}
+
+
+def _operational_preflight(preflight: TokenPreflight) -> None:
+    if type(preflight) is not Preflight:
+        raise ContractError("S51_C1_TRUSTED_TOKEN_PREFLIGHT_REQUIRED")
+    Preflight.__post_init__(preflight)
+    Preflight.operational(preflight)
+    if "check" in vars(preflight) or "count" in vars(preflight.counter):
+        raise ContractError("S51_C1_TRUSTED_TOKEN_PREFLIGHT_REQUIRED")
 
 
 def _preflight_values(evidence: dict[str, Any]) -> tuple[int, int]:
@@ -138,6 +148,8 @@ def _run_document(
         payload = http_payload(stage_request, document)
         payload_sha256 = fingerprint(payload)
         try:
+            if expected_mode == "LIVE":
+                _operational_preflight(preflight)
             evidence = preflight.check(payload, session_reserved)
             prompt_tokens, output_reserve = _preflight_values(evidence)
             if (
@@ -265,6 +277,7 @@ def run_c1(
         validate_c1_execution_authorization(
             corpus, authorization, execution_authorization, observed_at
         )
+        _operational_preflight(preflight)
         execution_authorization_artifact_sha256 = file_hash(execution_authorization_path)
         runtime_evidence = verify_local_runtime(
             port=execution_authorization["runtime_port"],

@@ -379,6 +379,7 @@ def test_trusted_runtime_is_rechecked_before_factory_claim_and_transport(authore
         raise AssertionError("factory called before trusted runtime recheck")
 
     with (
+        patch("s51_b_c1.runner._operational_preflight"),
         patch(
             "s51_b_c1.runner.verify_local_runtime",
             side_effect=[evidence, ContractError("RUNTIME_NOT_VERIFIED")],
@@ -629,3 +630,70 @@ def test_historical_c0_package_remains_reopenable() -> None:
     reopened = reopen_deterministic(package)
     assert reopened["results"]["summary"]["documents"] == 23
     assert reopened["results"]["summary"]["retry"] == 0
+
+
+def test_live_rejects_generic_token_preflight_before_runtime_or_claim(
+    authored_corpus: tuple[dict[str, Any], datetime, Path],
+) -> None:
+    frozen, now, root = authored_corpus
+    authorization = _authorization(frozen, now)
+    execution = _execution_authorization(frozen, authorization, now)
+    path = root / "execution-decision.json"
+    save(path, execution)
+    counter = FixedPreflight(prompt=1, reserve=1)
+    with (
+        patch(
+            "s51_b_c1.runner.verify_local_runtime", return_value=_runtime_evidence(execution)
+        ) as runtime,
+        pytest.raises(ContractError, match="S51_C1_TRUSTED_TOKEN_PREFLIGHT_REQUIRED"),
+    ):
+        run_c1(
+            frozen,
+            authorization,
+            root / "forged-counter",
+            root / "forged-counter.db",
+            counter,
+            executor_factory=lambda agent: (_ for _ in ()).throw(AssertionError("factory reached")),
+            test_only=False,
+            execution_authorization_path=path,
+            clock=lambda: now,
+        )
+    assert counter.calls == 0
+    runtime.assert_not_called()
+    assert not (root / "forged-counter").exists()
+    assert not (root / "forged-counter.db").exists()
+
+
+def test_live_rejects_fictitious_exact_counter_even_with_valid_identity() -> None:
+    from s49.generative_tokens import COUNTER_SCHEMA, TEMPLATE_MODE, TOKENIZER_BINARY_SHA256
+    from s49.token_preflight import Preflight, contract
+    from s51_b_c1.runner import _operational_preflight
+
+    from aries.initial_model.profile import artifact_identity
+
+    artifact = artifact_identity()
+
+    class Counter:
+        exact = True
+        identity = {
+            "schema": COUNTER_SCHEMA,
+            "model": artifact["model"],
+            "model_sha256": artifact["sha256"],
+            "model_size_bytes": artifact["size_bytes"],
+            "runtime_commit": artifact["runtime_commit"],
+            "runtime_version": artifact["runtime_version"],
+            "runtime_tree_sha256": artifact["runtime_tree_sha256"],
+            "tokenizer_binary_sha256": TOKENIZER_BINARY_SHA256,
+            "template_sha256": artifact["template_sha256"],
+            "template_mode": TEMPLATE_MODE,
+            "reasoning_effort": "low",
+            "context_tokens": 32768,
+            "max_output_tokens": 1024,
+        }
+
+        def count(self, payload: dict[str, Any]) -> int:
+            raise AssertionError("fictitious counter must never be used")
+
+    preflight = Preflight(contract(Counter.identity, exact=True), Counter())
+    with pytest.raises(ContractError, match="S49_EXACT_TOKENIZER_RUNTIME_PENDING"):
+        _operational_preflight(preflight)
