@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 from s39_p.storage import create, hashes, private, save, unseal
 from s49.executor import Executor, verify_generation
@@ -28,10 +28,16 @@ from aries.preprocessing.contracts import fingerprint
 from aries.summarization.contracts import SummaryResult
 
 from .authorization import (
+    AUTHORIZATION_SCHEMA,
+    GCP_AUTHORIZATION_SCHEMA,
+    GCP_EXECUTION_AUTHORIZATION_SCHEMA,
     _selected,
     validate_c1_authorization,
     validate_c1_execution_authorization,
+    validate_gcp_authorization,
+    validate_gcp_execution_authorization,
 )
+from .gcp_runtime import validate_gcp_runtime_evidence, verify_gcp_runtime
 from .ledger import STAGES, BatchAttemptLedger
 from .runtime_gate import validate_runtime_evidence, verify_local_runtime
 
@@ -66,9 +72,10 @@ def runner_implementation() -> dict[str, str]:
 def _operational_preflight(preflight: TokenPreflight) -> None:
     if type(preflight) is not Preflight:
         raise ContractError("S51_C1_TRUSTED_TOKEN_PREFLIGHT_REQUIRED")
-    Preflight.__post_init__(preflight)
-    Preflight.operational(preflight)
-    if "check" in vars(preflight) or "count" in vars(preflight.counter):
+    trusted = cast(Any, preflight)
+    trusted.__post_init__()
+    trusted.operational()
+    if "check" in vars(trusted) or "count" in vars(trusted.counter):
         raise ContractError("S51_C1_TRUSTED_TOKEN_PREFLIGHT_REQUIRED")
 
 
@@ -124,6 +131,8 @@ def _run_document(
     expected_mode: str,
     execution_authorization: dict[str, Any] | None,
     initial_runtime_evidence: dict[str, Any] | None,
+    execution_environment: str,
+    gcp_session_path: Path | None,
     request_builder: RequestBuilder,
     response_parser: ResponseParser,
 ) -> dict[str, Any]:
@@ -170,15 +179,26 @@ def _run_document(
         if expected_mode == "LIVE":
             if execution_authorization is None or initial_runtime_evidence is None:
                 raise ContractError("S51_C1_EXECUTION_GATE_INVALID")
-            current_runtime = verify_local_runtime(
-                port=execution_authorization["runtime_port"],
-                expected_runtime_identity=execution_authorization["runtime_identity"],
-                expected_arguments_sha256=execution_authorization["runtime_arguments_sha256"],
-                expected_model_identity=execution_authorization["model_identity"],
-            )
+            if execution_environment == "LOCAL_PRIVATE_ACADEMIC":
+                current_runtime = verify_local_runtime(
+                    port=execution_authorization["runtime_port"],
+                    expected_runtime_identity=execution_authorization["runtime_identity"],
+                    expected_arguments_sha256=execution_authorization["runtime_arguments_sha256"],
+                    expected_model_identity=execution_authorization["model_identity"],
+                )
+            else:
+                if gcp_session_path is None:
+                    raise ContractError("S51_C1_GCP_SESSION_EVIDENCE_REQUIRED")
+                current_runtime = verify_gcp_runtime(
+                    execution_authorization,
+                    gcp_session_path,
+                    expected_process_identity=initial_runtime_evidence["process_identity"],
+                )
             if current_runtime["process_identity"] != initial_runtime_evidence["process_identity"]:
                 raise ContractError("S51_C1_RUNTIME_CHANGED_BEFORE_TRANSPORT")
-            transport_runtime_sha256 = fingerprint(current_runtime)
+            # The per-transport recheck must preserve the initial process identity.
+            # Results bind to the sealed initial evidence rather than a fresh timestamp.
+            transport_runtime_sha256 = fingerprint(initial_runtime_evidence)
 
         executor = executor_factory(agent)
         if executor.mode != expected_mode:
@@ -258,13 +278,37 @@ def run_c1(
     executor_factory: Callable[[str], Executor],
     test_only: bool = True,
     execution_authorization_path: Path | None = None,
+    local_authorization_path: Path | None = None,
+    gcp_rights_path: Path | None = None,
+    gcp_session_path: Path | None = None,
     request_builder: RequestBuilder = request,
     response_parser: ResponseParser = parse,
     clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
 ) -> dict[str, Any]:
     """Execute only through an injected Executor; never instantiate LiveExecutor."""
     observed_at = clock()
-    validate_c1_authorization(corpus, authorization, observed_at)
+    authorization_schema = authorization.get("schema")
+    local_authorization: dict[str, Any] | None = None
+    gcp_rights: dict[str, Any] | None = None
+    if authorization_schema == AUTHORIZATION_SCHEMA:
+        validate_c1_authorization(corpus, authorization, observed_at)
+        execution_environment = "LOCAL_PRIVATE_ACADEMIC"
+    elif authorization_schema == GCP_AUTHORIZATION_SCHEMA:
+        if local_authorization_path is None or gcp_rights_path is None:
+            raise ContractError("S51_C1_GCP_PREREQUISITES_REQUIRED")
+        local_authorization = unseal(private(local_authorization_path))
+        gcp_rights = unseal(private(gcp_rights_path))
+        validate_gcp_authorization(
+            corpus,
+            local_authorization,
+            gcp_rights,
+            authorization,
+            observed_at,
+            require_executable_scope=True,
+        )
+        execution_environment = "GCP_PRIVATE_VM_ACADEMIC"
+    else:
+        raise ContractError("S51_C1_AUTHORIZATION_SCHEMA_INVALID")
     expected_mode = "SIMULATED" if test_only else "LIVE"
     execution_authorization: dict[str, Any] | None = None
     runtime_evidence: dict[str, Any] | None = None
@@ -274,17 +318,33 @@ def run_c1(
             raise ContractError("S51_C1_EXECUTION_DECISION_REQUIRED")
         execution_authorization_path = private(execution_authorization_path)
         execution_authorization = unseal(execution_authorization_path)
-        validate_c1_execution_authorization(
-            corpus, authorization, execution_authorization, observed_at
-        )
+        if execution_authorization.get("schema") == GCP_EXECUTION_AUTHORIZATION_SCHEMA:
+            if local_authorization is None or gcp_rights is None or gcp_session_path is None:
+                raise ContractError("S51_C1_GCP_PREREQUISITES_REQUIRED")
+            validate_gcp_execution_authorization(
+                corpus,
+                local_authorization,
+                gcp_rights,
+                authorization,
+                execution_authorization,
+                observed_at,
+            )
+        else:
+            validate_c1_execution_authorization(
+                corpus, authorization, execution_authorization, observed_at
+            )
         _operational_preflight(preflight)
         execution_authorization_artifact_sha256 = file_hash(execution_authorization_path)
-        runtime_evidence = verify_local_runtime(
-            port=execution_authorization["runtime_port"],
-            expected_runtime_identity=execution_authorization["runtime_identity"],
-            expected_arguments_sha256=execution_authorization["runtime_arguments_sha256"],
-            expected_model_identity=execution_authorization["model_identity"],
-        )
+        if execution_environment == "LOCAL_PRIVATE_ACADEMIC":
+            runtime_evidence = verify_local_runtime(
+                port=execution_authorization["runtime_port"],
+                expected_runtime_identity=execution_authorization["runtime_identity"],
+                expected_arguments_sha256=execution_authorization["runtime_arguments_sha256"],
+                expected_model_identity=execution_authorization["model_identity"],
+            )
+        else:
+            assert gcp_session_path is not None
+            runtime_evidence = verify_gcp_runtime(execution_authorization, gcp_session_path)
 
     output_dir = private(output_dir)
     create(output_dir)
@@ -296,6 +356,9 @@ def run_c1(
     )
     selected = _selected(corpus)
     save(output_dir / "authorization.json", authorization)
+    if local_authorization is not None and gcp_rights is not None:
+        save(output_dir / "local-authorization.json", local_authorization)
+        save(output_dir / "gcp-rights.json", gcp_rights)
     if execution_authorization is not None and runtime_evidence is not None:
         save(output_dir / "execution-authorization.json", execution_authorization)
         save(output_dir / "runtime-evidence.json", runtime_evidence)
@@ -312,6 +375,7 @@ def run_c1(
         ),
         "document_order": [row["candidate"]["example_id"] for row in selected],
         "executor_mode": expected_mode,
+        "execution_environment": execution_environment,
         "test_only": test_only,
         "max_calls_per_session": authorization["max_calls_per_session"],
         "max_tokens_per_session": authorization["max_tokens_per_session"],
@@ -334,6 +398,8 @@ def run_c1(
             expected_mode=expected_mode,
             execution_authorization=execution_authorization,
             initial_runtime_evidence=runtime_evidence,
+            execution_environment=execution_environment,
+            gcp_session_path=gcp_session_path,
             request_builder=request_builder,
             response_parser=response_parser,
         )
@@ -351,6 +417,7 @@ def run_c1(
         "plan_sha256": fingerprint(plan),
         "ledger_sha256": fingerprint(ledger_snapshot),
         "executor_mode": expected_mode,
+        "execution_environment": execution_environment,
         "test_only": test_only,
         "rows": rows,
         "attempt_count": ledger_snapshot["attempt_count"],
@@ -362,6 +429,8 @@ def run_c1(
     save(output_dir / "results.json", result)
     producer = runner_implementation()
     artifact_names = ["authorization.json"]
+    if local_authorization is not None:
+        artifact_names.extend(("local-authorization.json", "gcp-rights.json"))
     if execution_authorization is not None:
         artifact_names.extend(("execution-authorization.json", "runtime-evidence.json"))
     artifact_names.extend(("plan.json", "ledger.json", "results.json"))
@@ -417,6 +486,17 @@ def reopen_c1(output_dir: Path, ledger_path: Path, corpus: dict[str, Any]) -> di
     output_dir = private(output_dir)
     authorization = unseal(output_dir / "authorization.json")
     plan = unseal(output_dir / "plan.json")
+    execution_environment = plan.get("execution_environment", "LOCAL_PRIVATE_ACADEMIC")
+    local_authorization = (
+        unseal(output_dir / "local-authorization.json")
+        if execution_environment == "GCP_PRIVATE_VM_ACADEMIC"
+        else None
+    )
+    gcp_rights = (
+        unseal(output_dir / "gcp-rights.json")
+        if execution_environment == "GCP_PRIVATE_VM_ACADEMIC"
+        else None
+    )
     execution_authorization = (
         unseal(output_dir / "execution-authorization.json")
         if plan.get("test_only") is False
@@ -440,6 +520,8 @@ def reopen_c1(output_dir: Path, ledger_path: Path, corpus: dict[str, Any]) -> di
         },
     )
     artifact_names = ["authorization.json"]
+    if execution_environment == "GCP_PRIVATE_VM_ACADEMIC":
+        artifact_names.extend(("local-authorization.json", "gcp-rights.json"))
     if plan.get("test_only") is False:
         artifact_names.extend(("execution-authorization.json", "runtime-evidence.json"))
     artifact_names.extend(("plan.json", "ledger.json", "results.json"))
@@ -453,6 +535,7 @@ def reopen_c1(output_dir: Path, ledger_path: Path, corpus: dict[str, Any]) -> di
         or receipt["ledger_database_sha256"] != file_hash(ledger_path)
         or plan.get("schema") != PLAN_SCHEMA
         or result.get("schema") != RESULT_SCHEMA
+        or result.get("execution_environment", "LOCAL_PRIVATE_ACADEMIC") != execution_environment
         or result.get("authorization_sha256") != fingerprint(authorization)
         or result.get("execution_authorization_sha256")
         != plan.get("execution_authorization_sha256")
@@ -465,20 +548,44 @@ def reopen_c1(output_dir: Path, ledger_path: Path, corpus: dict[str, Any]) -> di
     ):
         raise ContractError("S51_C1_RESULT_PACKAGE_INTEGRITY")
     observed_at = instant_from_json(result["observed_at_utc"])
-    validate_c1_authorization(corpus, authorization, observed_at)
+    if execution_environment == "LOCAL_PRIVATE_ACADEMIC":
+        validate_c1_authorization(corpus, authorization, observed_at)
+    elif local_authorization is not None and gcp_rights is not None:
+        validate_gcp_authorization(
+            corpus,
+            local_authorization,
+            gcp_rights,
+            authorization,
+            observed_at,
+            require_executable_scope=True,
+        )
+    else:
+        raise ContractError("S51_C1_GCP_RESULT_PREREQUISITES_MISSING")
     if plan.get("test_only") is False:
         if execution_authorization is None or runtime_evidence is None:
             raise ContractError("S51_C1_RESULT_PACKAGE_INTEGRITY")
-        validate_c1_execution_authorization(
-            corpus, authorization, execution_authorization, observed_at
-        )
-        validate_runtime_evidence(
-            runtime_evidence,
-            port=execution_authorization["runtime_port"],
-            expected_runtime_identity=execution_authorization["runtime_identity"],
-            expected_arguments_sha256=execution_authorization["runtime_arguments_sha256"],
-            expected_model_identity=execution_authorization["model_identity"],
-        )
+        if execution_environment == "GCP_PRIVATE_VM_ACADEMIC":
+            assert local_authorization is not None and gcp_rights is not None
+            validate_gcp_execution_authorization(
+                corpus,
+                local_authorization,
+                gcp_rights,
+                authorization,
+                execution_authorization,
+                observed_at,
+            )
+            validate_gcp_runtime_evidence(runtime_evidence, execution_authorization)
+        else:
+            validate_c1_execution_authorization(
+                corpus, authorization, execution_authorization, observed_at
+            )
+            validate_runtime_evidence(
+                runtime_evidence,
+                port=execution_authorization["runtime_port"],
+                expected_runtime_identity=execution_authorization["runtime_identity"],
+                expected_arguments_sha256=execution_authorization["runtime_arguments_sha256"],
+                expected_model_identity=execution_authorization["model_identity"],
+            )
         if (
             plan.get("execution_authorization_sha256") != fingerprint(execution_authorization)
             or plan.get("runtime_evidence_sha256") != fingerprint(runtime_evidence)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -40,11 +41,29 @@ from s51_b_c1.authorization import (
     AUTHORIZATION_SCHEMA,
     EXECUTION_AUTHORIZATION_SCHEMA,
     EXECUTION_ENVIRONMENT,
+    GCP_AUTHORIZATION_SCHEMA,
+    GCP_EXECUTION_AUTHORIZATION_SCHEMA,
+    GCP_EXECUTION_ENVIRONMENT,
+    GCP_OPERATIONS,
+    GCP_PURPOSE,
+    GCP_RETENTION,
+    GCP_RIGHTS_SCHEMA,
+    GCP_RUNTIME_IDENTITY,
+    GCP_TARGET,
     OPERATIONS,
     PURPOSE,
     document_scope,
     validate_c1_authorization,
     validate_c1_execution_authorization,
+    validate_gcp_authorization,
+    validate_gcp_execution_authorization,
+    validate_gcp_rights_supplement,
+)
+from s51_b_c1.gcp_runtime import RUNTIME_SCHEMA as GCP_RUNTIME_SCHEMA
+from s51_b_c1.gcp_runtime import (
+    _verify_tunnel,
+    validate_gcp_runtime_evidence,
+    verify_gcp_runtime,
 )
 from s51_b_c1.ledger import BatchAttemptLedger
 from s51_b_c1.runner import reopen_c1, run_c1
@@ -697,3 +716,432 @@ def test_live_rejects_fictitious_exact_counter_even_with_valid_identity() -> Non
     preflight = Preflight(contract(Counter.identity, exact=True), Counter())
     with pytest.raises(ContractError, match="S49_EXACT_TOKENIZER_RUNTIME_PENDING"):
         _operational_preflight(preflight)
+
+
+def _gcp_rights(frozen: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "schema": GCP_RIGHTS_SCHEMA,
+        "observed_at_utc": datetime.now(timezone.utc).isoformat(),
+        "status": "GCP_RIGHTS_COVERAGE_COMPLETE",
+        "corpus_sha256": fingerprint(frozen),
+        "documents": [
+            {
+                "candidate_id": row["candidate_id"],
+                "document_id": row["document_id"],
+                "document_version": row["document_version"],
+                "prepared_sha256": row["prepared_sha256"],
+                "content_sha256": row["content_sha256"],
+                "status": "COVERED_FOR_PRIVATE_GCP",
+                "basis": "Authored open-license fixture for private academic processing",
+                "conditions": ["No public endpoint", "No training", "No payload logs"],
+                "valid_until": row["valid_until"],
+            }
+            for row in document_scope(frozen)
+        ],
+        "conditions": ["SSH/IAP only", "Private results only"],
+        "evidence": ["authored-test-only-rights-evidence"],
+    }
+
+
+def _gcp_authorization(
+    frozen: dict[str, Any],
+    local: dict[str, Any],
+    rights: dict[str, Any],
+    now: datetime,
+    *,
+    draft: bool = False,
+) -> dict[str, Any]:
+    return {
+        "schema": GCP_AUTHORIZATION_SCHEMA,
+        "status": "DRAFT_NON_EXECUTABLE" if draft else "APPROVED_FOR_EXECUTION_SCOPE",
+        "kind": "HUMAN_DECISION",
+        "approved_by": "Authored Fixture Operator",
+        "reference": "S51-C1-GCP-AUTHORED-TEST-V2",
+        "received_at": now.isoformat(),
+        "expires_at": (now + timedelta(hours=1)).isoformat(),
+        "revoked": False,
+        "purpose": GCP_PURPOSE,
+        "environment": GCP_EXECUTION_ENVIRONMENT,
+        "corpus_sha256": fingerprint(frozen),
+        "request_sha256": fingerprint(frozen["request"]),
+        "report_sha256": fingerprint(frozen["report"]),
+        "operations": GCP_OPERATIONS,
+        "execution_authorized": not draft,
+        "private_destination": GCP_TARGET,
+        "external_destinations": [],
+        "document_scope": document_scope(frozen),
+        "provenance": "Authored synthetic GCP scope",
+        "local_authorization_sha256": fingerprint(local),
+        "rights_supplement_sha256": fingerprint(rights),
+        "model_identity": local["model_identity"],
+        "runtime_identity": GCP_RUNTIME_IDENTITY,
+        "retention": GCP_RETENTION,
+        "max_calls_per_session": local["max_calls_per_session"],
+        "max_tokens_per_session": local["max_tokens_per_session"],
+        "max_total_tokens": local["max_total_tokens"],
+        "max_attempts_aggregated": local["max_attempts_aggregated"],
+    }
+
+
+def _gcp_execution(
+    frozen: dict[str, Any],
+    authorization: dict[str, Any],
+    rights: dict[str, Any],
+    now: datetime,
+) -> dict[str, Any]:
+    return {
+        "schema": GCP_EXECUTION_AUTHORIZATION_SCHEMA,
+        "kind": "HUMAN_DECISION",
+        "approved_by": "Authored Fixture Operator",
+        "reference": "S51-C1-GCP-EXECUTION-AUTHORED-TEST-V2",
+        "received_at": now.isoformat(),
+        "expires_at": (now + timedelta(minutes=30)).isoformat(),
+        "revoked": False,
+        "provenance": "Authored synthetic execution decision",
+        "authorization_sha256": fingerprint(authorization),
+        "rights_supplement_sha256": fingerprint(rights),
+        "corpus_sha256": fingerprint(frozen),
+        "request_sha256": fingerprint(frozen["request"]),
+        "report_sha256": fingerprint(frozen["report"]),
+        "document_scope": document_scope(frozen),
+        "operations": GCP_OPERATIONS,
+        "environment": GCP_EXECUTION_ENVIRONMENT,
+        "private_destination": GCP_TARGET,
+        "external_destinations": [],
+        "retention": GCP_RETENTION,
+        "session_id": "s51-c1-authored-gcp-session-v1",
+        "challenge_sha256": "1" * 64,
+        "ssh_public_key_sha256": "2" * 64,
+        "ssh_host_key_sha256": "3" * 64,
+        "tunnel_arguments_sha256": "4" * 64,
+        "runtime_identity": authorization["runtime_identity"],
+        "runtime_arguments_sha256": "5" * 64,
+        "model_identity": authorization["model_identity"],
+        "firewall_sha256": "6" * 64,
+        "shutdown_plan_sha256": "7" * 64,
+        "watchdog_lease_sha256": "8" * 64,
+        "max_calls_per_session": authorization["max_calls_per_session"],
+        "max_tokens_per_session": authorization["max_tokens_per_session"],
+        "max_total_tokens": authorization["max_total_tokens"],
+        "max_attempts_aggregated": authorization["max_attempts_aggregated"],
+        "execution_once": True,
+    }
+
+
+def _gcp_runtime_evidence(execution: dict[str, Any]) -> dict[str, Any]:
+    value = {
+        "schema": GCP_RUNTIME_SCHEMA,
+        "verified": True,
+        "session_id": execution["session_id"],
+        "challenge_sha256": execution["challenge_sha256"],
+        "target": GCP_TARGET,
+        "instance_state": "RUNNING",
+        "firewall_sha256": execution["firewall_sha256"],
+        "ssh_public_key_sha256": execution["ssh_public_key_sha256"],
+        "ssh_host_key_sha256": execution["ssh_host_key_sha256"],
+        "tunnel_arguments_sha256": execution["tunnel_arguments_sha256"],
+        "guest_observed_at_utc": datetime.now(timezone.utc).isoformat(),
+        "pid": 999,
+        "process_start_ticks": "12345",
+        "arguments_sha256": execution["runtime_arguments_sha256"],
+        "runtime_identity": execution["runtime_identity"],
+        "model_identity": execution["model_identity"],
+        "model_witness": [1, 2, 3],
+        "binary_witness": [4, 5, 6],
+        "listener_host": "127.0.0.1",
+        "listener_port": 8080,
+        "model_alias": "gpt-oss-20b",
+        "health_verified": True,
+    }
+    value["process_identity"] = fingerprint(
+        {
+            key: value[key]
+            for key in (
+                "session_id",
+                "pid",
+                "process_start_ticks",
+                "arguments_sha256",
+                "runtime_identity",
+                "model_identity",
+                "model_witness",
+                "binary_witness",
+            )
+        }
+    )
+    return value
+
+
+def test_gcp_profile_runs_complete_test_only_and_reopens(authored_corpus) -> None:
+    frozen, now, root = authored_corpus
+    local = _authorization(frozen, now)
+    rights = _gcp_rights(frozen)
+    authorization = _gcp_authorization(frozen, local, rights, now)
+    local_path, rights_path = root / "local.json", root / "rights.json"
+    save(local_path, local)
+    save(rights_path, rights)
+    reopened = run_c1(
+        frozen,
+        authorization,
+        root / "gcp-test-only",
+        root / "gcp-test-only.db",
+        FixedPreflight(),
+        executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+        local_authorization_path=local_path,
+        gcp_rights_path=rights_path,
+        clock=lambda: now,
+    )
+    assert reopened["plan"]["execution_environment"] == GCP_EXECUTION_ENVIRONMENT
+    assert reopened["results"]["test_only"] is True
+    assert reopened["results"]["retry"] == 0
+    assert reopened["results"]["fallback"] is False
+
+
+@pytest.mark.parametrize("field", ["project", "zone", "instance", "instance_id"])
+def test_gcp_authorization_rejects_target_identity_changes(authored_corpus, field: str) -> None:
+    frozen, now, _ = authored_corpus
+    local, rights = _authorization(frozen, now), _gcp_rights(frozen)
+    authorization = _gcp_authorization(frozen, local, rights, now)
+    authorization["private_destination"] = dict(GCP_TARGET)
+    authorization["private_destination"][field] = "unexpected"
+    with pytest.raises(ContractError, match="S51_C1_GCP_PROCESSING_NOT_AUTHORIZED"):
+        validate_gcp_authorization(
+            frozen, local, rights, authorization, now, require_executable_scope=True
+        )
+
+
+@pytest.mark.parametrize(
+    ("mutation", "value"),
+    [("remote_host", "public.example"), ("channel", "PUBLIC_HTTPS")],
+)
+def test_gcp_authorization_rejects_public_or_arbitrary_destination(
+    authored_corpus, mutation: str, value: str
+) -> None:
+    frozen, now, _ = authored_corpus
+    local, rights = _authorization(frozen, now), _gcp_rights(frozen)
+    authorization = _gcp_authorization(frozen, local, rights, now)
+    authorization["private_destination"] = dict(GCP_TARGET)
+    authorization["private_destination"][mutation] = value
+    with pytest.raises(ContractError, match="S51_C1_GCP_PROCESSING_NOT_AUTHORIZED"):
+        validate_gcp_authorization(
+            frozen, local, rights, authorization, now, require_executable_scope=True
+        )
+
+
+def test_gcp_draft_and_local_v1_cannot_authorize_gcp_execution(authored_corpus) -> None:
+    frozen, now, root = authored_corpus
+    local, rights = _authorization(frozen, now), _gcp_rights(frozen)
+    draft = _gcp_authorization(frozen, local, rights, now, draft=True)
+    validate_gcp_authorization(frozen, local, rights, draft, now, require_executable_scope=False)
+    local_path, rights_path = root / "local-draft.json", root / "rights-draft.json"
+    save(local_path, local)
+    save(rights_path, rights)
+    with pytest.raises(ContractError, match="S51_C1_GCP_PROCESSING_NOT_AUTHORIZED"):
+        run_c1(
+            frozen,
+            draft,
+            root / "draft-output",
+            root / "draft.db",
+            FixedPreflight(),
+            executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+            local_authorization_path=local_path,
+            gcp_rights_path=rights_path,
+            clock=lambda: now,
+        )
+    assert not (root / "draft-output").exists()
+    assert not (root / "draft.db").exists()
+    with pytest.raises(ContractError):
+        validate_gcp_execution_authorization(frozen, local, rights, draft, local, now)
+
+
+def test_gcp_rights_are_identity_complete_and_fail_closed(authored_corpus) -> None:
+    frozen, now, _ = authored_corpus
+    rights = _gcp_rights(frozen)
+    validate_gcp_rights_supplement(frozen, rights, now)
+    rights["documents"][0]["status"] = "NOT_VERIFIED_FOR_PRIVATE_GCP"
+    with pytest.raises(ContractError, match="S51_C1_GCP_RIGHTS_INCOMPLETE"):
+        validate_gcp_rights_supplement(frozen, rights, now)
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["runtime_identity", "model_identity", "arguments_sha256", "process_start_ticks"],
+)
+def test_gcp_runtime_evidence_rejects_process_or_artifact_change(
+    authored_corpus, field: str
+) -> None:
+    frozen, now, _ = authored_corpus
+    local, rights = _authorization(frozen, now), _gcp_rights(frozen)
+    authorization = _gcp_authorization(frozen, local, rights, now)
+    execution = _gcp_execution(frozen, authorization, rights, now)
+    evidence = _gcp_runtime_evidence(execution)
+    validate_gcp_runtime_evidence(evidence, execution)
+    evidence[field] = "0" * 64 if field != "process_start_ticks" else "99999"
+    with pytest.raises(ContractError, match="S51_C1_GCP_RUNTIME_EVIDENCE_INVALID"):
+        validate_gcp_runtime_evidence(evidence, execution)
+
+
+def test_gcp_runtime_evidence_rejects_out_of_window_or_invalid_witness(
+    authored_corpus,
+) -> None:
+    frozen, now, _ = authored_corpus
+    local, rights = _authorization(frozen, now), _gcp_rights(frozen)
+    authorization = _gcp_authorization(frozen, local, rights, now)
+    execution = _gcp_execution(frozen, authorization, rights, now)
+    evidence = _gcp_runtime_evidence(execution)
+
+    evidence["guest_observed_at_utc"] = execution["expires_at"]
+    with pytest.raises(ContractError, match="S51_C1_GCP_RUNTIME_EVIDENCE_INVALID"):
+        validate_gcp_runtime_evidence(evidence, execution)
+
+    evidence = _gcp_runtime_evidence(execution)
+    evidence["model_witness"] = [1, 0, 3]
+    with pytest.raises(ContractError, match="S51_C1_GCP_RUNTIME_EVIDENCE_INVALID"):
+        validate_gcp_runtime_evidence(evidence, execution)
+
+
+def test_gcp_tunnel_is_bound_to_iap_keys_host_and_loopback_forward() -> None:
+    session = {
+        "tunnel_pid": 321,
+        "tunnel_start_ticks": "12345",
+        "ssh_key_path": "/private/id_ed25519",
+        "known_hosts_path": "/private/known_hosts",
+        "local_port": 18080,
+    }
+    args = [
+        "gcloud",
+        "compute",
+        "ssh",
+        "aries-llm-dev",
+        "--project=aries-llm",
+        "--zone=us-central1-a",
+        "--tunnel-through-iap",
+        "--strict-host-key-checking=yes",
+        "--ssh-key-file=/private/id_ed25519",
+        "--ssh-flag=-oUserKnownHostsFile=/private/known_hosts",
+        "-N",
+        "-L",
+        "127.0.0.1:18080:127.0.0.1:8080",
+    ]
+    raw = b"\0".join(value.encode() for value in args) + b"\0"
+    session["tunnel_arguments_sha256"] = sha256(raw).hexdigest()
+    process_stat = " ".join(["field"] * 21 + ["12345"])
+    with (
+        patch("pathlib.Path.read_text", return_value=process_stat),
+        patch("pathlib.Path.read_bytes", return_value=raw),
+    ):
+        _verify_tunnel(session)
+
+    unbound = [value for value in args if "UserKnownHostsFile" not in value]
+    raw = b"\0".join(value.encode() for value in unbound) + b"\0"
+    session["tunnel_arguments_sha256"] = sha256(raw).hexdigest()
+    with (
+        patch("pathlib.Path.read_text", return_value=process_stat),
+        patch("pathlib.Path.read_bytes", return_value=raw),
+        pytest.raises(ContractError, match="S51_C1_GCP_TUNNEL_INVALID"),
+    ):
+        _verify_tunnel(session)
+
+
+def test_gcp_verifier_accepts_no_evidence_callback_and_rejects_fabricated_session(
+    authored_corpus,
+) -> None:
+    frozen, now, root = authored_corpus
+    local, rights = _authorization(frozen, now), _gcp_rights(frozen)
+    authorization = _gcp_authorization(frozen, local, rights, now)
+    execution = _gcp_execution(frozen, authorization, rights, now)
+    assert "listener" not in inspect.signature(verify_gcp_runtime).parameters
+    assert "evidence" not in inspect.signature(verify_gcp_runtime).parameters
+    session = root / "fabricated-session.json"
+    save(session, {"schema": "caller-produced-runtime-evidence"})
+    with (
+        patch("s51_b_c1.gcp_runtime.GCloud", side_effect=AssertionError("cloud reached")),
+        pytest.raises(ContractError),
+    ):
+        verify_gcp_runtime(execution, session, clock=lambda: now)
+
+
+def test_gcp_live_blocks_before_factory_claim_or_transport_without_execution_decision(
+    authored_corpus,
+) -> None:
+    frozen, now, root = authored_corpus
+    local, rights = _authorization(frozen, now), _gcp_rights(frozen)
+    authorization = _gcp_authorization(frozen, local, rights, now)
+    local_path, rights_path = root / "local-live.json", root / "rights-live.json"
+    save(local_path, local)
+    save(rights_path, rights)
+    factory_calls = 0
+
+    def factory(agent: str):
+        nonlocal factory_calls
+        del agent
+        factory_calls += 1
+        raise AssertionError("factory reached")
+
+    with pytest.raises(ContractError, match="S51_C1_EXECUTION_DECISION_REQUIRED"):
+        run_c1(
+            frozen,
+            authorization,
+            root / "gcp-live-blocked",
+            root / "gcp-live-blocked.db",
+            FixedPreflight(),
+            executor_factory=factory,
+            test_only=False,
+            local_authorization_path=local_path,
+            gcp_rights_path=rights_path,
+            clock=lambda: now,
+        )
+    assert factory_calls == 0
+    assert not (root / "gcp-live-blocked").exists()
+    assert not (root / "gcp-live-blocked.db").exists()
+
+
+def test_gcp_runtime_is_rechecked_before_factory_claim_and_transport(authored_corpus) -> None:
+    frozen, now, root = authored_corpus
+    local, rights = _authorization(frozen, now), _gcp_rights(frozen)
+    authorization = _gcp_authorization(frozen, local, rights, now)
+    execution = _gcp_execution(frozen, authorization, rights, now)
+    evidence = _gcp_runtime_evidence(execution)
+    local_path, rights_path = root / "local-recheck.json", root / "rights-recheck.json"
+    execution_path = root / "execution-recheck.json"
+    save(local_path, local)
+    save(rights_path, rights)
+    save(execution_path, execution)
+    factory_calls = 0
+
+    def factory(agent: str):
+        nonlocal factory_calls
+        del agent
+        factory_calls += 1
+        raise AssertionError("factory reached")
+
+    with (
+        patch("s51_b_c1.runner._operational_preflight"),
+        patch(
+            "s51_b_c1.runner.verify_gcp_runtime",
+            side_effect=[evidence, ContractError("S51_C1_GCP_RUNTIME_CHANGED_BEFORE_TRANSPORT")],
+        ) as verifier,
+        pytest.raises(ContractError, match="S51_C1_GCP_RUNTIME_CHANGED_BEFORE_TRANSPORT"),
+    ):
+        run_c1(
+            frozen,
+            authorization,
+            root / "gcp-runtime-recheck",
+            root / "gcp-runtime-recheck.db",
+            FixedPreflight(),
+            executor_factory=factory,
+            test_only=False,
+            execution_authorization_path=execution_path,
+            local_authorization_path=local_path,
+            gcp_rights_path=rights_path,
+            gcp_session_path=root / "session-recheck.json",
+            clock=lambda: now,
+        )
+    assert verifier.call_count == 2
+    assert factory_calls == 0
+    ledger = BatchAttemptLedger(
+        root / "gcp-runtime-recheck.db",
+        corpus_sha256=fingerprint(frozen),
+        max_attempts=authorization["max_attempts_aggregated"],
+        max_total_tokens=authorization["max_total_tokens"],
+    )
+    assert ledger.snapshot()["attempt_count"] == 0
