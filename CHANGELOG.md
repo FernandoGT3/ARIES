@@ -12,6 +12,18 @@
   contagens RAG/extração ausentes exibidas como zero. Contratos S50-A/S50-B, A09
   e backend inalterados. [Auditoria](docs/s50-ux-audit-v1.md).
 
+## Unreleased — S47 correção de concorrência em `run`
+
+- Corrige intermitência de `tests/test_s47.py::test_concurrent_exclusive`
+  (Quality `42824913630`): uma segunda `run()` concorrente podia encontrar
+  `receipt.json` parcialmente gravado e propagar `InferenceError('INVALID_JSON')`
+  do parser estrito. `reopen()` agora converte esse caso em
+  `ContractError('INVALID_S47_ARTIFACT')` e a perda do `mkdir` exclusivo vira
+  `ContractError('OUTPUT_MUST_BE_NEW_AND_INDEPENDENT')`. Testes de regressão
+  determinísticos intercalam a segunda chamada durante a gravação do recibo.
+  Contratos, schema e recibos históricos inalterados; o fingerprint de software
+  corrente S47 muda por incluir `extensions/s47/workflow.py`.
+
 ## Unreleased — S51-B baseline determinística sobre E23
 
 - Registra o encerramento técnico do S51-A v2 com corpus real E23 congelado e
