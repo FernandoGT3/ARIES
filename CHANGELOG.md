@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — UX-04, revisão consultiva e feedback humano no S50
+
+- Acrescenta `frontend/src/services/s50-feedback.ts`: decisões traduzidas
+  (códigos preservados no payload), validação espelhando o servidor (pontos de
+  código, sem caracteres de controle), classificação conservadora do POST e
+  `reviewReducer` puro do ciclo de revisão.
+- Separa confirmação do registro e releitura do histórico; respostas incertas
+  congelam a tentativa, sem reenvio automático, e podem ser resolvidas pelo
+  histórico (mesmo `request_id`); recusas definitivas voltam para edição.
+- Novo formulário (rádios descritos, contador, evidências legíveis) e linha do
+  tempo com correções como novos eventos. Token só em memória. Depende de
+  UX-01–03 (PRs #1–#3). Backend S50-B inalterado.
+  [Documento](docs/s50-ux-04-v1.md).
+
 ## Unreleased — UX-03, rastreabilidade do contexto recuperado no S50
 
 - Acrescenta `frontend/src/services/s50-rag-investigation.ts`: hits,

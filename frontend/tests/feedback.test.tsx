@@ -45,7 +45,7 @@ describe("S50-B feedback UI (synthetic transport)", () => {
   });
   it("authenticates, records and displays backend actor and history", async () => {
     const view = s50Document();
-    const event = {
+    const event: Record<string, unknown> = {
       event_sha256: "d".repeat(64),
       operator: "TEST_ONLY_OPERATOR",
       created_at: "2026-11-06T12:00:00Z",
@@ -62,6 +62,9 @@ describe("S50-B feedback UI (synthetic transport)", () => {
         expect(body.operator).toBeUndefined();
         expect(options.credentials).toBe("omit");
         recorded = true;
+        // O servidor real devolve o request_id da requisição; a resposta só é
+        // aceita como confirmação quando corresponde à tentativa enviada.
+        event.request_id = body.request_id;
         return new Response(JSON.stringify(event));
       }
       return new Response(
@@ -93,7 +96,15 @@ describe("S50-B feedback UI (synthetic transport)", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Registrar feedback" }),
     );
-    expect(await screen.findByText(/HUMAN_FEEDBACK_RECORDED/)).toBeTruthy();
+    // UX-04: o código técnico HUMAN_FEEDBACK_RECORDED virou confirmação
+    // legível; a intenção (registro confirmado + histórico relido + caminho
+    // corretivo) é preservada.
+    expect(await screen.findByText("Registro confirmado")).toBeTruthy();
+    expect(await screen.findByText(/Histórico atualizado/)).toBeTruthy();
+    expect(screen.getAllByText("Synthetic decision").length).toBeGreaterThan(0);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registrar correção" }),
+    );
     expect(
       await screen.findByRole("button", {
         name: "Registrar revisão corretiva",
