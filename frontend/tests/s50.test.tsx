@@ -102,11 +102,16 @@ describe("S50-A read-only results", () => {
       within(inspector).getByText(/Negação: valor não traduzido/),
     ).toBeTruthy();
     expect(within(inspector).getAllByText("NEGATED").length).toBeGreaterThan(0);
-    expect(screen.getByText(/chunk-authored-1/)).toBeTruthy();
+    // UX-03: o painel RAG virou matriz por agente + explorador; a intenção
+    // (lista presente, lista vazia e campo ausente distintos) é preservada.
+    expect(screen.getAllByText(/chunk-authored-1/).length).toBeGreaterThan(0);
+    const a05 = within(screen.getByRole("article", { name: /Classificação/ }));
+    const cell = (label: string) =>
+      a05.getByText(label).nextElementSibling?.textContent;
+    expect(cell("Incluída no contexto")).toMatch(/^1 referência/);
+    expect(cell("Enviada ao endpoint")).toBe("Nenhuma (lista vazia)");
     // `cited` ausente no contrato não vira zero.
-    expect(
-      screen.getByText("incluídos 1 · enviados 0 · citados não informado"),
-    ).toBeTruthy();
+    expect(cell("Citada na resposta")).toBe("Não informado");
     expect(screen.getByText("alert_authorized=false")).toBeTruthy();
     expect(screen.getAllByText("NOT_PERFORMED").length).toBeGreaterThan(0);
     expect(
@@ -204,12 +209,18 @@ describe("S50-A read-only results", () => {
     expect(screen.getByText(/Menções textuais/).nextSibling?.textContent).toBe(
       "não informado",
     );
-    expect(
-      screen.getByText(
-        "incluídos não informado · enviados não informado · citados não informado",
-      ),
-    ).toBeTruthy();
-    expect(screen.getByText(/^não informado · proveniência/)).toBeTruthy();
+    // UX-03: agente presente sem campos → cada observação "Não informado".
+    const a06 = within(screen.getByRole("article", { name: /Extração/ }));
+    for (const label of [
+      "Incluída no contexto",
+      "Enviada ao endpoint",
+      "Citada na resposta",
+    ])
+      expect(a06.getByText(label).nextElementSibling?.textContent).toBe(
+        "Não informado",
+      );
+    expect(a06.getByText("Consumo não informado")).toBeTruthy();
+    expect(a06.getByText("Não informada")).toBeTruthy();
     expect(screen.queryByText(/0 menções/)).toBeNull();
   });
   it("summarizes the batch from returned fields only", async () => {

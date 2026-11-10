@@ -526,13 +526,20 @@ export function describeQualifier(
 const retrieval: Record<string, Entry> = {
   SUCCEEDED: {
     label: "Recuperação concluída",
-    description: "A recuperação de contexto produziu referências.",
+    description:
+      "A etapa de recuperação terminou; pode ter retornado zero trechos. Conclusão não indica relevância do contexto.",
     tone: "positive",
   },
   FAILED: {
     label: "Recuperação falhou",
-    description: "A recuperação de contexto falhou para este documento.",
+    description:
+      "A recuperação de contexto falhou para este documento. Falha não é resultado negativo.",
     tone: "error",
+  },
+  SKIPPED: {
+    label: "Recuperação não executada",
+    description: "A etapa de recuperação não foi executada nesta rota.",
+    tone: "neutral",
   },
 };
 export const describeRetrieval = (code: unknown) =>
@@ -683,3 +690,100 @@ const linkTexts: Record<string, string> = {
 };
 export const describeLink = (status: string) =>
   linkTexts[status] ?? "Vínculo não determinado";
+
+// ---------------------------------------------------------------------------
+// UX-03 — observações RAG por agente
+
+const accessCodes: Record<string, string> = {
+  NOT_OBSERVED: "Acesso ao texto não observado nesta projeção",
+};
+/** `accessed`: vocabulário observado na projeção dos lotes S50. */
+export function describeAccess(code: string | undefined): Semantic {
+  if (code === undefined)
+    return {
+      label: "Acesso não informado",
+      description: "A observação não declara acesso ao texto do contexto.",
+      tone: "neutral",
+      code: null,
+      known: true,
+    };
+  const label = Object.hasOwn(accessCodes, code)
+    ? accessCodes[code]
+    : undefined;
+  return {
+    label: label ?? "Estado de acesso não reconhecido",
+    description:
+      "Acesso registrado pela origem; não indica compreensão nem uso do conteúdo.",
+    tone: "neutral",
+    code,
+    known: label !== undefined,
+  };
+}
+
+/** Consumo no nível do agente: verdadeiro, falso ou não informado. */
+export function describeConsumption(value: boolean | undefined): Semantic {
+  if (value === true)
+    return {
+      label: "Consumo registrado",
+      description:
+        "A origem registrou consumo do contexto por este agente. Não comprova influência na resposta nem identifica quais trechos influíram.",
+      tone: "info",
+      code: "retrieval_consumed=true",
+      known: true,
+    };
+  if (value === false)
+    return {
+      label: "Consumo não registrado",
+      description:
+        "A origem registrou que o contexto não foi consumido por este agente.",
+      tone: "neutral",
+      code: "retrieval_consumed=false",
+      known: true,
+    };
+  return {
+    label: "Consumo não informado",
+    description: "O campo de consumo não foi retornado para este agente.",
+    tone: "neutral",
+    code: null,
+    known: true,
+  };
+}
+
+export function describeContractValidation(
+  value: boolean | undefined,
+): Semantic {
+  if (value === undefined)
+    return {
+      label: "Validação não informada",
+      description: "O estado de validação contratual não foi retornado.",
+      tone: "neutral",
+      code: null,
+      known: true,
+    };
+  return {
+    label: value ? "Contrato validado" : "Contrato não validado",
+    description: value
+      ? "A observação passou na validação contratual. Não é validação científica."
+      : "A observação não passou na validação contratual (por exemplo, etapa sem sucesso).",
+    tone: value ? "positive" : "attention",
+    code: `contract_validated=${value}`,
+    known: true,
+  };
+}
+
+const ragLinkTexts: Record<string, string> = {
+  linked: "Associada a um trecho recuperado",
+  no_identity: "Sem identidade tipada para associação",
+  missing: "Nenhum trecho recuperado com esta identidade",
+  ambiguous:
+    "Identidade repetida entre trechos recuperados; associação ambígua",
+  incompatible: "Identidade incompatível com o trecho recuperado",
+};
+export const describeRagLink = (status: string) =>
+  ragLinkTexts[status] ?? "Associação não determinada";
+
+const scoreFormat = new Intl.NumberFormat("pt-BR", {
+  maximumFractionDigits: 4,
+});
+/** Score de similaridade técnica, sem categorias nem limiares. */
+export const formatScore = (value: number) => scoreFormat.format(value);

@@ -3,19 +3,15 @@ import { ArrowLeft, EyeOff, Quote } from "lucide-react";
 import { Panel, StatusPill } from "../components/ui";
 import type { S50Document } from "../services/s50-contracts";
 import {
-  countOrUnknown,
   describeAgentStatus,
   describeClassification,
   describeError,
   describeProcessingStatus,
   describeProvenance,
-  describeRetrieval,
   describeScientificEvaluation,
   formatCount,
-  formatObserved,
   identityFields,
   listCount,
-  stageNames,
 } from "../services/s50-presentation";
 import {
   a09EvidenceIds,
@@ -25,6 +21,7 @@ import {
 import { A09Consultative } from "./A09Consultative";
 import { S50EvidenceExplorer, type Origin } from "./S50EvidenceExplorer";
 import { S50Findings, type Reveal } from "./S50Findings";
+import { S50RagSection } from "./S50RagExplorer";
 import { S50Feedback } from "./S50Feedback";
 
 type Doc = S50Document["document"];
@@ -182,63 +179,6 @@ function AnalysisPanel({ value }: { value: Doc }) {
         })}
       </ol>
     </Panel>
-  );
-}
-
-function RagDetails({ value }: { value: Doc["rag"] }) {
-  const retrieval = describeRetrieval(value.retrieval_status);
-  return (
-    <details className="disclosure">
-      <summary>
-        Recuperação contextual (RAG) ·{" "}
-        {formatCount(value.hits.length, "referência", "referências")}
-      </summary>
-      <div className="disclosure-body">
-        <p>
-          <StatusPill value={retrieval} />{" "}
-          <span className="metadata">
-            Somente identificadores, hashes, ranks e scores; o texto dos trechos
-            recuperados não é exposto. Score de similaridade não é confiança nem
-            evidência de veracidade.
-          </span>
-        </p>
-        {value.hits.length > 0 && (
-          <ol className="code-list rag-hits">
-            {value.hits.map((hit, index) => (
-              <li key={`${hit.chunk_id ?? "chunk"}-${index}`}>
-                <code>{hit.chunk_id ?? "identidade indisponível"}</code>
-                {hit.rank !== undefined && ` · rank ${hit.rank}`}
-                {hit.score !== undefined && ` · score ${hit.score}`}
-              </li>
-            ))}
-          </ol>
-        )}
-        {Object.entries(value.agents).map(([agent, observation]) => (
-          <dl className="detail-list rag-agent" key={agent}>
-            <div>
-              <dt>{stageNames[agent] ?? agent}</dt>
-              <dd>
-                {`incluídos ${countOrUnknown(observation.included)} · enviados ${countOrUnknown(observation.sent)} · citados ${countOrUnknown(observation.cited)}`}
-              </dd>
-            </div>
-            <div>
-              <dt>Consumo do contexto</dt>
-              <dd>
-                {formatObserved(
-                  observation.retrieval_consumed,
-                  "consumido",
-                  "não consumido",
-                )}{" "}
-                · proveniência da citação:{" "}
-                {observation.citation_provenance
-                  ? describeProvenance(observation.citation_provenance).label
-                  : "não informada"}
-              </dd>
-            </div>
-          </dl>
-        ))}
-      </div>
-    </details>
   );
 }
 
@@ -484,8 +424,8 @@ export function S50DocumentView({
         goToFinding={goToFinding}
         headingRef={inspectorHeading}
       />
+      <S50RagSection document={doc} />
       <div className="disclosure-group">
-        <RagDetails value={doc.rag} />
         <TechnicalDetails value={value} />
       </div>
       <S50Feedback
