@@ -9,16 +9,20 @@
 .literal-search {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   color: var(--color-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
+  font-weight: 600;
   min-width: 0;
 }
 .investigation-filters input,
 .investigation-filters select,
 .literal-search input {
   width: 100%;
-  padding: var(--space-3);
+  min-height: 40px;
+  padding: 0.45rem var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 400;
   color: var(--color-ink);
   background: var(--color-surface);
   border: 1px solid var(--color-line);
@@ -83,7 +87,7 @@ details summary {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-@media (max-width: 1000px) {
+@media (max-width: 62.5em) {
   .investigation-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -91,7 +95,7 @@ details summary {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .investigation-filters {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -143,7 +147,10 @@ details summary {
   font-family: var(--font-sans);
   color: var(--color-ink);
   background: var(--color-canvas);
-  font-size: 16px;
+  /* 100% respeita o tamanho de fonte escolhido no navegador (padrão 16 px).
+     As media queries usam em (16 px por em no padrão: 75em = 1200 px), para
+     que o layout compacto também entre quando a fonte do navegador aumenta. */
+  font-size: 100%;
 }
 * {
   box-sizing: border-box;
@@ -227,11 +234,6 @@ svg {
   padding-left: var(--space-3);
   border-left: 3px solid var(--color-teal);
 }
-.detail-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-}
 .detail-grid dt,
 .detail-list dt {
   color: var(--color-muted);
@@ -246,13 +248,7 @@ svg {
 .detail-list > div {
   margin-top: var(--space-3);
 }
-.notice {
-  margin-top: var(--space-4);
-  padding: var(--space-3);
-  background: var(--color-warning-soft);
-  color: var(--color-warning);
-}
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .s50-agent-grid,
   .detail-grid {
     grid-template-columns: 1fr;
@@ -285,7 +281,7 @@ svg {
 }
 .brand small {
   display: block;
-  font-size: 0.61rem;
+  font-size: var(--text-xs);
   color: #b4ceca;
   margin-top: 0.15rem;
 }
@@ -307,7 +303,7 @@ svg {
   top: 1px;
 }
 .nav-caption {
-  font-size: 0.63rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.15em;
   color: #aac7c2;
   margin: var(--space-3) var(--space-3);
@@ -361,7 +357,7 @@ svg {
   display: block;
   margin-top: var(--space-5);
   color: #a7c7be;
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
 }
 .workspace {
   margin-left: var(--sidebar-width);
@@ -409,7 +405,7 @@ svg {
   padding-left: var(--space-6);
   border-left: 1px solid var(--color-line);
   letter-spacing: 0.08em;
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
 }
 main {
   max-width: var(--content-max);
@@ -449,7 +445,7 @@ input {
   margin-bottom: var(--space-8);
 }
 .eyebrow {
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   letter-spacing: 0.14em;
   color: var(--color-teal);
@@ -458,7 +454,7 @@ input {
 .subtitle {
   color: var(--color-muted);
   font-size: var(--text-sm);
-  max-width: 600px;
+  max-width: 37.5rem;
   margin-top: var(--space-3);
 }
 .button {
@@ -519,7 +515,7 @@ input {
 .badge {
   display: inline-flex;
   align-items: center;
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
   font-weight: 550;
   padding: 0.25rem 0.55rem;
   border-radius: var(--radius-sm);
@@ -591,7 +587,7 @@ input {
   font-weight: 550;
 }
 .stat-card p {
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
   color: var(--color-muted);
 }
 .dashboard-grid,
@@ -740,6 +736,7 @@ input {
 .notice {
   display: flex;
   gap: var(--space-4);
+  margin-block: var(--space-4) var(--space-5);
   padding: var(--space-5);
   color: #345b54;
   background: #eaf2ef;
@@ -755,7 +752,7 @@ input {
   justify-content: space-between;
   gap: var(--space-4);
   color: var(--color-muted);
-  font-size: 0.62rem;
+  font-size: var(--text-xs);
   padding: var(--space-8) 0 var(--space-2);
 }
 .filter-bar {
@@ -772,7 +769,7 @@ input {
   min-width: 0;
 }
 .filter-bar select {
-  max-width: 215px;
+  max-width: 13.5rem;
   font-size: var(--text-xs);
   min-height: 42px;
 }
@@ -810,7 +807,7 @@ table {
   font-size: var(--text-sm);
 }
 th {
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.03em;
   color: var(--color-muted);
   font-weight: 500;
@@ -825,7 +822,7 @@ td {
 }
 td:first-child {
   width: 50%;
-  min-width: 220px;
+  min-width: 13.75rem;
 }
 .priority-value {
   font-size: 1.1rem;
@@ -833,7 +830,7 @@ td:first-child {
 }
 .priority-value small {
   display: block;
-  font-size: 0.6rem;
+  font-size: var(--text-xs);
   color: var(--color-muted);
   font-weight: 400;
 }
@@ -849,7 +846,7 @@ td:first-child {
   color: var(--color-muted);
 }
 .empty-state p {
-  max-width: 520px;
+  max-width: 32.5rem;
 }
 .error-state {
   border: 1px solid #efd0d0;
@@ -882,7 +879,9 @@ td:first-child {
 }
 .stage-strip {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* Largura mínima em rem: com texto ampliado as etapas quebram em linhas
+     em vez de espremer os rótulos para fora da página. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
   border-block: 1px solid var(--color-line);
   padding: var(--space-5) 0;
   margin-bottom: var(--space-6);
@@ -922,7 +921,7 @@ td:first-child {
 .mention-button small {
   display: block;
   color: var(--color-muted);
-  font-size: 0.6rem;
+  font-size: var(--text-xs);
 }
 .event-row {
   margin-top: var(--space-5);
@@ -959,7 +958,7 @@ blockquote {
 }
 .provenance {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-columns: 10rem minmax(0, 1fr);
   gap: var(--space-4);
   margin: 0;
   font-size: var(--text-sm);
@@ -996,7 +995,7 @@ blockquote {
 .mobile-sheet {
   position: fixed;
   inset: 0 auto 0 0;
-  width: min(310px, 88vw);
+  width: min(19.375rem, 88vw);
   z-index: 50;
   padding: 64px var(--space-5) var(--space-6);
   background: var(--color-sidebar);
@@ -1011,7 +1010,7 @@ blockquote {
   right: 12px;
   border-color: #ffffff30;
 }
-@media (max-width: 1200px) {
+@media (max-width: 75em) {
   :root {
     --sidebar-width: 210px;
   }
@@ -1033,7 +1032,7 @@ blockquote {
     flex-basis: 100%;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .sidebar {
     display: none;
   }
@@ -1047,7 +1046,7 @@ blockquote {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   main {
     padding: var(--space-5) var(--space-4);
   }
@@ -1065,7 +1064,7 @@ blockquote {
   }
   .source-bar label {
     margin-left: auto;
-    font-size: 0.65rem;
+    font-size: var(--text-xs);
   }
   .source-bar select {
     width: 100%;
@@ -1128,7 +1127,11 @@ blockquote {
     flex-direction: column;
   }
   .stage-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Duas colunas com texto padrão; uma só quando o texto é ampliado. */
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(8.5rem, 40%)), 1fr)
+    );
   }
   .provenance {
     grid-template-columns: 1fr;
@@ -1276,7 +1279,7 @@ section[tabindex="-1"] {
 .mobile-sheet {
   overflow-y: auto;
 }
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .analytical-facts {
     grid-template-columns: 1fr;
   }
@@ -1291,14 +1294,14 @@ section[tabindex="-1"] {
   overflow-wrap: anywhere;
   min-width: 0;
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .topbar {
     height: auto;
     min-height: 64px;
     padding-block: var(--space-3);
   }
 }
-@media (max-width: 360px) {
+@media (max-width: 22.5em) {
   .stats-grid {
     grid-template-columns: 1fr;
   }
@@ -1474,7 +1477,7 @@ section[tabindex="-1"] {
   align-content: start;
   padding-left: var(--space-6);
   border-left: 1px solid var(--color-line);
-  min-width: 180px;
+  min-width: min(100%, 11.25rem);
 }
 .batch-facts dt {
   font-size: var(--text-xs);
@@ -1517,7 +1520,7 @@ section[tabindex="-1"] {
 }
 .code-list > div {
   display: grid;
-  grid-template-columns: minmax(150px, 0.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(9.375rem, 0.35fr) minmax(0, 1fr);
   gap: var(--space-3);
 }
 .code-list dt {
@@ -1554,14 +1557,14 @@ section[tabindex="-1"] {
   gap: var(--space-1);
   font-size: var(--text-xs);
   color: var(--color-muted);
-  min-width: 170px;
+  min-width: 10.625rem;
 }
 .s50-toolbar select {
   min-height: 42px;
   font-size: var(--text-sm);
 }
 .s50-toolbar .search-field {
-  flex: 1 1 280px;
+  flex: 1 1 17.5rem;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -1598,7 +1601,7 @@ section[tabindex="-1"] {
 }
 .s50-table td:first-child {
   width: auto;
-  min-width: 160px;
+  min-width: 10rem;
 }
 .s50-table th {
   white-space: nowrap;
@@ -1630,7 +1633,7 @@ section[tabindex="-1"] {
 .reading-tag {
   display: inline-block;
   margin-top: var(--space-1);
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1709,7 +1712,7 @@ section[tabindex="-1"] {
 }
 .identity-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.625rem), 1fr));
   gap: var(--space-4);
   margin: var(--space-2) 0 0;
   padding-top: var(--space-4);
@@ -1737,7 +1740,7 @@ section[tabindex="-1"] {
 }
 .detail-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(min(100%, 18.75rem), 1fr);
   gap: var(--space-6);
   align-items: start;
 }
@@ -1802,7 +1805,7 @@ section[tabindex="-1"] {
   border-color: #efd0d0;
 }
 .agent-tag {
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   letter-spacing: 0.05em;
   color: var(--color-muted);
@@ -1964,7 +1967,7 @@ section[tabindex="-1"] {
   padding-top: var(--space-2);
   border-top: 1px dashed var(--color-line);
 }
-@media (max-width: 1200px) {
+@media (max-width: 75em) {
   .s50-table th,
   .s50-table td {
     padding-inline: var(--space-2);
@@ -1976,7 +1979,7 @@ section[tabindex="-1"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 1000px) {
+@media (max-width: 62.5em) {
   .composition-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
@@ -1985,7 +1988,7 @@ section[tabindex="-1"] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .source-options,
   .batch-context {
     grid-template-columns: minmax(0, 1fr);
@@ -1995,7 +1998,8 @@ section[tabindex="-1"] {
     border-left: 0;
     padding-top: var(--space-4);
     border-top: 1px solid var(--color-line);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Colunas em rem: com texto ampliado o par vira coluna única. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
   }
   .s50-toolbar > label:not(.search-field) {
     flex: 1 1 140px;
@@ -2078,7 +2082,7 @@ section[tabindex="-1"] {
     padding: var(--space-5);
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 26.25em) {
   .detail-hero-top {
     flex-direction: column-reverse;
     align-items: flex-start;
@@ -2184,7 +2188,7 @@ section[tabindex="-1"] {
   border-radius: 999px;
   background: #e3eaeb;
   color: #3f5257;
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -2276,7 +2280,7 @@ section[tabindex="-1"] {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2344,7 +2348,9 @@ section[tabindex="-1"] {
   color: var(--color-teal);
   font-size: var(--text-xs);
   font-weight: 650;
-  white-space: nowrap;
+  /* Não encolhe numa linha flexível; só quebra se exceder a coluna. */
+  flex-shrink: 0;
+  max-width: 100%;
 }
 .finding-link-button:hover {
   background: var(--color-teal-soft);
@@ -2498,7 +2504,7 @@ section[tabindex="-1"] {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   color: var(--color-muted);
 }
 .evidence-item-flags > span {
@@ -2590,7 +2596,7 @@ section[tabindex="-1"] {
   display: block;
   margin-top: var(--space-1);
   color: var(--color-muted);
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
 }
 .inspector-facts code {
   font-family: var(--font-mono);
@@ -2630,7 +2636,7 @@ section[tabindex="-1"] {
 .a09-references a.text-link {
   font-size: var(--text-sm);
 }
-@media (max-width: 1100px) {
+@media (max-width: 68.75em) {
   .explorer-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2641,7 +2647,7 @@ section[tabindex="-1"] {
     position: static;
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .ids-toggle {
     margin-left: 0;
   }
@@ -2833,7 +2839,7 @@ section[tabindex="-1"] {
   border-top: 0;
 }
 .trace-card dt {
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -2933,12 +2939,12 @@ section[tabindex="-1"] {
   overflow-wrap: anywhere;
   color: var(--color-ink);
 }
-@media (max-width: 1200px) {
+@media (max-width: 75em) {
   .rag-glossary dl {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .rag-trace {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
@@ -2955,7 +2961,7 @@ section[tabindex="-1"] {
     border-top: 0;
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .trace-card dl {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2972,8 +2978,10 @@ section[tabindex="-1"] {
   overflow-wrap: normal;
   word-break: normal;
 }
-@media (max-width: 600px) {
-  /* Tabela do inspetor vira blocos por agente; rótulos via data-label. */
+/* Tabela do inspetor vira blocos por agente quando a própria coluna é
+   estreita (consulta de contêiner em rem: reage à largura e ao tamanho do
+   texto, sem rolagem horizontal); rótulos via data-label. */
+@container relations (max-width: 22rem) {
   .rag-hit-table thead {
     position: absolute;
     width: 1px;
@@ -2987,7 +2995,7 @@ section[tabindex="-1"] {
   }
   .rag-hit-table tr {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
     gap: var(--space-1) var(--space-2);
     padding: var(--space-2) 0;
     border-bottom: 1px solid var(--color-line);
@@ -3006,7 +3014,7 @@ section[tabindex="-1"] {
   .rag-hit-table td::before {
     content: attr(data-label);
     color: var(--color-muted);
-    font-size: 0.66rem;
+    font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
@@ -3136,7 +3144,7 @@ section[tabindex="-1"] {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  max-width: 560px;
+  max-width: 35rem;
   padding: var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--color-warning-soft);
@@ -3486,7 +3494,7 @@ section[tabindex="-1"] {
   outline: 3px solid #267fce;
   outline-offset: 2px;
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .feedback-auth {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3508,4 +3516,464 @@ section[tabindex="-1"] {
   .feedback-actions .button {
     flex: 1 1 100%;
   }
+}
+
+/* UX-05 — navegação global, contexto e índice de seções. */
+.sidebar {
+  overflow-y: auto;
+}
+.brand {
+  margin-bottom: var(--space-8);
+}
+.primary-navigation {
+  gap: 0;
+}
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.nav-group + .nav-group {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid #ffffff17;
+}
+/* O contrato fica sempre sob o rótulo: com texto no piso de 0,72 rem, a barra
+   de 210–238 px não comporta os dois lado a lado sem ultrapassar a borda. */
+.nav-caption {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  margin: 0 var(--space-2) var(--space-2) var(--space-3);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+.nav-contract {
+  white-space: nowrap;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid #ffffff2e;
+  border-radius: 999px;
+  color: #c3ddd6;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.primary-navigation a {
+  padding-block: 0.62rem;
+}
+.breadcrumb {
+  flex: 1;
+  min-width: 0;
+}
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.breadcrumb li + li::before {
+  content: "›";
+  color: var(--color-muted);
+}
+.breadcrumb .crumb-area,
+.breadcrumb .crumb-contract {
+  color: var(--color-muted);
+}
+.breadcrumb .crumb-current {
+  color: var(--color-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.breadcrumb .identifier {
+  font-size: inherit;
+}
+.breadcrumb a {
+  color: var(--color-teal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.source-bar {
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.source-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.source-bar .source-control label {
+  margin-left: 0;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.source-bar .source-control select {
+  min-height: 36px;
+  font-size: var(--text-sm);
+}
+.source-help {
+  flex: 1 1 280px;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+.source-help .text-link {
+  font-size: inherit;
+}
+/* Reflow (revisão UX-05). Sem trilha explícita, a coluna implícita do grid
+   adota o min-content do conteúdo: os rótulos nowrap do índice transbordavam a
+   página em 390 px e a tabela de observações RAG, com texto a 200%. A trilha
+   minmax(0, 1fr) mantém a coluna na largura disponível; o índice e a tabela
+   rolam localmente e o cabeçalho dos cartões de agente quebra linha. */
+.s50-detail,
+.rag-inspector,
+.evidence-index {
+  grid-template-columns: minmax(0, 1fr);
+}
+.evidence-item-head {
+  flex-wrap: wrap;
+}
+.inspector-relations {
+  container: relations / inline-size;
+}
+.stage-card header {
+  flex-wrap: wrap;
+}
+.section-index {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  background: rgb(244 247 247 / 94%);
+  border-bottom: 1px solid var(--color-line);
+}
+@supports (backdrop-filter: blur(6px)) {
+  .section-index {
+    background: rgb(244 247 247 / 82%);
+    backdrop-filter: blur(6px);
+  }
+}
+.section-index ol {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.section-index a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.section-index a:hover {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  color: var(--color-ink);
+}
+.anchor-target {
+  scroll-margin-top: 4rem;
+}
+.anchor-target :is(h2, h3)[tabindex="-1"]:focus {
+  outline: none;
+}
+.anchor-target :is(h2, h3)[tabindex="-1"]:focus-visible {
+  outline: 3px solid #267fce;
+  outline-offset: 4px;
+}
+@media (max-width: 37.5em) {
+  .topbar .breadcrumb {
+    display: flex;
+  }
+  .breadcrumb .crumb-area {
+    display: none;
+  }
+  .breadcrumb .crumb-area + li::before {
+    content: none;
+  }
+  .topbar-right .local-status {
+    display: none;
+  }
+  .source-control {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .source-bar .source-control select {
+    width: 100%;
+  }
+}
+.inline-code {
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  background: var(--color-canvas);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+.triage-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+}
+.triage-facts .fact-wide {
+  grid-column: 1 / -1;
+}
+.triage-facts dt {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+.triage-facts dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.detail-meta .alert-disabled {
+  margin: 0;
+}
+@media (max-width: 48em) {
+  .triage-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Reflow com texto ampliado (fechamento UX-05). No mobile o espaçamento fica em
+   px, com os mesmos valores do texto padrão: com a fonte ampliada só o texto
+   cresce, e as margens aninhadas não se somam até espremer o conteúdo. */
+@media (max-width: 37.5em) {
+  :root {
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+  }
+  /* Coluna de uma linha: cada filtro ocupa no máximo a largura disponível. */
+  .findings-toolbar {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 48em) {
+  /* Na tabela em cartões, o estado pode quebrar linha. */
+  .s50-table .status-pill {
+    white-space: normal;
+  }
+}
+@media (max-width: 56.25em) {
+  /* Regra pretendida desde o S39-UI, antes anulada pela definição base
+     posterior: detalhe histórico e Execuções em coluna única até 900 px. */
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Controles de formulário: select e input têm largura intrínseca (opção mais
+   longa, atributo size), que dobra com o texto. Eles cedem à coluna. */
+.field {
+  grid-template-columns: minmax(0, 1fr);
+}
+.auth-row input {
+  min-width: 0;
+  max-width: 100%;
+}
+.compact-field {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.compact-field select {
+  min-width: 0;
+  max-width: 100%;
+}
+.auth-row > .button {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+/* Uma palavra mais larga que a coluna (título grande em 320 px com texto
+   ampliado) quebra em vez de empurrar a página; sem efeito quando cabe.
+   No h1, `anywhere` também reduz a largura mínima do cabeçalho em coluna. */
+h1 {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+h2,
+h3 {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+/* Tabelas S38 (fechamento UX-05): quando a própria coluna é estreita (largura
+   ou texto ampliado), as linhas viram cartões com rótulos via data-label, no
+   mesmo padrão da lista S50, em vez de esconder colunas sob rolagem. */
+.table-wrap {
+  container: table / inline-size;
+}
+@container table (max-width: 40rem) {
+  /* display: block para que overflow se aplique ao cabeçalho oculto. */
+  .document-table thead,
+  .stage-counts thead {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .document-table,
+  .document-table tbody,
+  .document-table tr,
+  .document-table td {
+    display: block;
+    width: 100%;
+  }
+  .document-table tr {
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .document-table td {
+    min-width: 0;
+    padding: var(--space-1) 0;
+    border: 0;
+  }
+  .document-table td[data-label] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+  .document-table td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 min(100%, 6.5rem);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+}
+@container table (max-width: 26rem) {
+  .stage-counts,
+  .stage-counts tbody,
+  .stage-counts caption {
+    display: block;
+  }
+  .stage-counts tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .stage-counts th[scope="row"] {
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .stage-counts td {
+    display: grid;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .stage-counts td::before {
+    content: attr(data-label);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+}
+/* Páginas históricas (fechamento UX-05). Os filtros de Evidências e Triagem
+   ficam num painel compacto, como em Documentos e na lista S50. */
+.filter-panel {
+  margin: var(--space-5) 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+.filter-panel .investigation-filters {
+  margin: 0;
+  gap: var(--space-3) var(--space-4);
+}
+.filter-panel .active-filters {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+/* Cartões de trecho: cabeçalho com etapa e documento; rodapé com a
+   coordenada, os códigos e a ação. */
+.evidence-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+}
+.evidence-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.evidence-card-head .detail-meta {
+  margin: 0;
+}
+.evidence-card-source {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+.evidence-card blockquote {
+  margin: 0;
+}
+.evidence-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.evidence-card-foot .metadata {
+  margin: 0;
+}
+.evidence-card-foot .button {
+  min-height: 36px;
+  padding-block: 0.35rem;
+}
+@media (max-width: 37.5em) {
+  .evidence-card-source {
+    justify-items: start;
+    text-align: left;
+  }
+}
+.literal-search {
+  margin-bottom: var(--space-3);
 }

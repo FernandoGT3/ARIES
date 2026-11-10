@@ -9,18 +9,24 @@ export function Unavailable({
 }) {
   return (
     <>
-      <PageHeader eyebrow="WORKSPACE ARIES" title={title}>
+      <PageHeader eyebrow="PLATAFORMA ARIES" title={title}>
         {description}
       </PageHeader>
-      <Panel title="Evolução incremental">
-        <Badge>Não iniciado nesta interface</Badge>
+      <Panel title="Fora do escopo atual da interface">
+        <Badge>Não disponível nesta interface</Badge>
         <EmptyState title="Este espaço ainda não está disponível">
-          O S39-UI estabelece a consulta de documentos e suas evidências. As
-          próximas funcionalidades dependem de incrementos específicos.
+          Nenhum dado é exibido aqui para não sugerir resultados que a interface
+          não recebe. Para consultar o que existe, use a consulta documental ou
+          os lotes persistidos.
         </EmptyState>
-        <Link className="text-link" to="/documents">
-          Explorar documentos disponíveis →
-        </Link>
+        <div className="evidence-actions">
+          <Link className="text-link" to="/documents">
+            Documentos da consulta documental →
+          </Link>
+          <Link className="text-link" to="/s50">
+            Lotes e revisão (S50) →
+          </Link>
+        </div>
       </Panel>
     </>
   );
@@ -28,28 +34,55 @@ export function Unavailable({
 export function Settings() {
   return (
     <>
-      <PageHeader eyebrow="INFORMAÇÕES DA APLICAÇÃO" title="Configurações">
-        Estado explícito da fundação local. Nenhuma alteração operacional pela
-        interface.
+      <PageHeader eyebrow="PLATAFORMA ARIES" title="Configurações">
+        Informações da aplicação local. Nada aqui altera serviços, contratos ou
+        dados; a interface não oferece configuração operacional.
       </PageHeader>
+      <Panel
+        title="Contratos consultados"
+        description="Cada área usa o seu contrato; contagens e identidades não se misturam."
+      >
+        <dl className="provenance">
+          <dt>Consulta documental</dt>
+          <dd>
+            Origens S35 e S37 pelo serviço S38, somente leitura (
+            <code className="inline-code">functional-demo-integration-v1</code>)
+          </dd>
+          <dt>Lotes persistidos</dt>
+          <dd>
+            Resultados S50-A reabertos pelos validadores de origem, somente
+            leitura (<code className="inline-code">s50-a-presentation-v1</code>)
+          </dd>
+          <dt>Revisão consultiva</dt>
+          <dd>
+            Feedback S50-B por proxy local opcional; quando desabilitado, a
+            revisão aparece como indisponível
+          </dd>
+        </dl>
+      </Panel>
       <Panel title="Ambiente e limites">
         <dl className="provenance">
-          <dt>Interface</dt>
-          <dd>S39-UI · fundação v1</dd>
-          <dt>Contrato de apresentação</dt>
-          <dd>functional-demo-integration-v1</dd>
           <dt>Acesso</dt>
-          <dd>Consultas somente leitura via /api</dd>
+          <dd>Somente pelo endereço local; consultas /api apenas GET</dd>
           <dt>Cache</dt>
-          <dd>Somente memória; descartado na mudança de origem</dd>
-          <dt>Autenticação institucional</dt>
-          <dd>Não implementada</dd>
-          <dt>Distribuição em produção</dt>
-          <dd>Pendente de decisão e implementação</dd>
+          <dd>
+            Somente memória; descartado ao trocar a origem ou quando uma
+            revalidação falha
+          </dd>
+          <dt>Autenticação</dt>
+          <dd>
+            Token local do operador apenas para o feedback S50-B, mantido em
+            memória; não há login institucional
+          </dd>
+          <dt>Persistência no navegador</dt>
+          <dd>Nenhuma (sem localStorage, sessionStorage ou cookies)</dd>
           <dt>Ciência</dt>
           <dd>
-            Sem avaliação científica, anotação humana ou autorização de alertas
+            Sem avaliação científica nem autorização de alertas; feedback é
+            consultivo
           </dd>
+          <dt>Distribuição em produção</dt>
+          <dd>Fora do escopo do protótipo acadêmico</dd>
         </dl>
       </Panel>
     </>

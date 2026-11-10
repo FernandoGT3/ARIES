@@ -22,15 +22,20 @@ export function Dashboard() {
   return (
     <>
       <PageHeader
-        eyebrow="OBSERVATÓRIO DE EVIDÊNCIAS"
-        title="Uma visão conectada da informação."
+        eyebrow="CONSULTA DOCUMENTAL · VISÃO GERAL"
+        title="Panorama da origem consultada"
         action={
           <Link className="button primary" to="/documents">
             Explorar documentos <ArrowRight size={17} />
           </Link>
         }
       >
-        Acompanhe resultados disponíveis e siga o caminho até suas fontes.
+        Contagens e estados da origem selecionada ({kindNames[kind]}). Os lotes
+        persistidos S50 têm panorama próprio em{" "}
+        <Link className="text-link" to="/s50">
+          Lotes e revisão
+        </Link>{" "}
+        e não entram nestes números.
       </PageHeader>
       {query.isError ? (
         <ErrorState error={query.error} retry={() => void query.refetch()} />
@@ -107,12 +112,7 @@ export function Dashboard() {
               title="Da fonte ao resultado"
               description="Estados observados no conjunto consultado"
             >
-              <div
-                className="table-wrap"
-                tabIndex={0}
-                role="region"
-                aria-label="Estados por etapa; tabela rolável"
-              >
+              <div className="table-wrap">
                 <table className="stage-counts">
                   <caption>
                     Documentos por estado em cada etapa · mesma origem
@@ -131,7 +131,7 @@ export function Dashboard() {
                         <th scope="row">{stageText[stage]}</th>
                         {(["SUCCEEDED", "FAILED", "SKIPPED"] as const).map(
                           (status) => (
-                            <td key={status}>
+                            <td key={status} data-label={stageText[status]}>
                               {
                                 query.data.items.filter(
                                   (i) => i.stages[stage] === status,

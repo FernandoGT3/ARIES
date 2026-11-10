@@ -77,7 +77,7 @@ export function InvestigationFilters({
     ],
   ].filter(([, text]) => text);
   return (
-    <>
+    <section className="filter-panel" aria-label="Filtros do recorte">
       <div className="investigation-filters">
         <label>
           Buscar documento ou resumo
@@ -174,6 +174,6 @@ export function InvestigationFilters({
           Limpar filtros
         </button>
       </div>
-    </>
+    </section>
   );
 }

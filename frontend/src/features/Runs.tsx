@@ -1,6 +1,39 @@
 import { CountDistribution } from "../components/CountDistribution";
-import { useOverview } from "../app/context";
-import { ErrorState, LoadingState, PageHeader, Panel } from "../components/ui";
+import { kindNames, useOverview } from "../app/context";
+import { describeScientificEvaluation } from "../services/s50-presentation";
+import {
+  ErrorState,
+  LoadingState,
+  PageHeader,
+  Panel,
+  stateLabel,
+} from "../components/ui";
+
+const modes: Record<string, string> = {
+  EXISTING_RESULTS_CONSOLIDATION: "Consolidação de resultados existentes",
+  OFFLINE_PIPELINE_EXECUTION: "Execução offline do pipeline",
+};
+/** Rótulo legível seguido do código original, para auditoria. */
+function Coded({ label, code }: { label: string; code: string }) {
+  return (
+    <>
+      {label} <code className="inline-code">{code}</code>
+    </>
+  );
+}
+
+const classificationLabels: Record<string, string> = {
+  relevant: "Relevante",
+  irrelevant: "Irrelevante",
+  abstained: "Abstenção",
+  unavailable: "Indisponível",
+};
+/** Rótulo legível do valor agregado; o código segue ao lado. */
+function distributionLabel(code: string) {
+  if (/^[0-2]$/.test(code)) return `Prioridade ${code}`;
+  if (code === "null") return "Não calculada";
+  return classificationLabels[code] ?? stateLabel(code) ?? code;
+}
 export function Runs() {
   const query = useOverview();
   const data = query.data;
@@ -23,11 +56,27 @@ export function Runs() {
           <Panel title="Bundle consultado">
             <dl className="provenance">
               <dt>Origem</dt>
-              <dd>{data.bundle_kind}</dd>
+              <dd>
+                <Coded
+                  label={kindNames[data.bundle_kind]}
+                  code={data.bundle_kind}
+                />
+              </dd>
               <dt>Contrato de apresentação</dt>
-              <dd>{data.presentation_version}</dd>
+              <dd>
+                <code className="inline-code">{data.presentation_version}</code>
+              </dd>
               <dt>Modo</dt>
-              <dd>{data.mode ?? "Indisponível no overview S38"}</dd>
+              <dd>
+                {data.mode ? (
+                  <Coded
+                    label={modes[data.mode] ?? "Modo não traduzido"}
+                    code={data.mode}
+                  />
+                ) : (
+                  "Indisponível no overview S38"
+                )}
+              </dd>
               <dt>Identificador da execução</dt>
               <dd>{data.execution_id ?? "Indisponível no overview S38"}</dd>
               <dt>
@@ -43,9 +92,24 @@ export function Runs() {
               <dt>Falhas operacionais</dt>
               <dd>{data.summary.error_count ?? "Indisponível"}</dd>
               <dt>Hash lógico</dt>
-              <dd>{data.summary.logical_sha256 ?? "Indisponível"}</dd>
+              <dd className="identifier">
+                {data.summary.logical_sha256 ?? "Indisponível"}
+              </dd>
               <dt>Avaliação científica</dt>
-              <dd>{data.summary.scientific_evaluation ?? "Indisponível"}</dd>
+              <dd>
+                {data.summary.scientific_evaluation ? (
+                  <Coded
+                    label={
+                      describeScientificEvaluation(
+                        data.summary.scientific_evaluation,
+                      ).label
+                    }
+                    code={data.summary.scientific_evaluation}
+                  />
+                ) : (
+                  "Indisponível"
+                )}
+              </dd>
             </dl>
           </Panel>
           <div className="detail-grid">
@@ -65,8 +129,9 @@ export function Runs() {
                   total={data.summary.documents}
                   rows={
                     typeof values === "object"
-                      ? Object.entries(values).map(([label, count]) => ({
-                          label,
+                      ? Object.entries(values).map(([code, count]) => ({
+                          label: distributionLabel(code),
+                          code,
                           count,
                         }))
                       : []

@@ -7,7 +7,8 @@ export function CountDistribution({
   total,
 }: {
   label: string;
-  rows: { label: string; count: number | undefined }[];
+  /** `code`, quando presente, é o valor original exibido ao lado do rótulo. */
+  rows: { label: string; count: number | undefined; code?: string }[];
   total: number;
 }) {
   const caption = useId();
@@ -20,7 +21,15 @@ export function CountDistribution({
         <ul className="count-list">
           {rows.map((row) => (
             <li key={row.label}>
-              <span>{row.label}</span>
+              <span>
+                {row.label}
+                {row.code !== undefined && row.code !== row.label && (
+                  <>
+                    {" "}
+                    <code className="inline-code">{row.code}</code>
+                  </>
+                )}
+              </span>
               <strong>{row.count ?? "Indisponível"}</strong>
               {row.count !== undefined && (
                 <div className="count-track" aria-hidden="true">

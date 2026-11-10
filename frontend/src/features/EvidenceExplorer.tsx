@@ -19,6 +19,11 @@ import {
 } from "../components/ui";
 import { evidenceStages, type Item } from "../services/contracts";
 import {
+  describeCategory,
+  describeEventType,
+  describeSpanField,
+} from "../services/s50-presentation";
+import {
   DOCUMENT_PAGE_SIZE,
   EVIDENCE_PAGE_SIZE,
   loadDocuments,
@@ -52,6 +57,20 @@ function EvidenceBatch({ items }: { items: Item[] }) {
     </Panel>
   );
 }
+/** Rótulos das etapas de evidência S38; o código fica visível no trecho. */
+const evidenceStageLabels: Record<string, string> = {
+  classification: "Classificação",
+  mentions: "Menção",
+  events: "Evento candidato",
+  summarization: "Resumo extrativo",
+};
+/** Categoria traduzida pelo mesmo vocabulário de extração do S50, ou null. */
+function categoryLabel(stage: string, category: string) {
+  if (category === stage) return null;
+  return stage === "events"
+    ? (describeEventType(category) ?? category)
+    : (describeCategory(category) ?? category);
+}
 function EvidencePages({
   rows,
 }: {
@@ -82,7 +101,9 @@ function EvidencePages({
           >
             <option value="">Todas</option>
             {evidenceStages.map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}>
+                {evidenceStageLabels[s] ?? s}
+              </option>
             ))}
           </select>
         </label>
@@ -96,9 +117,14 @@ function EvidencePages({
             }}
           >
             <option value="">Todas</option>
-            {[...new Set(rows.map((r) => r.category))].map((c) => (
-              <option key={c}>{c}</option>
-            ))}
+            {[...new Set(rows.map((r) => r.category))].map((c) => {
+              const stageOf = rows.find((r) => r.category === c)?.stage ?? "";
+              return (
+                <option key={c} value={c}>
+                  {categoryLabel(stageOf, c) ?? evidenceStageLabels[c] ?? c}
+                </option>
+              );
+            })}
           </select>
         </label>
       </div>
@@ -185,37 +211,51 @@ function LiteralPage({
               className="evidence-card"
               key={`${ref.identity}:${ref.stage}:${ref.index}`}
             >
-              <div className="detail-meta">
-                <Badge>{ref.stage}</Badge>
-                <Badge tone="teal">{ref.category}</Badge>
-              </div>
-              <DocumentLink identity={ref.identity}>
-                {ref.document.document_id} · {ref.document.document_version}
-              </DocumentLink>
-              <p className="metadata">
-                {ref.document.source.source_name} · SUCCEEDED
-              </p>
+              <header className="evidence-card-head">
+                <span className="detail-meta">
+                  <Badge>{evidenceStageLabels[ref.stage] ?? ref.stage}</Badge>
+                  {categoryLabel(ref.stage, ref.category) && (
+                    <Badge tone="teal">
+                      {categoryLabel(ref.stage, ref.category)}
+                    </Badge>
+                  )}
+                </span>
+                <span className="evidence-card-source">
+                  <DocumentLink identity={ref.identity}>
+                    {ref.document.document_id} · {ref.document.document_version}
+                  </DocumentLink>
+                  <span className="metadata">
+                    {ref.document.source.source_name} · etapa concluída
+                  </span>
+                </span>
+              </header>
               <blockquote>{evidence.text}</blockquote>
-              <p className="metadata">
-                {evidence.evidence.field} [{evidence.evidence.start},{" "}
-                {evidence.evidence.end})
-              </p>
-              <button
-                className="button"
-                aria-pressed={selection === index}
-                aria-controls={inspectorId}
-                ref={(element) => {
-                  if (element) triggers.current.set(index, element);
-                  else triggers.current.delete(index);
-                }}
-                onClick={() => {
-                  setSelection(index);
-                  inspector.current?.focus();
-                  inspector.current?.scrollIntoView?.({ block: "start" });
-                }}
-              >
-                Inspecionar trecho {index + 1}
-              </button>
+              <footer className="evidence-card-foot">
+                <p className="metadata">
+                  {describeSpanField(evidence.evidence.field)} [
+                  {evidence.evidence.start}, {evidence.evidence.end}){" "}
+                  <code className="inline-code">
+                    {ref.stage}
+                    {ref.category !== ref.stage ? ` · ${ref.category}` : ""}
+                  </code>
+                </p>
+                <button
+                  className="button"
+                  aria-pressed={selection === index}
+                  aria-controls={inspectorId}
+                  ref={(element) => {
+                    if (element) triggers.current.set(index, element);
+                    else triggers.current.delete(index);
+                  }}
+                  onClick={() => {
+                    setSelection(index);
+                    inspector.current?.focus();
+                    inspector.current?.scrollIntoView?.({ block: "start" });
+                  }}
+                >
+                  Inspecionar trecho {index + 1}
+                </button>
+              </footer>
             </article>
           ))}
           {!filtered.length && (
@@ -248,7 +288,16 @@ function LiteralPage({
               <p className="metadata">
                 Motivo de classificação:{" "}
                 {selected.ref.document.stages.classification.result
-                  ?.reason_code ?? "Indisponível"}
+                  ?.reason_code ? (
+                  <code className="inline-code">
+                    {
+                      selected.ref.document.stages.classification.result
+                        .reason_code
+                    }
+                  </code>
+                ) : (
+                  "Indisponível"
+                )}
               </p>
               <button className="button" onClick={() => void query.refetch()}>
                 Revalidar esta página

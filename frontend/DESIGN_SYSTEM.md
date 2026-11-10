@@ -164,6 +164,41 @@ e texto explícito. A tentativa incerta é mostrada congelada (`.attempt-summary
 Histórico em `.feedback-timeline`: registro inicial e correção diferenciados
 por texto, e o evento novo destacado. Ver [UX-04](../docs/s50-ux-04-v1.md).
 
+## UX-05: navegação global e consolidação
+
+A navegação lateral tem três grupos (`.nav-group`, `role="group"`): Consulta
+documental (S35/S37), Resultados persistidos (S50) e Plataforma. O contrato
+aparece em `.nav-contract`, sob o rótulo do grupo. A barra superior mostra a localização real (área
+› página › documento) e, no mobile, só a página. O seletor de origem S35/S37
+fica numa barra própria (`.source-bar`) presente apenas nas rotas S38. O
+detalhe S50 tem `.section-index` fixo, com âncoras reais e foco no título de
+destino. Conteúdo e barra lateral têm piso `--text-xs` (0,72 rem); só código
+técnico monoespaçado fica abaixo. Códigos técnicos ao lado de rótulos legíveis
+usam `.inline-code`. Para o reflow com texto ampliado, grids de coluna única
+declaram `minmax(0, 1fr)` em vez da trilha implícita, faixas de cartões usam
+mínimos em `rem` (`auto-fit`) e tabelas largas rolam no próprio contêiner.
+Overflow se mede com `clientWidth` contra `scrollWidth`, nunca com
+`innerWidth` (a emulação móvel o alarga). Ver [UX-05](../docs/portal-ux-05-v1.md).
+
+Fechamento UX-05 (texto ampliado e consistência):
+
+- a raiz usa `font-size: 100%` e respeita a preferência de fonte do navegador;
+- media queries em `em` (75 / 68,75 / 62,5 / 56,25 / 48 / 37,5 / 26,25 /
+  22,5em, iguais a 1200…360 px no padrão), para que o layout compacto entre
+  também com a fonte ampliada;
+- até 37,5em os tokens `--space-*` ficam em `px`, com os mesmos valores do
+  padrão: com texto ampliado só o texto cresce;
+- larguras de layout e de leitura em `rem`; controles de formulário cedem à
+  coluna (`min-width: 0`, `max-width: 100%`);
+- tabelas que não cabem na própria coluna viram cartões por consulta de
+  contêiner em `rem` (`.document-table`, `.stage-counts`, `.rag-hit-table`),
+  com rótulos via `data-label`. Rolagem horizontal local só no índice S50;
+- filtros de investigação em `.filter-panel`, compactos como os de
+  Documentos e S50; cartões de trecho com `.evidence-card-head` e
+  `.evidence-card-foot`;
+- `npm run test:layout` verifica, em navegador real, overflow e rolagem local
+  indevida.
+
 Revisão orientada por [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/), sem
 certificação: seis telas × 1440/1024/768/390 px sem overflow global; texto raiz
 200% no dashboard em 1440/390/320 px; teclado, foco/restauração, estados, labels,

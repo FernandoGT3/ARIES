@@ -232,6 +232,61 @@ function TechnicalDetails({ value }: { value: S50Document }) {
   );
 }
 
+const sections = [
+  ["s50-sec-identity", "Documento"],
+  ["s50-sec-analysis", "Análise e A09"],
+  ["s50-findings", "Achados"],
+  ["s50-sec-evidence", "Evidências"],
+  ["s50-sec-rag", "Contexto RAG"],
+  ["s50-sec-technical", "Diagnóstico"],
+  ["s50-sec-review", "Revisão"],
+] as const;
+
+/**
+ * UX-05 — índice das seções realmente presentes. Âncoras reais; ao seguir um
+ * link, o foco vai ao título da seção (sem rastrear rolagem).
+ */
+function SectionIndex({ redacted }: { redacted: boolean }) {
+  return (
+    <nav className="section-index" aria-label="Seções deste documento">
+      <ol>
+        {sections
+          .filter(([id]) => !(redacted && id === "s50-sec-review"))
+          .map(([id, label]) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                onClick={(event) => {
+                  const target = document.getElementById(id);
+                  if (!target) return;
+                  event.preventDefault();
+                  target.scrollIntoView?.({
+                    block: "start",
+                    behavior: reducedMotion() ? "auto" : "smooth",
+                  });
+                  // Sem título, o diagnóstico recebe o foco no próprio
+                  // <summary>, já focável e nomeado; não sai da ordem de Tab.
+                  const heading =
+                    target.querySelector<HTMLElement>("h2, h3") ??
+                    target.querySelector<HTMLElement>("summary") ??
+                    target;
+                  if (
+                    heading.tagName !== "SUMMARY" &&
+                    !heading.hasAttribute("tabindex")
+                  )
+                    heading.setAttribute("tabindex", "-1");
+                  heading.focus({ preventScroll: true });
+                }}
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+      </ol>
+    </nav>
+  );
+}
+
 /** Leitura de um documento S50: identidade, análise, situação e diagnóstico. */
 export function S50DocumentView({
   value,
@@ -301,7 +356,7 @@ export function S50DocumentView({
     setSelected(evidenceId);
     setOrigin(null);
     // Em layout empilhado, o inspetor fica abaixo da lista: leva o leitor até ele.
-    if (window.matchMedia?.("(max-width: 1100px)").matches)
+    if (window.matchMedia?.("(max-width: 68.75em)").matches)
       setFocusTick((tick) => tick + 1);
   }
   const [reveal, setReveal] = useState<Reveal | null>(null);
@@ -330,7 +385,7 @@ export function S50DocumentView({
       className="s50-detail"
       aria-labelledby="s50-detail-title"
     >
-      <header className="detail-hero">
+      <header className="detail-hero anchor-target" id="s50-sec-identity">
         <div className="detail-hero-top">
           <button className="button ghost" onClick={close}>
             <ArrowLeft size={16} aria-hidden="true" /> Voltar à lista
@@ -375,7 +430,8 @@ export function S50DocumentView({
           </p>
         )}
       </header>
-      <div className="detail-columns">
+      <SectionIndex redacted={doc.validity.content_redacted} />
+      <div className="detail-columns anchor-target" id="s50-sec-analysis">
         <AnalysisPanel value={doc} />
         <div className="detail-aside">
           <A09Consultative
@@ -413,25 +469,33 @@ export function S50DocumentView({
           ).label.toLowerCase()}
         />
       </div>
-      <S50EvidenceExplorer
-        investigation={investigation}
-        findings={findingIndex}
-        a09Ids={a09Ids}
-        selected={selected}
-        select={selectFromList}
-        origin={origin}
-        returnToOrigin={returnToOrigin}
-        goToFinding={goToFinding}
-        headingRef={inspectorHeading}
-      />
-      <S50RagSection document={doc} />
-      <div className="disclosure-group">
+      <div id="s50-sec-evidence" className="anchor-target">
+        <S50EvidenceExplorer
+          investigation={investigation}
+          findings={findingIndex}
+          a09Ids={a09Ids}
+          selected={selected}
+          select={selectFromList}
+          origin={origin}
+          returnToOrigin={returnToOrigin}
+          goToFinding={goToFinding}
+          headingRef={inspectorHeading}
+        />
+      </div>
+      <div id="s50-sec-rag" className="anchor-target">
+        <S50RagSection document={doc} />
+      </div>
+      <div className="disclosure-group anchor-target" id="s50-sec-technical">
         <TechnicalDetails value={value} />
       </div>
-      <S50Feedback
-        key={`${value.source_kind}:${value.query_identity}`}
-        value={value}
-      />
+      {!doc.validity.content_redacted && (
+        <div id="s50-sec-review" className="anchor-target">
+          <S50Feedback
+            key={`${value.source_kind}:${value.query_identity}`}
+            value={value}
+          />
+        </div>
+      )}
     </section>
   );
 }
