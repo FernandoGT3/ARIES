@@ -131,6 +131,22 @@ externa foca o título do inspetor e oferece retorno ao acionador; clique na
 lista no desktop mantém o foco na lista. Ver
 [UX-02](../docs/s50-ux-02-v1.md).
 
+## UX-03: contexto recuperado (RAG)
+
+Modelagem em `services/s50-rag-investigation.ts`: referência correlaciona com
+trecho só por `chunk_id`/`id` (regra `s48-context-v1`), com um único hit;
+demais casos são “sem associação” com motivo explícito. Consumo é do agente,
+nunca de um trecho.
+
+Observações por agente: cartões `.trace-card` alinhados por `subgrid` (matriz
+no desktop, pilha abaixo de 900 px). Agente sem observação usa borda tracejada
+e “Não observado”. Glossário das observações é lista de termos, sem setas.
+Explorador reutiliza `.explorer-grid`/`.evidence-item`/`.inspector`; item sem
+associação usa `.is-unmatched` (borda tracejada âmbar + texto do motivo).
+Score aparece como “similaridade”, sem limiares nem categorias. Tabelas
+pequenas do inspetor viram blocos com `data-label` abaixo de 600 px. Ver
+[UX-03](../docs/s50-ux-03-v1.md).
+
 Revisão orientada por [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/), sem
 certificação: seis telas × 1440/1024/768/390 px sem overflow global; texto raiz
 200% no dashboard em 1440/390/320 px; teclado, foco/restauração, estados, labels,

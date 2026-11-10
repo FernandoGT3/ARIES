@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — UX-03, rastreabilidade do contexto recuperado no S50
+
+- Acrescenta `frontend/src/services/s50-rag-investigation.ts`: hits,
+  referências e observações por agente com identidade tipada; vínculo só por
+  `chunk_id`/`id` (regra `s48-context-v1`/MultiQuery) e um único hit;
+  ambiguidade, duplicidade e incompatibilidade representadas; consumo apenas no
+  nível do agente.
+- Substitui o painel RAG textual por panorama, observações por agente em
+  cartões alinhados e explorador com inspetor, filtros, foco e retorno. Sem
+  texto de trechos, sem score como confiança.
+- Depende de UX-01 (PR #1) e UX-02 (PR #2). Contratos e backend inalterados.
+  [Documento](docs/s50-ux-03-v1.md).
+
 ## Unreleased — UX-02, exploração de achados e evidências no S50
 
 - Acrescenta `frontend/src/services/s50-investigation.ts`: leitura segura de
