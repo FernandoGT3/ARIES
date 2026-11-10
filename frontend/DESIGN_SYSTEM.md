@@ -93,6 +93,26 @@ Identificadores e texto longo quebram linha; qualificadores recebidos mantêm se
 valores literais com destaque. Menu modal pode rolar; topbar cresce com texto
 ampliado; indicadores viram coluna única abaixo de 360 px. Tokens preservados.
 
+## UX-01: semântica de estados e leitura documental
+
+Tradução de códigos fica em `services/s50-presentation.ts` (funções puras;
+componentes não traduzem códigos localmente). Cada valor traz rótulo,
+descrição conservadora, tom e o código original; código desconhecido recebe
+rótulo neutro e o código visível. Ausência é "não informado", nunca zero ou "não".
+
+`StatusPill` (`components/ui.tsx`): pílula com ícone, texto e tom
+(`positive` teal, `neutral` cinza, `attention` âmbar, `error` vermelho, `info`
+azul). `compact` usa o rótulo curto em tabelas cujo cabeçalho já dá contexto;
+`showCode` exibe o código. Abstenção usa `attention`, não `neutral`; "não
+executada" usa `neutral`, não `error`.
+
+Seleção de conjunto por rádio nativo descrito em `fieldset`. Tabelas S50 usam
+`.table-scroll` posicionado (contém conteúdo `sr-only`) e viram cartões ≤ 768 px
+via `data-label`. Detalhe na mesma página: foco no `h2` do documento, linha com
+`aria-current`, retorno devolve foco ao botão de origem; sem região live ampla.
+Diagnóstico e códigos originais ficam em `<details>`. Ver
+[auditoria UX-01](../docs/s50-ux-audit-v1.md).
+
 Revisão orientada por [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/), sem
 certificação: seis telas × 1440/1024/768/390 px sem overflow global; texto raiz
 200% no dashboard em 1440/390/320 px; teclado, foco/restauração, estados, labels,

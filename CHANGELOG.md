@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — UX-01, apresentação semântica do portal S50
+
+- Acrescenta camada pura `frontend/src/services/s50-presentation.ts` que traduz
+  estados, proveniência, avaliação, classificação e A09 preservando o código
+  original; ausência nunca vira zero, "não" ou resultado negativo.
+- Reformula `/s50`: seletor de conjunto descrito, contexto do lote,
+  indicadores derivados apenas dos itens retornados, busca/filtros locais,
+  tabela responsiva e leitura documental com foco gerenciado e retorno à lista.
+- Corrige overflow global em 390 px, região `aria-live` sobre todo o detalhe e
+  contagens RAG/extração ausentes exibidas como zero. Contratos S50-A/S50-B, A09
+  e backend inalterados. [Auditoria](docs/s50-ux-audit-v1.md).
+
 ## Unreleased — S47 correção de concorrência em `run`
 
 - Corrige intermitência de `tests/test_s47.py::test_concurrent_exclusive`

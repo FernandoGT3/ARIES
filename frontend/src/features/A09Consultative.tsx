@@ -1,48 +1,14 @@
-import { Badge, Panel } from "../components/ui";
+import { BellOff } from "lucide-react";
+import { Panel, StatusPill } from "../components/ui";
 import type { S50Document } from "../services/s50-contracts";
+import {
+  a09Labels as labels,
+  a09ReviewStatus,
+  a09ScoreMeaning as scores,
+  describePriority,
+  reviewText,
+} from "../services/s50-presentation";
 
-const labels: Record<string, string> = {
-  S34_COMPATIBLE: "Política conservadora compatível",
-  NEEDS_HUMAN_REVIEW: "Política experimental não validada",
-  ABSTAINED: "Classificação abstida",
-  NOT_RELEVANT: "Documento classificado como irrelevante",
-  INCOMPLETE: "Etapas necessárias incompletas",
-  PROCESSING_ERROR: "Falha de processamento",
-  NOT_OBSERVED: "Priorização não observada",
-  NO_SUPPORTED_RESISTANCE_MENTION:
-    "Nenhuma menção de resistência suportada pela gramática limitada",
-  RESISTANCE_MENTION_ONLY:
-    "Menção de resistência sem evento afirmativo elegível",
-  SUPPORTED_AFFIRMATIVE_AMR_EVENT:
-    "Evento candidato afirmativo relacionado à resistência",
-  EXTRACTION_POLICY_NOT_VALIDATED:
-    "A extração experimental não possui política de pontuação validada",
-  NEGATED_EVENT: "Evento candidato negado; excluído do score 2, não confirmado",
-  UNCERTAIN_EVENT:
-    "Evento candidato incerto; excluído do score 2, não confirmado",
-  NO_DIRECT_AMR_RELATION: "Evento sem relação direta elegível com resistência",
-  AFFIRMATION_NOT_SUPPORTED_BY_GRAMMAR:
-    "Afirmação não sustentada pela gramática limitada",
-  AFFIRMATIVE_AMR_EVENT:
-    "Evento candidato afirmativo elegível; ocorrência não confirmada",
-  EXPERIMENTAL_REVIEW_PRIORITY_NOT_HEALTH_RISK:
-    "Prioridade experimental de revisão; não estima risco sanitário",
-  LEXICAL_ABSENCE_NOT_AMR_ABSENCE:
-    "Ausência lexical não comprova ausência de resistência",
-  LEXICAL_MENTIONS_NOT_NORMALIZED: "Menções lexicais ainda não normalizadas",
-  LIMITED_ENGLISH_GRAMMAR_AND_CROSS_SENTENCE_CONTEXT:
-    "Gramática inglesa limitada e contexto entre sentenças restrito",
-  REPEATED_MENTIONS_NOT_INDEPENDENT_EVIDENCE:
-    "Menções repetidas não são evidências independentes",
-  CANDIDATE_EVENTS_NOT_CONFIRMED:
-    "Eventos candidatos sem confirmação independente",
-  HUMAN_VALIDATION_NOT_PERFORMED: "Validação humana não realizada",
-};
-const scores = [
-  "sem sinal suportado pela gramática limitada",
-  "menção de resistência",
-  "evento candidato afirmativo",
-];
 export function A09Consultative({
   value,
   explanation,
@@ -50,103 +16,148 @@ export function A09Consultative({
   value: S50Document["document"]["processing"]["a09"];
   explanation?: S50Document["document"]["processing"]["a09_explanation"];
 }) {
-  const review =
-    explanation?.review_status ??
-    (value.requires_human_review === true
-      ? "REQUIRED"
-      : value.requires_human_review === false
-        ? "NOT_INDICATED"
-        : "NOT_OBSERVED");
+  const review = a09ReviewStatus(value, explanation);
+  const priority = describePriority(value);
   return (
     <Panel
-      title="A09 consultivo"
-      description="Prioridade de revisão, sem estimativa de risco sanitário."
+      title="Situação consultiva · A09"
+      description="Prioridade de revisão calculada na origem, sem estimativa de risco sanitário."
+      className="a09-panel"
     >
-      <p>
-        <strong>
-          {value.score === null
-            ? `Prioridade indisponível: ${labels[value.state ?? "NOT_OBSERVED"] ?? "estado não reconhecido"}`
-            : `Prioridade de revisão: ${value.score} — ${scores[value.score]}`}
-        </strong>
-      </p>
-      <p>
-        {review === "REQUIRED"
-          ? "Revisão humana necessária"
-          : review === "NOT_INDICATED"
-            ? "Revisão humana não indicada pela política"
-            : "Necessidade de revisão humana não observada"}
-        . Revisão realizada: não observada.
-      </p>
-      <p>
-        Elegibilidade:{" "}
-        {explanation?.eligibility === "ELIGIBLE"
-          ? "política S34 verificada na origem"
-          : explanation?.eligibility === "NOT_ELIGIBLE"
-            ? "extração experimental sem score"
-            : "não observada"}
-        .
-      </p>
-      {value.method && (
-        <p>
-          Política: {value.method} / {value.version}
-        </p>
-      )}
-      <p>
-        Justificativa:{" "}
-        {labels[value.reason ?? ""] ?? "não disponível no resultado persistido"}
-        .
-      </p>
-      <p>
+      <div className="a09-headline">
+        <span
+          className={`a09-score ${value.score === null ? "is-empty" : ""}`}
+          aria-hidden="true"
+        >
+          {value.score ?? "—"}
+        </span>
+        <div>
+          <p>
+            <strong>
+              {value.score === null
+                ? `Prioridade indisponível: ${labels[value.state ?? "NOT_OBSERVED"] ?? "estado não reconhecido"}`
+                : `Prioridade de revisão: ${value.score} — ${scores[value.score]}`}
+            </strong>
+          </p>
+          <p className="metadata">{priority.description}</p>
+        </div>
+      </div>
+      <dl className="fact-list">
+        <div>
+          <dt>Necessidade de revisão</dt>
+          <dd>
+            <StatusPill
+              value={{
+                label: reviewText[review],
+                tone: review === "REQUIRED" ? "attention" : "neutral",
+                code: review,
+              }}
+            />
+          </dd>
+        </div>
+        <div>
+          <dt>Revisão humana</dt>
+          <dd>Revisão realizada: não observada.</dd>
+        </div>
+        <div>
+          <dt>Elegibilidade</dt>
+          <dd>
+            {explanation?.eligibility === "ELIGIBLE"
+              ? "Política S34 verificada na origem"
+              : explanation?.eligibility === "NOT_ELIGIBLE"
+                ? "Extração experimental sem score"
+                : "Não observada"}
+          </dd>
+        </div>
+        {value.method && (
+          <div>
+            <dt>Política</dt>
+            <dd>
+              {value.method} / {value.version}
+            </dd>
+          </div>
+        )}
+        <div className="fact-wide">
+          <dt>Justificativa</dt>
+          <dd>
+            {labels[value.reason ?? ""] ??
+              "Não disponível no resultado persistido"}
+          </dd>
+        </div>
+      </dl>
+      <p className="interpretation-note">
         Menções são ocorrências textuais; eventos permanecem candidatos não
         confirmados. Score zero não comprova ausência de resistência. Validade
         contratual não constitui avaliação científica.
       </p>
       {explanation?.reference_status === "REDACTED" ? (
-        <p>Referências redigidas pelos direitos de exibição.</p>
+        <p className="metadata">
+          Referências redigidas pelos direitos de exibição.
+        </p>
       ) : (
         <>
-          <ul>
-            {explanation?.references.map((ref) => (
-              <li key={`${ref.kind}-${ref.id}`}>
-                {ref.kind === "mention" ? "Menção textual" : "Evento candidato"}
-                :{" "}
-                {ref.evidence_id ? (
-                  <a href={`#evidence-${ref.evidence_id}`}>
-                    Ver evidência permitida
-                  </a>
-                ) : (
-                  "referência literal indisponível"
-                )}
-              </li>
-            ))}
-          </ul>
-          {explanation?.reference_status !== "AVAILABLE" && (
-            <p>
+          {explanation && explanation.references.length > 0 && (
+            <>
+              <h3 className="subheading">Referências da decisão</h3>
+              <ul className="plain-list">
+                {explanation.references.map((ref) => (
+                  <li key={`${ref.kind}-${ref.id}`}>
+                    {ref.kind === "mention"
+                      ? "Menção textual"
+                      : "Evento candidato"}
+                    :{" "}
+                    {ref.evidence_id ? (
+                      <a
+                        className="text-link"
+                        href={`#evidence-${ref.evidence_id}`}
+                      >
+                        Ver evidência permitida
+                      </a>
+                    ) : (
+                      "referência literal indisponível"
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {explanation && explanation.reference_status !== "AVAILABLE" && (
+            <p className="metadata">
               Evidências de suporte completas não disponíveis nesta projeção.
             </p>
           )}
-          <ul>
-            {explanation?.event_reviews.map((event) => (
-              <li key={event.event_id}>
-                {labels[event.reason_code] ??
-                  "Motivo não reconhecido; consulte detalhes técnicos"}
+          {explanation && explanation.event_reviews.length > 0 && (
+            <ul className="plain-list">
+              {explanation.event_reviews.map((event) => (
+                <li key={event.event_id}>
+                  {labels[event.reason_code] ??
+                    "Motivo não reconhecido; consulte detalhes técnicos"}
+                  .
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      <p className="alert-disabled">
+        <BellOff size={15} aria-hidden="true" />
+        <span>Alertas desabilitados</span>
+      </p>
+      {value.limitations && value.limitations.length > 0 && (
+        <>
+          <h3 className="subheading">Limitações declaradas</h3>
+          <ul className="plain-list">
+            {value.limitations.map((code) => (
+              <li key={code}>
+                {labels[code] ??
+                  "Limitação técnica não traduzida; consulte o código abaixo"}
                 .
               </li>
             ))}
           </ul>
         </>
       )}
-      <Badge tone="warning">Alertas desabilitados</Badge>
-      <ul>
-        {value.limitations?.map((code) => (
-          <li key={code}>
-            {labels[code] ??
-              "Limitação técnica não traduzida; consulte o código abaixo"}
-            .
-          </li>
-        ))}
-      </ul>
-      <details>
+      <details className="technical-details">
         <summary>Detalhes técnicos A09</summary>
         <p>
           Estado: {value.state ?? "NOT_OBSERVED"} · Motivo:{" "}

@@ -1,256 +1,102 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileSearch, ShieldCheck } from "lucide-react";
 import {
-  Badge,
+  BellOff,
+  ClipboardCheck,
+  Eye,
+  EyeOff,
+  FileSearch,
+  FileText,
+  ScanSearch,
+  Search,
+} from "lucide-react";
+import { CountDistribution } from "../components/CountDistribution";
+import {
   EmptyState,
   ErrorState,
   LoadingState,
   PageHeader,
   Panel,
+  StatCard,
+  StatusPill,
 } from "../components/ui";
 import { s50Api } from "../services/api";
-import { A09Consultative } from "./A09Consultative";
-import { S50Feedback } from "./S50Feedback";
 import {
-  s50SourceSchema,
   type S50Document,
+  type S50Overview,
   type S50Source,
 } from "../services/s50-contracts";
+import {
+  MISSING_STATUS,
+  a09ReviewStatus,
+  classificationOptions,
+  describeClassification,
+  describePriority,
+  describeProcessingStatus,
+  describeProjectionAccess,
+  describeProvenance,
+  describeScientificEvaluation,
+  emptyFilters,
+  matchesFilters,
+  statusKey,
+  summarizeItems,
+  type ClassificationKind,
+  type ItemFilters,
+  type S50Item,
+} from "../services/s50-presentation";
+import { S50DocumentView } from "./S50DocumentView";
 
-const sourceNames: Record<S50Source, string> = {
-  FUNCTIONAL_BATCH: "Lote funcional offline",
-  PROSPECTIVE_BATCH: "Lote prospectivo governado",
-};
-const agentNames = {
-  classification: "A05 · Classificação",
-  extraction: "A06 · Extração",
-  summarization: "A08 · Sumarização",
-} as const;
-function text(value: unknown): string {
-  return typeof value === "string" ? value : "—";
-}
-function values(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter(
-        (candidate): candidate is string => typeof candidate === "string",
-      )
-    : [];
-}
-function ResultDetail({ value }: { value: S50Document }) {
-  const document = value.document;
-  const classification = document.processing.agents.classification.result;
-  const extraction = document.processing.agents.extraction.result;
-  const summary = document.processing.agents.summarization.result;
+const sources: { value: S50Source; name: string; description: string }[] = [
+  {
+    value: "PROSPECTIVE_BATCH",
+    name: "Lote prospectivo governado",
+    description: "Admissão prospectiva com decisões por plano e direitos.",
+  },
+  {
+    value: "FUNCTIONAL_BATCH",
+    name: "Lote funcional offline",
+    description: "Integração de engenharia do pipeline em lote.",
+  },
+];
+
+function SourcePicker({
+  value,
+  onChange,
+}: {
+  value: S50Source;
+  onChange: (next: S50Source) => void;
+}) {
   return (
-    <div className="s50-detail" aria-live="polite">
-      <Panel title="Identidade e validade">
-        <dl className="detail-grid">
-          <div>
-            <dt>Documento</dt>
-            <dd>{text(document.identity.document_id)}</dd>
-          </div>
-          <div>
-            <dt>Versão</dt>
-            <dd>{text(document.identity.document_version)}</dd>
-          </div>
-          <div>
-            <dt>Fonte</dt>
-            <dd>{text(document.identity.source_id)}</dd>
-          </div>
-          {document.identity.collected_at !== undefined && (
-            <div>
-              <dt>Coleta original</dt>
-              <dd>{text(document.identity.collected_at)}</dd>
-            </div>
-          )}
-          {document.identity.published_at_raw !== undefined && (
-            <div>
-              <dt>Publicação declarada</dt>
-              <dd>{text(document.identity.published_at_raw)}</dd>
-            </div>
-          )}
-          {document.identity.event_date !== undefined && (
-            <div>
-              <dt>Data do evento</dt>
-              <dd>{text(document.identity.event_date)}</dd>
-            </div>
-          )}
-          <div>
-            <dt>Proveniência</dt>
-            <dd>{document.validity.provenance}</dd>
-          </div>
-          <div>
-            <dt>Chamadas reais</dt>
-            <dd>{document.validity.real_generation_calls}</dd>
-          </div>
-          <div>
-            <dt>Avaliação científica</dt>
-            <dd>{document.validity.scientific_evaluation}</dd>
-          </div>
-        </dl>
-        {document.validity.content_redacted && (
-          <p className="notice" role="status">
-            Conteúdo redigido pelos direitos de exibição.
-          </p>
-        )}
-      </Panel>
-      <div className="s50-agent-grid">
-        {Object.entries(agentNames).map(([name, label]) => {
-          const stage =
-            document.processing.agents[name as keyof typeof agentNames];
-          return (
-            <Panel key={name} title={label} description={stage.status}>
-              {stage.error && <Badge tone="error">{stage.error}</Badge>}
-              {stage.result === null ? (
-                <p className="metadata">
-                  Resultado indisponível ou não executado.
-                </p>
-              ) : (
-                <dl className="detail-list">
-                  {name === "classification" && (
-                    <>
-                      <div>
-                        <dt>Decisão</dt>
-                        <dd>{text(classification?.decision)}</dd>
-                      </div>
-                      <div>
-                        <dt>Rótulo</dt>
-                        <dd>{text(classification?.label)}</dd>
-                      </div>
-                      <div>
-                        <dt>Motivo</dt>
-                        <dd>{text(classification?.reason_code)}</dd>
-                      </div>
-                    </>
-                  )}
-                  {name === "extraction" && (
-                    <>
-                      <div>
-                        <dt>Menções</dt>
-                        <dd>
-                          {Array.isArray(extraction?.mentions)
-                            ? extraction.mentions.length
-                            : 0}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Eventos candidatos</dt>
-                        <dd>
-                          {Array.isArray(extraction?.events)
-                            ? extraction.events.length
-                            : 0}
-                        </dd>
-                      </div>
-                    </>
-                  )}
-                  {name === "summarization" && (
-                    <>
-                      <div>
-                        <dt>Resumo</dt>
-                        <dd>{text(summary?.summary)}</dd>
-                      </div>
-                      <div>
-                        <dt>Limitações</dt>
-                        <dd>
-                          {values(summary?.limitations).join(" · ") || "—"}
-                        </dd>
-                      </div>
-                    </>
-                  )}
-                </dl>
-              )}
-            </Panel>
-          );
-        })}
-      </div>
-      <Panel
-        title="Evidências permitidas"
-        description="Somente literais já liberados pela projeção de origem."
-      >
-        {document.evidence.length === 0 ? (
-          <p className="metadata">Nenhuma evidência exibível.</p>
-        ) : (
-          <ul className="s50-evidence-list">
-            {document.evidence.map((entry) => (
-              <li key={entry.evidence_id} id={`evidence-${entry.evidence_id}`}>
-                <Badge>{entry.stage}</Badge> <strong>{entry.kind}</strong>
-                {entry.text && <blockquote>{entry.text}</blockquote>}
-                {entry.span && (
-                  <code>
-                    {entry.span.field}:{entry.span.start}–{entry.span.end}
-                  </code>
-                )}
-                {(entry.negation || entry.uncertainty) && (
-                  <p>
-                    Negação: {entry.negation ?? "—"} · Incerteza:{" "}
-                    {entry.uncertainty ?? "—"}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
-      <Panel
-        title="RAG e proveniência"
-        description="Referências observadas; o texto irrestrito dos chunks não é exposto."
-      >
-        <p>
-          {document.rag.hits.length} chunks referenciados ·{" "}
-          {document.rag.retrieval_status ?? "status indisponível"}
-        </p>
-        <ol className="s50-rag-list">
-          {document.rag.hits.map((hit, index) => (
-            <li key={`${hit.chunk_id ?? "chunk"}-${index}`}>
-              <code>{hit.chunk_id ?? "identidade indisponível"}</code>
-              {hit.rank !== undefined && ` · rank ${hit.rank}`}
-              {hit.score !== undefined && ` · score ${hit.score}`}
-            </li>
-          ))}
-        </ol>
-        {Object.entries(document.rag.agents).map(([agent, observation]) => (
-          <dl className="detail-list" key={agent}>
-            <div>
-              <dt>{agent}</dt>
-              <dd>
-                incluídos {observation.included?.length ?? 0} · enviados{" "}
-                {observation.sent?.length ?? 0} · citados{" "}
-                {observation.cited?.length ?? 0}
-              </dd>
-            </div>
-            <div>
-              <dt>Consumo observado</dt>
-              <dd>
-                {observation.retrieval_consumed ? "sim" : "não"} ·{" "}
-                {observation.citation_provenance ?? "proveniência indisponível"}
-              </dd>
-            </div>
-          </dl>
+    <fieldset className="source-picker">
+      <legend>Conjunto consultado</legend>
+      <div className="source-options">
+        {sources.map((source) => (
+          <label
+            key={source.value}
+            className={`source-option ${value === source.value ? "is-selected" : ""}`}
+          >
+            <input
+              type="radio"
+              name="s50-source"
+              value={source.value}
+              checked={value === source.value}
+              onChange={() => onChange(source.value)}
+            />
+            <span>
+              <strong>{source.name}</strong>
+              <small>{source.description}</small>
+            </span>
+          </label>
         ))}
-      </Panel>
-      <A09Consultative
-        value={document.processing.a09}
-        explanation={document.processing.a09_explanation}
-      />
-      <Panel title="Limitações">
-        <ul>
-          {document.limitations.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </Panel>
-      <S50Feedback
-        key={`${value.source_kind}:${value.query_identity}`}
-        value={value}
-      />
-    </div>
+      </div>
+    </fieldset>
   );
 }
 
 export function S50Results() {
   const [source, setSource] = useState<S50Source>("PROSPECTIVE_BATCH");
   const [selected, setSelected] = useState<string | null>(null);
+  const restore = useRef<string | null>(null);
   const client = useQueryClient();
   const overview = useQuery({
     queryKey: ["s50", source, "overview"],
@@ -265,36 +111,32 @@ export function S50Results() {
     () => () => void client.cancelQueries({ queryKey: ["s50"] }),
     [client],
   );
+  useEffect(() => {
+    // Ao fechar o detalhe, o foco volta ao botão que o abriu.
+    if (selected !== null || restore.current === null) return;
+    document.getElementById(`s50-open-${restore.current}`)?.focus();
+    restore.current = null;
+  }, [selected]);
   function change(next: S50Source) {
     if (next === source) return;
     void client.cancelQueries({ queryKey: ["s50"] });
     client.removeQueries({ queryKey: ["s50"] });
+    restore.current = null;
     setSelected(null);
     setSource(next);
   }
+  function close() {
+    restore.current = selected;
+    setSelected(null);
+  }
   return (
-    <>
-      <PageHeader eyebrow="TCC II · S50-A" title="Resultados persistidos">
-        Consulta read-only de lotes reabertos pelos contratos de origem. Nenhuma
-        análise é executada.
+    <div className="s50-page">
+      <PageHeader eyebrow="INVESTIGAÇÃO · S50-A" title="Resultados persistidos">
+        Explore documentos já analisados pelos agentes, confira proveniência e
+        limitações e abra cada resultado para examinar evidências. A página
+        apenas consulta resultados; nenhuma análise é executada.
       </PageHeader>
-      <div className="source-bar s50-source-bar">
-        <ShieldCheck size={18} />
-        <label htmlFor="s50-source">Origem S50-A</label>
-        <select
-          id="s50-source"
-          value={source}
-          onChange={(event) =>
-            change(s50SourceSchema.parse(event.target.value))
-          }
-        >
-          {Object.entries(sourceNames).map(([key, name]) => (
-            <option key={key} value={key}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <SourcePicker value={source} onChange={change} />
       {overview.isPending ? (
         <LoadingState />
       ) : overview.isError ? (
@@ -304,101 +146,439 @@ export function S50Results() {
         />
       ) : (
         <S50OverviewContent
+          key={source}
+          source={source}
           value={overview.data}
           selected={selected}
-          setSelected={setSelected}
+          open={setSelected}
+          close={close}
           detail={detail}
         />
       )}
+    </div>
+  );
+}
+
+function BatchContext({
+  value,
+  source,
+}: {
+  value: S50Overview;
+  source: S50Source;
+}) {
+  const batch = value.batch;
+  const provenance = describeProvenance(batch.provenance);
+  const evaluation = describeScientificEvaluation(batch.scientific_evaluation);
+  const access = describeProjectionAccess(batch.projection_access);
+  return (
+    <section className="batch-context" aria-labelledby="s50-batch-title">
+      <div className="batch-context-main">
+        <p className="eyebrow">
+          {sources.find((item) => item.value === source)?.name.toUpperCase()}
+        </p>
+        <h2 id="s50-batch-title">
+          Lote <span className="identifier">{batch.batch_id}</span>
+        </h2>
+        <div className="pill-row">
+          <StatusPill value={provenance} />
+          <StatusPill value={evaluation} />
+          <StatusPill value={access} />
+        </div>
+        <p className="batch-explain">
+          {provenance.description} {evaluation.description}
+        </p>
+      </div>
+      <dl className="batch-facts">
+        <div>
+          <dt>Chamadas reais a modelo</dt>
+          <dd>{batch.real_generation_calls.toLocaleString("pt-BR")}</dd>
+        </div>
+        <div>
+          <dt>Alertas</dt>
+          <dd className="inline-icon">
+            <BellOff size={15} aria-hidden="true" /> Desabilitados
+          </dd>
+        </div>
+      </dl>
+      <details className="technical-details batch-technical">
+        <summary>Identificação técnica do lote</summary>
+        <dl className="code-list">
+          <div>
+            <dt>provenance</dt>
+            <dd>
+              <code>{batch.provenance}</code>
+            </dd>
+          </div>
+          <div>
+            <dt>scientific_evaluation</dt>
+            <dd>
+              <code>{batch.scientific_evaluation}</code>
+            </dd>
+          </div>
+          <div>
+            <dt>projection_access</dt>
+            <dd>
+              <code>{batch.projection_access}</code>
+            </dd>
+          </div>
+          <div>
+            <dt>plan_sha256</dt>
+            <dd>
+              <code>{batch.plan_sha256}</code>
+            </dd>
+          </div>
+          <div>
+            <dt>source_schema</dt>
+            <dd>
+              <code>{value.source_schema}</code>
+            </dd>
+          </div>
+          <div>
+            <dt>presentation</dt>
+            <dd>
+              <code>
+                {value.presentation_version} · {value.presentation_sha256}
+              </code>
+            </dd>
+          </div>
+        </dl>
+      </details>
+    </section>
+  );
+}
+
+function BatchComposition({ value }: { value: S50Overview }) {
+  const summary = useMemo(() => summarizeItems(value.items), [value.items]);
+  const total = value.batch.documents;
+  return (
+    <>
+      <div className="stats-grid s50-stats">
+        <StatCard
+          label="Documentos"
+          value={total}
+          note="carregados neste lote"
+          icon={<FileText aria-hidden="true" />}
+        />
+        <StatCard
+          label="Classificados como relevantes"
+          value={summary.classification.relevant}
+          note={`de ${total} · classificação automática experimental`}
+          icon={<ScanSearch aria-hidden="true" />}
+        />
+        <StatCard
+          label="Revisão humana indicada"
+          value={summary.review.REQUIRED}
+          note="indicação consultiva; revisão ainda não observada"
+          icon={<ClipboardCheck aria-hidden="true" />}
+        />
+        <StatCard
+          label="Conteúdo redigido"
+          value={value.batch.redacted_documents}
+          note="protegidos pelos direitos de exibição"
+          icon={<EyeOff aria-hidden="true" />}
+        />
+      </div>
+      <Panel
+        title="Composição do lote"
+        description="Contagens dos itens retornados por esta origem. Não são métricas de qualidade nem resultados científicos."
+      >
+        <div className="composition-grid">
+          <CountDistribution
+            label="Estado do processamento"
+            total={total}
+            rows={Object.entries(value.batch.counts).map(([code, count]) => {
+              const status = describeProcessingStatus(code);
+              return {
+                label: status.known
+                  ? status.label
+                  : `${status.label} (${code})`,
+                count,
+              };
+            })}
+          />
+          <CountDistribution
+            label="Classificação"
+            total={total}
+            rows={classificationOptions.map((option) => ({
+              label: option.label,
+              count: summary.classification[option.value],
+            }))}
+          />
+          <CountDistribution
+            label="Prioridade consultiva A09"
+            total={total}
+            rows={[
+              { label: "Prioridade 0", count: summary.priority[0] },
+              { label: "Prioridade 1", count: summary.priority[1] },
+              { label: "Prioridade 2", count: summary.priority[2] },
+              {
+                label: "Não calculada (score nulo)",
+                count: summary.priority.null,
+              },
+            ]}
+          />
+        </div>
+        <p className="panel-footnote">
+          Prioridade é um ordinal consultivo de revisão, não probabilidade nem
+          risco epidemiológico; score nulo não equivale a 0 e score 0 não
+          comprova ausência de resistência. Abstenção não é irrelevância.
+        </p>
+      </Panel>
     </>
   );
 }
 
+function DocumentRow({
+  item,
+  selected,
+  open,
+}: {
+  item: S50Item;
+  selected: boolean;
+  open: (id: string) => void;
+}) {
+  const classification = describeClassification(item.classification);
+  const priority = describePriority(item.a09);
+  const review = a09ReviewStatus(item.a09);
+  return (
+    <tr
+      className={selected ? "is-selected" : undefined}
+      aria-current={selected || undefined}
+    >
+      <td data-label="Documento">
+        <strong className="identifier">{item.document_id}</strong>
+        <small>Versão {item.document_version}</small>
+        <span className="inline-icon display-tag">
+          {item.content_redacted ? (
+            <EyeOff size={14} aria-hidden="true" />
+          ) : (
+            <Eye size={14} aria-hidden="true" />
+          )}
+          {item.content_redacted ? "Redigido" : "Exibível"}
+        </span>
+        {selected && <span className="reading-tag">Em leitura</span>}
+      </td>
+      <td data-label="Processamento">
+        <StatusPill value={describeProcessingStatus(item.status)} compact />
+      </td>
+      <td data-label="Classificação">
+        <StatusPill value={classification} />
+      </td>
+      <td data-label="Prioridade consultiva">
+        <span className="priority-cell">
+          <span>{priority.label}</span>
+          {review === "REQUIRED" && (
+            <StatusPill
+              value={{
+                label: "Revisão indicada",
+                tone: "attention",
+                code: null,
+              }}
+            />
+          )}
+        </span>
+      </td>
+      <td data-label="Ação" className="action-cell">
+        <button
+          id={`s50-open-${item.query_identity}`}
+          className={`button ${selected ? "" : "primary"}`}
+          onClick={() => open(item.query_identity)}
+          aria-label={`Abrir ${item.document_id}`}
+        >
+          <FileSearch size={16} aria-hidden="true" />
+          {selected ? "Aberto" : "Abrir"}
+        </button>
+      </td>
+    </tr>
+  );
+}
+
+function DocumentList({
+  items,
+  selected,
+  open,
+}: {
+  items: readonly S50Item[];
+  selected: string | null;
+  open: (id: string) => void;
+}) {
+  const [filters, setFilters] = useState<ItemFilters>(emptyFilters);
+  const statuses = useMemo(
+    () => [...new Set(items.map((item) => statusKey(item.status)))].sort(),
+    [items],
+  );
+  const visible = items.filter((item) => matchesFilters(item, filters));
+  const active =
+    filters.query.trim() !== "" ||
+    filters.classification !== "" ||
+    filters.status !== "";
+  return (
+    <Panel
+      title="Documentos do lote"
+      description="Selecione um documento para examinar resultados, evidências e situação consultiva."
+      className="documents-panel"
+    >
+      <div
+        className="s50-toolbar"
+        role="search"
+        aria-label="Filtrar documentos deste lote"
+      >
+        <label className="search-field">
+          <Search size={16} aria-hidden="true" />
+          <span className="sr-only">Buscar neste lote</span>
+          <input
+            type="search"
+            value={filters.query}
+            placeholder="Buscar identificador ou versão neste lote"
+            onChange={(event) =>
+              setFilters({ ...filters, query: event.target.value })
+            }
+          />
+        </label>
+        <label>
+          Classificação
+          <select
+            value={filters.classification}
+            onChange={(event) =>
+              setFilters({
+                ...filters,
+                classification: event.target.value as ClassificationKind | "",
+              })
+            }
+          >
+            <option value="">Todas</option>
+            {classificationOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Processamento
+          <select
+            value={filters.status}
+            onChange={(event) =>
+              setFilters({ ...filters, status: event.target.value })
+            }
+          >
+            <option value="">Todos</option>
+            {statuses.map((status) => (
+              <option key={status} value={status}>
+                {
+                  describeProcessingStatus(
+                    status === MISSING_STATUS ? null : status,
+                  ).label
+                }
+              </option>
+            ))}
+          </select>
+        </label>
+        {active && (
+          <button
+            className="text-button"
+            onClick={() => setFilters(emptyFilters)}
+          >
+            Limpar filtros
+          </button>
+        )}
+      </div>
+      <p className="results-caption" role="status">
+        <span>
+          Mostrando {visible.length} de {items.length}{" "}
+          {items.length === 1 ? "documento" : "documentos"} deste lote
+        </span>
+        <span>Busca e filtros locais ao lote carregado</span>
+      </p>
+      {visible.length === 0 ? (
+        <EmptyState title="Nenhum documento corresponde aos filtros">
+          A busca considera apenas identificador e versão dos documentos deste
+          lote. Limpe os filtros para ver todos.
+        </EmptyState>
+      ) : (
+        <div
+          className="table-scroll"
+          role="region"
+          aria-label="Tabela de documentos do lote"
+          tabIndex={0}
+        >
+          <table className="data-table s50-table">
+            <caption className="sr-only">
+              Documentos do lote com permissão de exibição, processamento,
+              classificação e prioridade consultiva
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Documento</th>
+                <th scope="col">Processamento</th>
+                <th scope="col">Classificação</th>
+                <th scope="col">Prioridade consultiva</th>
+                <th scope="col">
+                  <span className="sr-only">Ação</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((item) => (
+                <DocumentRow
+                  key={item.query_identity}
+                  item={item}
+                  selected={item.query_identity === selected}
+                  open={open}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
 function S50OverviewContent({
+  source,
   value,
   selected,
-  setSelected,
+  open,
+  close,
   detail,
 }: {
-  value: import("../services/s50-contracts").S50Overview;
+  source: S50Source;
+  value: S50Overview;
   selected: string | null;
-  setSelected: (value: string) => void;
+  open: (value: string) => void;
+  close: () => void;
   detail: ReturnType<typeof useQuery<S50Document>>;
 }) {
   return (
     <>
-      <div className="stats-grid s50-stats">
-        <div className="stat-card">
-          <span>Documentos</span>
-          <strong>{value.batch.documents}</strong>
-        </div>
-        <div className="stat-card">
-          <span>Redigidos</span>
-          <strong>{value.batch.redacted_documents}</strong>
-        </div>
-        <div className="stat-card">
-          <span>Chamadas reais</span>
-          <strong>{value.batch.real_generation_calls}</strong>
-        </div>
-      </div>
-      <Panel
-        title="Documentos"
-        description={`${value.batch.batch_id} · ${value.batch.provenance}`}
-      >
-        {value.items.length === 0 ? (
-          <EmptyState />
-        ) : (
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Documento</th>
-                  <th>Estado</th>
-                  <th>Classificação</th>
-                  <th>Exibição</th>
-                  <th>Ação</th>
-                </tr>
-              </thead>
-              <tbody>
-                {value.items.map((item) => (
-                  <tr key={item.query_identity}>
-                    <td>
-                      <strong>{item.document_id}</strong>
-                      <small>{item.document_version}</small>
-                    </td>
-                    <td>{item.status ?? "—"}</td>
-                    <td>
-                      {item.classification.label ??
-                        item.classification.decision ??
-                        "—"}
-                    </td>
-                    <td>{item.content_redacted ? "Redigido" : "Permitido"}</td>
-                    <td>
-                      <button
-                        className="button"
-                        onClick={() => setSelected(item.query_identity)}
-                        aria-label={`Abrir ${item.document_id}`}
-                      >
-                        <FileSearch size={16} /> Abrir
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Panel>
+      <BatchContext value={value} source={source} />
+      <BatchComposition value={value} />
+      {value.items.length === 0 ? (
+        <Panel title="Documentos do lote">
+          <EmptyState title="Este lote não contém documentos">
+            A origem foi reaberta, mas não retornou documentos. Nenhuma análise
+            é executada pela interface.
+          </EmptyState>
+        </Panel>
+      ) : (
+        <DocumentList items={value.items} selected={selected} open={open} />
+      )}
       {selected &&
         (detail.isPending ? (
-          <LoadingState />
+          <section
+            className="s50-detail-loading"
+            aria-label="Abrindo documento"
+          >
+            <LoadingState />
+          </section>
         ) : detail.isError ? (
           <ErrorState
             error={detail.error}
             retry={() => void detail.refetch()}
           />
         ) : (
-          <ResultDetail value={detail.data} />
+          <S50DocumentView value={detail.data} close={close} />
         ))}
     </>
   );

@@ -26,7 +26,7 @@ const navigation = [
   ["/evidence", "Evidências", BookOpen],
   ["/triage", "Triagem", Layers3],
   ["/runs", "Execuções", Activity],
-  ["/s50", "Resultados S50-A", SearchCheck],
+  ["/s50", "Resultados de lotes", SearchCheck],
   ["/experiments", "Experimentos", FlaskConical],
   ["/settings", "Configurações", Settings2],
 ] as const;

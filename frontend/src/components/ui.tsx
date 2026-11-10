@@ -2,11 +2,47 @@ import type { ReactNode } from "react";
 import {
   AlertCircle,
   ArrowUpRight,
+  CircleCheck,
+  CircleMinus,
+  CircleX,
   Database,
+  Info,
   LoaderCircle,
+  TriangleAlert,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { QueryError } from "../services/api";
+import type { Semantic, Tone } from "../services/s50-presentation";
+
+const toneIcon: Record<Tone, typeof Info> = {
+  positive: CircleCheck,
+  neutral: CircleMinus,
+  attention: TriangleAlert,
+  error: CircleX,
+  info: Info,
+};
+/**
+ * Estado semântico: ícone e cor apenas reforçam o texto. O código original
+ * fica visível somente quando `showCode` é pedido (detalhes técnicos).
+ */
+export function StatusPill({
+  value,
+  showCode = false,
+  compact = false,
+}: {
+  value: Pick<Semantic, "label" | "tone" | "code" | "short">;
+  showCode?: boolean;
+  compact?: boolean;
+}) {
+  const Icon = toneIcon[value.tone];
+  return (
+    <span className={`status-pill status-${value.tone}`}>
+      <Icon size={14} aria-hidden="true" />
+      <span>{compact ? (value.short ?? value.label) : value.label}</span>
+      {showCode && value.code && <code>{value.code}</code>}
+    </span>
+  );
+}
 
 export function Badge({
   children,
