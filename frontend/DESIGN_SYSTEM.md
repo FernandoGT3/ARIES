@@ -147,6 +147,23 @@ Score aparece como “similaridade”, sem limiares nem categorias. Tabelas
 pequenas do inspetor viram blocos com `data-label` abaixo de 600 px. Ver
 [UX-03](../docs/s50-ux-03-v1.md).
 
+## UX-04: revisão consultiva (S50-B)
+
+Estado da revisão em `services/s50-feedback.ts` (`reviewReducer` puro, ações
+fora de fase ignoradas). Decisões aparecem como rádios nativos em cartões
+(`.decision-option`, `:focus-within`, `.is-selected` com barra), só as
+autorizadas pelo contexto, sem pré-seleção salvo opção única. Campos usam
+`.field`, `.field-help`, `.field-error` (ícone + texto, `aria-invalid` e
+`aria-describedby`) e `.field-count` (âmbar acima de 90%, vermelho acima do
+limite). Evidências para feedback usam `.evidence-choice` (checkbox, etapa,
+tipo, trecho).
+
+Resultados transacionais usam `.feedback-outcome`/`.feedback-notice` com tons
+limitados ao escopo (`positive`, `attention`, `info`, `error`), título focável
+e texto explícito. A tentativa incerta é mostrada congelada (`.attempt-summary`).
+Histórico em `.feedback-timeline`: registro inicial e correção diferenciados
+por texto, e o evento novo destacado. Ver [UX-04](../docs/s50-ux-04-v1.md).
+
 Revisão orientada por [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/), sem
 certificação: seis telas × 1440/1024/768/390 px sem overflow global; texto raiz
 200% no dashboard em 1440/390/320 px; teclado, foco/restauração, estados, labels,
