@@ -19,6 +19,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
 
+from s37_gcp.config import InferenceError
 from s39_p.storage import hashes, save, unseal
 from s49.executor import SimulatedExecutor
 from s51_a import corpus
@@ -66,6 +67,7 @@ from s51_b_c1.gcp_runtime import (
     verify_gcp_runtime,
 )
 from s51_b_c1.ledger import BatchAttemptLedger
+from s51_b_c1.resumability import reopen_resumable, run_test_only_increment
 from s51_b_c1.runner import reopen_c1, run_c1
 from s51_b_c1.runtime_gate import verify_local_runtime
 from test_s51_a import request_data as request_data
@@ -165,6 +167,338 @@ def test_ledger_restart_preserves_claims_limits_and_uncertain_attempt(tmp_path: 
         reopened.claim("doc-3", "A05", prompt_tokens=1, output_reserve_tokens=1)
     with pytest.raises(ContractError, match="S51_LEDGER_CONFIGURATION_MISMATCH"):
         _ledger(database, attempts=3, tokens=100)
+
+
+def test_resumable_test_only_increments_preserve_order_and_completed_results(
+    authored_corpus,
+) -> None:
+    frozen, now, root = authored_corpus
+    output = root / "resumable"
+    database = root / "resumable.db"
+    authorization = _authorization(frozen, now)
+
+    first = run_test_only_increment(
+        frozen,
+        authorization,
+        output,
+        database,
+        FixedPreflight(),
+        executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+        session_id="session-001",
+        max_documents=2,
+        clock=lambda: now,
+    )
+    assert first["status"] == "RESUMABLE"
+    assert first["completed_documents"] == 2
+    assert first["next_rank"] == 3
+    first_hashes = [fingerprint(value) for value in first["checkpoints"]]
+
+    second = run_test_only_increment(
+        frozen,
+        authorization,
+        output,
+        database,
+        FixedPreflight(),
+        executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+        session_id="session-002",
+        max_documents=3,
+        clock=lambda: now,
+    )
+    assert second["completed_documents"] == 5
+    assert second["next_rank"] == 6
+    assert [fingerprint(value) for value in second["checkpoints"][:2]] == first_hashes
+    assert [row["result"]["rank"] for row in second["checkpoints"]] == [1, 2, 3, 4, 5]
+    keys = [(row["candidate_id"], row["agent"]) for row in second["ledger"]["attempts"]]
+    assert len(keys) == len(set(keys))
+    assert all(session["retry"] == 0 for session in second["sessions"])
+    assert all(session["live_execution_authorized"] is False for session in second["sessions"])
+    assert any(
+        observation["duration_seconds"] is not None
+        for session in second["sessions"]
+        for observation in session["performance_observations"]
+    )
+
+
+def test_resumable_interruption_after_claim_blocks_replay(authored_corpus) -> None:
+    frozen, now, root = authored_corpus
+    output = root / "interrupted"
+    database = root / "interrupted.db"
+    authorization = _authorization(frozen, now)
+
+    class InterruptedExecutor:
+        mode = "SIMULATED"
+
+        def invoke(self, request, document):
+            del request, document
+            raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        run_test_only_increment(
+            frozen,
+            authorization,
+            output,
+            database,
+            FixedPreflight(),
+            executor_factory=lambda agent: InterruptedExecutor(),
+            session_id="session-001",
+            max_documents=1,
+            clock=lambda: now,
+        )
+    with pytest.raises(ContractError, match="S51_C1_RESUME_ORPHANED_OR_MISSING_ATTEMPT"):
+        run_test_only_increment(
+            frozen,
+            authorization,
+            output,
+            database,
+            FixedPreflight(),
+            executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+            session_id="session-002",
+            max_documents=1,
+            clock=lambda: now,
+        )
+    assert (
+        BatchAttemptLedger(
+            database,
+            corpus_sha256=fingerprint(frozen),
+            max_attempts=authorization["max_attempts_aggregated"],
+            max_total_tokens=authorization["max_total_tokens"],
+        ).snapshot()["attempts"][0]["status"]
+        == "TRANSPORT_STARTED"
+    )
+
+
+def test_resumable_reopen_rejects_resealed_document_mismatch(authored_corpus) -> None:
+    frozen, now, root = authored_corpus
+    output = root / "tampered-resume"
+    database = root / "tampered-resume.db"
+    run_test_only_increment(
+        frozen,
+        _authorization(frozen, now),
+        output,
+        database,
+        FixedPreflight(),
+        executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+        session_id="session-001",
+        max_documents=1,
+        clock=lambda: now,
+    )
+    path = output / "checkpoints" / "0001.json"
+    checkpoint = unseal(path)
+    checkpoint["result"]["candidate_id"] = "different-document"
+    checkpoint["result_sha256"] = fingerprint(checkpoint["result"])
+    path.unlink()
+    save(path, checkpoint)
+    with pytest.raises(ContractError, match="S51_C1_CHECKPOINT_DOCUMENT_MISMATCH"):
+        reopen_resumable(output, database, frozen)
+
+
+def test_resumable_requires_session_receipt_before_next_increment(authored_corpus) -> None:
+    frozen, now, root = authored_corpus
+    output = root / "missing-session-receipt"
+    database = root / "missing-session-receipt.db"
+    authorization = _authorization(frozen, now)
+    run_test_only_increment(
+        frozen,
+        authorization,
+        output,
+        database,
+        FixedPreflight(),
+        executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+        session_id="session-001",
+        max_documents=1,
+        clock=lambda: now,
+    )
+    (output / "sessions" / "session-001.json").unlink()
+    with pytest.raises(ContractError, match="S51_C1_INCREMENT_RECEIPT_MISSING"):
+        run_test_only_increment(
+            frozen,
+            authorization,
+            output,
+            database,
+            FixedPreflight(),
+            executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+            session_id="session-002",
+            max_documents=1,
+            clock=lambda: now,
+        )
+
+
+def test_resumable_interruption_after_claim_before_transport_blocks_replay(
+    authored_corpus,
+) -> None:
+    frozen, now, root = authored_corpus
+    output = root / "claimed-not-transported"
+    database = root / "claimed-not-transported.db"
+    authorization = _authorization(frozen, now)
+    with (
+        patch.object(BatchAttemptLedger, "mark_transport_started", side_effect=KeyboardInterrupt),
+        pytest.raises(KeyboardInterrupt),
+    ):
+        run_test_only_increment(
+            frozen,
+            authorization,
+            output,
+            database,
+            FixedPreflight(),
+            executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+            session_id="session-001",
+            max_documents=1,
+            clock=lambda: now,
+        )
+    ledger = BatchAttemptLedger(
+        database,
+        corpus_sha256=fingerprint(frozen),
+        max_attempts=authorization["max_attempts_aggregated"],
+        max_total_tokens=authorization["max_total_tokens"],
+    )
+    assert ledger.snapshot()["attempts"][0]["status"] == "CLAIMED"
+    with pytest.raises(ContractError, match="S51_C1_RESUME_ORPHANED_OR_MISSING_ATTEMPT"):
+        run_test_only_increment(
+            frozen,
+            authorization,
+            output,
+            database,
+            FixedPreflight(),
+            executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+            session_id="session-002",
+            max_documents=1,
+            clock=lambda: now,
+        )
+
+
+def test_resumable_interruption_after_final_ledger_before_checkpoint_blocks_replay(
+    authored_corpus,
+) -> None:
+    frozen, now, root = authored_corpus
+    output = root / "finished-not-checkpointed"
+    database = root / "finished-not-checkpointed.db"
+    authorization = _authorization(frozen, now)
+    from s51_b_c1 import resumability
+
+    real_save = resumability.save
+
+    def interrupted_save(path: Path, value: dict[str, Any]) -> None:
+        if path.parent.name == "checkpoints":
+            raise KeyboardInterrupt
+        real_save(path, value)
+
+    with (
+        patch("s51_b_c1.resumability.save", side_effect=interrupted_save),
+        pytest.raises(KeyboardInterrupt),
+    ):
+        run_test_only_increment(
+            frozen,
+            authorization,
+            output,
+            database,
+            FixedPreflight(),
+            executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+            session_id="session-001",
+            max_documents=1,
+            clock=lambda: now,
+        )
+    snapshot = BatchAttemptLedger(
+        database,
+        corpus_sha256=fingerprint(frozen),
+        max_attempts=authorization["max_attempts_aggregated"],
+        max_total_tokens=authorization["max_total_tokens"],
+    ).snapshot()
+    assert snapshot["attempts"]
+    assert all(
+        row["status"] in {"SUCCESS", "INVALID_RESPONSE", "OPERATIONAL_ERROR"}
+        for row in snapshot["attempts"]
+    )
+    with pytest.raises(ContractError, match="S51_C1_RESUME_ORPHANED_OR_MISSING_ATTEMPT"):
+        run_test_only_increment(
+            frozen,
+            authorization,
+            output,
+            database,
+            FixedPreflight(),
+            executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+            session_id="session-002",
+            max_documents=1,
+            clock=lambda: now,
+        )
+
+
+def test_resumable_rejects_partial_checkpoint_file(authored_corpus) -> None:
+    frozen, now, root = authored_corpus
+    output = root / "partial-checkpoint"
+    database = root / "partial-checkpoint.db"
+    run_test_only_increment(
+        frozen,
+        _authorization(frozen, now),
+        output,
+        database,
+        FixedPreflight(),
+        executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+        session_id="session-001",
+        max_documents=1,
+        clock=lambda: now,
+    )
+    (output / "checkpoints" / "0002.json").write_bytes(b'{"value":')
+    with pytest.raises(InferenceError, match="INVALID_JSON"):
+        reopen_resumable(output, database, frozen)
+
+
+def test_resumable_concurrent_sessions_admit_only_one_next_document(authored_corpus) -> None:
+    frozen, now, root = authored_corpus
+    output = root / "concurrent-resume"
+    database = root / "concurrent-resume.db"
+    authorization = _authorization(frozen, now)
+    run_test_only_increment(
+        frozen,
+        authorization,
+        output,
+        database,
+        FixedPreflight(),
+        executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+        session_id="session-001",
+        max_documents=1,
+        clock=lambda: now,
+    )
+    barrier = Barrier(2)
+
+    class FirstCallBarrierPreflight(FixedPreflight):
+        def check(self, payload: dict[str, Any], consumed_tokens: int) -> dict[str, Any]:
+            if self.calls == 0:
+                barrier.wait()
+            return super().check(payload, consumed_tokens)
+
+    def compete(index: int) -> str:
+        try:
+            run_test_only_increment(
+                frozen,
+                authorization,
+                output,
+                database,
+                FirstCallBarrierPreflight(),
+                executor_factory=lambda agent: SimulatedExecutor(agent=agent),
+                session_id=f"session-00{index + 2}",
+                max_documents=1,
+                clock=lambda: now,
+            )
+            return "COMPLETED"
+        except ContractError as error:
+            return str(error)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(compete, range(2)))
+    assert outcomes.count("COMPLETED") == 1
+    assert any(
+        value
+        in {
+            "S51_ATTEMPT_ALREADY_CLAIMED",
+            "S51_C1_RESUME_ORPHANED_OR_MISSING_ATTEMPT",
+            "S51_C1_INCREMENT_RECEIPT_MISSING",
+        }
+        for value in outcomes
+        if value != "COMPLETED"
+    )
+    reopened = reopen_resumable(output, database, frozen)
+    assert reopened["completed_documents"] == 2
+    assert reopened["next_rank"] == 3
 
 
 @pytest.fixture

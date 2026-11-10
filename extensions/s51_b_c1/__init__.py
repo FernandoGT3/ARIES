@@ -9,6 +9,7 @@ from .authorization import (
 )
 from .gcp_runtime import validate_gcp_runtime_evidence, verify_gcp_runtime
 from .ledger import BatchAttemptLedger
+from .resumability import reopen_resumable, run_test_only_increment
 from .runner import reopen_c1, run_c1
 from .runtime_gate import validate_runtime_evidence, verify_local_runtime
 
@@ -25,4 +26,6 @@ __all__ = [
     "validate_runtime_evidence",
     "verify_gcp_runtime",
     "validate_gcp_runtime_evidence",
+    "run_test_only_increment",
+    "reopen_resumable",
 ]

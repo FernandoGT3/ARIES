@@ -56,6 +56,7 @@ ResponseParser = Callable[
     [str, str, PreparedDocument, dict[str, Any], dict[str, Any], datetime],
     tuple[dict[str, Any], list[Any]],
 ]
+PerformanceObserver = Callable[[dict[str, Any]], None]
 
 
 def runner_implementation() -> dict[str, str]:
@@ -135,6 +136,7 @@ def _run_document(
     gcp_session_path: Path | None,
     request_builder: RequestBuilder,
     response_parser: ResponseParser,
+    performance_observer: PerformanceObserver | None = None,
 ) -> dict[str, Any]:
     document = PreparedDocument.from_mapping(source["prepared"])
     candidate_id = source["candidate"]["example_id"]
@@ -224,6 +226,19 @@ def _run_document(
             )
             for successor in STAGES[index + 1 :]:
                 result["stages"][successor] = _stage("SKIPPED", reason="UPSTREAM_OPERATIONAL_ERROR")
+            if performance_observer is not None:
+                performance_observer(
+                    {
+                        "schema": "s51-protocol-a-c1-performance-observation-v1",
+                        "rank": rank,
+                        "candidate_id": candidate_id,
+                        "stage": stage,
+                        "status": "OPERATIONAL_ERROR",
+                        "duration_seconds": None,
+                        "usage": None,
+                        "retry": 0,
+                    }
+                )
             break
         try:
             generation = verify_generation(asdict(generation), payload, expected_mode)
@@ -241,6 +256,19 @@ def _run_document(
                 references=references,
                 runtime_evidence_sha256=transport_runtime_sha256,
             )
+            if performance_observer is not None:
+                performance_observer(
+                    {
+                        "schema": "s51-protocol-a-c1-performance-observation-v1",
+                        "rank": rank,
+                        "candidate_id": candidate_id,
+                        "stage": stage,
+                        "status": "SUCCEEDED",
+                        "duration_seconds": generation.duration_seconds,
+                        "usage": generation.usage,
+                        "retry": 0,
+                    }
+                )
         except ContractError as error:
             ledger.finish(candidate_id, stage, "INVALID_RESPONSE", actual_total_tokens=None)
             result["stages"][stage] = _stage(
@@ -252,6 +280,19 @@ def _run_document(
             )
             for successor in STAGES[index + 1 :]:
                 result["stages"][successor] = _stage("SKIPPED", reason="UPSTREAM_INVALID_RESPONSE")
+            if performance_observer is not None:
+                performance_observer(
+                    {
+                        "schema": "s51-protocol-a-c1-performance-observation-v1",
+                        "rank": rank,
+                        "candidate_id": candidate_id,
+                        "stage": stage,
+                        "status": "INVALID_RESPONSE",
+                        "duration_seconds": generation.duration_seconds,
+                        "usage": generation.usage,
+                        "retry": 0,
+                    }
+                )
             break
         if stage == "A05":
             classification = ClassificationResult.from_mapping(parsed)
