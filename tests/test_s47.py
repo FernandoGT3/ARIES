@@ -151,6 +151,53 @@ def test_concurrent_exclusive(admitted):
     assert reopen(output)
 
 
+@pytest.mark.parametrize("cut", [0, 1, 40, -2])
+def test_concurrent_reader_during_receipt_write_fails_closed(admitted, cut):
+    """Regression: a second run() must not leak a parser error from a partial receipt.
+
+    The owning run is interleaved deterministically: receipt.json is created and only a
+    prefix is written when the concurrent call observes the directory.
+    """
+    _, value, output = admitted
+    observed: list[BaseException] = []
+
+    def interleaved(path, payload):
+        if path.name != "receipt.json":
+            return save(path, payload)
+        content = json.dumps(
+            {"value": payload, "sha256": fingerprint(payload)}, ensure_ascii=True, indent=2
+        ).encode("utf-8")
+        content += b"\n"
+        prefix = content[:cut] if cut >= 0 else content[: len(content) + cut]
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(prefix)
+            handle.flush()
+            try:
+                run(value, output)
+            except BaseException as error:  # noqa: BLE001 - the type is the assertion
+                observed.append(error)
+            handle.write(content[len(prefix) :])
+
+    with patch("s47.workflow.save", side_effect=interleaved):
+        result = run(value, output)
+    assert len(observed) == 1
+    assert type(observed[0]) is ContractError
+    assert reopen(output) == result
+
+
+def test_concurrent_directory_creation_fails_closed(admitted):
+    _, value, output = admitted
+
+    def lost_race(path, protected=()):
+        output.mkdir(mode=0o700)
+        return Path(os.fspath(path)).mkdir(mode=0o700, exist_ok=False)
+
+    with patch("s47.workflow.create", side_effect=lost_race):
+        with pytest.raises(ContractError):
+            run(value, output)
+
+
 @pytest.mark.parametrize(
     "text,category,status",
     [
