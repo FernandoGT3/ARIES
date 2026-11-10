@@ -8,13 +8,35 @@ import {
   describePriority,
   reviewText,
 } from "../services/s50-presentation";
+import type {
+  A09Support,
+  ReferenceStatus,
+} from "../services/s50-investigation";
+
+const referenceText: Record<Exclude<ReferenceStatus, "available">, string> = {
+  missing: "evidência não informada pela explicação",
+  incompatible: "referência não corresponde a uma evidência deste documento",
+  ambiguous: "referência ambígua; navegação não oferecida",
+};
+const supportText = (support: A09Support) =>
+  support.status === "complete"
+    ? `Todas as ${support.references.length} referências foram localizadas entre as evidências permitidas.`
+    : support.status === "partial"
+      ? `Suporte parcial: ${support.resolved} de ${support.references.length} referências localizadas. Não constitui justificativa científica completa.`
+      : null;
 
 export function A09Consultative({
   value,
   explanation,
+  support,
+  inspect,
 }: {
   value: S50Document["document"]["processing"]["a09"];
   explanation?: S50Document["document"]["processing"]["a09_explanation"];
+  /** Referências confirmadas localmente contra as evidências do documento. */
+  support?: A09Support;
+  /** Abre a evidência confirmada no explorador e registra o acionador. */
+  inspect?: (evidenceId: string, triggerId: string) => void;
 }) {
   const review = a09ReviewStatus(value, explanation);
   const priority = describePriority(value);
@@ -96,30 +118,69 @@ export function A09Consultative({
         </p>
       ) : (
         <>
-          {explanation && explanation.references.length > 0 && (
+          {support && support.references.length > 0 ? (
             <>
               <h3 className="subheading">Referências da decisão</h3>
-              <ul className="plain-list">
-                {explanation.references.map((ref) => (
-                  <li key={`${ref.kind}-${ref.id}`}>
+              <ul className="plain-list a09-references">
+                {support.references.map((ref, index) => (
+                  <li key={`${ref.kind}-${ref.id}-${index}`}>
                     {ref.kind === "mention"
                       ? "Menção textual"
                       : "Evento candidato"}
                     :{" "}
-                    {ref.evidence_id ? (
+                    {ref.status === "available" && ref.evidenceId ? (
                       <a
+                        id={`a09-ref-${index}`}
                         className="text-link"
-                        href={`#evidence-${ref.evidence_id}`}
+                        href={`#evidence-${ref.evidenceId}`}
+                        onClick={(event) => {
+                          if (!inspect) return;
+                          event.preventDefault();
+                          inspect(ref.evidenceId!, `a09-ref-${index}`);
+                        }}
                       >
                         Ver evidência permitida
                       </a>
                     ) : (
-                      "referência literal indisponível"
+                      referenceText[
+                        ref.status as Exclude<ReferenceStatus, "available">
+                      ]
                     )}
                   </li>
                 ))}
               </ul>
+              {supportText(support) && (
+                <p className="metadata">{supportText(support)}</p>
+              )}
             </>
+          ) : (
+            !support &&
+            explanation &&
+            explanation.references.length > 0 && (
+              <>
+                <h3 className="subheading">Referências da decisão</h3>
+                <ul className="plain-list">
+                  {explanation.references.map((ref) => (
+                    <li key={`${ref.kind}-${ref.id}`}>
+                      {ref.kind === "mention"
+                        ? "Menção textual"
+                        : "Evento candidato"}
+                      :{" "}
+                      {ref.evidence_id ? (
+                        <a
+                          className="text-link"
+                          href={`#evidence-${ref.evidence_id}`}
+                        >
+                          Ver evidência permitida
+                        </a>
+                      ) : (
+                        "referência literal indisponível"
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )
           )}
           {explanation && explanation.reference_status !== "AVAILABLE" && (
             <p className="metadata">

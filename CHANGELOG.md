@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — UX-02, exploração de achados e evidências no S50
+
+- Acrescenta `frontend/src/services/s50-investigation.ts`: leitura segura de
+  menções/eventos A06 e vínculos somente por `mention_id`, `event_id` e
+  `evidence_id` explícitos; ambiguidade, duplicidade e incompatibilidade são
+  representadas, nunca resolvidas por texto ou posição.
+- Detalhe S50 ganha achados (eventos candidatos com qualificadores, menções por
+  categoria, filtros locais) e explorador de evidências com inspetor, foco e
+  retorno; A09 só navega para referências confirmadas e indica suporte parcial.
+- Depende do UX-01 (PR #1). Contratos, A09, S50-B e backend inalterados.
+  [Documento](docs/s50-ux-02-v1.md).
+
 ## Unreleased — UX-01, apresentação semântica do portal S50
 
 - Acrescenta camada pura `frontend/src/services/s50-presentation.ts` que traduz

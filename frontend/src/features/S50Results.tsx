@@ -578,7 +578,11 @@ function S50OverviewContent({
             retry={() => void detail.refetch()}
           />
         ) : (
-          <S50DocumentView value={detail.data} close={close} />
+          <S50DocumentView
+            key={detail.data.query_identity}
+            value={detail.data}
+            close={close}
+          />
         ))}
     </>
   );
