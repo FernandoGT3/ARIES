@@ -113,6 +113,24 @@ via `data-label`. Detalhe na mesma página: foco no `h2` do documento, linha com
 Diagnóstico e códigos originais ficam em `<details>`. Ver
 [auditoria UX-01](../docs/s50-ux-audit-v1.md).
 
+## UX-02: achados, evidências e inspetor
+
+Vínculos achado ↔ evidência e A09 ↔ evidência vêm de
+`services/s50-investigation.ts`, somente por identificador explícito; vínculo
+ausente, ambíguo ou incompatível é exibido como texto, nunca como link.
+
+Eventos candidatos: cartão com acento lateral neutro (âmbar só com negação ou
+incerteza explícitas), trecho em serifa e aviso "não é confirmação
+epidemiológica". Menções: linhas agrupadas por categoria, ação discreta.
+Controle segmentado (`.segmented`, botões `aria-pressed`) para tipo/etapa;
+filtros só quando os dados os sustentam; identificadores sob demanda.
+
+Explorador: lista (`.evidence-index`, botões `aria-pressed`) + inspetor
+(`.inspector-region`, `sticky` no desktop, empilhado ≤ 1100 px). Navegação
+externa foca o título do inspetor e oferece retorno ao acionador; clique na
+lista no desktop mantém o foco na lista. Ver
+[UX-02](../docs/s50-ux-02-v1.md).
+
 Revisão orientada por [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/), sem
 certificação: seis telas × 1440/1024/768/390 px sem overflow global; texto raiz
 200% no dashboard em 1440/390/320 px; teclado, foco/restauração, estados, labels,

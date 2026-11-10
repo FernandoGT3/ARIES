@@ -1,27 +1,30 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, EyeOff, Quote } from "lucide-react";
 import { Panel, StatusPill } from "../components/ui";
 import type { S50Document } from "../services/s50-contracts";
 import {
   countOrUnknown,
   describeAgentStatus,
-  describeCategory,
   describeClassification,
   describeError,
-  describeEvidenceKind,
   describeProcessingStatus,
   describeProvenance,
-  describeQualifier,
   describeRetrieval,
   describeScientificEvaluation,
-  describeSpanField,
   formatCount,
   formatObserved,
   identityFields,
   listCount,
   stageNames,
 } from "../services/s50-presentation";
+import {
+  a09EvidenceIds,
+  buildInvestigation,
+  resolveA09,
+} from "../services/s50-investigation";
 import { A09Consultative } from "./A09Consultative";
+import { S50EvidenceExplorer, type Origin } from "./S50EvidenceExplorer";
+import { S50Findings } from "./S50Findings";
 import { S50Feedback } from "./S50Feedback";
 
 type Doc = S50Document["document"];
@@ -107,6 +110,9 @@ function StageOutcome({
             {listCount(result.events) ? " · não confirmados" : ""}
           </dd>
         </div>
+        <a className="text-link stage-jump-link" href="#s50-findings">
+          Explorar achados
+        </a>
       </dl>
     );
   return (
@@ -175,71 +181,6 @@ function AnalysisPanel({ value }: { value: Doc }) {
           );
         })}
       </ol>
-    </Panel>
-  );
-}
-
-function EvidencePanel({ value }: { value: Doc }) {
-  return (
-    <Panel
-      title="Evidências permitidas"
-      description="Trechos literais já liberados pela projeção de origem, com posição e qualificadores registrados."
-    >
-      {value.evidence.length === 0 ? (
-        <p className="metadata">
-          {value.validity.content_redacted
-            ? "Evidências redigidas pelos direitos de exibição."
-            : "Nenhuma evidência exibível para este documento."}
-        </p>
-      ) : (
-        <ul className="evidence-stack">
-          {value.evidence.map((entry) => {
-            const negation = describeQualifier("negation", entry.negation);
-            const uncertainty = describeQualifier(
-              "uncertainty",
-              entry.uncertainty,
-            );
-            const category = entry.category
-              ? describeCategory(entry.category)
-              : null;
-            return (
-              <li
-                key={entry.evidence_id}
-                id={`evidence-${entry.evidence_id}`}
-                tabIndex={-1}
-              >
-                <p className="evidence-heading">
-                  <span className="agent-tag">
-                    {stageNames[entry.stage] ?? entry.stage}
-                  </span>
-                  <strong>{describeEvidenceKind(entry.kind)}</strong>
-                  {category && <span className="metadata">{category}</span>}
-                </p>
-                {entry.text && <blockquote>{entry.text}</blockquote>}
-                <p className="metadata evidence-meta">
-                  {entry.span && (
-                    <span>
-                      Posição: {describeSpanField(entry.span.field)}, caracteres{" "}
-                      {entry.span.start}–{entry.span.end}
-                    </span>
-                  )}
-                  {negation && (
-                    <span>
-                      Negação: {negation.label} <code>{negation.code}</code>
-                    </span>
-                  )}
-                  {uncertainty && (
-                    <span>
-                      Incerteza: {uncertainty.label}{" "}
-                      <code>{uncertainty.code}</code>
-                    </span>
-                  )}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
-      )}
     </Panel>
   );
 }
@@ -380,6 +321,62 @@ export function S50DocumentView({
     status: classifier.status,
   });
   const fields = identityFields(doc.identity);
+  const investigation = useMemo(() => buildInvestigation(doc), [doc]);
+  const support = useMemo(
+    () => resolveA09(doc.processing.a09_explanation, investigation),
+    [doc.processing.a09_explanation, investigation],
+  );
+  const a09Ids = useMemo(() => a09EvidenceIds(support), [support]);
+  const findingIndex = useMemo(
+    () =>
+      new Map(
+        [
+          ...investigation.mentions.findings,
+          ...investigation.events.findings,
+        ].map((finding) => [finding.key, finding]),
+      ),
+    [investigation],
+  );
+  const [selected, setSelected] = useState<string | null>(
+    () => investigation.evidence[0]?.evidence_id ?? null,
+  );
+  const [origin, setOrigin] = useState<Origin | null>(null);
+  const [focusTick, setFocusTick] = useState(0);
+  const inspectorHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusTick === 0) return;
+    // Foco e rolagem somente após navegação explícita até o inspetor.
+    inspectorHeading.current?.closest(".inspector-region")?.scrollIntoView?.({
+      block: "nearest",
+      behavior: reducedMotion() ? "auto" : "smooth",
+    });
+    inspectorHeading.current?.focus({ preventScroll: true });
+  }, [focusTick]);
+  function inspect(evidenceId: string, from: Origin | null) {
+    setSelected(evidenceId);
+    setOrigin(from);
+    setFocusTick((tick) => tick + 1);
+  }
+  function selectFromList(evidenceId: string) {
+    setSelected(evidenceId);
+    setOrigin(null);
+    // Em layout empilhado, o inspetor fica abaixo da lista: leva o leitor até ele.
+    if (window.matchMedia?.("(max-width: 1100px)").matches)
+      setFocusTick((tick) => tick + 1);
+  }
+  function returnToOrigin() {
+    if (!origin) return;
+    document.getElementById(origin.triggerId)?.focus();
+    setOrigin(null);
+  }
+  function goToFinding(key: string) {
+    const target = document.getElementById(`finding-${key}`);
+    target?.scrollIntoView?.({
+      block: "center",
+      behavior: reducedMotion() ? "auto" : "smooth",
+    });
+    target?.focus({ preventScroll: true });
+  }
   return (
     <section
       ref={section}
@@ -437,6 +434,13 @@ export function S50DocumentView({
           <A09Consultative
             value={doc.processing.a09}
             explanation={doc.processing.a09_explanation}
+            support={support}
+            inspect={(evidenceId, triggerId) =>
+              inspect(evidenceId, {
+                triggerId,
+                label: "Voltar à explicação A09",
+              })
+            }
           />
           <Panel title="Leitura responsável">
             <ul className="plain-list">
@@ -451,7 +455,27 @@ export function S50DocumentView({
           </Panel>
         </div>
       </div>
-      <EvidencePanel value={doc} />
+      <div id="s50-findings" className="anchor-target">
+        <S50Findings
+          investigation={investigation}
+          inspect={inspect}
+          inspected={selected}
+          stageLabel={describeAgentStatus(
+            doc.processing.agents.extraction.status,
+          ).label.toLowerCase()}
+        />
+      </div>
+      <S50EvidenceExplorer
+        investigation={investigation}
+        findings={findingIndex}
+        a09Ids={a09Ids}
+        selected={selected}
+        select={selectFromList}
+        origin={origin}
+        returnToOrigin={returnToOrigin}
+        goToFinding={goToFinding}
+        headingRef={inspectorHeading}
+      />
       <div className="disclosure-group">
         <RagDetails value={doc.rag} />
         <TechnicalDetails value={value} />

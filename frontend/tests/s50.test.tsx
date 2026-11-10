@@ -90,10 +90,18 @@ describe("S50-A read-only results", () => {
     expect(
       screen.getByRole("heading", { level: 3, name: "Classificação" }),
     ).toBeTruthy();
-    expect(screen.getByText("Resistance was not detected")).toBeTruthy();
+    // UX-02: o trecho aparece na lista (prévia) e no inspetor selecionado.
+    const inspector = screen.getByRole("region", {
+      name: "Inspetor de evidência",
+    });
+    expect(
+      within(inspector).getByText("Resistance was not detected"),
+    ).toBeTruthy();
     // Valor de qualificador sem tradução continua visível como código.
-    expect(screen.getByText(/Negação: valor não traduzido/)).toBeTruthy();
-    expect(screen.getByText("NEGATED")).toBeTruthy();
+    expect(
+      within(inspector).getByText(/Negação: valor não traduzido/),
+    ).toBeTruthy();
+    expect(within(inspector).getAllByText("NEGATED").length).toBeGreaterThan(0);
     expect(screen.getByText(/chunk-authored-1/)).toBeTruthy();
     // `cited` ausente no contrato não vira zero.
     expect(

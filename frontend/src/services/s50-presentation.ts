@@ -655,3 +655,31 @@ export function matchesFilters(item: S50Item, filters: ItemFilters): boolean {
 export const MISSING_STATUS = "__NOT_INFORMED__";
 export const statusKey = (status: string | null | undefined) =>
   typeof status === "string" && status.length > 0 ? status : MISSING_STATUS;
+
+// ---------------------------------------------------------------------------
+// UX-02 — eventos candidatos e vínculos de evidência
+
+const eventTypes: Record<string, string> = {
+  outbreak: "Surto relatado no texto",
+  resistance_detection: "Detecção de resistência relatada no texto",
+  surveillance: "Vigilância relatada no texto",
+};
+/** Tipo de evento da gramática A06; null quando o código não é conhecido. */
+export const describeEventType = (code: string | null) =>
+  code ? (eventTypes[code] ?? null) : null;
+
+const eventStates: Record<string, string> = {
+  TEXTUAL_CANDIDATE_NOT_CONFIRMED: "Candidato textual não confirmado",
+};
+export const describeEventState = (code: string | null) =>
+  code ? (eventStates[code] ?? null) : null;
+
+const linkTexts: Record<string, string> = {
+  linked: "Evidência vinculada",
+  no_identity: "Sem identificador para vincular evidência",
+  duplicate_identity: "Identificador repetido; vínculo não estabelecido",
+  missing: "Evidência vinculada não disponível",
+  ambiguous: "Mais de uma evidência com este identificador; vínculo ambíguo",
+};
+export const describeLink = (status: string) =>
+  linkTexts[status] ?? "Vínculo não determinado";
