@@ -24,7 +24,7 @@ import {
 } from "../services/s50-investigation";
 import { A09Consultative } from "./A09Consultative";
 import { S50EvidenceExplorer, type Origin } from "./S50EvidenceExplorer";
-import { S50Findings } from "./S50Findings";
+import { S50Findings, type Reveal } from "./S50Findings";
 import { S50Feedback } from "./S50Feedback";
 
 type Doc = S50Document["document"];
@@ -364,18 +364,25 @@ export function S50DocumentView({
     if (window.matchMedia?.("(max-width: 1100px)").matches)
       setFocusTick((tick) => tick + 1);
   }
+  const [reveal, setReveal] = useState<Reveal | null>(null);
   function returnToOrigin() {
     if (!origin) return;
-    document.getElementById(origin.triggerId)?.focus();
+    // O acionador pode ter sido ocultado por filtro ou limite: revelar antes.
+    if (origin.findingKey)
+      setReveal((current) => ({
+        key: origin.findingKey!,
+        target: "action",
+        tick: (current?.tick ?? 0) + 1,
+      }));
+    else document.getElementById(origin.triggerId)?.focus();
     setOrigin(null);
   }
   function goToFinding(key: string) {
-    const target = document.getElementById(`finding-${key}`);
-    target?.scrollIntoView?.({
-      block: "center",
-      behavior: reducedMotion() ? "auto" : "smooth",
-    });
-    target?.focus({ preventScroll: true });
+    setReveal((current) => ({
+      key,
+      target: "card",
+      tick: (current?.tick ?? 0) + 1,
+    }));
   }
   return (
     <section
@@ -460,6 +467,7 @@ export function S50DocumentView({
           investigation={investigation}
           inspect={inspect}
           inspected={selected}
+          reveal={reveal}
           stageLabel={describeAgentStatus(
             doc.processing.agents.extraction.status,
           ).label.toLowerCase()}

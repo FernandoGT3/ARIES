@@ -136,6 +136,7 @@ function link(
   record: Omit<Finding, "link">,
   siblings: Omit<Finding, "link">[],
   evidence: readonly Evidence[],
+  duplicateEvidenceIds: ReadonlySet<string>,
 ): Link {
   if (!record.id) return { status: "no_identity" };
   if (siblings.filter((other) => other.id === record.id).length > 1)
@@ -149,7 +150,11 @@ function link(
       status: "ambiguous",
       evidenceIds: matches.map((entry) => entry.evidence_id),
     };
-  return { status: "linked", evidenceId: matches[0]!.evidence_id };
+  const evidenceId = matches[0]!.evidence_id;
+  // Um evidence_id repetido na projeção não identifica uma única evidência.
+  if (duplicateEvidenceIds.has(evidenceId))
+    return { status: "ambiguous", evidenceIds: [evidenceId] };
+  return { status: "linked", evidenceId };
 }
 
 export interface Investigation {
@@ -170,6 +175,13 @@ export function buildInvestigation(doc: Doc): Investigation {
   const result = doc.processing.agents.extraction.result;
   const redacted = doc.validity.content_redacted;
   const evidence = doc.evidence;
+  const seen = new Set<string>();
+  const duplicateEvidenceIds = new Set<string>();
+  for (const entry of evidence) {
+    if (seen.has(entry.evidence_id))
+      duplicateEvidenceIds.add(entry.evidence_id);
+    seen.add(entry.evidence_id);
+  }
   const build = (kind: FindingKind): FindingList => {
     if (!result) return { state: "absent", findings: [], rejected: 0 };
     const { state, records, rejected } = readList(
@@ -181,7 +193,7 @@ export function buildInvestigation(doc: Doc): Investigation {
       rejected,
       findings: records.map((record) => ({
         ...record,
-        link: link(record, records, evidence),
+        link: link(record, records, evidence, duplicateEvidenceIds),
       })),
     };
   };
@@ -194,13 +206,6 @@ export function buildInvestigation(doc: Doc): Investigation {
         ...(findingsByEvidence.get(finding.link.evidenceId) ?? []),
         finding.key,
       ]);
-  const seen = new Set<string>();
-  const duplicateEvidenceIds = new Set<string>();
-  for (const entry of evidence) {
-    if (seen.has(entry.evidence_id))
-      duplicateEvidenceIds.add(entry.evidence_id);
-    seen.add(entry.evidence_id);
-  }
   return {
     redacted,
     extractionAvailable: result !== null,

@@ -375,4 +375,62 @@ describe("UX-02 findings and evidence exploration", () => {
     ).toBeNull();
     expect(screen.queryByText("carbapenem-resistant")).toBeNull();
   });
+  it("reveals a mention hidden by the 12-item limit when going to it", async () => {
+    // Regressão: "Ir à menção" para uma menção além do limite não tinha alvo.
+    const value = richDocument();
+    const mentions = Array.from({ length: 14 }, (_, i) => ({
+      mention_id: `r${i}`,
+      category: "resistance",
+      text: `resistant isolate ${i}`,
+    }));
+    value.document.processing.agents.extraction.result = {
+      mentions,
+      events: [],
+    };
+    value.document.evidence = [
+      {
+        evidence_id: H("d"),
+        stage: "extraction",
+        kind: "mention",
+        mention_id: "r13",
+        text: "resistant isolate 13",
+      },
+    ];
+    serve({ [queryIdentity]: value });
+    mount();
+    await open();
+    expect(document.getElementById("finding-mention-13")).toBeNull();
+    await userEvent.click(
+      within(inspector()).getByRole("button", {
+        name: "Ir à menção “resistant isolate 13”",
+      }),
+    );
+    await waitFor(() =>
+      expect(document.activeElement?.id).toBe("finding-mention-13"),
+    );
+  });
+  it("returns to a mention hidden by a filter after inspection", async () => {
+    // Regressão: alterar filtros durante a inspeção removia o acionador.
+    serve({ [queryIdentity]: richDocument() });
+    mount();
+    await open();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Ver evidência de “carbapenem-resistant”",
+      }),
+    );
+    await userEvent.click(
+      within(findings()).getByRole("button", { name: /^Eventos/ }),
+    );
+    expect(document.getElementById("finding-action-mention-0")).toBeNull();
+    await userEvent.click(
+      within(inspector()).getByRole("button", { name: "Voltar à menção" }),
+    );
+    await waitFor(() =>
+      expect(document.activeElement?.id).toBe("finding-action-mention-0"),
+    );
+    expect(
+      within(findings()).getByText(/Mostrando 5 de 5 achados/),
+    ).toBeTruthy();
+  });
 });

@@ -153,6 +153,22 @@ describe("UX-02A investigation model", () => {
     );
     expect(value.mentions.findings[0]!.link.status).toBe("no_identity");
   });
+  it("never reports linked when the matched evidence_id is duplicated", () => {
+    // Regressão: o mesmo evidence_id em outra linha tornava o vínculo "linked"
+    // para uma evidência que findEvidence recusa.
+    const value = buildInvestigation(
+      doc({ mentions: [{ mention_id: "m1", text: "a" }] }, [
+        ev("a", { mention_id: "m1" }),
+        ev("a", { kind: "summary_source", stage: "summarization" }),
+      ]),
+    );
+    const finding = value.mentions.findings[0]!;
+    expect(finding.link.status).toBe("ambiguous");
+    expect(value.findingsByEvidence.size).toBe(0);
+    for (const found of value.mentions.findings)
+      if (found.link.status === "linked")
+        expect(findEvidence(value, found.link.evidenceId)).not.toBeNull();
+  });
   it("blocks selection of duplicated evidence identifiers", () => {
     const value = buildInvestigation(
       doc({}, [ev("a", {}), ev("a", { kind: "summary_source" })]),

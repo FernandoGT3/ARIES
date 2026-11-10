@@ -44,6 +44,8 @@ const stageCaveat: Record<Stage, string> = {
 export interface Origin {
   triggerId: string;
   label: string;
+  /** Achado de origem; permite revelá-lo se filtros ou limite o ocultarem. */
+  findingKey?: string;
 }
 
 function preview(entry: Evidence) {

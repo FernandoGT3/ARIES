@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, Crosshair, Link2, Tag, Unlink } from "lucide-react";
 import { Panel, StatusPill } from "../components/ui";
 import {
@@ -20,11 +20,21 @@ import {
 
 /** Quantidade inicial de menções por categoria antes de "mostrar mais". */
 const MENTION_PAGE = 12;
+const groupKey = (category: string | null) => category ?? "__none__";
+const reducedMotion = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export type InspectFn = (
   evidenceId: string,
-  origin: { triggerId: string; label: string },
+  origin: { triggerId: string; label: string; findingKey: string },
 ) => void;
+
+/** Pedido para tornar um achado visível e focá-lo (card ou ação). */
+export interface Reveal {
+  key: string;
+  target: "card" | "action";
+  tick: number;
+}
 
 const categoryLabel = (code: string | null) =>
   code
@@ -64,6 +74,7 @@ function LinkAction({
       onClick={() =>
         inspect(link.evidenceId, {
           triggerId,
+          findingKey: finding.key,
           label:
             finding.kind === "event" ? "Voltar ao evento" : "Voltar à menção",
         })
@@ -194,14 +205,17 @@ function MentionGroup({
   inspect,
   inspected,
   showIds,
+  expanded,
+  expand,
 }: {
   category: string | null;
   findings: Finding[];
   inspect: InspectFn;
   inspected: string | null;
   showIds: boolean;
+  expanded: boolean;
+  expand: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
   const visible = expanded ? findings : findings.slice(0, MENTION_PAGE);
   const hidden = findings.length - visible.length;
   const label = categoryLabel(category);
@@ -231,11 +245,7 @@ function MentionGroup({
         ))}
       </ul>
       {hidden > 0 && (
-        <button
-          type="button"
-          className="text-button"
-          onClick={() => setExpanded(true)}
-        >
+        <button type="button" className="text-button" onClick={expand}>
           Mostrar mais {hidden} {hidden === 1 ? "menção" : "menções"}
         </button>
       )}
@@ -270,15 +280,19 @@ export function S50Findings({
   inspect,
   inspected,
   stageLabel,
+  reveal = null,
 }: {
   investigation: Investigation;
   inspect: InspectFn;
   inspected: string | null;
   /** Rótulo semântico do estado da etapa A06, usado quando não há resultado. */
   stageLabel: string;
+  reveal?: Reveal | null;
 }) {
   const [filters, setFilters] = useState<FindingFilters>(emptyFindingFilters);
   const [showIds, setShowIds] = useState(false);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [pending, setPending] = useState<Reveal | null>(null);
   const { mentions, events } = investigation;
   const all = useMemo(
     () => [...events.findings, ...mentions.findings],
@@ -288,6 +302,34 @@ export function S50Findings({
     () => presentCategories(mentions.findings),
     [mentions.findings],
   );
+  useEffect(() => {
+    // Revela o achado pedido: filtros que o ocultam são limpos e a categoria
+    // é expandida além do limite inicial; o foco ocorre após nova renderização.
+    if (!reveal) return;
+    const finding = all.find((item) => item.key === reveal.key);
+    if (!finding) return;
+    setFilters((current) =>
+      filterFindings([finding], current).length ? current : emptyFindingFilters,
+    );
+    if (finding.kind === "mention")
+      setExpanded((current) =>
+        new Set(current).add(groupKey(finding.category)),
+      );
+    setPending(reveal);
+  }, [reveal, all]);
+  useEffect(() => {
+    if (!pending) return;
+    const target =
+      (pending.target === "action"
+        ? document.getElementById(`finding-action-${pending.key}`)
+        : null) ?? document.getElementById(`finding-${pending.key}`);
+    target?.scrollIntoView?.({
+      block: "center",
+      behavior: reducedMotion() ? "auto" : "smooth",
+    });
+    target?.focus({ preventScroll: true });
+    setPending(null);
+  }, [pending]);
   const hasQualified = events.findings.some(isQualified);
   const linked = all.filter((finding) => finding.link.status === "linked");
   const visible = filterFindings(all, filters);
@@ -490,6 +532,12 @@ export function S50Findings({
                   inspect={inspect}
                   inspected={inspected}
                   showIds={showIds}
+                  expanded={expanded.has(groupKey(group.category))}
+                  expand={() =>
+                    setExpanded((current) =>
+                      new Set(current).add(groupKey(group.category)),
+                    )
+                  }
                 />
               ))}
             </div>
