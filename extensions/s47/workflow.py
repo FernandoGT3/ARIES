@@ -6,6 +6,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
+from s37_gcp.config import InferenceError
 from s39_p.storage import create, hashes, private, save, software, unseal
 from s42_m.graph import GraphState
 from s44_m.graph import execute
@@ -176,7 +177,11 @@ def run(value: dict[str, Any], output: Path, *, normalization: bool = True) -> d
         if fingerprint(unseal(output / "plan.json")) != fingerprint(plan):
             raise ContractError("EXECUTION_PLAN_CONFLICT")
         return result
-    create(output)
+    try:
+        create(output)
+    except FileExistsError as error:
+        # Concurrent run won the exclusive mkdir after our exists() check.
+        raise ContractError("OUTPUT_MUST_BE_NEW_AND_INDEPENDENT") from error
     save(output / "plan.json", plan)
     state = execute(
         raw,
@@ -210,7 +215,9 @@ def reopen(output: Path, *, revoked: bool = False) -> dict[str, Any]:
         return _reopen(output, revoked=revoked)
     except ContractError:
         raise
-    except (KeyError, TypeError, ValueError) as error:
+    except (KeyError, TypeError, ValueError, InferenceError) as error:
+        # InferenceError: strict JSON parser on a partial/in-progress artifact
+        # (e.g. receipt.json still being written by a concurrent run).
         raise ContractError("INVALID_S47_ARTIFACT") from error
 
 

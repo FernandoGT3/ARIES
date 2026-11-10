@@ -2,9 +2,11 @@
 
 import copy
 import io
+import json
 import os
 import subprocess
 import sys
+import threading
 import time
 from dataclasses import asdict, replace
 from datetime import timedelta
@@ -707,6 +709,140 @@ def test_detached_guard_acknowledges_without_cloud(env):
         assert not (directory / "watchdog-result.json").exists()
     finally:
         cloud.terminate(process)
+
+
+def watchdog_fixture(env, *, started=True, active=True, stop_delta=-0.05, finish_delta=0.3):
+    directory = env / f"watchdog-{time.monotonic_ns()}"
+    directory.mkdir()
+    lease = watchdog.build_lease(
+        provenance="SIMULATED",
+        config_sha256="1" * 64,
+        stop_at=cloud.utc() + timedelta(seconds=stop_delta),
+        finish_at=cloud.utc() + timedelta(seconds=finish_delta),
+    )
+    sha = fingerprint(lease)
+    storage.save(directory / "lease.json", lease)
+    if started:
+        storage.save(directory / "start-intent.json", {"lease_sha256": sha})
+    if active:
+        storage.save(directory / "active-seen.json", {"lease_sha256": sha})
+    return directory, sha
+
+
+def test_watchdog_accepts_done_that_was_temporarily_partial(env):
+    directory, sha = watchdog_fixture(env, started=False, active=False, stop_delta=0.2)
+    content = (
+        json.dumps(storage.seal({"lease_sha256": sha}), ensure_ascii=True, indent=2) + "\n"
+    ).encode()
+    visible = threading.Event()
+
+    def publish_slowly():
+        descriptor = os.open(directory / "done.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        try:
+            os.write(descriptor, content[:1])
+            os.fsync(descriptor)
+            visible.set()
+            time.sleep(0.05)
+            os.write(descriptor, content[1:])
+        finally:
+            os.close(descriptor)
+
+    writer = threading.Thread(target=publish_slowly)
+    writer.start()
+    assert visible.wait(timeout=1)
+    progress = {}
+    fake = FakeCloud()
+    assert watchdog.watch(directory, sha, fake, progress=progress) == "ALREADY_CONFIRMED"
+    writer.join(timeout=1)
+    assert progress == {"stage": "complete", "done_status": "VALID", "done_error": "NONE"}
+    assert fake.actions == []
+
+
+def test_watchdog_mismatched_done_fails_closed_after_independent_stop(env, monkeypatch):
+    directory, sha = watchdog_fixture(env)
+    storage.save(directory / "done.json", {"lease_sha256": "0" * 64})
+    stop = Mock(return_value=("TERMINATED", {"state": "TERMINATED"}))
+    monkeypatch.setattr(watchdog, "stop_confirm", stop)
+    assert watchdog.execute(directory, sha, FakeCloud()) == 2
+    stop.assert_called_once()
+    assert storage.unseal(directory / "watchdog-result.json")["state"] == "TERMINATED"
+    terminal = storage.unseal(directory / "watchdog-terminal.json")
+    assert terminal["status"] == "INTERNAL_ERROR"
+    assert terminal["code"] == "WATCHDOG_DONE_MISMATCH"
+    assert terminal["result"] == "TERMINATED"
+
+
+def test_watchdog_invalid_done_without_start_fails_closed_with_diagnostic(env):
+    directory, sha = watchdog_fixture(env, started=False, active=False)
+    (directory / "done.json").write_text("{")
+    assert watchdog.execute(directory, sha, FakeCloud()) == 2
+    terminal = storage.unseal(directory / "watchdog-terminal.json")
+    assert terminal["status"] == "INTERNAL_ERROR"
+    assert terminal["stage"] == "deadline_reached"
+    assert terminal["code"] == "INVALID_JSON"
+    assert terminal["done_status"] == "INVALID"
+
+
+def test_watchdog_terminal_distinguishes_independent_completion(env):
+    directory, sha = watchdog_fixture(env, stop_delta=0.2)
+    storage.save(directory / "done.json", {"lease_sha256": sha})
+    fake = FakeCloud()
+    assert watchdog.execute(directory, sha, fake) == 0
+    terminal = storage.unseal(directory / "watchdog-terminal.json")
+    assert terminal["status"] == "COMPLETED"
+    assert terminal["result"] == "ALREADY_CONFIRMED"
+    assert terminal["done_status"] == "VALID"
+    assert fake.actions == []
+
+
+def test_watchdog_terminal_distinguishes_shutdown_unconfirmed(env):
+    directory, sha = watchdog_fixture(env, finish_delta=0.08)
+    fake = FakeCloud()
+    fake.value["status"] = "RUNNING"
+    fake.stuck = True
+    assert watchdog.execute(directory, sha, fake) == 2
+    terminal = storage.unseal(directory / "watchdog-terminal.json")
+    assert terminal["status"] == "SHUTDOWN_UNCONFIRMED"
+    assert terminal["stage"] == "complete"
+    assert terminal["code"] == "SHUTDOWN_UNCONFIRMED"
+    assert fake.actions == ["stop"]
+
+
+def test_watchdog_terminal_records_administrative_shutdown_failure(env):
+    directory, sha = watchdog_fixture(env)
+    fake = FakeCloud()
+    fake.describe_error = True
+    assert watchdog.execute(directory, sha, fake) == 2
+    terminal = storage.unseal(directory / "watchdog-terminal.json")
+    assert terminal["status"] == "SHUTDOWN_UNCONFIRMED"
+    assert terminal["stage"] == "complete"
+    assert terminal["code"] == "SHUTDOWN_UNCONFIRMED"
+    assert terminal["exception_type"] is None
+    evidence = storage.unseal(directory / "watchdog-result.json")["evidence"]
+    assert evidence["read_error"] == "ADMIN_QUERY_FAILED"
+    assert "SECRET" not in str(terminal)
+
+
+def test_watchdog_terminal_sanitizes_internal_error(env, monkeypatch):
+    directory, sha = watchdog_fixture(env)
+    monkeypatch.setattr(watchdog, "stop_confirm", Mock(side_effect=RuntimeError("SECRET")))
+    assert watchdog.execute(directory, sha, FakeCloud()) == 2
+    terminal = storage.unseal(directory / "watchdog-terminal.json")
+    assert terminal["status"] == "INTERNAL_ERROR"
+    assert terminal["stage"] == "shutdown_confirmation"
+    assert terminal["code"] == "WATCHDOG_INTERNAL_ERROR"
+    assert terminal["exception_type"] == "RuntimeError"
+    assert "SECRET" not in str(terminal)
+
+
+def test_watchdog_missing_done_and_unclaimed_session_completes_without_cloud(env):
+    directory, sha = watchdog_fixture(env, started=False, active=False)
+    fake = FakeCloud()
+    assert watchdog.execute(directory, sha, fake) == 0
+    terminal = storage.unseal(directory / "watchdog-terminal.json")
+    assert terminal["result"] == "NOT_STARTED"
+    assert terminal["done_status"] == "ABSENT"
+    assert fake.actions == []
 
 
 def test_commands_are_structured_and_resource_bound():
