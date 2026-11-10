@@ -113,6 +113,14 @@ entrada/configuração reabre; outra configuração falha. Concorrência local u
 criação exclusiva; não se alega exactly-once distribuído, assinatura ou fsync
 transacional de todos os arquivos.
 
+Uma segunda execução concorrente sobre o mesmo diretório falha fechada com
+`ContractError`: se perder o `mkdir` exclusivo, `OUTPUT_MUST_BE_NEW_AND_INDEPENDENT`;
+se encontrar o diretório antes de `receipt.json` estar completo (ausente ou
+parcialmente gravado), `reopen()` retorna `ARTIFACT_MISSING_OR_TOO_LARGE` ou
+`INVALID_S47_ARTIFACT`, nunca o erro interno do parser JSON. Nenhum arquivo é lido
+como válido antes do recibo e a execução proprietária não é afetada; o chamador
+pode reabrir depois que ela concluir.
+
 `reopen()` verifica plano/resultado/proveniência, direitos vigentes, identidade,
 contratos, software e hashes. Não coleta, prepara, chama grafo/agentes, recupera
 contexto ou modifica arquivos. As validações determinísticas de contratos e
