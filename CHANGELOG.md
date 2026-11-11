@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — S51-B C1, preparação operacional do rank 1
+
+- [Preparação do rank 1](docs/s51-b-c1-rank1-operational-readiness-v1.md): identidades
+  congeladas em `5bde59c`, decisão P1 (manter consumo conservador), runbook P2 sem
+  código novo, inventário, janela de pior caso, matriz de autorizações e NO-GO.
+- Testes P1 com o `LiveExecutor` real e testes P2 de reconciliação e bloqueio.
+- Corrige a fixture do túnel que lia `/proc/<pid>/cmdline` antes da publicação do
+  argv (falha do CI na `main`, run 43027044867); regressão do argv não publicado.
+- Preflight exato real do A05 do rank 1 (1.890 tokens), local e sem geração.
+  Nenhuma VM, chamada GCP, inferência ou transmissão do E23.
+
 ## Unreleased — S51-B C1, entrypoint operacional e revisão arquitetural
 
 - Entrypoint versionado `python -m s51_b_c1_operational.driver` (dry-run por

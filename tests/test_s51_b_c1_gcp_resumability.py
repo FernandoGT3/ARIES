@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import datetime, timedelta
 from pathlib import Path
 from threading import Barrier
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
 
 from s39_p.storage import save, unseal
 from s42_p.cloud import INSTANCE_ID, RESOURCE
-from s49.executor import Generation, SimulatedExecutor
+from s49.executor import Generation, LiveExecutor, SimulatedExecutor
 from s51_b_c1.gcp_resumability import (
     finalize_gcp_live_session,
     reopen_gcp_live_resumable,
@@ -618,3 +618,130 @@ def test_runtime_recheck_blocks_before_factory_and_agent_claim(authored_corpus) 
     # The session claim exists without any agent claim: blocked, nothing consumed.
     assert state["status"] == "BLOCKED_UNCERTAIN_SESSION"
     assert state["ledger"]["attempt_count"] == 0
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "gate_before_send",
+        "interrupt_before_send",
+        "gate_during_transport",
+        "interrupt_during_transport",
+        "interrupt_after_response",
+    ],
+)
+def test_p1_transport_boundary_with_real_live_executor(authored_corpus, case: str) -> None:
+    """P1: the real S49 executor ordering against the ledger; only the worker is synthetic.
+
+    The ledger marks TRANSPORT_STARTED before invoke(); HTTP can begin only after the
+    S41 worker starts. Any failure after the mark consumes the attempt (never retried),
+    and an interruption leaves it uncertain, even when nothing was sent.
+    """
+    frozen, now, root = authored_corpus
+    output, database = root / f"p1-{case}", root / f"p1-{case}.db"
+    authorization, _, runtime, paths = _session_material(frozen, now, root, 1)
+    events: list[str] = []
+
+    def guard() -> None:
+        events.append("executor_guard")
+        if case == "gate_before_send":
+            raise ContractError("SESSION_DEADLINE")
+        if case == "interrupt_before_send":
+            raise KeyboardInterrupt
+
+    def worker_boundary(document: Any, **kwargs: Any) -> dict[str, Any]:
+        del document
+        kwargs["guard"]()
+        events.append("worker_started")  # first instant at which HTTP may begin
+        if case == "gate_during_transport":
+            raise ContractError("SESSION_DEADLINE")
+        if case == "interrupt_during_transport":
+            raise KeyboardInterrupt
+        payload = kwargs["worker_arguments"][0]
+        generation = Generation(
+            "{}",
+            "LIVE",
+            fingerprint(payload),
+            0.1,
+            {"prompt_tokens": 10, "completion_tokens": 1, "total_tokens": 11},
+            True,
+        )
+        return {"error": None, "generation": asdict(generation)}
+
+    executor = LiveExecutor(
+        root / "api-key",
+        guard,
+        timeout=185,
+        max_calls=3,
+        # The real 98.304 per-session cap; the synthetic authorization uses a tiny one.
+        max_total_tokens=98304,
+        token_preflight=FixedPreflight(),  # type: ignore[arg-type]
+    )
+    with (
+        patch("s51_b_c1.gcp_resumability._operational_preflight"),
+        patch("s51_b_c1.runner._operational_preflight"),
+        patch("s51_b_c1.gcp_resumability.verify_gcp_runtime", return_value=runtime),
+        patch("s51_b_c1.runner.verify_gcp_runtime", return_value=runtime),
+        patch("s49.executor.attempt", side_effect=worker_boundary),
+        patch(
+            "s51_b_c1.runner.verify_generation",
+            side_effect=KeyboardInterrupt if case == "interrupt_after_response" else None,
+        ),
+    ):
+        interrupted = case.startswith("interrupt")
+        try:
+            run_gcp_live_increment(
+                frozen,
+                authorization,
+                output,
+                database,
+                FixedPreflight(),
+                executor_factory=lambda agent: executor,
+                execution_authorization_path=paths["execution"],
+                local_authorization_path=paths["local"],
+                gcp_rights_path=paths["rights"],
+                gcp_session_path=paths["session"],
+                clock=lambda: now,
+            )
+        except KeyboardInterrupt:
+            assert interrupted
+        else:
+            assert not interrupted
+    state = reopen_gcp_live_resumable(output, database, frozen)
+    attempts = state["ledger"]["attempts"]
+    # Exactly one claimed A05 attempt in every case: no retry, no downstream agent.
+    assert [(a["agent"], a["transport_started"]) for a in attempts] == [("A05", 1)]
+    sent = "worker_started" in events
+    assert executor.calls == (1 if sent else 0)
+    assert sent is case.endswith(("during_transport", "after_response"))
+    if interrupted:
+        assert attempts[0]["status"] == "TRANSPORT_STARTED"
+        assert state["status"] == "BLOCKED_UNCERTAIN_ATTEMPT"
+        with (
+            patch("s51_b_c1.gcp_resumability._operational_preflight"),
+            patch("s51_b_c1.gcp_resumability.verify_gcp_runtime", return_value=runtime),
+            pytest.raises(ContractError, match="RESUME_NOT_ADMISSIBLE"),
+        ):
+            run_gcp_live_increment(
+                frozen,
+                authorization,
+                output,
+                database,
+                FixedPreflight(),
+                executor_factory=lambda agent: executor,
+                execution_authorization_path=paths["execution"],
+                local_authorization_path=paths["local"],
+                gcp_rights_path=paths["rights"],
+                gcp_session_path=paths["session"],
+                clock=lambda: now,
+            )
+    else:
+        # A gate failure consumes the attempt as OPERATIONAL_ERROR, sent or not.
+        assert attempts[0]["status"] == "OPERATIONAL_ERROR"
+        assert state["status"] == "AWAITING_SHUTDOWN_CONFIRMATION"
+        stages = state["checkpoints"][0]["result"]["stages"]
+        assert [stages[name]["status"] for name in ("A05", "A06", "A08")] == [
+            "OPERATIONAL_ERROR",
+            "SKIPPED",
+            "SKIPPED",
+        ]

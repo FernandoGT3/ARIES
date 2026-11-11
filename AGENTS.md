@@ -8,7 +8,8 @@ por sessão GCP supervisionada pelo entrypoint versionado
 checkpoints S51). `run_c1()` não executa GCP LIVE. Não reconstruir a arquitetura;
 consultar a [revisão](docs/s51-b-c1-architecture-review-v1.md) antes de qualquer
 mudança. Validação somente offline; nenhuma VM, inferência ou transmissão do E23.
-A primeira sessão real exige as autorizações humanas e o dossiê listados na revisão.
+A primeira sessão real exige as autorizações humanas e o dossiê listados na revisão;
+estado atual NO-GO, gates e runbook na [preparação do rank 1](docs/s51-b-c1-rank1-operational-readiness-v1.md).
 
 ## S51-A v2 encerrado / S51-B C0 executada localmente
 

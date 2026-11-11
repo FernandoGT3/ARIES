@@ -10,6 +10,7 @@ import json
 import multiprocessing
 import subprocess
 import sys
+import time
 from dataclasses import asdict
 from datetime import timedelta
 from pathlib import Path
@@ -30,7 +31,11 @@ from s42_p import cloud, control
 from s42_p.watchdog import build_lease
 from s43_p import safety
 from s49.executor import Generation
-from s51_b_c1.gcp_resumability import reopen_gcp_live_resumable, run_gcp_live_increment
+from s51_b_c1.gcp_resumability import (
+    finalize_gcp_live_session,
+    reopen_gcp_live_resumable,
+    run_gcp_live_increment,
+)
 from s51_b_c1.ledger import BatchAttemptLedger
 from s51_b_c1.runner import runner_implementation
 from s51_b_c1_operational import driver
@@ -561,6 +566,11 @@ def test_entrypoint_gate_precedes_every_gate(assembly, monkeypatch):
     assert refresh.call_count == 0 and fake.commands.calls == []
 
 
+def _argv_bytes(argv: list[str]) -> bytes:
+    """Exactly what /proc/<pid>/cmdline exposes once exec() has completed."""
+    return b"".join(value.encode() + b"\0" for value in argv)
+
+
 @pytest.fixture
 def owned_session(assembly):
     """A real local child process stands in for the S42-owned gcloud tunnel."""
@@ -584,19 +594,26 @@ def owned_session(assembly):
     processes: list[subprocess.Popen[bytes]] = []
 
     def spawn(args: list[str]) -> subprocess.Popen[bytes]:
+        argv = [sys.executable, "-c", "import time; time.sleep(60)", *args]
         process = subprocess.Popen(
-            [sys.executable, "-c", "import time; time.sleep(60)", *args],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
         processes.append(process)
+        # Popen may return before the kernel publishes the new argv; a real tunnel is
+        # only read after SSH/HTTP readiness, so wait for the exact argv here too.
+        published = _argv_bytes(argv)
+        deadline = time.monotonic() + 5
+        while Path(f"/proc/{process.pid}/cmdline").read_bytes() != published:
+            assert time.monotonic() < deadline, "TEST_PROCESS_ARGV_NOT_PUBLISHED"
+            time.sleep(0.01)
         return process
 
     control_.tunnel = spawn(command)
-    raw = Path(f"/proc/{control_.tunnel.pid}/cmdline").read_bytes()
-    # The human execution decision pins the hash of the supervised tunnel arguments.
-    inputs.execution["tunnel_arguments_sha256"] = hashlib.sha256(raw).hexdigest()
+    # The execution decision pins the hash of the exact argv, derived before the
+    # session (B5), never a value read from a process still executing exec().
+    inputs.execution["tunnel_arguments_sha256"] = hashlib.sha256(
+        _argv_bytes([sys.executable, "-c", "import time; time.sleep(60)", *command])
+    ).hexdigest()
     try:
         yield inputs, control_, spawn, command
     finally:
@@ -778,3 +795,77 @@ def test_crash_after_scientific_receipt_is_reconciled_without_replay(assembly, m
     state = _reopen(inputs)
     assert len(state["ledger"]["attempts"]) == 3
     assert state["sessions"][0]["ledger"]["status"] == "TERMINATED"
+
+
+def test_p2_late_watchdog_terminal_is_reconciled_by_existing_finalizer(assembly, monkeypatch):
+    """P2: a normal session whose terminal arrives late is not permanently blocked."""
+    inputs, fake = assembly.inputs, assembly.fake
+    monkeypatch.setattr(
+        driver,
+        "wait_terminal",
+        Mock(side_effect=ContractError("C1_WATCHDOG_TERMINAL_UNAVAILABLE")),
+    )
+    result = driver.execute(inputs)
+    assert result["status"] == "FINALIZATION_UNCONFIRMED" and result["shutdown"] == "TERMINATED"
+    assert _reopen(inputs)["status"] == "AWAITING_SHUTDOWN_CONFIRMATION"
+    mutations, calls = _mutations(fake), assembly.executors[0].calls
+    # Read-only reconciliation once the sealed S42 evidence is complete: no executor,
+    # no cloud mutation, idempotent on repetition.
+    state = finalize_gcp_live_session(
+        inputs.path("batch"),
+        inputs.path("ledger"),
+        inputs.corpus,
+        inputs.execution["session_id"],
+        inputs.path("audit"),
+    )
+    assert state["status"] == "RESUMABLE" and state["next_rank"] == 2
+    assert state["sessions"][0]["ledger"]["status"] == "TERMINATED"
+    assert _mutations(fake) == mutations and assembly.executors[0].calls == calls
+    again = finalize_gcp_live_session(
+        inputs.path("batch"),
+        inputs.path("ledger"),
+        inputs.corpus,
+        inputs.execution["session_id"],
+        inputs.path("audit"),
+    )
+    assert again["ledger"] == state["ledger"]
+
+
+def test_p2_shutdown_unconfirmed_by_s42_stays_blocked_even_if_watchdog_stops(assembly, monkeypatch):
+    """P2: without S42's own done.json the session stays blocked for human review."""
+    inputs = assembly.inputs
+    monkeypatch.setattr(driver.RankOneControl, "close", lambda *args: "UNCONFIRMED")
+    result = driver.execute(inputs)
+    assert result["status"] == "SHUTDOWN_UNCONFIRMED"
+    audit = inputs.path("audit")
+    assert not (audit / "done.json").exists()
+    storage.save(
+        audit / "watchdog-terminal.json",
+        {
+            "schema": "s42-watchdog-terminal-v1",
+            "lease_sha256": inputs.execution["watchdog_lease_sha256"],
+            "status": "COMPLETED",
+            "result": "TERMINATED",
+            "code": None,
+        },
+    )
+    with pytest.raises(ContractError):
+        finalize_gcp_live_session(
+            inputs.path("batch"),
+            inputs.path("ledger"),
+            inputs.corpus,
+            inputs.execution["session_id"],
+            audit,
+        )
+    state = _reopen(inputs)
+    assert state["status"] == "AWAITING_SHUTDOWN_CONFIRMATION"
+    assert state["sessions"][0]["ledger"]["status"] == "CHECKPOINTED"
+
+
+def test_session_evidence_rejects_hash_of_unpublished_argv(owned_session):
+    """Regression for CI run 43027044867: a hash captured during exec() is empty."""
+    inputs, control_, _, _ = owned_session
+    inputs.execution["tunnel_arguments_sha256"] = hashlib.sha256(b"").hexdigest()
+    with pytest.raises(ContractError, match="S51_C1_GCP_SESSION_EVIDENCE_INVALID"):
+        real_session_evidence(inputs, control_)
+    assert not (control_.audit / "c1-session.json").exists()
