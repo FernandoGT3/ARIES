@@ -7,6 +7,11 @@ from .authorization import (
     validate_gcp_execution_authorization,
     validate_gcp_rights_supplement,
 )
+from .gcp_resumability import (
+    finalize_gcp_live_session,
+    reopen_gcp_live_resumable,
+    run_gcp_live_increment,
+)
 from .gcp_runtime import validate_gcp_runtime_evidence, verify_gcp_runtime
 from .ledger import BatchAttemptLedger
 from .resumability import reopen_resumable, run_test_only_increment
@@ -28,4 +33,7 @@ __all__ = [
     "validate_gcp_runtime_evidence",
     "run_test_only_increment",
     "reopen_resumable",
+    "run_gcp_live_increment",
+    "finalize_gcp_live_session",
+    "reopen_gcp_live_resumable",
 ]

@@ -87,6 +87,25 @@ class BatchAttemptLedger:
                 )
                 connection.execute(
                     """
+                    CREATE TABLE IF NOT EXISTS live_sessions (
+                        corpus_sha256 TEXT NOT NULL,
+                        session_id TEXT NOT NULL,
+                        document_rank INTEGER NOT NULL,
+                        candidate_id TEXT NOT NULL,
+                        execution_authorization_sha256 TEXT NOT NULL,
+                        status TEXT NOT NULL,
+                        claimed_at TEXT NOT NULL,
+                        checkpointed_at TEXT,
+                        terminated_at TEXT,
+                        PRIMARY KEY (corpus_sha256, session_id),
+                        UNIQUE (corpus_sha256, document_rank),
+                        FOREIGN KEY (corpus_sha256)
+                            REFERENCES configuration(corpus_sha256)
+                    )
+                    """
+                )
+                connection.execute(
+                    """
                     INSERT OR IGNORE INTO configuration
                         (corpus_sha256, max_attempts, max_total_tokens)
                     VALUES (?, ?, ?)
@@ -275,6 +294,128 @@ class BatchAttemptLedger:
                 (self.corpus_sha256, candidate_id, agent),
             ).fetchone()
         return dict(row) if row is not None else None
+
+    def claim_live_session(
+        self,
+        session_id: str,
+        document_rank: int,
+        candidate_id: str,
+        execution_authorization_sha256: str,
+    ) -> dict[str, Any]:
+        """Claim one document session only when every earlier session is terminated."""
+        if (
+            not isinstance(session_id, str)
+            or not session_id
+            or type(document_rank) is not int
+            or not 1 <= document_rank <= 23
+            or not isinstance(candidate_id, str)
+            or not candidate_id
+            or len(execution_authorization_sha256) != 64
+            or any(value not in "0123456789abcdef" for value in execution_authorization_sha256)
+        ):
+            raise ContractError("S51_C1_LIVE_SESSION_IDENTITY_INVALID")
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            try:
+                active = connection.execute(
+                    """
+                    SELECT 1 FROM live_sessions
+                    WHERE corpus_sha256 = ? AND status != 'TERMINATED'
+                    """,
+                    (self.corpus_sha256,),
+                ).fetchone()
+                if active is not None:
+                    raise ContractError("S51_C1_LIVE_SESSION_ALREADY_ACTIVE")
+                completed = connection.execute(
+                    """
+                    SELECT COUNT(*) AS count FROM live_sessions
+                    WHERE corpus_sha256 = ? AND status = 'TERMINATED'
+                    """,
+                    (self.corpus_sha256,),
+                ).fetchone()
+                assert completed is not None
+                if document_rank != completed["count"] + 1:
+                    raise ContractError("S51_C1_LIVE_SESSION_ORDER_INVALID")
+                connection.execute(
+                    """
+                    INSERT INTO live_sessions (
+                        corpus_sha256, session_id, document_rank, candidate_id,
+                        execution_authorization_sha256, status, claimed_at
+                    ) VALUES (?, ?, ?, ?, ?, 'OPEN', ?)
+                    """,
+                    (
+                        self.corpus_sha256,
+                        session_id,
+                        document_rank,
+                        candidate_id,
+                        execution_authorization_sha256,
+                        _instant(),
+                    ),
+                )
+                connection.commit()
+            except sqlite3.IntegrityError:
+                connection.rollback()
+                raise ContractError("S51_C1_LIVE_SESSION_ALREADY_CLAIMED") from None
+            except BaseException:
+                connection.rollback()
+                raise
+        return self.live_session(session_id) or {}
+
+    def mark_live_session_checkpointed(self, session_id: str) -> None:
+        self._transition_live_session(session_id, "OPEN", "CHECKPOINTED", "checkpointed_at")
+
+    def mark_live_session_terminated(self, session_id: str) -> None:
+        self._transition_live_session(session_id, "CHECKPOINTED", "TERMINATED", "terminated_at")
+
+    def _transition_live_session(
+        self, session_id: str, expected: str, target: str, timestamp_column: str
+    ) -> None:
+        if timestamp_column not in {"checkpointed_at", "terminated_at"}:
+            raise ContractError("S51_C1_LIVE_SESSION_TRANSITION_INVALID")
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            try:
+                cursor = connection.execute(
+                    f"""
+                    UPDATE live_sessions SET status = ?, {timestamp_column} = ?
+                    WHERE corpus_sha256 = ? AND session_id = ? AND status = ?
+                    """,
+                    (target, _instant(), self.corpus_sha256, session_id, expected),
+                )
+                if cursor.rowcount != 1:
+                    raise ContractError("S51_C1_LIVE_SESSION_TRANSITION_INVALID")
+                connection.commit()
+            except BaseException:
+                connection.rollback()
+                raise
+
+    def live_session(self, session_id: str) -> dict[str, Any] | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT session_id, document_rank, candidate_id,
+                       execution_authorization_sha256, status, claimed_at,
+                       checkpointed_at, terminated_at
+                FROM live_sessions
+                WHERE corpus_sha256 = ? AND session_id = ?
+                """,
+                (self.corpus_sha256, session_id),
+            ).fetchone()
+        return dict(row) if row is not None else None
+
+    def live_sessions(self) -> list[dict[str, Any]]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT session_id, document_rank, candidate_id,
+                       execution_authorization_sha256, status, claimed_at,
+                       checkpointed_at, terminated_at
+                FROM live_sessions WHERE corpus_sha256 = ?
+                ORDER BY document_rank
+                """,
+                (self.corpus_sha256,),
+            ).fetchall()
+        return [dict(row) for row in rows]
 
     def snapshot(self) -> dict[str, Any]:
         with self._connect() as connection:
