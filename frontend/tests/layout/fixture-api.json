@@ -1409,5 +1409,331 @@
         "A09 é consultivo e não autoriza alertas."
       ]
     }
+  },
+  "/api/s51/overview?condition=C0": {
+    "presentation_version": "s51-experiment-presentation-v1",
+    "presentation_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "condition": "C0",
+    "condition_method": "RULE_BASELINE",
+    "corpus_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "plan_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "query_identity": null,
+    "corpus": {
+      "corpus_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "schema": "s51-prospective-corpus-v2",
+      "selection_policy": "fixture-policy",
+      "frozen_at": "2026-01-01T00:00:00+00:00",
+      "documents": 3,
+      "categories": {
+        "NEWS": 1,
+        "OFFICIAL_COMMUNICATION": 1,
+        "SCIENTIFIC_ARTICLE": 1
+      }
+    },
+    "execution": {
+      "results_schema": "s51-protocol-a-deterministic-results-v1",
+      "observed_at_utc": "2026-01-01T00:10:00+00:00",
+      "results_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "producer_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "provenance": "DETERMINISTIC_RULE_BASELINE",
+      "methods": {
+        "A05": ["rule-baseline", "rule-baseline-v1"],
+        "A06": ["rule-extractor", "limited-en-v1"],
+        "A08": ["extractive-baseline", "sentence-en-v1"]
+      },
+      "retry": 0,
+      "fallback": false,
+      "external_destinations": 0
+    },
+    "summary": {
+      "documents": 3,
+      "stage_denominators": {
+        "A05": {
+          "SUCCEEDED": 2,
+          "ABSTAINED": 1
+        },
+        "A06": {
+          "SUCCEEDED": 1,
+          "SKIPPED": 2
+        },
+        "A08": {
+          "SUCCEEDED": 1,
+          "SKIPPED": 2
+        }
+      },
+      "classification_labels": {
+        "relevant": 1,
+        "irrelevant": 1,
+        "abstained": 1
+      },
+      "mentions": 1,
+      "candidate_events": 0,
+      "summary_evidence_spans": 1,
+      "retry": 0,
+      "fallback": false,
+      "scientific_evaluation": "NOT_PERFORMED",
+      "metrics": null
+    },
+    "availability": {
+      "documents": 3,
+      "displayable": 2,
+      "redacted": 1
+    },
+    "validity": {
+      "provenance": "DETERMINISTIC_RULE_BASELINE",
+      "scientific_evaluation": "NOT_PERFORMED",
+      "metrics": null,
+      "gold_reference": false,
+      "alert_authorized": false,
+      "rag": "NOT_EXECUTED",
+      "a09": "NOT_PART_OF_CONDITION",
+      "feedback": "NOT_AUTHORIZED",
+      "contract_validated": true
+    },
+    "items": [
+      {
+        "query_identity": "1111111111111111111111111111111111111111111111111111111111111111",
+        "rank": 1,
+        "candidate_id": "fixture-sci-001",
+        "document_id": "fixture-doc-001",
+        "document_version": "v1",
+        "category": "SCIENTIFIC_ARTICLE",
+        "source_id": "fixture",
+        "display_state": "DISPLAYABLE",
+        "display_reason": null,
+        "title": "Authored resistance fixture",
+        "stages": {
+          "A05": {
+            "status": "SUCCEEDED",
+            "decision": "classified",
+            "label": "relevant",
+            "reason_code": "EXPLICIT_AMR_PHRASE"
+          },
+          "A06": {
+            "status": "SUCCEEDED",
+            "mentions": 1,
+            "events": 0
+          },
+          "A08": {
+            "status": "SUCCEEDED",
+            "summary_spans": 1
+          }
+        }
+      },
+      {
+        "query_identity": "2222222222222222222222222222222222222222222222222222222222222222",
+        "rank": 2,
+        "candidate_id": "fixture-nws-002",
+        "document_id": "fixture-doc-002",
+        "document_version": "v1",
+        "category": "NEWS",
+        "source_id": "fixture",
+        "display_state": "DISPLAYABLE",
+        "display_reason": null,
+        "title": "Authored ambiguous fixture",
+        "stages": {
+          "A05": {
+            "status": "ABSTAINED",
+            "decision": "abstained",
+            "label": null,
+            "reason_code": "AMBIGUOUS_SCOPE"
+          },
+          "A06": {
+            "status": "SKIPPED"
+          },
+          "A08": {
+            "status": "SKIPPED"
+          }
+        }
+      },
+      {
+        "query_identity": "3333333333333333333333333333333333333333333333333333333333333333",
+        "rank": 3,
+        "candidate_id": "fixture-off-003",
+        "document_id": "fixture-doc-003",
+        "document_version": "v1",
+        "category": "OFFICIAL_COMMUNICATION",
+        "source_id": "fixture",
+        "display_state": "REDACTED",
+        "display_reason": "RIGHTS_EXPIRED",
+        "title": null,
+        "stages": {
+          "A05": {
+            "status": "SUCCEEDED"
+          },
+          "A06": {
+            "status": "SKIPPED"
+          },
+          "A08": {
+            "status": "SKIPPED"
+          }
+        }
+      }
+    ],
+    "limitations": [
+      "Consulta somente leitura de resultados C0 persistidos; nenhuma análise é executada."
+    ]
+  },
+  "/api/s51/document?condition=C0&id=1111111111111111111111111111111111111111111111111111111111111111": {
+    "presentation_version": "s51-experiment-presentation-v1",
+    "presentation_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "condition": "C0",
+    "condition_method": "RULE_BASELINE",
+    "corpus_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "plan_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "query_identity": "1111111111111111111111111111111111111111111111111111111111111111",
+    "document": {
+      "identity": {
+        "rank": 1,
+        "candidate_id": "fixture-sci-001",
+        "document_id": "fixture-doc-001",
+        "document_version": "v1",
+        "category": "SCIENTIFIC_ARTICLE",
+        "source_id": "fixture",
+        "prepared_id": "prepared-fixture",
+        "prepared_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "content_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+        "language": "en",
+        "content_scope": "abstract",
+        "source_name": "Authored Fixture Source",
+        "published_at_raw": "2026-01-01",
+        "collected_at": "2026-01-02T00:00:00+00:00"
+      },
+      "display": {
+        "state": "DISPLAYABLE",
+        "reason": null,
+        "purpose": "S51_PROTOCOL_A_INTERNAL_REVIEW",
+        "fields": ["normalized_title", "prepared_text"],
+        "valid_until": "2027-01-01T00:00:00+00:00",
+        "may_redistribute": false,
+        "attribution": "Fixture Author et al.",
+        "license_id": "CC-BY-4.0",
+        "terms_reference": "https://example.invalid/terms",
+        "rights_checked_at": "2026-01-01T00:00:00+00:00"
+      },
+      "content": {
+        "normalized_title": "Authored resistance fixture",
+        "prepared_text": "Authored note: carbapenem resistance was reported in a ward."
+      },
+      "stages": {
+        "A05": {
+          "status": "SUCCEEDED",
+          "reason": null,
+          "result": {
+            "decision": "classified",
+            "label": "relevant",
+            "reason_code": "EXPLICIT_AMR_PHRASE",
+            "classifier_id": "rule-baseline",
+            "classifier_version": "rule-baseline-v1",
+            "configuration_version": "rules-pt-en-v1",
+            "task_version": "relevance-task-v1",
+            "label_guide_version": "relevance-guide-v1",
+            "result_id": "6666666666666666666666666666666666666666666666666666666666666666",
+            "result_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "evidence_ids": [
+              "8888888888888888888888888888888888888888888888888888888888888888"
+            ]
+          }
+        },
+        "A06": {
+          "status": "SUCCEEDED",
+          "reason": null,
+          "result": {
+            "state": "SUPPORTED_EXTRACTION",
+            "method": "rule-extractor",
+            "version": "limited-en-v1",
+            "schema_version": "extraction-v1",
+            "result_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "classification_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "mentions": [
+              {
+                "mention_id": "mention-fixture-1",
+                "category": "resistance",
+                "normalized": "carbapenem resistance",
+                "rule_id": "lexicon:carbapenem resistance",
+                "evidence_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              }
+            ],
+            "events": []
+          }
+        },
+        "A08": {
+          "status": "SUCCEEDED",
+          "reason": null,
+          "result": {
+            "status": "SUMMARIZED",
+            "summary": "Authored note: carbapenem resistance was reported in a ward.",
+            "method": "extractive-baseline",
+            "version": "sentence-en-v1",
+            "schema_version": "summary-v1",
+            "result_id": "0000000000000000000000000000000000000000000000000000000000000000",
+            "result_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "extraction_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "lexical_mention_ids": ["mention-fixture-1"],
+            "candidate_event_ids": [],
+            "limitations": [],
+            "evidence_ids": [
+              "2222222222222222222222222222222222222222222222222222222222222222"
+            ]
+          }
+        }
+      },
+      "evidence": [
+        {
+          "evidence_id": "8888888888888888888888888888888888888888888888888888888888888888",
+          "stage": "A05",
+          "kind": "classification_span",
+          "ordinal": 0,
+          "span": {
+            "field": "prepared_text",
+            "start": 15,
+            "end": 36
+          },
+          "text": "carbapenem resistance"
+        },
+        {
+          "evidence_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "stage": "A06",
+          "kind": "mention",
+          "ordinal": 1,
+          "span": {
+            "field": "prepared_text",
+            "start": 15,
+            "end": 36
+          },
+          "text": "carbapenem resistance",
+          "mention_id": "mention-fixture-1",
+          "category": "resistance",
+          "normalized": "carbapenem resistance",
+          "rule_id": "lexicon:carbapenem resistance"
+        },
+        {
+          "evidence_id": "2222222222222222222222222222222222222222222222222222222222222222",
+          "stage": "A08",
+          "kind": "summary_span",
+          "ordinal": 2,
+          "span": {
+            "field": "prepared_text",
+            "start": 0,
+            "end": 60
+          },
+          "text": "Authored note: carbapenem resistance was reported in a ward."
+        }
+      ],
+      "validity": {
+        "provenance": "DETERMINISTIC_RULE_BASELINE",
+        "scientific_evaluation": "NOT_PERFORMED",
+        "metrics": null,
+        "gold_reference": false,
+        "alert_authorized": false,
+        "rag": "NOT_EXECUTED",
+        "a09": "NOT_PART_OF_CONDITION",
+        "feedback": "NOT_AUTHORIZED",
+        "contract_validated": true
+      },
+      "limitations": [
+        "Consulta somente leitura de resultados C0 persistidos; nenhuma análise é executada."
+      ]
+    }
   }
 }

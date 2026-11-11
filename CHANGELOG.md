@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased — S51-PORTAL-00–03, consulta read-only do E23/C0 no portal
+
+- Auditoria S51-PORTAL-00: E23 e C0 reabertos pelos validadores canônicos com o
+  produtor corrente idêntico ao selado; direitos `DISPLAY_INTERNAL` vigentes nos
+  23 documentos; matriz de campos e decisões em
+  [docs/s51-portal-integration-v1.md](docs/s51-portal-integration-v1.md).
+- `demo/s51/presentation.py` (`s51-experiment-presentation-v1`): reabre o pacote
+  C0 e o corpus a cada consulta, aplica direitos por documento no instante da
+  consulta, confere cada evidência literal contra o campo exibível e projeta
+  somente uma allowlist. Nenhum agente, LLM, RAG, índice ou transporte.
+- Servidor S38: `GET /api/s51/overview` e `/api/s51/document` com
+  `condition=C0`; C1 reconhecida e indisponível (503); opções de CLI
+  `--s51-c0-results`, `--s51-corpus` e `--s51-corpus-sha256`.
+- Portal: `/experiments` deixa de ser placeholder e passa a consultar o corpus
+  E23/C0 (panorama, lista filtrável, detalhe com texto, A05/A06/A08, evidências,
+  direitos e atribuição); C1 exibida como indisponível. Schemas Zod próprios,
+  allowlist do proxy, fixtures autorais de layout.
+- Testes: `tests/test_s51_portal.py` (20), `frontend/tests/s51.test.tsx` (17),
+  allowlist e layout Chrome (144 combinações). Homologação real com os pacotes
+  privados: 23 documentos, contagens conferidas, zero conexões de rede.
+  Avaliação científica continua `NOT_PERFORMED`.
+
 ## Unreleased — UX-05, consolidação da experiência do portal
 
 - Auditoria transversal de todas as rotas (matriz P0–P3) antes da

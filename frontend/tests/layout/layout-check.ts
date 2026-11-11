@@ -170,6 +170,8 @@ interface Check {
   label: string;
   /** Abre o primeiro documento do lote S50 depois de carregar. */
   openS50?: boolean;
+  /** Abre o primeiro documento do corpus S51 (fixture autoral). */
+  openS51?: boolean;
 }
 const checks: Check[] = [
   { route: "/", label: "Visão geral" },
@@ -181,6 +183,7 @@ const checks: Check[] = [
   { route: "/s50", label: "Lotes S50" },
   { route: "/s50", label: "Detalhe S50", openS50: true },
   { route: "/experiments", label: "Experimentos" },
+  { route: "/experiments", label: "Detalhe S51", openS51: true },
   { route: "/settings", label: "Configurações" },
   { route: "/rota-inexistente", label: "404" },
 ];
@@ -291,6 +294,15 @@ async function main() {
             await waitFor(
               `!!document.querySelector(".section-index")`,
               "detalhe S50",
+            );
+          }
+          if (check.openS51) {
+            const opener = `[...document.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || "").startsWith("Abrir ") && b.getAttribute("aria-label") !== "Abrir navegação")`;
+            await waitFor(`!!${opener}`, "lista S51");
+            await evaluate(`${opener}.click()`);
+            await waitFor(
+              `!!document.querySelector(".s51-detail .s51-text")`,
+              "detalhe S51",
             );
           }
           await sleep(250);

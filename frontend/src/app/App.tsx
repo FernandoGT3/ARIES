@@ -30,6 +30,11 @@ const S50Results = lazy(() =>
     default: module.S50Results,
   })),
 );
+const S51Experiments = lazy(() =>
+  import("../features/S51Experiments").then((module) => ({
+    default: module.S51Experiments,
+  })),
+);
 /**
  * Falha ao carregar o código de uma página sob demanda (por exemplo, arquivos
  * substituídos por um novo build com a aba aberta): a navegação continua
@@ -125,10 +130,9 @@ export function App() {
           <Route
             path="experiments"
             element={
-              <Unavailable
-                title="Experimentos"
-                description="Comparações futuras exigem protocolos e decisões científicas próprios."
-              />
+              <Deferred>
+                <S51Experiments />
+              </Deferred>
             }
           />
           <Route path="settings" element={<Settings />} />

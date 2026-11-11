@@ -78,6 +78,7 @@ foi posteriormente aprovado e executado conforme o registro abaixo.
 | FR-003/004/005/006/007/011 | mesmo grafo S42/S48/S49, normalização S47, testes `test_functional_batch.py` | geração SIMULATED; A09 consultivo |
 | FR-010; NFR-005/007/010 | claim exclusivo, bundles S39/S49 e reabertura independente | sem exactly-once distribuído |
 | S50-A | projeção privada functional-batch-query-v1 e redação por campos | sem frontend/autenticação/feedback |
+| S51-PORTAL | [projeção C0](../demo/s51/presentation.py), [endpoints](../demo/s38/server.py), [portal](../frontend/src/features/S51Experiments.tsx), [testes](../tests/test_s51_portal.py), [contrato](s51-portal-integration-v1.md) | E23/C0 read-only, direitos por documento; sem C1, RAG, A09, feedback ou métricas |
 | S51 | reservas explícitas e rejeição de identidade/hash/grupo relacionado | inventários de teste não provam isolamento de corpus real |
 
 [Contrato, modelo e próximos gates](functional-batch-offline-v1.md). S49 v18 e

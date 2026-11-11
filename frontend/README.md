@@ -1,4 +1,4 @@
-# ARIES frontend — portal de consulta (S38 · S50-A · S50-B)
+# ARIES frontend — portal de consulta (S38 · S50-A · S50-B · S51)
 
 Fundação da aplicação consultiva duradoura. Dashboard, documentos, detalhe e
 evidências preservam as consultas S38 existentes. A rota S50-A consome separadamente
@@ -39,6 +39,12 @@ os terminais encerra a sessão. Nenhum bundle é criado por estes comandos. Sem
 origem válida, a interface apresenta erro; não substitui resultados por mocks.
 Os caminhos privados permanecem exclusivamente na CLI do operador.
 
+A rota `/experiments` consulta o corpus E23 e a condição C0 do S51 quando o
+servidor recebe também `--s51-c0-results`, `--s51-corpus` e
+`--s51-corpus-sha256` (executar na raiz que contém `data/`). Sem eles, a página
+informa que a condição não está configurada. Contrato e limites em
+[S51-PORTAL](../docs/s51-portal-integration-v1.md).
+
 Variáveis não secretas:
 
 | Nome                    | Padrão                          | Limite                                                                                                                                               |
@@ -61,8 +67,8 @@ Radix é usado onde resolve foco/modal; não se gerou catálogo shadcn sem consu
 ```text
 src/app/          providers, origem, router e shell
 src/components/   elementos compartilhados de apresentação
-src/features/     dashboard, documentos, evidências, triagem, execuções e S50-A
-src/services/     cliente HTTP e projeções Zod/TypeScript isoladas S38/S50-A
+src/features/     dashboard, documentos, evidências, triagem, execuções, S50-A e S51
+src/services/     cliente HTTP e projeções Zod/TypeScript isoladas S38/S50-A/S51
 src/styles/       tokens semânticos e padrões responsivos
 dev/              fronteira same-origin do proxy de desenvolvimento
 tests/            fixtures exclusivamente autorais e testes offline

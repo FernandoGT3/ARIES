@@ -53,6 +53,13 @@ export function Settings() {
             Resultados S50-A reabertos pelos validadores de origem, somente
             leitura (<code className="inline-code">s50-a-presentation-v1</code>)
           </dd>
+          <dt>Experimentos</dt>
+          <dd>
+            Corpus E23 e condição C0 reabertos pelos validadores S51, somente
+            leitura (
+            <code className="inline-code">s51-experiment-presentation-v1</code>
+            ); C1 indisponível sem resultados e direitos próprios
+          </dd>
           <dt>Revisão consultiva</dt>
           <dd>
             Feedback S50-B por proxy local opcional; quando desabilitado, a

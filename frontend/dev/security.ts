@@ -58,6 +58,8 @@ export function allowedRequest(
         "/api/evidence",
         "/api/s50/overview",
         "/api/s50/document",
+        "/api/s51/overview",
+        "/api/s51/document",
       ].includes(url.pathname)
     )
       return false;

@@ -7,6 +7,10 @@ import {
   s50DocumentSchema,
   s50OverviewSchema,
 } from "../src/services/s50-contracts";
+import {
+  s51DocumentSchema,
+  s51OverviewSchema,
+} from "../src/services/s51-contracts";
 
 /**
  * As respostas autorais usadas por `npm run test:layout` seguem os contratos
@@ -21,10 +25,12 @@ const schemas: [string, ZodType][] = [
   ["/api/document?", documentSchema],
   ["/api/s50/overview?", s50OverviewSchema],
   ["/api/s50/document?", s50DocumentSchema],
+  ["/api/s51/overview?", s51OverviewSchema],
+  ["/api/s51/document?", s51DocumentSchema],
 ];
 
 describe("UX-05 layout fixtures", () => {
-  it("cover the four consulted endpoints", () => {
+  it("cover the six consulted endpoints", () => {
     for (const [prefix] of schemas)
       expect(Object.keys(recorded).some((key) => key.startsWith(prefix))).toBe(
         true,

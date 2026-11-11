@@ -40,9 +40,11 @@ describe("Application navigation and states", () => {
     expect(
       await screen.findByRole("heading", { name: "Experimentos" }),
     ).toBeTruthy();
+    // A origem S38 simulada não atende o contrato S51: nada é exibido.
     expect(
-      screen.getByText("Este espaço ainda não está disponível"),
+      await screen.findByText(/Resposta estruturalmente inválida/),
     ).toBeTruthy();
+    expect(screen.getByText("Condição experimental")).toBeTruthy();
   });
   it("shows loading while awaiting origin", () => {
     vi.stubGlobal(
