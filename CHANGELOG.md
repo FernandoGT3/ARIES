@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, sessão LIVE do rank 1
+
+- [Registro da sessão](docs/s51-b-c1-c1v2-rank1-session-v1.md): A05/A06/A08 `SUCCEEDED`,
+  5.311 tokens, shutdown confirmado, lote `RESUMABLE` no rank 2; A06 vazio avaliado
+  como permitido pelo contrato, sem defeito técnico. Recovery A do rank 2 preparada
+  offline. Sem alteração de código, prompt ou parser.
+
 ## Unreleased — S51-B C1-v2, revisão versionada do protocolo A05
 
 - [RCA](docs/s51-b-c1-rank1-a05-rca-v1.md) da primeira sessão LIVE: contradição entre o
