@@ -103,8 +103,8 @@ validação científica.
 | R6 Checagem de janela no driver e no `start_gate` S43 | Defesa em profundidade | Antes da mutação e antes do START | — | Mantido |
 | V1 Autorização GCP v2 exige a v1 local vigente | Decisão vigente | Cadeia de escopo e limites; a v1 real existe e expira em 06/01/2027 | — | Mantido; a validade da v1 limita a v2 |
 | V2 Limite em bytes do S49 (`bytes+1280 ≤ 32768`) | Verificado | Maior A05 do E23 congelado: 9.575 | — | Sem ação |
-| P1 Gate dentro do executor consome a tentativa sem envio | Pendência de decisão | Runner marca `TRANSPORT_STARTED` antes de `invoke()` | Médio | Adiado: antecipar o gate bloquearia o lote sem ferramenta de recuperação |
-| P2 Sem ferramenta de recuperação para `BLOCKED_*`, `SHUTDOWN_UNCONFIRMED` ou `FINALIZATION_UNCONFIRMED` | Pendência funcional | Retomada exige revisão humana | Médio | Adiado; não é necessária para o rank 1 |
+| P1 Gate dentro do executor consome a tentativa sem envio | Decidido: manter (A) | Runner marca `TRANSPORT_STARTED` antes de `invoke()` | Médio | Ver [preparação do rank 1](s51-b-c1-rank1-operational-readiness-v1.md#2-p1--tentativa-consumida-sem-envio) |
+| P2 Sem ferramenta de recuperação para `BLOCKED_*`, `SHUTDOWN_UNCONFIRMED` ou `FINALIZATION_UNCONFIRMED` | Decidido: runbook, sem código novo | Retomada exige revisão humana | Médio | Ver [runbook](s51-b-c1-rank1-operational-readiness-v1.md#4-runbook-de-incidentes) |
 | P3 Duração de persistência não registrada separadamente | Melhoria opcional | Checkpoint registra o início do incremento | Baixo | Adiado |
 | O1 `resumability.py` (TEST_ONLY) e perfil local v1 | Histórico funcional | Helpers reutilizados por `gcp_resumability`; perfil local vigente sem uso | — | Mantidos |
 
