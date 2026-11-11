@@ -1,5 +1,15 @@
 # ARIES Agent Instructions
 
+## S51-B C1 — arquitetura consolidada offline / C1 não executada
+
+Estado de 11/11/2026: a C1 executa um documento
+por sessão GCP supervisionada pelo entrypoint versionado
+`python -m s51_b_c1_operational.driver` (S41 → S42/S43 → S49 → ledger e
+checkpoints S51). `run_c1()` não executa GCP LIVE. Não reconstruir a arquitetura;
+consultar a [revisão](docs/s51-b-c1-architecture-review-v1.md) antes de qualquer
+mudança. Validação somente offline; nenhuma VM, inferência ou transmissão do E23.
+A primeira sessão real exige as autorizações humanas e o dossiê listados na revisão.
+
 ## S51-A v2 encerrado / S51-B C0 executada localmente
 
 Estado corrente de 07/11/2026: o corpus real E23 foi congelado e reaberto com o

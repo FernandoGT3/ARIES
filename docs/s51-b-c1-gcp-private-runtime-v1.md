@@ -70,6 +70,16 @@ local nunca é tratado como identidade do `llama-server` guest.
 
 ## Execução, orçamento e shutdown
 
+> **Atualização (revisão arquitetural de 11/11/2026).** O caminho desta entrega em
+> que `run_c1(test_only=False)` executava os 23 documentos numa única sessão GCP foi
+> substituído pela unidade de uma sessão por documento
+> ([retomada GCP LIVE](s51-b-c1-gcp-live-resumability-v1.md)). `run_c1()` agora
+> recusa GCP LIVE com `S51_C1_GCP_LIVE_REQUIRES_DOCUMENT_SESSION` antes de qualquer
+> leitura de decisão, runtime, pacote ou ledger; o adaptador de runtime e o gate por
+> transporte continuam em uso pelo incremento documental. O perfil local v1 e o
+> modo TEST_ONLY com escopo v2 permanecem. Ver
+> [revisão arquitetural](s51-b-c1-architecture-review-v1.md).
+
 O runner C1 mantém A05 → A06 → A08 e o roteamento condicional. O
 `LlamaCppTokenCounter` e `Preflight.operational()` continuam obrigatórios. O
 ledger SQLite reserva tentativa e orçamento antes do transporte, preserva

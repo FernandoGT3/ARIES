@@ -30,14 +30,12 @@ from aries.summarization.contracts import SummaryResult
 from .authorization import (
     AUTHORIZATION_SCHEMA,
     GCP_AUTHORIZATION_SCHEMA,
-    GCP_EXECUTION_AUTHORIZATION_SCHEMA,
     _selected,
     validate_c1_authorization,
     validate_c1_execution_authorization,
     validate_gcp_authorization,
-    validate_gcp_execution_authorization,
 )
-from .gcp_runtime import validate_gcp_runtime_evidence, verify_gcp_runtime
+from .gcp_runtime import verify_gcp_runtime
 from .ledger import STAGES, BatchAttemptLedger
 from .runtime_gate import validate_runtime_evidence, verify_local_runtime
 
@@ -321,7 +319,6 @@ def run_c1(
     execution_authorization_path: Path | None = None,
     local_authorization_path: Path | None = None,
     gcp_rights_path: Path | None = None,
-    gcp_session_path: Path | None = None,
     request_builder: RequestBuilder = request,
     response_parser: ResponseParser = parse,
     clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
@@ -350,6 +347,10 @@ def run_c1(
         execution_environment = "GCP_PRIVATE_VM_ACADEMIC"
     else:
         raise ContractError("S51_C1_AUTHORIZATION_SCHEMA_INVALID")
+    if not test_only and execution_environment == "GCP_PRIVATE_VM_ACADEMIC":
+        # Superseded by one document per supervised session (gcp_resumability): a GCP
+        # session decision must never admit the whole batch through this one-shot path.
+        raise ContractError("S51_C1_GCP_LIVE_REQUIRES_DOCUMENT_SESSION")
     expected_mode = "SIMULATED" if test_only else "LIVE"
     execution_authorization: dict[str, Any] | None = None
     runtime_evidence: dict[str, Any] | None = None
@@ -359,33 +360,17 @@ def run_c1(
             raise ContractError("S51_C1_EXECUTION_DECISION_REQUIRED")
         execution_authorization_path = private(execution_authorization_path)
         execution_authorization = unseal(execution_authorization_path)
-        if execution_authorization.get("schema") == GCP_EXECUTION_AUTHORIZATION_SCHEMA:
-            if local_authorization is None or gcp_rights is None or gcp_session_path is None:
-                raise ContractError("S51_C1_GCP_PREREQUISITES_REQUIRED")
-            validate_gcp_execution_authorization(
-                corpus,
-                local_authorization,
-                gcp_rights,
-                authorization,
-                execution_authorization,
-                observed_at,
-            )
-        else:
-            validate_c1_execution_authorization(
-                corpus, authorization, execution_authorization, observed_at
-            )
+        validate_c1_execution_authorization(
+            corpus, authorization, execution_authorization, observed_at
+        )
         _operational_preflight(preflight)
         execution_authorization_artifact_sha256 = file_hash(execution_authorization_path)
-        if execution_environment == "LOCAL_PRIVATE_ACADEMIC":
-            runtime_evidence = verify_local_runtime(
-                port=execution_authorization["runtime_port"],
-                expected_runtime_identity=execution_authorization["runtime_identity"],
-                expected_arguments_sha256=execution_authorization["runtime_arguments_sha256"],
-                expected_model_identity=execution_authorization["model_identity"],
-            )
-        else:
-            assert gcp_session_path is not None
-            runtime_evidence = verify_gcp_runtime(execution_authorization, gcp_session_path)
+        runtime_evidence = verify_local_runtime(
+            port=execution_authorization["runtime_port"],
+            expected_runtime_identity=execution_authorization["runtime_identity"],
+            expected_arguments_sha256=execution_authorization["runtime_arguments_sha256"],
+            expected_model_identity=execution_authorization["model_identity"],
+        )
 
     output_dir = private(output_dir)
     create(output_dir)
@@ -440,7 +425,7 @@ def run_c1(
             execution_authorization=execution_authorization,
             initial_runtime_evidence=runtime_evidence,
             execution_environment=execution_environment,
-            gcp_session_path=gcp_session_path,
+            gcp_session_path=None,
             request_builder=request_builder,
             response_parser=response_parser,
         )
@@ -606,27 +591,18 @@ def reopen_c1(output_dir: Path, ledger_path: Path, corpus: dict[str, Any]) -> di
         if execution_authorization is None or runtime_evidence is None:
             raise ContractError("S51_C1_RESULT_PACKAGE_INTEGRITY")
         if execution_environment == "GCP_PRIVATE_VM_ACADEMIC":
-            assert local_authorization is not None and gcp_rights is not None
-            validate_gcp_execution_authorization(
-                corpus,
-                local_authorization,
-                gcp_rights,
-                authorization,
-                execution_authorization,
-                observed_at,
-            )
-            validate_gcp_runtime_evidence(runtime_evidence, execution_authorization)
-        else:
-            validate_c1_execution_authorization(
-                corpus, authorization, execution_authorization, observed_at
-            )
-            validate_runtime_evidence(
-                runtime_evidence,
-                port=execution_authorization["runtime_port"],
-                expected_runtime_identity=execution_authorization["runtime_identity"],
-                expected_arguments_sha256=execution_authorization["runtime_arguments_sha256"],
-                expected_model_identity=execution_authorization["model_identity"],
-            )
+            # GCP LIVE results live only in the per-document resumable batch.
+            raise ContractError("S51_C1_GCP_LIVE_REQUIRES_DOCUMENT_SESSION")
+        validate_c1_execution_authorization(
+            corpus, authorization, execution_authorization, observed_at
+        )
+        validate_runtime_evidence(
+            runtime_evidence,
+            port=execution_authorization["runtime_port"],
+            expected_runtime_identity=execution_authorization["runtime_identity"],
+            expected_arguments_sha256=execution_authorization["runtime_arguments_sha256"],
+            expected_model_identity=execution_authorization["model_identity"],
+        )
         if (
             plan.get("execution_authorization_sha256") != fingerprint(execution_authorization)
             or plan.get("runtime_evidence_sha256") != fingerprint(runtime_evidence)

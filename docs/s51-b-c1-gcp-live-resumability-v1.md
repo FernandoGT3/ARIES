@@ -106,12 +106,72 @@ são o claim transacional entre processos. Identidade de runtime, resultado
 científico e shutdown continuam derivados dos respectivos artefatos, sem uma
 segunda implementação desses contratos.
 
-Ainda não há um CLI C1 público que componha todo o ciclo operacional. A primeira
-sessão real não pode usar wrapper efêmero: seu dossiê deverá apontar para um
-entrypoint versionado e revisado que invoque o supervisor existente, chame
-`run_gcp_live_increment()` como workload do rank 1 e, somente após o fechamento
-S42/S43, chame `finalize_gcp_live_session()`. Esse entrypoint não deverá conter
-uma implementação própria de cloud, autorização, transporte ou shutdown.
+### Entrypoint versionado do rank 1 (validado offline, TEST_ONLY)
+
+`python -m s51_b_c1_operational.driver <dossiê> <sha256-do-dossiê>
+--tokenizer-runtime <dir> --model <gguf>` é dry-run por padrão: reabre o dossiê
+`s51-c1-rank1-operational-dossier-v1` e todos os gates sem chamada cloud e
+responde `READINESS_PASS`. Somente `--execute-live` executa, e somente quando o
+próprio módulo é o `__main__` (mesma regra do S49 contra wrappers efêmeros).
+
+A composição não acrescenta supervisor, ledger, guard, transporte ou contador:
+
+1. `Inputs.refresh()` reabre dossiê, plano, autorização GCP v2, decisão de
+   execução, suplemento de direitos, config S42, shutdown plan S43, projeção
+   temporal, preflight exato, host key, desafio e o vínculo de software; é chamado
+   em cada gate do S41/S42 (`load_plan`, aprovação, janela). O corpus E23 é
+   inspecionado integralmente uma vez; a cópia em memória, que é a transmitida,
+   permanece vinculada ao hash do plano.
+2. Antes de qualquer mutação: saídas novas e disjuntas do plano, do corpus e do
+   diretório da decisão de execução (onde o S41 grava o claim `used-*`); lease do
+   watchdog igual ao autorizado; nenhuma operação GCE pendente.
+3. `execution-intent.json` exclusivo, scheduling S43 com readback independente e
+   então `s41_p.workflow.run()` com `RankOneControl` (S43 sobre S42) e
+   `RankOneWorkload`. As três vagas S42 projetam A05/A06/A08 de um único
+   documento.
+4. Dentro da sessão aberta, `session_evidence()` deriva PID, start ticks e hash dos
+   argumentos exclusivamente do túnel pertencente ao controle S42; um processo
+   diferente, morto ou um watchdog perdido falham fechados.
+5. Uma única instância `LiveExecutor` S49 atende os três agentes, com o mesmo teto
+   de chamadas/tokens da sessão; o ledger S51 continua a autoridade de tentativas e
+   orçamento. O S41 recebe uma linha de referência ao checkpoint selado.
+6. Somente com shutdown S42 `TERMINATED`, o driver reabre o lote; se houver
+   checkpoint aguardando shutdown, espera de forma limitada o terminal do watchdog
+   e chama `finalize_gcp_live_session()`. Shutdown não confirmado nunca finaliza e
+   mantém o próximo rank bloqueado.
+
+O pacote `s51_b_c1_operational` fica fora de `runner_implementation()`, de modo
+que uma correção operacional entre sessões não invalida o manifesto do lote. O
+fingerprint do produtor mudou uma única vez nesta revisão, de
+`aa86c0df94ec0ad8743bcd010790a9abc36bcea7cbc62031d599d3b45ddcdc82` (prontidão de
+`a9db863`) para `04aaa145b0bd771eb8fff1e82980d4be08cd8f68d89e68192c58f9d66b5a6a4f`,
+somente porque `run_c1()` passou a recusar GCP LIVE (ver
+[revisão arquitetural](s51-b-c1-architecture-review-v1.md)). Nenhum lote foi
+criado com o produtor anterior. O dossiê vincula, por
+sessão, o produtor, S41/S42/S43, o próprio driver e o núcleo/transporte S37 de
+`s39_p.storage.software()`, como a linhagem S47–S49; o vínculo é recalculado em
+cada gate porque os workers `spawn` do S49 reimportam esses arquivos.
+
+Classificação de tentativas: gates anteriores ao claim do agente (autorização,
+runtime, preflight, janela) não consomem tentativa. O runner marca
+`TRANSPORT_STARTED` antes de `invoke()`; por isso um gate de ciclo de vida que
+falha dentro do executor (watchdog perdido, prazo, autorização revogada, tempo
+insuficiente) consome a tentativa como `OPERATIONAL_ERROR`, mesmo sem envio,
+sem retry. Nesse caso o workload devolve ao S41 `ABORTED` com o código
+sanitizado do gate, em vez de `COMPLETE`; `calls` do recibo S41 conta envios
+iniciados pelo executor, e o ledger conta tentativas consumidas.
+
+Resultado `RANK1_SESSION_COMPLETED` exige S41 `COMPLETE` e sessão `TERMINATED` no
+ledger. Falha de transporte consome a tentativa e é desfecho documental, sem retry;
+interrupção após `TRANSPORT_STARTED` fica `BLOCKED_UNCERTAIN_ATTEMPT`; watchdog
+sem terminal fica `FINALIZATION_UNCONFIRMED`. Um STOP tardio que torna o S41
+`ABORTED` ainda permite vincular o shutdown confirmado ao checkpoint selado.
+
+Validação: `tests/test_s51_b_c1_operational_driver.py`, somente fixtures autorais e
+fronteiras sintéticas (cloud, tokenizer, HTTP); túnel representado por um processo
+local real. Nenhuma VM, túnel real, inferência C1 ou transmissão documental. Não
+há modo de finalização isolada: um `FINALIZATION_UNCONFIRMED` exige revisão humana
+e decisão própria antes de qualquer reconciliação.
 
 ## Quadro experimental C0 × C1
 

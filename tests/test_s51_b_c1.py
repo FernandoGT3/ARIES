@@ -1394,49 +1394,17 @@ def test_gcp_verifier_accepts_no_evidence_callback_and_rejects_fabricated_sessio
         verify_gcp_runtime(execution, session, clock=lambda: now)
 
 
-def test_gcp_live_blocks_before_factory_claim_or_transport_without_execution_decision(
-    authored_corpus,
+@pytest.mark.parametrize("with_execution_decision", [False, True])
+def test_gcp_live_batch_runner_is_refused_before_any_read_or_claim(
+    authored_corpus, with_execution_decision: bool
 ) -> None:
-    frozen, now, root = authored_corpus
-    local, rights = _authorization(frozen, now), _gcp_rights(frozen)
-    authorization = _gcp_authorization(frozen, local, rights, now)
-    local_path, rights_path = root / "local-live.json", root / "rights-live.json"
-    save(local_path, local)
-    save(rights_path, rights)
-    factory_calls = 0
-
-    def factory(agent: str):
-        nonlocal factory_calls
-        del agent
-        factory_calls += 1
-        raise AssertionError("factory reached")
-
-    with pytest.raises(ContractError, match="S51_C1_EXECUTION_DECISION_REQUIRED"):
-        run_c1(
-            frozen,
-            authorization,
-            root / "gcp-live-blocked",
-            root / "gcp-live-blocked.db",
-            FixedPreflight(),
-            executor_factory=factory,
-            test_only=False,
-            local_authorization_path=local_path,
-            gcp_rights_path=rights_path,
-            clock=lambda: now,
-        )
-    assert factory_calls == 0
-    assert not (root / "gcp-live-blocked").exists()
-    assert not (root / "gcp-live-blocked.db").exists()
-
-
-def test_gcp_runtime_is_rechecked_before_factory_claim_and_transport(authored_corpus) -> None:
+    """GCP LIVE runs one document per supervised session, never the one-shot batch."""
     frozen, now, root = authored_corpus
     local, rights = _authorization(frozen, now), _gcp_rights(frozen)
     authorization = _gcp_authorization(frozen, local, rights, now)
     execution = _gcp_execution(frozen, authorization, rights, now)
-    evidence = _gcp_runtime_evidence(execution)
-    local_path, rights_path = root / "local-recheck.json", root / "rights-recheck.json"
-    execution_path = root / "execution-recheck.json"
+    local_path, rights_path = root / "local-live.json", root / "rights-live.json"
+    execution_path = root / "execution-live.json"
     save(local_path, local)
     save(rights_path, rights)
     save(execution_path, execution)
@@ -1449,33 +1417,24 @@ def test_gcp_runtime_is_rechecked_before_factory_claim_and_transport(authored_co
         raise AssertionError("factory reached")
 
     with (
-        patch("s51_b_c1.runner._operational_preflight"),
-        patch(
-            "s51_b_c1.runner.verify_gcp_runtime",
-            side_effect=[evidence, ContractError("S51_C1_GCP_RUNTIME_CHANGED_BEFORE_TRANSPORT")],
-        ) as verifier,
-        pytest.raises(ContractError, match="S51_C1_GCP_RUNTIME_CHANGED_BEFORE_TRANSPORT"),
+        patch("s51_b_c1.runner.verify_gcp_runtime") as verifier,
+        patch("s51_b_c1.runner._operational_preflight") as preflight,
+        pytest.raises(ContractError, match="S51_C1_GCP_LIVE_REQUIRES_DOCUMENT_SESSION"),
     ):
         run_c1(
             frozen,
             authorization,
-            root / "gcp-runtime-recheck",
-            root / "gcp-runtime-recheck.db",
+            root / "gcp-live-blocked",
+            root / "gcp-live-blocked.db",
             FixedPreflight(),
             executor_factory=factory,
             test_only=False,
-            execution_authorization_path=execution_path,
+            execution_authorization_path=execution_path if with_execution_decision else None,
             local_authorization_path=local_path,
             gcp_rights_path=rights_path,
-            gcp_session_path=root / "session-recheck.json",
             clock=lambda: now,
         )
-    assert verifier.call_count == 2
     assert factory_calls == 0
-    ledger = BatchAttemptLedger(
-        root / "gcp-runtime-recheck.db",
-        corpus_sha256=fingerprint(frozen),
-        max_attempts=authorization["max_attempts_aggregated"],
-        max_total_tokens=authorization["max_total_tokens"],
-    )
-    assert ledger.snapshot()["attempt_count"] == 0
+    assert verifier.call_count == 0 and preflight.call_count == 0
+    assert not (root / "gcp-live-blocked").exists()
+    assert not (root / "gcp-live-blocked.db").exists()

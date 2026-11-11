@@ -1,5 +1,14 @@
 # Roadmap
 
+## S51-B C1 — construção encerrada offline, 11/11/2026
+
+Desde `3868119`, a C1 ganhou o adaptador GCP privado, a retomada documental, as
+sessões GCP LIVE por documento (`a9db863`) e o entrypoint operacional que compõe
+S41/S42/S43/S49. A [revisão arquitetural](s51-b-c1-architecture-review-v1.md)
+consolidou o conjunto, corrigiu defeitos e listou as pendências. Próximo passo:
+preparação operacional e autorizações da sessão do rank 1; a C1 continua não
+executada e sem avaliação científica.
+
 ## S51-A v2 concluído / S51-B C0 executada localmente, 07/11/2026
 
 O S51-A v2 foi tecnicamente concluído com o corpus real E23 congelado e reaberto
