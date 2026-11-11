@@ -10,6 +10,10 @@ from demo.s36 import server as legacy
 from demo.s38.presentation import KINDS, Presentation
 from demo.s50.presentation import KINDS as S50_KINDS
 from demo.s50.presentation import Presentation as S50Presentation
+from demo.s51.presentation import KNOWN_CONDITIONS as S51_CONDITIONS
+from demo.s51.presentation import C0Presentation
+
+from aries.contracts import ContractError
 
 STATIC = Path(__file__).parent / "static"
 
@@ -53,11 +57,14 @@ class DemoServer(legacy.DemoServer):
         port: int = 8766,
         *,
         s50_sources: dict[str, Path] | None = None,
+        s51_conditions: dict[str, C0Presentation] | None = None,
     ) -> None:
         self.adapters = {kind: Presentation(kind, path) for kind, path in bundles.items()}
         self.s50_adapters = {
             kind: S50Presentation(kind, path) for kind, path in (s50_sources or {}).items()
         }
+        # S51: adaptadores por condição experimental, construídos pelo operador.
+        self.s51_adapters = dict(s51_conditions or {})
         ThreadingHTTPServer.__init__(self, ("127.0.0.1", port), Handler)
 
 
@@ -110,6 +117,32 @@ class Handler(legacy.Handler):
                 return
             self.json(200, adapter.document(identity))
             return
+        if url.path in {"/api/s51/overview", "/api/s51/document"}:
+            expected = {"condition"} if url.path.endswith("overview") else {"condition", "id"}
+            if set(params) != expected or any(len(v) != 1 for v in params.values()):
+                self.fail(400, "INVALID_REQUEST", "Parâmetros inválidos.")
+                return
+            condition = params["condition"][0]
+            if condition not in S51_CONDITIONS:
+                self.fail(400, "INVALID_CONDITION", "Condição experimental desconhecida.")
+                return
+            s51 = getattr(self.server, "s51_adapters", {}).get(condition)
+            if s51 is None:
+                self.fail(503, "S51_CONDITION_UNAVAILABLE", "Condição experimental não disponível.")
+                return
+            if url.path.endswith("overview"):
+                self.json(200, s51.overview())
+                return
+            identity = params["id"][0]
+            if re.fullmatch(r"[0-9a-f]{64}", identity) is None:
+                self.fail(400, "INVALID_ID", "Identidade inválida.")
+                return
+            detail = s51.document(identity)
+            if detail is None:
+                self.fail(404, "NOT_FOUND", "Documento não pertence a esta condição.")
+                return
+            self.json(200, detail)
+            return
         allowed = {
             "/api/overview": {"kind"},
             "/api/document": {"kind", "id"},
@@ -148,11 +181,23 @@ def main() -> int:
     parser.add_argument("--prospective-bundle", type=Path, required=True)
     parser.add_argument("--s50-functional-batch", type=Path)
     parser.add_argument("--s50-prospective-batch", type=Path)
+    parser.add_argument("--s51-c0-results", type=Path)
+    parser.add_argument("--s51-corpus", type=Path)
+    parser.add_argument("--s51-corpus-sha256")
     parser.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8766)
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("porta inválida")
+    s51_args = (args.s51_c0_results, args.s51_corpus, args.s51_corpus_sha256)
+    if any(value is not None for value in s51_args) and None in s51_args:
+        parser.error("S51 exige --s51-c0-results, --s51-corpus e --s51-corpus-sha256")
+    try:
+        s51_conditions = (
+            {"C0": C0Presentation(*s51_args)} if args.s51_c0_results is not None else {}
+        )
+    except ContractError:
+        parser.error("configuração S51 inválida")
     try:
         s50_sources = {
             kind: path
@@ -165,6 +210,7 @@ def main() -> int:
             dict(zip(KINDS, (args.historical_bundle, args.prospective_bundle))),
             args.port,
             s50_sources=s50_sources,
+            s51_conditions=s51_conditions,
         ) as server:
             print(
                 f"ARIES S38 — http://127.0.0.1:{server.server_port} — Ctrl+C para encerrar",

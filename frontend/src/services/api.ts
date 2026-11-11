@@ -11,6 +11,11 @@ import {
   s50OverviewSchema,
   type S50Source,
 } from "./s50-contracts";
+import {
+  s51DocumentSchema,
+  s51OverviewSchema,
+  type S51Condition,
+} from "./s51-contracts";
 
 export class QueryError extends Error {
   constructor(
@@ -79,12 +84,14 @@ export async function request<T>(
     const envelope = parsed.data as {
       bundle_kind?: string;
       source_kind?: string;
+      condition?: string;
       query_identity?: string | null;
       stage?: string;
     };
     if (
       envelope.bundle_kind !== params.kind ||
       (params.source && envelope.source_kind !== params.source) ||
+      (params.condition && envelope.condition !== params.condition) ||
       (params.id && envelope.query_identity !== params.id) ||
       (params.stage && envelope.stage !== params.stage)
     )
@@ -140,4 +147,34 @@ export const s50Api = {
     request("s50/overview", { source }, s50OverviewSchema, signal),
   document: (source: S50Source, id: string, signal?: AbortSignal) =>
     request("s50/document", { source, id }, s50DocumentSchema, signal),
+};
+export const s51Api = {
+  overview: (condition: S51Condition, signal?: AbortSignal) =>
+    request("s51/overview", { condition }, s51OverviewSchema, signal),
+  /**
+   * Detalhe vinculado ao corpus e à execução do panorama consultado: uma
+   * resposta de outro corpus ou plano é descartada, nunca combinada.
+   */
+  document: async (
+    condition: S51Condition,
+    id: string,
+    expected: { corpus_sha256: string; plan_sha256: string },
+    signal?: AbortSignal,
+  ) => {
+    const value = await request(
+      "s51/document",
+      { condition, id },
+      s51DocumentSchema,
+      signal,
+    );
+    if (
+      value.corpus_sha256 !== expected.corpus_sha256 ||
+      value.plan_sha256 !== expected.plan_sha256
+    )
+      throw new QueryError(
+        "IDENTITY_MISMATCH",
+        "A resposta não corresponde ao corpus e à execução consultados.",
+      );
+    return value;
+  },
 };

@@ -316,8 +316,9 @@ describe("UX-05C page harmonization", () => {
   it("keeps experiments unavailable without fabricated results", async () => {
     serve();
     mount("/experiments");
+    // Sem condição S51 válida, a página não exibe resultados nem contagens.
     expect(
-      await screen.findByText("Este espaço ainda não está disponível"),
+      await screen.findByRole("heading", { name: "Consulta indisponível" }),
     ).toBeTruthy();
     expect(screen.queryByText(/S39-UI/)).toBeNull();
     expect(screen.queryByRole("table")).toBeNull();

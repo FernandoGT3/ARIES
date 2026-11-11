@@ -3977,3 +3977,53 @@ h3 {
 .literal-search {
   margin-bottom: var(--space-3);
 }
+
+/* S51 — experimentos: reutiliza o vocabulário visual S50 e acrescenta apenas
+   leitura do texto preparado, opção de condição indisponível e células longas. */
+.source-option.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+  background: var(--color-canvas);
+}
+.s51-title {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.s51-stage-cell {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+.s51-text {
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+}
+.s51-text:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+.s51-text-title {
+  font-weight: 650;
+  margin-bottom: var(--space-3);
+}
+.s51-text-body {
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.s51-text mark {
+  background: var(--color-teal-soft);
+  color: var(--color-ink);
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px var(--color-teal-soft);
+}
+.s51-detail .s51-mentions td strong,
+.s51-detail .summary-text {
+  overflow-wrap: anywhere;
+}
+.s51-detail .status-pill,
+.s51-mentions code {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  flex-wrap: wrap;
+}

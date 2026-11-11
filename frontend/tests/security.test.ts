@@ -152,6 +152,37 @@ describe("S50-A: bad host / origin / sec-fetch-site rejected", () => {
 // ---------------------------------------------------------------------------
 // 5. Unlisted /api/* routes rejected (no wildcard)
 // ---------------------------------------------------------------------------
+describe("S51 endpoints: read-only allowlist", () => {
+  it("allows GET /api/s51/overview and /api/s51/document", () => {
+    expect(
+      allowedRequest({ ...valid, url: "/api/s51/overview?condition=C0" }, 5173),
+    ).toBe(true);
+    expect(
+      allowedRequest(
+        {
+          ...valid,
+          url: "/api/s51/document?condition=C0&id=" + "a".repeat(64),
+        },
+        5173,
+      ),
+    ).toBe(true);
+  });
+  it("rejects unsafe methods and unlisted S51 routes", () => {
+    expect(
+      allowedRequest(
+        { ...valid, method: "POST", url: "/api/s51/overview?condition=C0" },
+        5173,
+      ),
+    ).toBe(false);
+    for (const url of [
+      "/api/s51/evidence?condition=C0",
+      "/api/s51/feedback",
+      "/api/s51",
+    ])
+      expect(allowedRequest({ ...valid, url }, 5173)).toBe(false);
+  });
+});
+
 describe("unlisted /api routes rejected", () => {
   it("rejects /api/s50/other (not in allowlist)", () => {
     expect(allowedRequest({ ...valid, url: "/api/s50/other" }, 5173)).toBe(
