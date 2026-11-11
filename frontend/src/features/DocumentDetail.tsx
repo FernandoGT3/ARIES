@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowUpRight, Quote } from "lucide-react";
-import { useSource } from "../app/context";
+import { kindNames, useSource } from "../app/context";
+import {
+  a09Labels,
+  describeCategory,
+  describeEventType,
+  describeQualifier,
+} from "../services/s50-presentation";
 import { api } from "../services/api";
 import { EvidenceView } from "../components/EvidenceView";
 import { StageDetails } from "../components/StageDetails";
@@ -25,6 +31,7 @@ import {
   Panel,
   labelText,
   stageText,
+  StateValue,
 } from "../components/ui";
 
 function Evidence({
@@ -104,13 +111,15 @@ function Analysis({
   ] as const;
   return (
     <>
-      <p className="technical document-identity">
-        {a.document_id} · {a.document_version}
-      </p>
       <div className="detail-meta">
-        <Badge tone="teal">{data.bundle_kind}</Badge>
-        <Badge>{a.document_version}</Badge>
+        <Badge tone="teal">{kindNames[data.bundle_kind]}</Badge>
+        <Badge>Versão {a.document_version}</Badge>
         <span>{a.source.source_name}</span>
+        <span>
+          {a.source.published_at_raw
+            ? `Publicação declarada: ${a.source.published_at_raw}`
+            : "Publicação não informada"}
+        </span>
       </div>
       <nav className="stage-strip" aria-label="Etapas deste documento">
         {stageNames.map((stage) => (
@@ -167,9 +176,13 @@ function Analysis({
             description="Extração lexical · candidatos textuais não confirmados"
           >
             <p className="metadata">
-              {e
-                ? `${e.method} · ${e.version} · ${e.state}`
-                : "Extração indisponível"}
+              {e ? (
+                <>
+                  {e.method} · {e.version} · <StateValue code={e.state} />
+                </>
+              ) : (
+                "Extração indisponível"
+              )}
             </p>
             {e?.mentions.length ? (
               <div className="mention-list">
@@ -182,7 +195,10 @@ function Analysis({
                     }
                   >
                     <span>{m.text}</span>
-                    <small>{m.category}</small>
+                    <small>
+                      {describeCategory(m.category) ?? m.category}{" "}
+                      <code className="inline-code">{m.category}</code>
+                    </small>
                   </button>
                 ))}
               </div>
@@ -191,10 +207,19 @@ function Analysis({
             )}
             {e?.events.map((event, i) => (
               <article className="event-row" key={i}>
-                <strong>{event.event_type}</strong>
+                <strong>
+                  {describeEventType(event.event_type) ?? (
+                    <code className="inline-code">{event.event_type}</code>
+                  )}
+                </strong>
                 <p>{event.text}</p>
                 <p className="qualifier-line">
-                  Negação: {event.negation} · Incerteza: {event.uncertainty}
+                  Negação:{" "}
+                  {describeQualifier("negation", event.negation)?.label}{" "}
+                  <code className="inline-code">{event.negation}</code> ·
+                  Incerteza:{" "}
+                  {describeQualifier("uncertainty", event.uncertainty)?.label}{" "}
+                  <code className="inline-code">{event.uncertainty}</code>
                 </p>
                 <Badge tone="warning">Candidato textual · não confirmado</Badge>
                 <button
@@ -236,9 +261,16 @@ function Analysis({
             </p>
             <div className="priority-detail">
               {p?.decision.review_priority ?? "—"}
-              <span>{p ? p.state : "Indisponível"}</span>
+              <span>
+                {p ? (a09Labels[p.state] ?? p.state) : "Indisponível"}
+              </span>
             </div>
-            <p className="technical">{p?.decision.reason_code}</p>
+            {p && (
+              <p>
+                {a09Labels[p.decision.reason_code] ?? "Motivo não traduzido"}{" "}
+                <code className="inline-code">{p.decision.reason_code}</code>
+              </p>
+            )}
             <p>
               {p
                 ? p.requires_human_review
@@ -356,17 +388,19 @@ export function DocumentDetail() {
     queryKey: [kind, "document", identity],
     queryFn: ({ signal }) => api.document(kind, identity, signal),
   });
+  const loaded = query.data && !query.isFetching ? query.data : null;
   return (
     <>
       <Link className="text-link back-link" to="/documents">
-        <ArrowLeft size={16} />
+        <ArrowLeft size={16} aria-hidden="true" />
         Todos os documentos
       </Link>
       <PageHeader
-        eyebrow="DOCUMENTO E CONTEXTO"
-        title="Siga o caminho da evidência."
+        eyebrow="DOCUMENTO · CONSULTA DOCUMENTAL"
+        title={loaded ? loaded.analysis.document_id : "Documento"}
       >
-        Resultados, qualificadores e referências mantidos em sua origem.
+        Resultados, qualificadores e referências mantidos na origem; cada
+        evidência é revalidada ao ser aberta.
       </PageHeader>
       {query.isError ? (
         <ErrorState error={query.error} retry={() => void query.refetch()} />

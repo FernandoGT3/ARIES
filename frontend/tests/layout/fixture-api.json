@@ -1,0 +1,1413 @@
+{
+  "/api/overview?kind=PROSPECTIVE_S37": {
+    "presentation_version": "functional-demo-integration-v1",
+    "bundle_kind": "PROSPECTIVE_S37",
+    "query_identity": null,
+    "mode": "EXISTING_RESULTS_CONSOLIDATION",
+    "execution_id": "authored-execution-ux05",
+    "duration_seconds": 1.42,
+    "summary": {
+      "documents": 5,
+      "labels": {
+        "relevant": 3,
+        "irrelevant": 1,
+        "abstained": 1
+      },
+      "sources": {
+        "Vigilância regional": 2,
+        "Boletim sintético": 2,
+        "Revista sintética": 1
+      },
+      "scores": {
+        "0": 1,
+        "1": 1,
+        "2": 1
+      },
+      "extractions": {
+        "SUPPORTED_EXTRACTION": 4
+      },
+      "summaries": {
+        "SUMMARIZED": 4
+      },
+      "mentions": 9,
+      "candidate_events": 2,
+      "evidence_spans": 4,
+      "error_count": 1,
+      "review_candidates": 2,
+      "alert_authorized": false,
+      "scientific_evaluation": "NOT_PERFORMED",
+      "logical_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "queue": {
+      "schema_version": "authored-queue",
+      "human_review_performed": false,
+      "alert_authorized": false,
+      "review_items": [
+        {
+          "query_identity": "s37-001",
+          "document_id": "s37-001",
+          "document_version": "authored-v1",
+          "prepared_id": "prepared-s37-001",
+          "result_id": "queue-s37-001",
+          "result_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "review_priority": 1,
+          "alert_authorized": false,
+          "decision": {
+            "review_priority": 1,
+            "reason_code": "RESISTANCE_MENTION_ONLY"
+          }
+        },
+        {
+          "query_identity": "s37-004",
+          "document_id": "s37-004",
+          "document_version": "authored-v1",
+          "prepared_id": "prepared-s37-004",
+          "result_id": "queue-s37-004",
+          "result_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "review_priority": 2,
+          "alert_authorized": false,
+          "decision": {
+            "review_priority": 2,
+            "reason_code": "SUPPORTED_AFFIRMATIVE_AMR_EVENT"
+          }
+        }
+      ]
+    },
+    "items": [
+      {
+        "query_identity": "s37-001",
+        "selection_key": "s37-001",
+        "document_id": "s37-001",
+        "document_version": "authored-v1",
+        "prepared_id": "prepared-s37-001",
+        "source": {
+          "source_id": "vigilância-regional",
+          "source_name": "Vigilância regional",
+          "original_url": "https://example.invalid/s37-001",
+          "collected_at": "2026-10-02T12:00:00+00:00",
+          "published_at_raw": "2026-09-14",
+          "content_scope": "authored_synthetic_fixture"
+        },
+        "description": "Hospital surveillance reported carbapenem-resistant Klebsiella pneumoniae isolates in two wards; investigation continues.",
+        "label": "relevant",
+        "classification_decision": "classified",
+        "needs_review": true,
+        "score": 1,
+        "stages": {
+          "preparation": "SUCCEEDED",
+          "classification": "SUCCEEDED",
+          "extraction": "SUCCEEDED",
+          "summarization": "SUCCEEDED",
+          "prioritization": "SUCCEEDED"
+        },
+        "extraction": "SUPPORTED_EXTRACTION",
+        "summary": "SUMMARIZED"
+      },
+      {
+        "query_identity": "s37-002",
+        "selection_key": "s37-002",
+        "document_id": "s37-002",
+        "document_version": "authored-v1",
+        "prepared_id": "prepared-s37-002",
+        "source": {
+          "source_id": "boletim-sintético",
+          "source_name": "Boletim sintético",
+          "original_url": "https://example.invalid/s37-002",
+          "collected_at": "2026-10-02T12:00:00+00:00",
+          "published_at_raw": "2026-09-14",
+          "content_scope": "authored_synthetic_fixture"
+        },
+        "description": "The bulletin discusses seasonal influenza vaccination coverage without antimicrobial findings.",
+        "label": "irrelevant",
+        "classification_decision": "classified",
+        "needs_review": false,
+        "score": 0,
+        "stages": {
+          "preparation": "SUCCEEDED",
+          "classification": "SUCCEEDED",
+          "extraction": "SUCCEEDED",
+          "summarization": "SUCCEEDED",
+          "prioritization": "SUCCEEDED"
+        },
+        "extraction": "SUPPORTED_EXTRACTION",
+        "summary": "SUMMARIZED"
+      },
+      {
+        "query_identity": "s37-003",
+        "selection_key": "s37-003",
+        "document_id": "s37-003",
+        "document_version": "authored-v1",
+        "prepared_id": "prepared-s37-003",
+        "source": {
+          "source_id": "vigilância-regional",
+          "source_name": "Vigilância regional",
+          "original_url": "https://example.invalid/s37-003",
+          "collected_at": "2026-10-02T12:00:00+00:00",
+          "published_at_raw": null,
+          "content_scope": "authored_synthetic_fixture"
+        },
+        "description": "Short note.",
+        "label": null,
+        "classification_decision": "abstained",
+        "needs_review": null,
+        "score": null,
+        "stages": {
+          "preparation": "SUCCEEDED",
+          "classification": "SUCCEEDED",
+          "extraction": "SKIPPED",
+          "summarization": "SKIPPED",
+          "prioritization": "SKIPPED"
+        },
+        "extraction": null,
+        "summary": null
+      },
+      {
+        "query_identity": "s37-004",
+        "selection_key": "s37-004",
+        "document_id": "s37-004",
+        "document_version": "authored-v1",
+        "prepared_id": "prepared-s37-004",
+        "source": {
+          "source_id": "revista-sintética",
+          "source_name": "Revista sintética",
+          "original_url": "https://example.invalid/s37-004",
+          "collected_at": "2026-10-02T12:00:00+00:00",
+          "published_at_raw": "2026-09-14",
+          "content_scope": "authored_synthetic_fixture"
+        },
+        "description": "No colistin resistance was detected in poultry samples, while a possible outbreak of resistant Escherichia coli is under review.",
+        "label": "relevant",
+        "classification_decision": "classified",
+        "needs_review": true,
+        "score": 2,
+        "stages": {
+          "preparation": "SUCCEEDED",
+          "classification": "SUCCEEDED",
+          "extraction": "SUCCEEDED",
+          "summarization": "SUCCEEDED",
+          "prioritization": "SUCCEEDED"
+        },
+        "extraction": "SUPPORTED_EXTRACTION",
+        "summary": "SUMMARIZED"
+      },
+      {
+        "query_identity": "s37-005",
+        "selection_key": "s37-005",
+        "document_id": "s37-005",
+        "document_version": "authored-v1",
+        "prepared_id": "prepared-s37-005",
+        "source": {
+          "source_id": "boletim-sintético",
+          "source_name": "Boletim sintético",
+          "original_url": "https://example.invalid/s37-005",
+          "collected_at": "2026-10-02T12:00:00+00:00",
+          "published_at_raw": "2026-09-14",
+          "content_scope": "authored_synthetic_fixture"
+        },
+        "description": "Wastewater monitoring found blaKPC-2 genes in an urban treatment plant during September 2026.",
+        "label": "relevant",
+        "classification_decision": "classified",
+        "needs_review": null,
+        "score": null,
+        "stages": {
+          "preparation": "SUCCEEDED",
+          "classification": "SUCCEEDED",
+          "extraction": "SUCCEEDED",
+          "summarization": "SUCCEEDED",
+          "prioritization": "FAILED"
+        },
+        "extraction": "SUPPORTED_EXTRACTION",
+        "summary": "SUMMARIZED"
+      }
+    ]
+  },
+  "/api/document?id=s37-001&kind=PROSPECTIVE_S37": {
+    "presentation_version": "functional-demo-integration-v1",
+    "bundle_kind": "PROSPECTIVE_S37",
+    "query_identity": "s37-001",
+    "analysis": {
+      "document_id": "s37-001",
+      "document_version": "authored-v1",
+      "prepared_id": "prepared-s37-001",
+      "execution_id": "authored-execution-ux05",
+      "rights_reference": "authored-rights",
+      "source": {
+        "source_id": "vigilância-regional",
+        "source_name": "Vigilância regional",
+        "original_url": "https://example.invalid/s37-001",
+        "collected_at": "2026-10-02T12:00:00+00:00",
+        "published_at_raw": "2026-09-14",
+        "content_scope": "authored_synthetic_fixture"
+      },
+      "stages": {
+        "preparation": {
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "result": {
+            "prepared_id": "prepared-s37-001",
+            "snapshot_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          }
+        },
+        "classification": {
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "result": {
+            "classifier_id": "rule-baseline",
+            "classifier_version": "v1",
+            "decision": "classified",
+            "label": "relevant",
+            "reason_code": "EXPLICIT_AMR_PHRASE",
+            "evidence": [
+              {
+                "field": "prepared_text",
+                "start": 0,
+                "end": 60
+              }
+            ],
+            "result_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        },
+        "extraction": {
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "result": {
+            "state": "SUPPORTED_EXTRACTION",
+            "method": "lexical",
+            "version": "v1",
+            "mentions": [
+              {
+                "text": "carbapenem-resistant",
+                "category": "resistance",
+                "evidence": {
+                  "field": "prepared_text",
+                  "start": 31,
+                  "end": 51
+                },
+                "mention_id": "m0",
+                "rule_id": "lex-resistance"
+              },
+              {
+                "text": "Klebsiella pneumoniae",
+                "category": "microorganism",
+                "evidence": {
+                  "field": "prepared_text",
+                  "start": 52,
+                  "end": 73
+                },
+                "mention_id": "m1",
+                "rule_id": "lex-microorganism"
+              }
+            ],
+            "events": [],
+            "result_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        },
+        "summarization": {
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "result": {
+            "status": "SUMMARIZED",
+            "summary": "Hospital surveillance reported carbapenem-resistant Klebsiella pneumoniae isolates in two wards; investigation continues.",
+            "method": "extractive",
+            "version": "v1",
+            "evidence": [
+              {
+                "text": "Hospital surveillance reported carbapenem-resistant Klebsiel",
+                "span": {
+                  "field": "prepared_text",
+                  "start": 0,
+                  "end": 60
+                }
+              }
+            ],
+            "limitations": ["Seleção extrativa; sem paráfrase."]
+          }
+        },
+        "prioritization": {
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "result": {
+            "state": "S34_COMPATIBLE",
+            "method": "s34-conservative",
+            "version": "v1",
+            "requires_human_review": true,
+            "alert_authorized": false,
+            "decision": {
+              "review_priority": 1,
+              "reason_code": "RESISTANCE_MENTION_ONLY"
+            },
+            "limitations": []
+          }
+        }
+      }
+    }
+  },
+  "/api/s50/overview?source=PROSPECTIVE_BATCH": {
+    "presentation_version": "s50-a-presentation-v1",
+    "presentation_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+    "source_kind": "PROSPECTIVE_BATCH",
+    "source_schema": "prospective-batch-query-v1",
+    "query_identity": null,
+    "batch": {
+      "batch_id": "authored-ux01-batch",
+      "plan_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "provenance": "SIMULATED",
+      "real_generation_calls": 0,
+      "scientific_evaluation": "NOT_PERFORMED",
+      "projection_access": "PRIVATE_INTERNAL_ONLY",
+      "counts": {
+        "COMPLETE": 5,
+        "FAILED": 1
+      },
+      "documents": 6,
+      "redacted_documents": 1,
+      "alert_authorized": false
+    },
+    "items": [
+      {
+        "query_identity": "1111111111111111111111111111111111111111111111111111111111111111",
+        "document_id": "ecdc-news-2026-0914",
+        "document_version": "v1",
+        "status": "COMPLETE",
+        "provenance": "SIMULATED",
+        "content_redacted": false,
+        "classification": {
+          "status": "SUCCEEDED",
+          "decision": "classified",
+          "label": "relevant",
+          "reason_code": "EXPLICIT_AMR_PHRASE"
+        },
+        "a09": {
+          "score": 1,
+          "state": "S34_COMPATIBLE",
+          "alert_authorized": false,
+          "requires_human_review": true,
+          "method": "s34-conservative",
+          "version": "v1",
+          "reason": "RESISTANCE_MENTION_ONLY",
+          "limitations": [
+            "EXPERIMENTAL_REVIEW_PRIORITY_NOT_HEALTH_RISK",
+            "LEXICAL_ABSENCE_NOT_AMR_ABSENCE"
+          ]
+        }
+      },
+      {
+        "query_identity": "2222222222222222222222222222222222222222222222222222222222222222",
+        "document_id": "pubmed-41022871",
+        "document_version": "v1",
+        "status": "COMPLETE",
+        "provenance": "SIMULATED",
+        "content_redacted": false,
+        "classification": {
+          "status": "SUCCEEDED",
+          "decision": "classified",
+          "label": "irrelevant",
+          "reason_code": "NO_RULE_MATCH"
+        },
+        "a09": {
+          "score": null,
+          "state": "NOT_RELEVANT",
+          "alert_authorized": false
+        }
+      },
+      {
+        "query_identity": "3333333333333333333333333333333333333333333333333333333333333333",
+        "document_id": "who-don-2026-10-02",
+        "document_version": "v1",
+        "status": "COMPLETE",
+        "provenance": "SIMULATED",
+        "content_redacted": false,
+        "classification": {
+          "status": "ABSTAINED",
+          "decision": "abstained",
+          "label": null,
+          "reason_code": "INSUFFICIENT_CONTENT"
+        },
+        "a09": {
+          "score": null,
+          "state": "ABSTAINED",
+          "alert_authorized": false
+        }
+      },
+      {
+        "query_identity": "4444444444444444444444444444444444444444444444444444444444444444",
+        "document_id": "pubmed-41100453",
+        "document_version": "v1",
+        "status": "FAILED",
+        "provenance": "SIMULATED",
+        "content_redacted": false,
+        "classification": {
+          "status": "SUCCEEDED",
+          "decision": "classified",
+          "label": "relevant",
+          "reason_code": "EXPLICIT_AMR_PHRASE"
+        },
+        "a09": {
+          "score": null,
+          "state": "PROCESSING_ERROR",
+          "alert_authorized": false
+        }
+      },
+      {
+        "query_identity": "5555555555555555555555555555555555555555555555555555555555555555",
+        "document_id": "cdc-mmwr-2026-41",
+        "document_version": "v1",
+        "status": "COMPLETE",
+        "provenance": "SIMULATED",
+        "content_redacted": true,
+        "classification": {
+          "status": "SUCCEEDED"
+        },
+        "a09": {
+          "score": null,
+          "state": "NEEDS_HUMAN_REVIEW",
+          "alert_authorized": false,
+          "requires_human_review": true,
+          "reason": "EXTRACTION_POLICY_NOT_VALIDATED"
+        }
+      },
+      {
+        "query_identity": "6666666666666666666666666666666666666666666666666666666666666666",
+        "document_id": "ecdc-rra-2026-sept-carbapenemase-producing-enterobacterales-long-identifier",
+        "document_version": "v1",
+        "status": "COMPLETE",
+        "provenance": "SIMULATED",
+        "content_redacted": false,
+        "classification": {
+          "status": "SUCCEEDED",
+          "decision": "classified",
+          "label": "relevant",
+          "reason_code": "EXPLICIT_AMR_PHRASE"
+        },
+        "a09": {
+          "score": 0,
+          "state": "S34_COMPATIBLE",
+          "alert_authorized": false,
+          "requires_human_review": false,
+          "method": "s34-conservative",
+          "version": "v1",
+          "reason": "NO_SUPPORTED_RESISTANCE_MENTION",
+          "limitations": ["LEXICAL_ABSENCE_NOT_AMR_ABSENCE"]
+        }
+      }
+    ]
+  },
+  "/api/s50/document?id=1111111111111111111111111111111111111111111111111111111111111111&source=PROSPECTIVE_BATCH": {
+    "presentation_version": "s50-a-presentation-v1",
+    "presentation_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+    "source_kind": "PROSPECTIVE_BATCH",
+    "source_schema": "prospective-batch-query-v1",
+    "query_identity": "1111111111111111111111111111111111111111111111111111111111111111",
+    "batch": {
+      "batch_id": "authored-ux01-batch",
+      "plan_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "document": {
+      "identity": {
+        "document_id": "ecdc-news-2026-0914",
+        "document_version": "v1",
+        "source_id": "authored-fixture-source",
+        "published_at_raw": "2026-09-14",
+        "collected_at": "2026-10-02T12:00:00Z",
+        "language": "en"
+      },
+      "processing": {
+        "status": "COMPLETE",
+        "error": null,
+        "route": "FORWARD_RELEVANT",
+        "agents": {
+          "classification": {
+            "status": "SUCCEEDED",
+            "error": null,
+            "result": {
+              "decision": "classified",
+              "label": "relevant",
+              "reason_code": "EXPLICIT_AMR_PHRASE"
+            },
+            "result_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          "extraction": {
+            "status": "SUCCEEDED",
+            "error": null,
+            "result": {
+              "state": "SUPPORTED_EXTRACTION",
+              "method": "lexical",
+              "version": "v1",
+              "mentions": [
+                {
+                  "mention_id": "m1",
+                  "category": "microorganism",
+                  "text": "Klebsiella pneumoniae",
+                  "rule_id": "lex-microorganism"
+                },
+                {
+                  "mention_id": "m2",
+                  "category": "microorganism",
+                  "text": "Escherichia coli",
+                  "rule_id": "lex-microorganism"
+                },
+                {
+                  "mention_id": "m3",
+                  "category": "microorganism",
+                  "text": "Acinetobacter baumannii",
+                  "rule_id": "lex-microorganism"
+                },
+                {
+                  "mention_id": "m4",
+                  "category": "microorganism",
+                  "text": "Pseudomonas aeruginosa",
+                  "rule_id": "lex-microorganism"
+                },
+                {
+                  "mention_id": "m5",
+                  "category": "antimicrobial",
+                  "text": "carbapenem",
+                  "rule_id": "lex-antimicrobial"
+                },
+                {
+                  "mention_id": "m6",
+                  "category": "antimicrobial",
+                  "text": "colistin",
+                  "rule_id": "lex-antimicrobial"
+                },
+                {
+                  "mention_id": "m7",
+                  "category": "antimicrobial",
+                  "text": "meropenem",
+                  "rule_id": "lex-antimicrobial"
+                },
+                {
+                  "mention_id": "m8",
+                  "category": "antimicrobial",
+                  "text": "ceftazidime-avibactam",
+                  "rule_id": "lex-antimicrobial"
+                },
+                {
+                  "mention_id": "m9",
+                  "category": "antimicrobial",
+                  "text": "ciprofloxacin",
+                  "rule_id": "lex-antimicrobial"
+                },
+                {
+                  "mention_id": "m10",
+                  "category": "resistance",
+                  "text": "carbapenem-resistant",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m11",
+                  "category": "resistance",
+                  "text": "blaKPC-2",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m12",
+                  "category": "resistance",
+                  "text": "NDM-1",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m13",
+                  "category": "resistance",
+                  "text": "multidrug-resistant",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m14",
+                  "category": "resistance",
+                  "text": "extended-spectrum beta-lactamase producing isolates recovered from intensive care wards",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m15",
+                  "category": "one_health",
+                  "text": "poultry farms",
+                  "rule_id": "lex-one_health"
+                },
+                {
+                  "mention_id": "m16",
+                  "category": "one_health",
+                  "text": "wastewater",
+                  "rule_id": "lex-one_health"
+                },
+                {
+                  "mention_id": "m17",
+                  "category": "location",
+                  "text": "Lombardy",
+                  "rule_id": "lex-location"
+                },
+                {
+                  "mention_id": "m18",
+                  "category": "location",
+                  "text": "two hospital wards",
+                  "rule_id": "lex-location"
+                },
+                {
+                  "mention_id": "m19",
+                  "category": "location",
+                  "text": "Northern Italy",
+                  "rule_id": "lex-location"
+                },
+                {
+                  "mention_id": "m20",
+                  "category": "date",
+                  "text": "September 2026",
+                  "rule_id": "lex-date"
+                },
+                {
+                  "mention_id": "m21",
+                  "category": "date",
+                  "text": "week 37",
+                  "rule_id": "lex-date"
+                },
+                {
+                  "mention_id": "m22",
+                  "category": "resistance",
+                  "text": "resistant isolate 1",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m23",
+                  "category": "resistance",
+                  "text": "resistant isolate 2",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m24",
+                  "category": "resistance",
+                  "text": "resistant isolate 3",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m25",
+                  "category": "resistance",
+                  "text": "resistant isolate 4",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m26",
+                  "category": "resistance",
+                  "text": "resistant isolate 5",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m27",
+                  "category": "resistance",
+                  "text": "resistant isolate 6",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m28",
+                  "category": "resistance",
+                  "text": "resistant isolate 7",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m29",
+                  "category": "resistance",
+                  "text": "resistant isolate 8",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "mention_id": "m30",
+                  "category": "resistance",
+                  "text": "resistant isolate 9",
+                  "rule_id": "lex-resistance"
+                },
+                {
+                  "category": "location",
+                  "text": "regional laboratory"
+                }
+              ],
+              "events": [
+                {
+                  "event_id": "e1",
+                  "event_type": "resistance_detection",
+                  "text": "carbapenem-resistant Klebsiella pneumoniae isolates were detected in two hospital wards",
+                  "negation": "not_detected",
+                  "uncertainty": "not_detected",
+                  "state": "TEXTUAL_CANDIDATE_NOT_CONFIRMED",
+                  "rule_id": "evt-res"
+                },
+                {
+                  "event_id": "e2",
+                  "event_type": "outbreak",
+                  "text": "the cluster may represent an outbreak",
+                  "negation": "not_detected",
+                  "uncertainty": "explicit",
+                  "state": "TEXTUAL_CANDIDATE_NOT_CONFIRMED",
+                  "rule_id": "evt-outbreak"
+                },
+                {
+                  "event_id": "e3",
+                  "event_type": "resistance_detection",
+                  "text": "no colistin resistance was detected in poultry samples",
+                  "negation": "explicit",
+                  "uncertainty": "not_detected",
+                  "state": "TEXTUAL_CANDIDATE_NOT_CONFIRMED",
+                  "rule_id": "evt-res"
+                },
+                {
+                  "event_id": "e4",
+                  "event_type": "surveillance",
+                  "text": "enhanced surveillance of wastewater was initiated",
+                  "negation": "not_detected",
+                  "uncertainty": "not_detected",
+                  "state": "TEXTUAL_CANDIDATE_NOT_CONFIRMED",
+                  "rule_id": "evt-surv"
+                }
+              ]
+            },
+            "result_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          "summarization": {
+            "status": "SUCCEEDED",
+            "error": null,
+            "result": {
+              "status": "SUCCEEDED",
+              "summary": "Authorities reported carbapenem-resistant Klebsiella pneumoniae isolates in two hospital wards; investigation is ongoing.",
+              "method": "extractive",
+              "version": "v1",
+              "limitations": ["Extractive selection; no paraphrase"]
+            },
+            "result_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          }
+        },
+        "normalization": null,
+        "a09": {
+          "score": 1,
+          "state": "S34_COMPATIBLE",
+          "alert_authorized": false,
+          "requires_human_review": true,
+          "method": "s34-conservative",
+          "version": "v1",
+          "reason": "RESISTANCE_MENTION_ONLY",
+          "limitations": [
+            "EXPERIMENTAL_REVIEW_PRIORITY_NOT_HEALTH_RISK",
+            "LEXICAL_ABSENCE_NOT_AMR_ABSENCE"
+          ]
+        },
+        "a09_explanation": {
+          "schema": "s50-a09-explanation-v1",
+          "eligibility": "ELIGIBLE",
+          "review_status": "REQUIRED",
+          "review_performed": "NOT_OBSERVED",
+          "reference_status": "NOT_AVAILABLE",
+          "references": [
+            {
+              "kind": "mention",
+              "id": "m10",
+              "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa17"
+            },
+            {
+              "kind": "mention",
+              "id": "m12",
+              "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa19"
+            },
+            {
+              "kind": "event",
+              "id": "e2",
+              "evidence_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2b"
+            },
+            {
+              "kind": "event",
+              "id": "e4"
+            }
+          ],
+          "event_reviews": [
+            {
+              "event_id": "e2",
+              "reason_code": "UNCERTAIN_EVENT",
+              "negation": "not_detected",
+              "uncertainty": "explicit"
+            }
+          ],
+          "assessment_sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+        }
+      },
+      "evidence": [
+        {
+          "evidence_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "stage": "classification",
+          "kind": "literal_span",
+          "span": {
+            "field": "normalized_title",
+            "start": 0,
+            "end": 31
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa10",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m1",
+          "category": "microorganism",
+          "text": "Klebsiella pneumoniae",
+          "rule_id": "lex-microorganism",
+          "span": {
+            "field": "prepared_text",
+            "start": 0,
+            "end": 21
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m2",
+          "category": "microorganism",
+          "text": "Escherichia coli",
+          "rule_id": "lex-microorganism",
+          "span": {
+            "field": "prepared_text",
+            "start": 28,
+            "end": 44
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa12",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m3",
+          "category": "microorganism",
+          "text": "Acinetobacter baumannii",
+          "rule_id": "lex-microorganism",
+          "span": {
+            "field": "prepared_text",
+            "start": 51,
+            "end": 74
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa13",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m5",
+          "category": "antimicrobial",
+          "text": "carbapenem",
+          "rule_id": "lex-antimicrobial",
+          "span": {
+            "field": "prepared_text",
+            "start": 81,
+            "end": 91
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa14",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m6",
+          "category": "antimicrobial",
+          "text": "colistin",
+          "rule_id": "lex-antimicrobial",
+          "span": {
+            "field": "prepared_text",
+            "start": 98,
+            "end": 106
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa15",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m7",
+          "category": "antimicrobial",
+          "text": "meropenem",
+          "rule_id": "lex-antimicrobial",
+          "span": {
+            "field": "prepared_text",
+            "start": 113,
+            "end": 122
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa16",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m8",
+          "category": "antimicrobial",
+          "text": "ceftazidime-avibactam",
+          "rule_id": "lex-antimicrobial",
+          "span": {
+            "field": "prepared_text",
+            "start": 129,
+            "end": 150
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa17",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m10",
+          "category": "resistance",
+          "text": "carbapenem-resistant",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 157,
+            "end": 177
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa18",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m11",
+          "category": "resistance",
+          "text": "blaKPC-2",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 184,
+            "end": 192
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa19",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m12",
+          "category": "resistance",
+          "text": "NDM-1",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 199,
+            "end": 204
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1a",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m13",
+          "category": "resistance",
+          "text": "multidrug-resistant",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 211,
+            "end": 230
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1b",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m14",
+          "category": "resistance",
+          "text": "extended-spectrum beta-lactamase producing isolates recovered from intensive care wards",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 237,
+            "end": 324
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1c",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m15",
+          "category": "one_health",
+          "text": "poultry farms",
+          "rule_id": "lex-one_health",
+          "span": {
+            "field": "prepared_text",
+            "start": 331,
+            "end": 344
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1d",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m16",
+          "category": "one_health",
+          "text": "wastewater",
+          "rule_id": "lex-one_health",
+          "span": {
+            "field": "prepared_text",
+            "start": 351,
+            "end": 361
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1e",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m17",
+          "category": "location",
+          "text": "Lombardy",
+          "rule_id": "lex-location",
+          "span": {
+            "field": "prepared_text",
+            "start": 368,
+            "end": 376
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1f",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m18",
+          "category": "location",
+          "text": "two hospital wards",
+          "rule_id": "lex-location",
+          "span": {
+            "field": "prepared_text",
+            "start": 383,
+            "end": 401
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa20",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m19",
+          "category": "location",
+          "text": "Northern Italy",
+          "rule_id": "lex-location",
+          "span": {
+            "field": "prepared_text",
+            "start": 408,
+            "end": 422
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa21",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m20",
+          "category": "date",
+          "text": "September 2026",
+          "rule_id": "lex-date",
+          "span": {
+            "field": "prepared_text",
+            "start": 429,
+            "end": 443
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa22",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m21",
+          "category": "date",
+          "text": "week 37",
+          "rule_id": "lex-date",
+          "span": {
+            "field": "prepared_text",
+            "start": 450,
+            "end": 457
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa23",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m22",
+          "category": "resistance",
+          "text": "resistant isolate 1",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 464,
+            "end": 483
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa24",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m23",
+          "category": "resistance",
+          "text": "resistant isolate 2",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 490,
+            "end": 509
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa25",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m24",
+          "category": "resistance",
+          "text": "resistant isolate 3",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 516,
+            "end": 535
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa26",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m25",
+          "category": "resistance",
+          "text": "resistant isolate 4",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 542,
+            "end": 561
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa27",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m26",
+          "category": "resistance",
+          "text": "resistant isolate 5",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 568,
+            "end": 587
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa28",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m27",
+          "category": "resistance",
+          "text": "resistant isolate 6",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 594,
+            "end": 613
+          }
+        },
+        {
+          "evidence_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa29",
+          "stage": "extraction",
+          "kind": "mention",
+          "mention_id": "m28",
+          "category": "resistance",
+          "text": "resistant isolate 7",
+          "rule_id": "lex-resistance",
+          "span": {
+            "field": "prepared_text",
+            "start": 620,
+            "end": 639
+          }
+        },
+        {
+          "evidence_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2a",
+          "stage": "extraction",
+          "kind": "event_candidate",
+          "event_id": "e1",
+          "event_type": "resistance_detection",
+          "text": "carbapenem-resistant Klebsiella pneumoniae isolates were detected in two hospital wards",
+          "negation": "not_detected",
+          "uncertainty": "not_detected",
+          "state": "TEXTUAL_CANDIDATE_NOT_CONFIRMED",
+          "rule_id": "evt-res",
+          "span": {
+            "field": "prepared_text",
+            "start": 646,
+            "end": 733
+          }
+        },
+        {
+          "evidence_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2b",
+          "stage": "extraction",
+          "kind": "event_candidate",
+          "event_id": "e2",
+          "event_type": "outbreak",
+          "text": "the cluster may represent an outbreak",
+          "negation": "not_detected",
+          "uncertainty": "explicit",
+          "state": "TEXTUAL_CANDIDATE_NOT_CONFIRMED",
+          "rule_id": "evt-outbreak",
+          "span": {
+            "field": "prepared_text",
+            "start": 742,
+            "end": 779
+          }
+        },
+        {
+          "evidence_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2c",
+          "stage": "extraction",
+          "kind": "event_candidate",
+          "event_id": "e3",
+          "event_type": "resistance_detection",
+          "text": "no colistin resistance was detected in poultry samples",
+          "negation": "explicit",
+          "uncertainty": "not_detected",
+          "state": "TEXTUAL_CANDIDATE_NOT_CONFIRMED",
+          "rule_id": "evt-res",
+          "span": {
+            "field": "prepared_text",
+            "start": 788,
+            "end": 842
+          }
+        },
+        {
+          "evidence_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "stage": "summarization",
+          "kind": "summary_source",
+          "text": "Authorities reported carbapenem-resistant Klebsiella pneumoniae isolates in two ",
+          "limitations": ["Extractive selection; no paraphrase"],
+          "span": {
+            "field": "prepared_text",
+            "start": 0,
+            "end": 80
+          }
+        }
+      ],
+      "rag": {
+        "retrieval_status": "SUCCEEDED",
+        "retrieval_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "hits": [
+          {
+            "chunk_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc10",
+            "prepared_id": "prepared-reference-corpus-1",
+            "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd20",
+            "rank": 1,
+            "score": 0.83
+          },
+          {
+            "chunk_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc11",
+            "prepared_id": "prepared-reference-corpus-2",
+            "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd21",
+            "rank": 2,
+            "score": 0.789
+          },
+          {
+            "chunk_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc12",
+            "prepared_id": "prepared-reference-corpus-3",
+            "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd22",
+            "rank": 3,
+            "score": 0.748
+          },
+          {
+            "chunk_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc13",
+            "prepared_id": "prepared-reference-corpus-1",
+            "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd23",
+            "rank": 4,
+            "score": 0.707
+          },
+          {
+            "chunk_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc14",
+            "prepared_id": "prepared-reference-corpus-2",
+            "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd24",
+            "rank": 5,
+            "score": 0.666
+          },
+          {
+            "chunk_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc15",
+            "prepared_id": "prepared-reference-corpus-3",
+            "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd25",
+            "rank": 6,
+            "score": 0.625
+          },
+          {
+            "chunk_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc16",
+            "prepared_id": "prepared-reference-corpus-1",
+            "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd26",
+            "rank": 7,
+            "score": 0.584
+          },
+          {
+            "chunk_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc17",
+            "prepared_id": "prepared-reference-corpus-2",
+            "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd27",
+            "rank": 8,
+            "score": 0.543
+          }
+        ],
+        "agents": {
+          "classification": {
+            "included": [
+              {
+                "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc10",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee30"
+              },
+              {
+                "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc11",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee31"
+              },
+              {
+                "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc12",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee32"
+              }
+            ],
+            "sent": [],
+            "cited": [
+              {
+                "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc10",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee30"
+              }
+            ],
+            "accessed": "NOT_OBSERVED",
+            "retrieval_consumed": false,
+            "citation_provenance": "SIMULATED",
+            "contract_validated": true
+          },
+          "extraction": {
+            "included": [
+              {
+                "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc10",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee30"
+              },
+              {
+                "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc11",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee31"
+              },
+              {
+                "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+                "sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+              }
+            ],
+            "sent": [],
+            "cited": ["legacy-untyped-reference"],
+            "accessed": "NOT_OBSERVED",
+            "retrieval_consumed": false,
+            "citation_provenance": "SIMULATED",
+            "contract_validated": true
+          },
+          "summarization": {
+            "included": [
+              {
+                "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc10",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee30"
+              },
+              {
+                "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc13",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee33"
+              }
+            ],
+            "sent": [],
+            "cited": [],
+            "accessed": "NOT_OBSERVED",
+            "retrieval_consumed": false,
+            "citation_provenance": "SIMULATED",
+            "contract_validated": false
+          }
+        }
+      },
+      "validity": {
+        "provenance": "SIMULATED",
+        "real_generation_calls": 0,
+        "scientific_evaluation": "NOT_PERFORMED",
+        "content_redacted": false,
+        "alert_authorized": false,
+        "contract_validated": true
+      },
+      "limitations": [
+        "Consulta somente leitura de resultado persistido.",
+        "Validade contratual não constitui validação científica.",
+        "A09 é consultivo e não autoriza alertas."
+      ]
+    }
+  }
+}

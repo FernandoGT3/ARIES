@@ -1,10 +1,13 @@
-# ARIES frontend — S39-UI / S40-UI / S50-A
+# ARIES frontend — portal de consulta (S38 · S50-A · S50-B)
 
 Fundação da aplicação consultiva duradoura. Dashboard, documentos, detalhe e
 evidências preservam as consultas S38 existentes. A rota S50-A consome separadamente
 as projeções read-only de lotes persistidos. React não executa
 análise, validação científica, aquisição ou escrita em bundles. S36/S38 permanecem
 intactos. [ADR-042](../docs/15-decisions.md#adr-042--fundação-frontend-independente-e-consulta-s38).
+A navegação separa três áreas: consulta documental (S35/S37 via S38, com seletor
+de origem), lotes persistidos (S50-A, com revisão S50-B opcional) e plataforma.
+[UX-05](../docs/portal-ux-05-v1.md) descreve a organização e o roteiro de demonstração.
 
 ## Instalação e execução
 
@@ -38,10 +41,11 @@ Os caminhos privados permanecem exclusivamente na CLI do operador.
 
 Variáveis não secretas:
 
-| Nome               | Padrão                  | Limite                                                                                                            |
-| ------------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `ARIES_API_TARGET` | `http://127.0.0.1:8766` | Somente HTTP/127.0.0.1, porta explícita, sem caminho, credenciais ou query; variável do processo Vite.            |
-| `VITE_API_BASE`    | `/api`                  | Somente `/api` nesta versão; outros valores falham. Configura a base do cliente, sem autorizar destinos externos. |
+| Nome                    | Padrão                          | Limite                                                                                                                                               |
+| ----------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ARIES_API_TARGET`      | `http://127.0.0.1:8766`         | Somente HTTP/127.0.0.1, porta explícita, sem caminho, credenciais ou query; variável do processo Vite.                                               |
+| `VITE_API_BASE`         | `/api`                          | Somente `/api` nesta versão; outros valores falham. Configura a base do cliente, sem autorizar destinos externos.                                    |
+| `ARIES_FEEDBACK_TARGET` | ausente (feedback desabilitado) | Opcional. Mesmas restrições de `ARIES_API_TARGET`; aponta para o servidor S50-B. Sem ela, `/feedback` responde 403 e a revisão aparece indisponível. |
 
 `ARIES_API_TARGET=http://127.0.0.1:8767 npm run dev` permite outra porta local do
 mesmo backend. Não usar `--host 0.0.0.0`, túnel público ou alterações do guard.
@@ -135,7 +139,22 @@ npm run build
 ```
 
 Os testes não usam corpus, rede ou credenciais. `npm run format` formata somente
-este diretório. Suíte Python e links continuam na raiz, conforme
+este diretório.
+
+Verificação de layout em navegador real (opt-in, requer o Google Chrome
+instalado; `CHROME_BIN` aponta outro executável):
+
+```sh
+npm run test:layout
+```
+
+Sobe um Vite próprio em 127.0.0.1 com respostas autorais TEST_ONLY
+(`tests/layout/fixture-api.json`), abre o Chrome em modo headless e mede
+overflow em 11 rotas, 6 larguras (320–1440 px) e texto a 100%/200% pela
+preferência de fonte do navegador. Sem rede externa, credenciais ou dados
+reais. `-- --shots <dir>` grava capturas de página inteira fora do
+repositório. Não faz parte do workflow Quality. Ver
+[UX-05 §17](../docs/portal-ux-05-v1.md#17-fechamento-reflow-páginas-históricas-inspeção-e-acessibilidade). Suíte Python e links continuam na raiz, conforme
 [development.md](../docs/development.md#fundação-do-frontend--s39-ui).
 O workflow Quality possui job frontend independente com Node 22.17.0,
 `npm ci --ignore-scripts` e os cinco checks acima. Ele usa somente lockfile e

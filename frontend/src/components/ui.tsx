@@ -215,3 +215,20 @@ export const stageText: Record<string, string> = {
   FAILED: "Falhou",
   SKIPPED: "Não executada",
 };
+
+const stateLabels: Record<string, string> = {
+  SUPPORTED_EXTRACTION: "Menções ou eventos suportados",
+  NO_SUPPORTED_EXTRACTION: "Sem menção ou evento suportado",
+  SUMMARIZED: "Resumo extrativo gerado",
+};
+export const stateLabel = (code: string) => stateLabels[code];
+/** Estado S38 de uma etapa: rótulo legível e código original. */
+export function StateValue({ code }: { code: string | null }) {
+  if (code === null) return <>Indisponível</>;
+  return (
+    <>
+      {stateLabels[code] ?? "Estado não traduzido"}{" "}
+      <code className="inline-code">{code}</code>
+    </>
+  );
+}

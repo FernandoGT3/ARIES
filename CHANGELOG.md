@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased — UX-05, consolidação da experiência do portal
+
+- Auditoria transversal de todas as rotas (matriz P0–P3) antes da
+  implementação, com baseline visual em servidor autoral TEST_ONLY.
+- Navegação em três áreas com contrato visível (Consulta documental S35/S37,
+  Resultados persistidos S50, Plataforma); localização real no topo, inclusive
+  no mobile; seletor de origem só nas rotas S38; títulos de aba precisos;
+  índice de seções com âncoras reais no detalhe S50.
+- Piso de legibilidade `--text-xs` para textos de conteúdo; duplicatas de CSS
+  removidas; páginas históricas com títulos de escopo e identidade e rótulos
+  legíveis com o código original; Configurações e Experimentos atualizados.
+- Detalhe, Triagem e Execuções carregados sob demanda (chunk principal
+  < 500 kB), com fronteira de falha por página que preserva a navegação.
+- Revisão pré-commit: corrige o overflow do detalhe S50 em 390 px causado pelo
+  índice de seções, o transbordamento da barra lateral entre 900 e 1200 px e o
+  reflow com texto a 200% (resumo do lote, inspetor RAG, cartões de agente,
+  faixa de etapas); piso de 0,72 rem estendido à barra lateral; foco do índice
+  no `<summary>` do diagnóstico. Nota de correção nas medidas de 200% de
+  UX-02 a UX-04.
+- Fechamento: a raiz respeita a preferência de fonte; media queries em `em` e
+  espaçamento móvel em `px`; tabelas S38 e de observações RAG viram cartões
+  por consulta de contêiner; correções de reflow nos filtros S50, no campo de
+  autenticação S50-B, nas tags de agente e no detalhe histórico. Evidências,
+  Triagem, Execuções e o detalhe histórico ganham filtros em painel, rótulos
+  traduzidos com o código original e inspetor traduzido; Evidências carrega
+  sob demanda. Nova verificação `npm run test:layout` em Chrome headless (132
+  combinações, sem overflow nem rolagem local indevida), fixture autoral
+  validada pelos contratos e auditoria de teclado e estrutura. Contratos,
+  guards, backend, autenticação, idempotência e direitos inalterados.
+  [Documento](docs/portal-ux-05-v1.md).
+
 ## Unreleased — UX-04, revisão consultiva e feedback humano no S50
 
 - Acrescenta `frontend/src/services/s50-feedback.ts`: decisões traduzidas

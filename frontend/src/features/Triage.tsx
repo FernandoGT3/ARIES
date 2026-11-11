@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { BellOff } from "lucide-react";
+import { a09Labels } from "../services/s50-presentation";
+
 import { Link } from "react-router-dom";
 import { useOverview } from "../app/context";
 import {
@@ -10,6 +13,7 @@ import {
   Badge,
   DocumentLink,
   EmptyState,
+  StateValue,
   ErrorState,
   LoadingState,
   PageHeader,
@@ -35,8 +39,10 @@ export function Triage() {
         eyebrow="REVISÃO FUTURA · SOMENTE LEITURA"
         title="Triagem consultiva"
       >
-        Prioridades ordinais experimentais. Candidatos não são alertas nem
-        confirmação epidemiológica.
+        Fila consultiva da origem selecionada, na ordem original. Prioridades
+        são ordinais experimentais; candidatos não são alertas nem confirmação
+        epidemiológica. Avaliações registradas por operadores (S50-B) ficam em
+        Lotes e revisão.
       </PageHeader>
       {query.isError ? (
         <ErrorState error={query.error} retry={() => void query.refetch()} />
@@ -88,21 +94,45 @@ export function Triage() {
                       <Badge>
                         {labelText(item.classification_decision, item.label)}
                       </Badge>
-                      <Badge tone="warning">alert_authorized=false</Badge>
+                      <span className="alert-disabled">
+                        <BellOff size={14} aria-hidden="true" /> Alertas
+                        desabilitados
+                      </span>
                     </div>
-                    <p className="technical">{entry.decision.reason_code}</p>
-                    <p>
-                      Extração: {item.extraction ?? "Indisponível"} · Resumo:{" "}
-                      {item.summary ?? "Indisponível"}
-                    </p>
-                    <p>
-                      Revisão futura:{" "}
-                      {item.needs_review === null
-                        ? "Indisponível"
-                        : item.needs_review
-                          ? "Indicada"
-                          : "Não indicada"}
-                    </p>
+                    <dl className="triage-facts">
+                      <div className="fact-wide">
+                        <dt>Justificativa da prioridade</dt>
+                        <dd>
+                          {a09Labels[entry.decision.reason_code] ??
+                            "Motivo não traduzido"}{" "}
+                          <code className="inline-code">
+                            {entry.decision.reason_code}
+                          </code>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Extração</dt>
+                        <dd>
+                          <StateValue code={item.extraction} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Resumo</dt>
+                        <dd>
+                          <StateValue code={item.summary} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Revisão futura</dt>
+                        <dd>
+                          {item.needs_review === null
+                            ? "Indisponível"
+                            : item.needs_review
+                              ? "Indicada"
+                              : "Não indicada"}
+                        </dd>
+                      </div>
+                    </dl>
                     <p className="summary-text">
                       {item.description ?? "Trecho de resumo indisponível"}
                     </p>
@@ -114,6 +144,10 @@ export function Triage() {
                     <details>
                       <summary>Referências do candidato</summary>
                       <dl className="provenance">
+                        <dt>Alertas</dt>
+                        <dd>
+                          <code>alert_authorized=false</code>
+                        </dd>
                         <dt>Consulta</dt>
                         <dd>{entry.query_identity}</dd>
                         <dt>Resultado</dt>

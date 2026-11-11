@@ -104,19 +104,17 @@ export function Documents() {
               Altere a busca ou os filtros para explorar o conjunto.
             </EmptyState>
           ) : (
-            <div
-              className="table-wrap"
-              tabIndex={0}
-              role="region"
-              aria-label="Tabela de documentos; use as setas para rolar horizontalmente"
-            >
-              <table>
+            <div className="table-wrap">
+              <table className="document-table">
+                <caption className="sr-only">
+                  Documentos da origem consultada
+                </caption>
                 <thead>
                   <tr>
-                    <th>Documento / trecho do resumo</th>
-                    <th>Classificação</th>
-                    <th>Processamento</th>
-                    <th>Prioridade</th>
+                    <th scope="col">Documento / trecho do resumo</th>
+                    <th scope="col">Classificação</th>
+                    <th scope="col">Processamento</th>
+                    <th scope="col">Prioridade</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -134,7 +132,7 @@ export function Documents() {
                             : "Publicação não informada"}
                         </p>
                       </td>
-                      <td>
+                      <td data-label="Classificação">
                         <Badge
                           tone={
                             item.label === "relevant"
@@ -147,7 +145,7 @@ export function Documents() {
                           {labelText(item.classification_decision, item.label)}
                         </Badge>
                       </td>
-                      <td>
+                      <td data-label="Processamento">
                         <Badge
                           tone={
                             Object.values(item.stages).includes("FAILED")
@@ -162,7 +160,7 @@ export function Documents() {
                               : "Etapas concluídas"}
                         </Badge>
                       </td>
-                      <td>
+                      <td data-label="Prioridade">
                         {item.score === null ? (
                           "Indisponível"
                         ) : (

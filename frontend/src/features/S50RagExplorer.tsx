@@ -368,7 +368,7 @@ export function S50RagSection({
   }
   function select(key: string) {
     setSelected(key);
-    if (window.matchMedia?.("(max-width: 1100px)").matches) {
+    if (window.matchMedia?.("(max-width: 68.75em)").matches) {
       setFocusTarget("inspector");
       setFocusTick((tick) => tick + 1);
     }
