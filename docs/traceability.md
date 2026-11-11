@@ -80,6 +80,7 @@ foi posteriormente aprovado e executado conforme o registro abaixo.
 | S50-A | projeção privada functional-batch-query-v1 e redação por campos | sem frontend/autenticação/feedback |
 | S51-PORTAL | [projeção C0](../demo/s51/presentation.py), [endpoints](../demo/s38/server.py), [portal](../frontend/src/features/S51Experiments.tsx), [testes](../tests/test_s51_portal.py), [contrato](s51-portal-integration-v1.md) | E23/C0 read-only, direitos por documento; sem C1, RAG, A09, feedback ou métricas |
 | S51 | reservas explícitas e rejeição de identidade/hash/grupo relacionado | inventários de teste não provam isolamento de corpus real |
+| S51-B C1 | [runner](../extensions/s51_b_c1/runner.py), [retomada GCP](../extensions/s51_b_c1/gcp_resumability.py), [ledger](../extensions/s51_b_c1/ledger.py), [entrypoint](../extensions/s51_b_c1_operational/driver.py), testes `test_s51_b_c1*.py`, [revisão](s51-b-c1-architecture-review-v1.md) | uma sessão GCP por documento, offline/TEST_ONLY; C1 não executada, sem métricas científicas |
 
 [Contrato, modelo e próximos gates](functional-batch-offline-v1.md). S49 v18 e
 resultados históricos preservados; dados reais/LIVE/avaliação não executados.

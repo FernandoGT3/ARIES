@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — S51-B C1, entrypoint operacional e revisão arquitetural
+
+- Entrypoint versionado `python -m s51_b_c1_operational.driver` (dry-run por
+  padrão) compõe S41, S42/S43, S49 e a retomada GCP por documento, sem lógica
+  própria de cloud, ledger, transporte ou shutdown.
+- `run_c1()` deixa de executar GCP LIVE com o lote inteiro numa sessão; a unidade
+  LIVE é o incremento por documento. Fingerprint do produtor `04aaa145…`.
+- Falha de gate dentro do executor reportada ao S41 como `ABORTED`; driver fora do
+  produtor científico; dossiê vincula o transporte S37; corpus inspecionado uma vez.
+- Testes C1 independentes da ordem de coleta no CI; fixture duplicada removida;
+  timeout do job `quality` 20 → 30 min.
+- [Revisão arquitetural](docs/s51-b-c1-architecture-review-v1.md). Sem VM,
+  inferência, transmissão do E23 ou avaliação científica.
+
 ## Unreleased — S51-PORTAL-00–03, consulta read-only do E23/C0 no portal
 
 - Auditoria S51-PORTAL-00: E23 e C0 reabertos pelos validadores canônicos com o

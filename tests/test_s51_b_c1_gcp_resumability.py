@@ -2,18 +2,23 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from threading import Barrier
 from typing import Any
 from unittest.mock import patch
 
 import pytest
+
+# CI runs with PYTHONPATH=src; do not depend on collection order for these paths.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
+
 from s39_p.storage import save, unseal
 from s42_p.cloud import INSTANCE_ID, RESOURCE
 from s49.executor import Generation, SimulatedExecutor
-from s51_a import corpus
 from s51_b_c1.gcp_resumability import (
     finalize_gcp_live_session,
     reopen_gcp_live_resumable,
@@ -21,7 +26,6 @@ from s51_b_c1.gcp_resumability import (
 )
 from s51_b_c1.ledger import BatchAttemptLedger
 from test_s51_a import request_data as request_data
-from test_s51_a_v2 import approval_v2
 from test_s51_a_v2 import v2 as v2
 from test_s51_b_c1 import (
     FixedPreflight,
@@ -31,23 +35,10 @@ from test_s51_b_c1 import (
     _gcp_rights,
     _gcp_runtime_evidence,
 )
+from test_s51_b_c1 import authored_corpus as authored_corpus
 
 from aries.contracts import ContractError
 from aries.preprocessing.contracts import fingerprint
-
-
-@pytest.fixture
-def authored_corpus(
-    v2: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> tuple[dict[str, Any], datetime, Path]:
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / "data").mkdir(exist_ok=True)
-    now = datetime.now(timezone.utc)
-    for row in v2["candidates"]:
-        row["valid_until"] = (now + timedelta(days=2)).isoformat()
-    directory = tmp_path / "data" / "corpus"
-    frozen = corpus.freeze(v2, approval_v2(v2), directory)
-    return frozen, now, tmp_path / "data"
 
 
 class AuthoredLiveExecutor:
@@ -584,3 +575,46 @@ def test_all_23_synthetic_documents_close_and_reopen_without_execution(authored_
     reopened = reopen_gcp_live_resumable(output, database, frozen)
     assert reopened["status"] == "COMPLETE"
     assert reopened["completed_documents"] == 23
+
+
+def test_runtime_recheck_blocks_before_factory_and_agent_claim(authored_corpus) -> None:
+    """Per-transport runtime recheck precedes factory, agent claim and transport."""
+    frozen, now, root = authored_corpus
+    output, database = root / "runtime-recheck", root / "runtime-recheck.db"
+    authorization, _, runtime, paths = _session_material(frozen, now, root, 1)
+    factory_calls = 0
+
+    def factory(agent: str) -> Any:
+        nonlocal factory_calls
+        del agent
+        factory_calls += 1
+        raise AssertionError("factory reached")
+
+    with (
+        patch("s51_b_c1.gcp_resumability._operational_preflight"),
+        patch("s51_b_c1.runner._operational_preflight"),
+        patch("s51_b_c1.gcp_resumability.verify_gcp_runtime", return_value=runtime),
+        patch(
+            "s51_b_c1.runner.verify_gcp_runtime",
+            side_effect=ContractError("S51_C1_GCP_RUNTIME_CHANGED_BEFORE_TRANSPORT"),
+        ) as recheck,
+        pytest.raises(ContractError, match="S51_C1_GCP_RUNTIME_CHANGED_BEFORE_TRANSPORT"),
+    ):
+        run_gcp_live_increment(
+            frozen,
+            authorization,
+            output,
+            database,
+            FixedPreflight(),
+            executor_factory=factory,
+            execution_authorization_path=paths["execution"],
+            local_authorization_path=paths["local"],
+            gcp_rights_path=paths["rights"],
+            gcp_session_path=paths["session"],
+            clock=lambda: now,
+        )
+    assert recheck.call_count == 1 and factory_calls == 0
+    state = reopen_gcp_live_resumable(output, database, frozen)
+    # The session claim exists without any agent claim: blocked, nothing consumed.
+    assert state["status"] == "BLOCKED_UNCERTAIN_SESSION"
+    assert state["ledger"]["attempt_count"] == 0
