@@ -1,8 +1,8 @@
 # S51-B C1 — revisão arquitetural retrospectiva v1
 
 Estado: `C1_SOFTWARE_CONSOLIDATED_OFFLINE / C1_GENERATION_NOT_EXECUTED`.
-Data: 11/11/2026. Branch de revisão: `audit/s51-c1-operational-driver`, base
-`ef1070f` (`origin/main`). Nenhuma VM, túnel, inferência ou transmissão do E23.
+Data: 11/11/2026. Base da revisão: `ef1070f`. Nenhuma VM, túnel, inferência ou
+transmissão do E23.
 
 ## 1. Objetivo da revisão
 
@@ -19,8 +19,9 @@ validação científica.
   [retomada GCP LIVE](s51-b-c1-gcp-live-resumability-v1.md).
 - O trabalho foi preservado por backup com hashes e movido para a branch de
   revisão por fast-forward até `ef1070f`; a `main` local não foi alterada.
-- O adendo da tarefa cita `extensions/s51_b_c1/operational_driver.py`; o arquivo
-  vigente é `extensions/s51_b_c1_operational/driver.py` (seção 9, F3).
+- A versão preliminar do entrypoint ficava em
+  `extensions/s51_b_c1/operational_driver.py`; o arquivo vigente é
+  `extensions/s51_b_c1_operational/driver.py` (seção 9, F3).
 
 ## 3. Histórico dos commits
 
@@ -33,7 +34,7 @@ validação científica.
 | `603d720` | 10/11 | Leitura parcial de `done.json` no watchdog S42 | Watchdog tolerante e terminal diagnóstico | Vigente |
 | `56baa22` | 10/11 | Lote de 23 documentos indivisível | Retomada TEST_ONLY por documento, checkpoints encadeados | Vigente como TEST_ONLY e biblioteca de checkpoint |
 | `a9db863` | 10/11 | Retomada LIVE entre sessões GCP | `gcp_resumability`, sessões no ledger, recibos científico e terminal | Vigente; unidade de execução LIVE |
-| branch atual | 10–11/11 | Faltava o entrypoint que compõe S41/S42/S43/S49 | `s51_b_c1_operational.driver` e correções desta revisão | Não commitado |
+| esta revisão | 10–11/11 | Faltava o entrypoint que compõe S41/S42/S43/S49 | `s51_b_c1_operational.driver` e correções desta revisão | Vigente |
 
 ## 4. Decisões arquiteturais vigentes
 

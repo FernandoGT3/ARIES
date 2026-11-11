@@ -106,7 +106,7 @@ são o claim transacional entre processos. Identidade de runtime, resultado
 científico e shutdown continuam derivados dos respectivos artefatos, sem uma
 segunda implementação desses contratos.
 
-### Entrypoint versionado do rank 1 (local, TEST_ONLY validado)
+### Entrypoint versionado do rank 1 (validado offline, TEST_ONLY)
 
 `python -m s51_b_c1_operational.driver <dossiê> <sha256-do-dossiê>
 --tokenizer-runtime <dir> --model <gguf>` é dry-run por padrão: reabre o dossiê

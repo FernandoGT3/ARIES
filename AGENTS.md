@@ -2,7 +2,7 @@
 
 ## S51-B C1 — arquitetura consolidada offline / C1 não executada
 
-Estado de 11/11/2026, branch de revisão não commitada: a C1 executa um documento
+Estado de 11/11/2026: a C1 executa um documento
 por sessão GCP supervisionada pelo entrypoint versionado
 `python -m s51_b_c1_operational.driver` (S41 → S42/S43 → S49 → ledger e
 checkpoints S51). `run_c1()` não executa GCP LIVE. Não reconstruir a arquitetura;
