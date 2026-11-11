@@ -6,6 +6,12 @@ da seção 15. Observação de 11/11/2026; nenhuma VM, túnel, inferência, cham
 ou transmissão do E23 ocorreu nesta preparação. Os insumos privados ficam fora do
 Git; aqui constam somente identidades e estados.
 
+Registro histórico do rank 1. O driver foi depois generalizado para o próximo rank
+do mesmo lote, com dossiê `s51-c1-document-operational-dossier-v2` e resultado
+`DOCUMENT_SESSION_COMPLETED`; o dossiê v1 e `RANK1_SESSION_COMPLETED` citados abaixo
+valem somente para as sessões do rank 1
+([continuidade](s51-b-c1-gcp-live-resumability-v1.md#continuidade-entre-ranks)).
+
 ## 1. Estado Git e integração
 
 O PR #8 foi integrado na `main` pelo merge `5bde59c`, com head aprovado `f7f1aab`

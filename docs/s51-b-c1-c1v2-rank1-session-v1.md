@@ -66,8 +66,12 @@ Insumos do rank 2: autorização da Recovery A, readback, novo T dentro do hold 
 aprovações S42/S43, mesmo orçamento (0,25/0,25/1,00/1,00), dossiê com o mesmo
 produtor e dry-run.
 
-Bloqueio de código: o entrypoint `s51_b_c1_operational.driver` aceita somente o
-rank 1 (`plan["rank"] == 1`, `C1_RANK1_ONLY`). A retomada abaixo de
-`run_gcp_live_increment()` já sabe continuar do rank 2, mas a camada do driver que
-liga dossiê e sessão não. Executar o rank 2 exige decidir e versionar essa
-generalização antes, com validação offline; nenhuma alteração foi feita.
+O entrypoint desta sessão aceitava somente o rank 1 (`C1_RANK1_ONLY`). Ele foi
+generalizado depois, só no pacote operacional, para admitir o próximo rank do mesmo
+lote e ledger com dossiê `s51-c1-document-operational-dossier-v2`, sem mudar o
+produtor C1-v2 nem os artefatos desta sessão
+([contrato](s51-b-c1-gcp-live-resumability-v1.md#continuidade-entre-ranks)). A
+Recovery A preparada está vinculada ao plano consumido `3f53da8c…` desta sessão;
+antes de executá-la, refazer o readback somente leitura (VM `TERMINATED`,
+scheduling igual ao residual 21:05Z/STOP, zero operações, firewall) e emitir
+revisão, manifesto e autorização a partir dele.

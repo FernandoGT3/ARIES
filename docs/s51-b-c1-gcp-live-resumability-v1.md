@@ -106,12 +106,12 @@ são o claim transacional entre processos. Identidade de runtime, resultado
 científico e shutdown continuam derivados dos respectivos artefatos, sem uma
 segunda implementação desses contratos.
 
-### Entrypoint versionado do rank 1 (validado offline, TEST_ONLY)
+### Entrypoint versionado por documento (validado offline, TEST_ONLY)
 
 `python -m s51_b_c1_operational.driver <dossiê> <sha256-do-dossiê>
 --tokenizer-runtime <dir> --model <gguf>` é dry-run por padrão: reabre o dossiê
-`s51-c1-rank1-operational-dossier-v1` e todos os gates sem chamada cloud e
-responde `READINESS_PASS`. Somente `--execute-live` executa, e somente quando o
+`s51-c1-document-operational-dossier-v2` e todos os gates sem chamada cloud e
+responde `READINESS_PASS` com o rank admitido. Somente `--execute-live` executa, e somente quando o
 próprio módulo é o `__main__` (mesma regra do S49 contra wrappers efêmeros).
 
 A composição não acrescenta supervisor, ledger, guard, transporte ou contador:
@@ -122,12 +122,18 @@ A composição não acrescenta supervisor, ledger, guard, transporte ou contador
    em cada gate do S41/S42 (`load_plan`, aprovação, janela). O corpus E23 é
    inspecionado integralmente uma vez; a cópia em memória, que é a transmitida,
    permanece vinculada ao hash do plano.
-2. Antes de qualquer mutação: saídas novas e disjuntas do plano, do corpus e do
+2. Antes de qualquer mutação, `admit_batch()` reabre o lote em leitura
+   (`reopen_gcp_live_resumable()`): no rank 1, lote e ledger não podem existir; nos
+   seguintes, devem existir, estar `RESUMABLE` com `next_rank` igual ao rank do
+   plano, todas as sessões anteriores `TERMINATED`, sessão corrente inédita no
+   ledger e último checkpoint e manifesto iguais aos vinculados no plano. Auditoria
+   e saída são novas por sessão e disjuntas do plano, do corpus, do lote e do
    diretório da decisão de execução (onde o S41 grava o claim `used-*`); lease do
    watchdog igual ao autorizado; nenhuma operação GCE pendente.
 3. `execution-intent.json` exclusivo, scheduling S43 com readback independente e
-   então `s41_p.workflow.run()` com `RankOneControl` (S43 sobre S42) e
-   `RankOneWorkload`. As três vagas S42 projetam A05/A06/A08 de um único
+   então `s41_p.workflow.run()` com `DocumentControl` (S43 sobre S42) e
+   `DocumentWorkload`; a admissão do lote é refeita no `before_claim` do S41 e logo
+   antes do incremento. As três vagas S42 projetam A05/A06/A08 de um único
    documento.
 4. Dentro da sessão aberta, `session_evidence()` deriva PID, start ticks e hash dos
    argumentos exclusivamente do túnel pertencente ao controle S42; um processo
@@ -161,11 +167,32 @@ sem retry. Nesse caso o workload devolve ao S41 `ABORTED` com o código
 sanitizado do gate, em vez de `COMPLETE`; `calls` do recibo S41 conta envios
 iniciados pelo executor, e o ledger conta tentativas consumidas.
 
-Resultado `RANK1_SESSION_COMPLETED` exige S41 `COMPLETE` e sessão `TERMINATED` no
-ledger. Falha de transporte consome a tentativa e é desfecho documental, sem retry;
+Resultado `DOCUMENT_SESSION_COMPLETED` exige S41 `COMPLETE`, o checkpoint do rank
+planejado selado pela sessão corrente, o prefixo de checkpoints inalterado e a
+sessão corrente `TERMINATED` no ledger. Falha de transporte consome a tentativa e é desfecho documental, sem retry;
 interrupção após `TRANSPORT_STARTED` fica `BLOCKED_UNCERTAIN_ATTEMPT`; watchdog
 sem terminal fica `FINALIZATION_UNCONFIRMED`. Um STOP tardio que torna o S41
 `ABORTED` ainda permite vincular o shutdown confirmado ao checkpoint selado.
+
+#### Continuidade entre ranks
+
+O plano do dossiê v2 vincula `rank`, `candidate_id` (posição da ordem congelada) e
+`continuation` (`completed_documents`, hash do último checkpoint e do manifesto;
+nulos no rank 1). A decisão humana de sessão vincula o lease do watchdog, que
+vincula o hash desse plano; por isso cada decisão vale para um documento e um
+estado do lote. Lote e ledger são os da campanha; dossiê, auditoria, supervisão e
+saída são novos por sessão. O incremento continua a cargo de
+`run_gcp_live_increment()`, e a finalização, de `finalize_gcp_live_session()`,
+somente para a sessão corrente. Rank repetido, salto de rank, candidato divergente,
+checkpoint adulterado, sessão anterior sem shutdown terminal, produtor ou lote
+divergente, decisão vencida ou de outra sessão, saídas sobrepostas e sessão
+concorrente falham antes de mutação. O scheduling residual da sessão anterior
+bloqueia o S43 antes do novo scheduling; removê-lo continua sendo uma Recovery A
+com autorização própria, nunca parte do driver.
+
+A generalização mudou somente o pacote operacional: o produtor C1-v2
+`3e823d85…` e os manifestos existentes continuam válidos. Dossiês v1 deixam de ser
+aceitos pelo driver corrente, sem efeito sobre lotes já selados.
 
 Validação: `tests/test_s51_b_c1_operational_driver.py`, somente fixtures autorais e
 fronteiras sintéticas (cloud, tokenizer, HTTP); túnel representado por um processo

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — S51-B C1, entrypoint operacional por documento
+
+- `s51_b_c1_operational.driver` deixa de ser exclusivo do rank 1: admite o próximo
+  rank do lote existente após reabertura somente leitura (`RESUMABLE`, `next_rank`,
+  sessões anteriores `TERMINATED`, último checkpoint e manifesto vinculados ao
+  plano), com dossiê `s51-c1-document-operational-dossier-v2`, auditoria e saída
+  novas por sessão e finalização só da sessão corrente
+  ([contrato](docs/s51-b-c1-gcp-live-resumability-v1.md#continuidade-entre-ranks)).
+  Produtor C1-v2 `3e823d85…` inalterado; sem execução LIVE, GCP ou Recovery A.
+
 ## Unreleased — S51-B C1-v2, sessão LIVE do rank 1
 
 - [Registro da sessão](docs/s51-b-c1-c1v2-rank1-session-v1.md): A05/A06/A08 `SUCCEEDED`,

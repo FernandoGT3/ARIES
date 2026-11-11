@@ -1,4 +1,4 @@
-"""Rank-one entrypoint through real S41, S42/S43 lifecycle and C1 persistence.
+"""Document-session entrypoint through real S41, S42/S43 lifecycle and C1 persistence.
 
 Only external cloud/process/tokenizer/transport boundaries are synthetic.
 """
@@ -59,29 +59,40 @@ from aries.contracts import ContractError
 from aries.extraction.workflow import file_hash
 from aries.preprocessing.contracts import fingerprint
 
+RANK1_SESSION = "s51-c1-authored-gcp-session-v1"
+FIRST_CONTINUATION = {
+    "completed_documents": 0,
+    "previous_checkpoint_sha256": None,
+    "batch_manifest_sha256": None,
+}
 
-@pytest.fixture
-def assembly(authored_corpus, monkeypatch):
-    frozen, now, root = authored_corpus
-    directory = root / "rank1-plan"
+
+def _dossier(
+    ctx: SimpleNamespace,
+    name: str,
+    *,
+    now: Any,
+    rank: int,
+    continuation: dict[str, Any],
+    session_id: str,
+    audit: str = "audit",
+    output: str = "output",
+    batch: str = "batch",
+    ledger: str = "ledger",
+    plan_changes: dict[str, Any] | None = None,
+) -> tuple[Path, str]:
+    """One operational dossier per session; batch and ledger are shared by the campaign."""
+    directory = ctx.root / f"{name}-plan"
     directory.mkdir()
-    known = root / "known-hosts"
-    known.write_text("TEST_ONLY_HOST_KEY")
-    fake = FakeCloud(instance())
-    local = _authorization(frozen, now)
-    local["max_tokens_per_session"] = 60000
-    local["max_total_tokens"] = 1575382
-    rights = _gcp_rights(frozen)
-    authorization = _gcp_authorization(frozen, local, rights, now)
-    authorization["max_tokens_per_session"] = 60000
-    execution = _gcp_execution(frozen, authorization, rights, now)
+    execution = _gcp_execution(ctx.frozen, ctx.authorization, ctx.rights, now)
+    execution["session_id"] = session_id
     shutdown = safety.prepare_shutdown_plan(
         instance(),
         prepared_at_utc=(now - timedelta(seconds=2)).isoformat(),
         start_not_before_utc=(now - timedelta(seconds=1)).isoformat(),
         termination_time_utc=(now + timedelta(minutes=20)).isoformat(),
         shutdown_reserve_seconds=300,
-        authorization_reference="TEST_ONLY_SHUTDOWN",
+        authorization_reference=f"TEST_ONLY_SHUTDOWN_{name.upper()}",
     )
     limits = Limits(
         3,
@@ -94,27 +105,34 @@ def assembly(authored_corpus, monkeypatch):
         shutdown.termination_time_utc,
         False,
     )
-    exact = FixedPreflight()
-    exact.specification = {"test_only": True}  # type: ignore[attr-defined]
-    # S41 protects the authorization parent, so grants live apart from every output.
-    grants = root / "grants"
-    grants.mkdir()
     paths = {
-        name: str(grants / name)
-        for name in ("authorization", "execution_authorization", "local_authorization", "rights")
+        name_: str(ctx.grants / name_)
+        for name_ in ("authorization", "local_authorization", "rights")
     }
-    paths.update({name: str(root / name) for name in ("batch", "ledger", "audit", "output")})
-    paths.update(corpus=str(root / "corpus"), known_hosts=str(known))
+    paths["execution_authorization"] = str(
+        ctx.grants
+        / ("execution_authorization" if rank == 1 and name == "rank1" else f"execution-{name}")
+    )
+    paths.update(
+        batch=str(ctx.root / batch),
+        ledger=str(ctx.root / ledger),
+        audit=str(ctx.root / audit),
+        output=str(ctx.root / output),
+        corpus=str(ctx.root / "corpus"),
+        known_hosts=str(ctx.known),
+    )
     plan = {
         "mode": "LIVE",
-        "rank": 1,
-        "candidate_id": driver._selected(frozen)[0]["candidate"]["example_id"],
+        "rank": rank,
+        "candidate_id": driver._selected(ctx.frozen)[rank - 1]["candidate"]["example_id"],
+        "continuation": continuation,
         "limits": asdict(limits),
-        "corpus_sha256": fingerprint(frozen),
-        "authorization_sha256": fingerprint(authorization),
-        "local_authorization_sha256": fingerprint(local),
-        "rights_sha256": fingerprint(rights),
-        "token_preflight": exact.specification,
+        "corpus_sha256": fingerprint(ctx.frozen),
+        "authorization_sha256": fingerprint(ctx.authorization),
+        "local_authorization_sha256": fingerprint(ctx.local),
+        "rights_sha256": fingerprint(ctx.rights),
+        "token_preflight": ctx.exact.specification,
+        **(plan_changes or {}),
     }
     config = control.Config(
         str(directory),
@@ -123,7 +141,7 @@ def assembly(authored_corpus, monkeypatch):
         "LIVE",
         cloud.RESOURCE,
         cloud.INSTANCE_ID,
-        cloud.firewall_fingerprint(fake.firewall(1)),
+        cloud.firewall_fingerprint(ctx.fake.firewall(1)),
         (100, 100, 100),
         0.2,
         "TEST_ONLY_COST",
@@ -133,11 +151,13 @@ def assembly(authored_corpus, monkeypatch):
         2,
         3,
         1024**3,
-        str(root / "ssh"),
-        str(root / "api-key"),
+        str(ctx.root / "ssh"),
+        str(ctx.root / "api-key"),
         control.software(),
     )
     finish = now + timedelta(minutes=24)
+    # The human session decision binds the lease, and the lease binds this plan:
+    # rank, candidate and the batch state the session expects.
     lease = build_lease(
         provenance="GCP_ADMINISTRATIVE",
         config_sha256=fingerprint(asdict(config)),
@@ -149,16 +169,10 @@ def assembly(authored_corpus, monkeypatch):
         shutdown_plan_sha256=shutdown.sha256,
         watchdog_lease_sha256=fingerprint(lease),
         firewall_sha256=config.firewall_sha256,
-        ssh_host_key_sha256=file_hash(known),
+        ssh_host_key_sha256=file_hash(ctx.known),
         challenge_sha256=hashlib.sha256(b"x" * 32).hexdigest(),
     )
-    for name, value in (
-        ("authorization", authorization),
-        ("execution_authorization", execution),
-        ("local_authorization", local),
-        ("rights", rights),
-    ):
-        storage.save(Path(paths[name]), value)
+    storage.save(Path(paths["execution_authorization"]), execution)
     storage.save(directory / "plan.json", plan)
     storage.save(directory / "config.json", asdict(config))
     storage.save(directory / "shutdown-plan.json", asdict(shutdown))
@@ -182,7 +196,7 @@ def assembly(authored_corpus, monkeypatch):
         {
             "config_sha256": fingerprint(asdict(config)),
             "approved_by": "TEST_ONLY",
-            "reference": "TEST_ONLY_OPS",
+            "reference": f"TEST_ONLY_OPS_{name.upper()}",
             "expires_at": (now + timedelta(hours=1)).isoformat(),
             "revoked": False,
             "allow_start_stop": True,
@@ -199,6 +213,46 @@ def assembly(authored_corpus, monkeypatch):
         "hard_success_deadline_utc": finish.isoformat(),
     }
     storage.save(directory / "dossier.json", dossier)
+    return directory, fingerprint(dossier)
+
+
+@pytest.fixture
+def assembly(authored_corpus, monkeypatch):
+    frozen, now, root = authored_corpus
+    known = root / "known-hosts"
+    known.write_text("TEST_ONLY_HOST_KEY")
+    fake = FakeCloud(instance())
+    local = _authorization(frozen, now)
+    local["max_tokens_per_session"] = 60000
+    local["max_total_tokens"] = 1575382
+    rights = _gcp_rights(frozen)
+    authorization = _gcp_authorization(frozen, local, rights, now)
+    authorization["max_tokens_per_session"] = 60000
+    exact = FixedPreflight()
+    exact.specification = {"test_only": True}  # type: ignore[attr-defined]
+    # S41 protects the authorization parent, so grants live apart from every output.
+    grants = root / "grants"
+    grants.mkdir()
+    for name, value in (
+        ("authorization", authorization),
+        ("local_authorization", local),
+        ("rights", rights),
+    ):
+        storage.save(grants / name, value)
+    ctx = SimpleNamespace(
+        frozen=frozen,
+        root=root,
+        fake=fake,
+        local=local,
+        rights=rights,
+        authorization=authorization,
+        known=known,
+        exact=exact,
+        grants=grants,
+    )
+    directory, dossier_sha256 = _dossier(
+        ctx, "rank1", now=now, rank=1, continuation=FIRST_CONTINUATION, session_id=RANK1_SESSION
+    )
     # No genuine external boundary may be reached, including accidentally omitted fakes.
     monkeypatch.setattr(
         cloud.Commands, "run", Mock(side_effect=AssertionError("REAL_CLOUD_FORBIDDEN"))
@@ -213,7 +267,7 @@ def assembly(authored_corpus, monkeypatch):
     monkeypatch.setattr(control, "validate_live_credentials", lambda _: "a" * 64)
     monkeypatch.setattr(control, "close_tunnel", lambda _: None)
     monkeypatch.setattr(control, "terminate", lambda _: None)
-    monkeypatch.setattr(driver.RankOneControl, "health", lambda *args: None)
+    monkeypatch.setattr(driver.DocumentControl, "health", lambda *args: None)
 
     def arm(self):
         self.validate_watchdog_lease_for_arm()
@@ -221,16 +275,22 @@ def assembly(authored_corpus, monkeypatch):
         self.watchdog = Mock()
         self.watchdog.poll.return_value = None
 
-    monkeypatch.setattr(driver.RankOneControl, "arm", arm)
+    monkeypatch.setattr(driver.DocumentControl, "arm", arm)
     monkeypatch.setattr(driver, "_operational_preflight", lambda _: None)
     monkeypatch.setattr("s51_b_c1.gcp_resumability._operational_preflight", lambda _: None)
     monkeypatch.setattr("s51_b_c1.runner._operational_preflight", lambda _: None)
-    runtime = _gcp_runtime_evidence(execution)
-    monkeypatch.setattr("s51_b_c1.gcp_resumability.verify_gcp_runtime", lambda *a, **k: runtime)
-    monkeypatch.setattr("s51_b_c1.runner.verify_gcp_runtime", lambda *a, **k: runtime)
+    runtimes: dict[str, dict[str, Any]] = {}
+
+    def runtime_for(execution: dict[str, Any], *args: Any, **kwargs: Any) -> dict[str, Any]:
+        # Synthetic guest evidence, stable per supervised session.
+        return runtimes.setdefault(execution["session_id"], _gcp_runtime_evidence(execution))
+
+    runtime = runtime_for(storage.unseal(grants / "execution_authorization"))
+    monkeypatch.setattr("s51_b_c1.gcp_resumability.verify_gcp_runtime", runtime_for)
+    monkeypatch.setattr("s51_b_c1.runner.verify_gcp_runtime", runtime_for)
     monkeypatch.setattr("s51_b_c1.gcp_resumability.GCloud", lambda: fake)
     monkeypatch.setattr(driver, "session_evidence", lambda i, c: c.audit / "synthetic-session.json")
-    original_close = driver.RankOneControl.close
+    original_close = driver.DocumentControl.close
 
     def close(self, deadline):
         status = original_close(self, deadline)
@@ -253,7 +313,7 @@ def assembly(authored_corpus, monkeypatch):
             )
         return status
 
-    monkeypatch.setattr(driver.RankOneControl, "close", close)
+    monkeypatch.setattr(driver.DocumentControl, "close", close)
     executors: list[Any] = []
 
     class SyntheticExecutor:
@@ -275,9 +335,9 @@ def assembly(authored_corpus, monkeypatch):
             return AuthoredLiveExecutor(request["agent"]).invoke(request, doc)
 
     monkeypatch.setattr(driver, "LiveExecutor", SyntheticExecutor)
-    inputs = driver.Inputs(directory, fingerprint(dossier), exact)
+    inputs = driver.Inputs(directory, dossier_sha256, exact)
     return SimpleNamespace(
-        inputs=inputs, fake=fake, executors=executors, runtime=runtime, known=known
+        inputs=inputs, fake=fake, executors=executors, runtime=runtime, known=known, ctx=ctx
     )
 
 
@@ -303,7 +363,7 @@ def _mutations(fake: Any) -> list[list[str]]:
 def test_complete_rank1_supervised_entrypoint(assembly):
     inputs, fake = assembly.inputs, assembly.fake
     result = driver.execute(inputs)
-    assert result["status"] == "RANK1_SESSION_COMPLETED"
+    assert result["status"] == "DOCUMENT_SESSION_COMPLETED"
     assert result["shutdown"] == "TERMINATED"
     assert result["finalized"] is True and result["batch_status"] == "RESUMABLE"
     # One logical executor shared by the three conditional agents and one budget.
@@ -335,16 +395,16 @@ def test_complete_rank1_supervised_entrypoint(assembly):
     # S41 receipt is complete and references the sealed checkpoint, after shutdown.
     receipt = storage.unseal(inputs.path("output") / "receipt.json")
     assert receipt["status"] == "COMPLETE" and receipt["shutdown"] == "TERMINATED"
-    assert receipt["schema"] == driver.RankOneWorkload.schema
+    assert receipt["schema"] == driver.DocumentWorkload.schema
     reference = storage.unseal(inputs.path("output") / "scientific-reference.json")
     assert reference["result"]["result_sha256"] == science["checkpoint_sha256"]
     assert storage.unseal(inputs.path("output") / "entrypoint-result.json") == result
     assert fake.commands.calls.count(["start"]) == 1
     assert fake.commands.calls.count(["stop"]) == 1
     assert len([v for v in fake.commands.calls if "set-scheduling" in v]) == 1
-    # The rank-one entrypoint is consumed: no replay, no second scheduling or START.
+    # The rank-1 dossier is consumed: no replay, no second scheduling or START.
     before = _mutations(fake)
-    with pytest.raises(ContractError, match="OUTPUT_ALREADY_EXISTS"):
+    with pytest.raises(ContractError, match="C1_BATCH_ALREADY_EXISTS"):
         driver.execute(inputs)
     assert _mutations(fake) == before
     assert _reopen(inputs)["ledger"] == state["ledger"]
@@ -389,7 +449,7 @@ def test_transport_failure_consumes_once_without_retry(assembly, monkeypatch, fa
     result = driver.execute(inputs)
     # A consumed A05 attempt is a terminal document outcome, not a lifecycle failure.
     assert invoke.call_count == 1
-    assert result["status"] == "RANK1_SESSION_COMPLETED" and result["shutdown"] == "TERMINATED"
+    assert result["status"] == "DOCUMENT_SESSION_COMPLETED" and result["shutdown"] == "TERMINATED"
     state = _reopen(inputs)
     assert _stages(state) == {"A05": "OPERATIONAL_ERROR", "A06": "SKIPPED", "A08": "SKIPPED"}
     assert [(a["agent"], a["status"]) for a in state["ledger"]["attempts"]] == [
@@ -439,7 +499,7 @@ def test_watchdog_loss_fails_closed_and_withholds_terminal_receipt(assembly, mon
 
 def test_unconfirmed_shutdown_blocks_finalization_and_next_document(assembly, monkeypatch):
     inputs, fake = assembly.inputs, assembly.fake
-    monkeypatch.setattr(driver.RankOneControl, "close", lambda *args: "UNCONFIRMED")
+    monkeypatch.setattr(driver.DocumentControl, "close", lambda *args: "UNCONFIRMED")
     finalize = Mock(side_effect=AssertionError("FINALIZE_FORBIDDEN"))
     monkeypatch.setattr(driver, "finalize_gcp_live_session", finalize)
     result = driver.execute(inputs)
@@ -580,7 +640,7 @@ def _argv_bytes(argv: list[str]) -> bytes:
 def owned_session(assembly):
     """A real local child process stands in for the S42-owned gcloud tunnel."""
     inputs = assembly.inputs
-    control_ = driver.RankOneControl(inputs)
+    control_ = driver.DocumentControl(inputs)
     control_.validate_before_scheduling()
     control_.lease = control_.watchdog_lease(control_.stop_at, control_.finish_at)
     storage.create(control_.audit)
@@ -839,7 +899,7 @@ def test_p2_late_watchdog_terminal_is_reconciled_by_existing_finalizer(assembly,
 def test_p2_shutdown_unconfirmed_by_s42_stays_blocked_even_if_watchdog_stops(assembly, monkeypatch):
     """P2: without S42's own done.json the session stays blocked for human review."""
     inputs = assembly.inputs
-    monkeypatch.setattr(driver.RankOneControl, "close", lambda *args: "UNCONFIRMED")
+    monkeypatch.setattr(driver.DocumentControl, "close", lambda *args: "UNCONFIRMED")
     result = driver.execute(inputs)
     assert result["status"] == "SHUTDOWN_UNCONFIRMED"
     audit = inputs.path("audit")
@@ -874,3 +934,294 @@ def test_session_evidence_rejects_hash_of_unpublished_argv(owned_session):
     with pytest.raises(ContractError, match="S51_C1_GCP_SESSION_EVIDENCE_INVALID"):
         real_session_evidence(inputs, control_)
     assert not (control_.audit / "c1-session.json").exists()
+
+
+# --- Continuity: the same entrypoint admits the next rank of the existing batch. ---
+
+RANK2_SESSION = "s51-c1-authored-gcp-session-rank2"
+
+
+def _continuation(state: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "completed_documents": state["completed_documents"],
+        "previous_checkpoint_sha256": fingerprint(state["checkpoints"][-1]),
+        "batch_manifest_sha256": fingerprint(state["manifest"]),
+    }
+
+
+def _recover_scheduling(fake: Any) -> None:
+    """Synthetic stand-in for an authorized Recovery A: clean scheduling, still TERMINATED."""
+    assert fake.value["status"] == "TERMINATED"
+    fake.value = instance()
+
+
+def _next_dossier(
+    assembly: Any,
+    name: str = "rank2",
+    *,
+    session_id: str = RANK2_SESSION,
+    rank: int | None = None,
+    continuation: dict[str, Any] | None = None,
+    **changes: Any,
+) -> driver.Inputs:
+    state = _reopen(assembly.inputs)
+    changes.setdefault("audit", f"{name}-audit")
+    changes.setdefault("output", f"{name}-output")
+    directory, sha = _dossier(
+        assembly.ctx,
+        name,
+        now=driver.utc(),
+        rank=state["next_rank"] if rank is None else rank,
+        continuation=_continuation(state) if continuation is None else continuation,
+        session_id=session_id,
+        **changes,
+    )
+    return driver.Inputs(directory, sha, assembly.ctx.exact)
+
+
+def _sealed_files(root: Path) -> dict[str, str]:
+    return {
+        str(path.relative_to(root)): file_hash(path)
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+def test_two_consecutive_document_sessions_share_batch_and_ledger(assembly):
+    first, fake = assembly.inputs, assembly.fake
+    one = driver.execute(first)
+    assert one["status"] == "DOCUMENT_SESSION_COMPLETED" and one["rank"] == 1
+    assert one["batch_status"] == "RESUMABLE" and one["next_rank"] == 2
+    state1 = _reopen(first)
+    sealed1 = _sealed_files(first.path("batch"))
+    attempts1 = state1["ledger"]["attempts"]
+    _recover_scheduling(fake)
+    second = _next_dossier(assembly)
+    # Same batch and ledger; new dossier, session, audit and output.
+    assert second.path("batch") == first.path("batch")
+    assert second.path("ledger") == first.path("ledger")
+    assert second.directory != first.directory
+    assert second.path("audit") != first.path("audit")
+    assert second.path("output") != first.path("output")
+    assert second.execution["session_id"] != first.execution["session_id"]
+    two = driver.execute(second)
+    assert two["status"] == "DOCUMENT_SESSION_COMPLETED" and two["shutdown"] == "TERMINATED"
+    assert two["rank"] == 2 and two["session_id"] == RANK2_SESSION
+    assert two["candidate_id"] == driver._selected(first.corpus)[1]["candidate"]["example_id"]
+    assert two["finalized"] is True and two["next_rank"] == 3
+    state2 = _reopen(second)
+    assert state2["status"] == "RESUMABLE" and state2["completed_documents"] == 2
+    # Rank 1 evidence is preserved byte for byte; only rank-2 files were added.
+    after = _sealed_files(first.path("batch"))
+    assert {name: after[name] for name in sealed1} == sealed1
+    added = set(after) - set(sealed1)
+    new_checkpoints = {name for name in added if name.startswith("checkpoints/")}
+    assert len(new_checkpoints) == 1
+    assert all(name.startswith(f"sessions/{RANK2_SESSION}/") for name in added - new_checkpoints)
+    assert state2["checkpoints"][0] == state1["checkpoints"][0]
+    # Chained checkpoint for the planned candidate; no attempt of rank 1 repeated.
+    checkpoint2 = state2["checkpoints"][1]
+    assert checkpoint2["previous_checkpoint_sha256"] == fingerprint(state1["checkpoints"][0])
+    assert checkpoint2["session_id"] == RANK2_SESSION
+    assert state2["ledger"]["attempts"][: len(attempts1)] == attempts1
+    new_attempts = state2["ledger"]["attempts"][len(attempts1) :]
+    assert new_attempts and {a["candidate_id"] for a in new_attempts} == {two["candidate_id"]}
+    assert [s["ledger"]["session_id"] for s in state2["sessions"]] == [RANK1_SESSION, RANK2_SESSION]
+    assert all(s["ledger"]["status"] == "TERMINATED" for s in state2["sessions"])
+    reference = storage.unseal(second.path("output") / "scientific-reference.json")
+    assert reference["input"]["rank"] == 2
+    assert reference["result"]["result_sha256"] == fingerprint(checkpoint2)
+    assert state2["manifest"] == state1["manifest"]
+    # Exactly one protected scheduling, START and STOP per session.
+    assert fake.commands.calls.count(["start"]) == 2
+    assert fake.commands.calls.count(["stop"]) == 2
+    assert len([v for v in fake.commands.calls if "set-scheduling" in v]) == 2
+    # The rank-2 dossier is consumed as well.
+    before = _mutations(fake)
+    with pytest.raises(ContractError, match="C1_BATCH_ADMISSION_MISMATCH"):
+        driver.execute(second)
+    assert _mutations(fake) == before
+
+
+def _assert_rejected_without_mutation(
+    assembly: Any, inputs: driver.Inputs, match: str, before: list[list[str]]
+) -> None:
+    ledger = _reopen(assembly.inputs)["ledger"]
+    with pytest.raises(ContractError, match=match):
+        driver.execute(inputs)
+    assert _mutations(assembly.fake) == before
+    assert not (inputs.directory / "execution-intent.json").exists()
+    assert not inputs.path("audit").exists() and not inputs.path("output").exists()
+    assert _reopen(assembly.inputs)["ledger"] == ledger
+
+
+@pytest.fixture
+def after_rank1(assembly):
+    driver.execute(assembly.inputs)
+    _recover_scheduling(assembly.fake)
+    return assembly
+
+
+def test_rank2_rejects_repeated_rank1_before_mutation(after_rank1):
+    inputs = _next_dossier(after_rank1, rank=1, continuation=FIRST_CONTINUATION)
+    before = _mutations(after_rank1.fake)
+    _assert_rejected_without_mutation(after_rank1, inputs, "C1_BATCH_ALREADY_EXISTS", before)
+
+
+def test_rank2_rejects_out_of_order_rank_before_mutation(after_rank1):
+    state = _reopen(after_rank1.inputs)
+    skipped = {**_continuation(state), "completed_documents": 2}
+    inputs = _next_dossier(after_rank1, rank=3, continuation=skipped)
+    before = _mutations(after_rank1.fake)
+    _assert_rejected_without_mutation(after_rank1, inputs, "C1_BATCH_ADMISSION_MISMATCH", before)
+
+
+def test_rank2_rejects_incompatible_candidate(after_rank1):
+    other = driver._selected(after_rank1.inputs.corpus)[2]["candidate"]["example_id"]
+    with pytest.raises(ContractError, match="C1_PLAN_RANK_INVALID"):
+        _next_dossier(after_rank1, plan_changes={"candidate_id": other})
+
+
+@pytest.mark.parametrize("change", ["checkpoint", "previous", "manifest"])
+def test_rank2_rejects_tampered_or_divergent_batch(after_rank1, change):
+    if change == "checkpoint":
+        inputs = _next_dossier(after_rank1)
+        path = sorted((inputs.path("batch") / "checkpoints").glob("*.json"))[0]
+        _replace(path, retry=1)
+        match = "C1_BATCH_REOPEN_REJECTED"
+    else:
+        state = _reopen(after_rank1.inputs)
+        key = "previous_checkpoint_sha256" if change == "previous" else "batch_manifest_sha256"
+        inputs = _next_dossier(after_rank1, continuation={**_continuation(state), key: "a" * 64})
+        match = "C1_BATCH_ADMISSION_MISMATCH"
+    before = _mutations(after_rank1.fake)
+    with pytest.raises(ContractError, match=match):
+        driver.execute(inputs)
+    assert _mutations(after_rank1.fake) == before
+    assert not (inputs.directory / "execution-intent.json").exists()
+
+
+def test_rank2_rejects_divergent_producer(after_rank1, monkeypatch):
+    inputs = _next_dossier(after_rank1)
+    changed = {**runner_implementation(), "extensions/s51_b_c1/runner.py": "0" * 64}
+    monkeypatch.setattr("s51_b_c1.gcp_resumability.runner_implementation", lambda: changed)
+    before = _mutations(after_rank1.fake)
+    with pytest.raises(ContractError, match="C1_BATCH_REOPEN_REJECTED"):
+        driver.execute(inputs)
+    assert _mutations(after_rank1.fake) == before
+
+
+def test_rank2_rejects_previous_session_without_terminal_shutdown(assembly, monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setattr(driver.DocumentControl, "close", lambda *args: "UNCONFIRMED")
+        assert driver.execute(assembly.inputs)["status"] == "SHUTDOWN_UNCONFIRMED"
+    state = _reopen(assembly.inputs)
+    assert state["status"] == "AWAITING_SHUTDOWN_CONFIRMATION"
+    assembly.fake.value["status"] = "TERMINATED"
+    _recover_scheduling(assembly.fake)
+    inputs = _next_dossier(assembly, rank=2, continuation=_continuation(state))
+    before = _mutations(assembly.fake)
+    _assert_rejected_without_mutation(assembly, inputs, "C1_BATCH_ADMISSION_MISMATCH", before)
+
+
+@pytest.mark.parametrize("change", ["expired", "foreign", "reused_session"])
+def test_rank2_rejects_expired_or_foreign_authorization(after_rank1, change):
+    if change == "reused_session":
+        # A decision naming the consumed rank-1 session cannot admit rank 2.
+        inputs = _next_dossier(after_rank1, session_id=RANK1_SESSION)
+        match = "C1_BATCH_ADMISSION_MISMATCH"
+    else:
+        inputs = _next_dossier(after_rank1)
+        path = inputs.path("execution_authorization")
+        if change == "expired":
+            _replace(path, expires_at=(driver.utc() - timedelta(seconds=1)).isoformat())
+            match = "S51_C1_GCP_EXECUTION_NOT_AUTHORIZED"
+        else:
+            _replace(path, session_id="s51-c1-authored-gcp-session-other")
+            match = "C1_DOSSIER_BINDING_MISMATCH"
+    before = _mutations(after_rank1.fake)
+    _assert_rejected_without_mutation(after_rank1, inputs, match, before)
+
+
+def test_rank2_rejects_overlapping_or_reused_outputs(after_rank1):
+    reused = _next_dossier(after_rank1, "reuse", output="output")
+    before = _mutations(after_rank1.fake)
+    with pytest.raises(ContractError, match="C1_SESSION_OUTPUT_ALREADY_EXISTS"):
+        driver.execute(reused)
+    nested = _next_dossier(after_rank1, "nested", audit="batch/rank2-audit")
+    with pytest.raises(ContractError, match="C1_OUTPUT_OVERLAP"):
+        driver.execute(nested)
+    assert _mutations(after_rank1.fake) == before
+
+
+def test_rank2_without_recovery_a_is_rejected_before_scheduling(assembly):
+    driver.execute(assembly.inputs)
+    # The residual rank-1 scheduling is still configured on the TERMINATED VM.
+    assert "terminationTime" in assembly.fake.value["scheduling"]
+    inputs = _next_dossier(assembly)
+    before = _mutations(assembly.fake)
+    with pytest.raises(ContractError):
+        driver.execute(inputs)
+    assert _mutations(assembly.fake) == before
+    assert not (inputs.directory / "execution-intent.json").exists()
+    assert _reopen(assembly.inputs)["next_rank"] == 2
+
+
+def test_concurrent_rank2_sessions_admit_only_one(after_rank1, monkeypatch):
+    first = _next_dossier(after_rank1, "rank2a")
+    others = [
+        _next_dossier(after_rank1, name, session_id=f"{RANK2_SESSION}-{name}")
+        for name in ("rank2b", "rank2c")
+    ]
+    seen: dict[str, str] = {}
+
+    def attempt(stage: str, other: driver.Inputs) -> None:
+        mutations = _mutations(after_rank1.fake)
+        with pytest.raises(ContractError) as error:
+            driver.execute(other)
+        seen[stage] = str(error.value)
+        assert _mutations(after_rank1.fake) == mutations
+        assert not (other.directory / "execution-intent.json").exists()
+
+    class Probe(list):
+        def append(self, value):
+            super().append(value)
+            if value == ["start"] and "start" not in seen:
+                attempt("start", others[0])  # VM state moved: S43 rejects first.
+
+    after_rank1.fake.commands.calls = Probe(after_rank1.fake.commands.calls)
+    original = driver.LiveExecutor.invoke
+
+    def invoke(self, request, doc):
+        if "transport" not in seen:
+            attempt("transport", others[1])  # Ledger session OPEN: S51 admission rejects.
+        return original(self, request, doc)
+
+    monkeypatch.setattr(driver.LiveExecutor, "invoke", invoke)
+    result = driver.execute(first)
+    assert result["status"] == "DOCUMENT_SESSION_COMPLETED" and result["rank"] == 2
+    assert seen == {
+        "start": "SCHEDULING_CONCURRENT_CHANGE",
+        "transport": "C1_BATCH_ADMISSION_MISMATCH",
+    }
+    state = _reopen(first)
+    assert [s["ledger"]["session_id"] for s in state["sessions"]] == [
+        RANK1_SESSION,
+        RANK2_SESSION,
+    ]
+    # The same rank-2 dossier cannot run twice either.
+    with pytest.raises(ContractError):
+        driver.execute(first)
+
+
+def test_readiness_reports_the_admitted_rank_without_mutation(after_rank1, monkeypatch, capsys):
+    inputs = _next_dossier(after_rank1)
+    monkeypatch.setattr(driver, "LlamaCppTokenCounter", lambda *a: None)
+    monkeypatch.setattr(driver, "Preflight", lambda spec, counter: inputs.preflight)
+    before = _mutations(after_rank1.fake)
+    arguments = [str(inputs.directory), inputs.expected, "--tokenizer-runtime", "r", "--model", "m"]
+    assert driver.main(arguments) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "READINESS_PASS"
+    assert report["rank"] == 2 and report["completed_documents"] == 1
+    assert _mutations(after_rank1.fake) == before and not inputs.path("audit").exists()

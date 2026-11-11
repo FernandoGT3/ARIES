@@ -1,4 +1,9 @@
-"""Import-safe rank-one C1 composition over the existing S41/S42/S43 lifecycle."""
+"""Import-safe C1 document-session composition over the existing S41/S42/S43 lifecycle.
+
+One invocation executes exactly the next document of the existing C1 batch: rank 1
+initializes it; later ranks reopen it read-only and must match the plan before any
+mutation. Selection, attempts, checkpoints and finalization stay in S51.
+"""
 
 from __future__ import annotations
 
@@ -43,7 +48,19 @@ from aries.extraction.workflow import file_hash
 from aries.preprocessing import PreparedDocument
 from aries.preprocessing.contracts import fingerprint
 
-SCHEMA = "s51-c1-rank1-operational-dossier-v1"
+SCHEMA = "s51-c1-document-operational-dossier-v2"
+PLAN_KEYS = {
+    "mode",
+    "rank",
+    "candidate_id",
+    "continuation",
+    "limits",
+    "corpus_sha256",
+    "authorization_sha256",
+    "local_authorization_sha256",
+    "rights_sha256",
+    "token_preflight",
+}
 VERSIONED_LIVE_ENTRYPOINT = "s51_b_c1_operational.driver"
 TERMINAL_WAIT_SECONDS = 10.0
 # Batch states in which a sealed checkpoint still waits for the S42/S43 shutdown binding.
@@ -84,6 +101,69 @@ def failure_code(error: BaseException, default: str) -> str:
     return code
 
 
+def plan_rank(plan: dict[str, Any], corpus: dict[str, Any]) -> int:
+    """Static plan binding: one rank of the frozen order and the batch state it expects."""
+    selected = _selected(corpus)
+    rank = plan.get("rank")
+    continuation = plan.get("continuation")
+    require(
+        set(plan) == PLAN_KEYS
+        and type(rank) is int
+        and 1 <= rank <= len(selected)
+        and plan["candidate_id"] == selected[rank - 1]["candidate"]["example_id"]
+        and isinstance(continuation, dict)
+        and set(continuation)
+        == {"completed_documents", "previous_checkpoint_sha256", "batch_manifest_sha256"}
+        and continuation["completed_documents"] == rank - 1,
+        "C1_PLAN_RANK_INVALID",
+    )
+    assert isinstance(rank, int) and isinstance(continuation, dict)
+    hashes = (continuation["previous_checkpoint_sha256"], continuation["batch_manifest_sha256"])
+    if rank == 1:
+        require(hashes == (None, None), "C1_PLAN_RANK_INVALID")
+    else:
+        require(
+            all(
+                isinstance(value, str)
+                and len(value) == 64
+                and all(c in "0123456789abcdef" for c in value)
+                for value in hashes
+            ),
+            "C1_PLAN_RANK_INVALID",
+        )
+    return rank
+
+
+def admit_batch(inputs: Inputs) -> list[str]:
+    """Read-only admission of the planned rank; never creates or repairs the batch.
+
+    Returns the fingerprints of the sealed checkpoint prefix this session preserves.
+    """
+    rank, continuation = inputs.rank, inputs.plan["continuation"]
+    batch, ledger = inputs.path("batch"), inputs.path("ledger")
+    if rank == 1:
+        require(not batch.exists() and not ledger.exists(), "C1_BATCH_ALREADY_EXISTS")
+        return []
+    require(batch.exists() and ledger.exists(), "C1_BATCH_NOT_FOUND")
+    try:
+        state = reopen_gcp_live_resumable(batch, ledger, inputs.corpus)
+    except (ContractError, InferenceError, OSError, ValueError):
+        raise ContractError("C1_BATCH_REOPEN_REJECTED") from None
+    prefix = [fingerprint(checkpoint) for checkpoint in state["checkpoints"]]
+    sessions = [session["ledger"] for session in state["sessions"]]
+    require(
+        state["status"] == "RESUMABLE"
+        and state["next_rank"] == rank
+        and state["completed_documents"] == len(prefix) == len(sessions) == rank - 1
+        and all(session["status"] == "TERMINATED" for session in sessions)
+        and inputs.execution["session_id"] not in {s["session_id"] for s in sessions}
+        and prefix[-1] == continuation["previous_checkpoint_sha256"]
+        and fingerprint(state["manifest"]) == continuation["batch_manifest_sha256"],
+        "C1_BATCH_ADMISSION_MISMATCH",
+    )
+    return prefix
+
+
 class Inputs:
     """Reopen one hash-bound private assembly; this does not grant permission."""
 
@@ -109,6 +189,7 @@ class Inputs:
         if not self.corpus:
             self.corpus = reopen_corpus(self.path("corpus"))
         require(fingerprint(self.corpus) == self.plan["corpus_sha256"], "C1_CORPUS_CHANGED")
+        self.rank = plan_rank(self.plan, self.corpus)
         self.authorization = storage.unseal(self.path("authorization"))
         self.execution = storage.unseal(self.path("execution_authorization"))
         local = storage.unseal(self.path("local_authorization"))
@@ -141,8 +222,6 @@ class Inputs:
             and self.shutdown.sha256 == self.execution["shutdown_plan_sha256"]
             and self.config.firewall_sha256 == self.execution["firewall_sha256"]
             and d["session_id"] == self.execution["session_id"]
-            and self.plan["rank"] == 1
-            and self.plan["candidate_id"] == _selected(self.corpus)[0]["candidate"]["example_id"]
             and self.limits.max_calls == self.execution["max_calls_per_session"] == 3
             and self.limits.max_total_tokens == self.execution["max_tokens_per_session"]
             and self.limits.attempt_seconds <= 185
@@ -168,6 +247,11 @@ class Inputs:
             "C1_CHALLENGE_CHANGED",
         )
 
+    def admission_gate(self) -> None:
+        """S41 before_claim: time, approvals and the unchanged batch state."""
+        self.window_gate()
+        admit_batch(self)
+
     def window_gate(self) -> None:
         self.refresh()
         require(
@@ -192,7 +276,7 @@ class PinnedCloud(GCloud):
         return super().ssh(key) + [f"--ssh-flag=-oUserKnownHostsFile={self.known_hosts}"]
 
 
-class RankOneControl(GovernedRehearsalControl):
+class DocumentControl(GovernedRehearsalControl):
     def __init__(self, inputs: Inputs) -> None:
         self.inputs = inputs
         super().__init__(
@@ -208,7 +292,8 @@ class RankOneControl(GovernedRehearsalControl):
 
     def load_plan(self) -> tuple[dict[str, Any], list[Any]]:
         self.inputs.refresh()
-        doc = PreparedDocument.from_mapping(_selected(self.inputs.corpus)[0]["prepared"])
+        source = _selected(self.inputs.corpus)[self.inputs.rank - 1]
+        doc = PreparedDocument.from_mapping(source["prepared"])
         # S42's three slots describe A05/A06/A08 on ONE document, not three inputs.
         return self.inputs.plan, [doc, doc, doc]
 
@@ -217,7 +302,7 @@ class RankOneControl(GovernedRehearsalControl):
         self.shutdown_authorization_gate()
 
 
-def session_evidence(inputs: Inputs, control: RankOneControl) -> Path:
+def session_evidence(inputs: Inputs, control: DocumentControl) -> Path:
     """Capture only the tunnel actually owned by the live S42 controller."""
     control.guard_alive()
     require(
@@ -265,10 +350,10 @@ def session_evidence(inputs: Inputs, control: RankOneControl) -> Path:
     return path
 
 
-class RankOneWorkload:
-    schema = "s51-c1-rank1-supervisor-receipt-v1"
+class DocumentWorkload:
+    schema = "s51-c1-document-supervisor-receipt-v1"
 
-    def __init__(self, inputs: Inputs, control: RankOneControl) -> None:
+    def __init__(self, inputs: Inputs, control: DocumentControl) -> None:
         self.inputs, self.control = inputs, control
         self.executor: LiveExecutor | None = None
 
@@ -295,7 +380,7 @@ class RankOneWorkload:
             a["approved_by"],
             sha,
             mode,
-            "S51_PROTOCOL_A_C1_RANK1",
+            "S51_PROTOCOL_A_C1_DOCUMENT",
             a["expires_at"],
             a["revoked"],
         )
@@ -312,6 +397,9 @@ class RankOneWorkload:
         guard()
         require(key_file == Path(self.inputs.config.api_key_path), "C1_KEY_CHANGED")
         assert key_file is not None
+        # The batch may not have moved since admission; the increment then selects
+        # exactly the planned rank, and the sealed prefix must survive unchanged.
+        prefix = admit_batch(self.inputs)
         session_path = session_evidence(self.inputs, self.control)
 
         gate_failures: list[str] = []
@@ -353,18 +441,24 @@ class RankOneWorkload:
             gcp_rights_path=self.inputs.path("rights"),
             gcp_session_path=session_path,
         )
-        require(state["completed_documents"] == 1, "C1_RANK1_ONLY")
+        rank = self.inputs.rank
+        require(
+            state["completed_documents"] == rank
+            and [fingerprint(c) for c in state["checkpoints"][: rank - 1]] == prefix
+            and state["checkpoints"][rank - 1]["session_id"] == self.inputs.execution["session_id"],
+            "C1_INCREMENT_RANK_MISMATCH",
+        )
         gate = gate_failures[0] if gate_failures else None
         # S41's logical receipt references the sealed checkpoint, as S49 does for its
         # graph envelope; per-agent outcomes stay authoritative in the S51 ledger.
         storage.save(
             output / "scientific-reference.json",
             {
-                "input": {"rank": 1, "candidate_id": self.inputs.plan["candidate_id"]},
+                "input": {"rank": rank, "candidate_id": self.inputs.plan["candidate_id"]},
                 "method": {"name": "s51-protocol-a-c1", "mode": "LIVE"},
                 "state": "SUCCEEDED" if gate is None else "OPERATIONAL_ERROR",
                 "error_code": gate,
-                "result": {"result_sha256": fingerprint(state["checkpoints"][0])},
+                "result": {"result_sha256": fingerprint(state["checkpoints"][rank - 1])},
                 "batch_status": state["status"],
             },
         )
@@ -397,34 +491,44 @@ def wait_terminal(audit: Path, deadline: datetime, lease_sha256: str) -> None:
         return
 
 
-def bind_shutdown(inputs: Inputs, control: RankOneControl) -> dict[str, Any]:
+def bind_shutdown(inputs: Inputs, control: DocumentControl) -> dict[str, Any]:
     """After a confirmed S42 shutdown only; the S51 ledger decides admissibility."""
     batch, ledger = inputs.path("batch"), inputs.path("ledger")
+    session_id = inputs.execution["session_id"]
     if not (batch.exists() and ledger.exists()):
-        return {"batch_status": "NOT_INITIALIZED", "finalized": False}
+        return {"batch_status": "NOT_INITIALIZED", "finalized": False, "next_rank": None}
     try:
         state = reopen_gcp_live_resumable(batch, ledger, inputs.corpus)
         if state["status"] in SHUTDOWN_BINDING_STATES:
             wait_terminal(control.audit, inputs.finish, inputs.execution["watchdog_lease_sha256"])
             state = finalize_gcp_live_session(
-                batch, ledger, inputs.corpus, inputs.execution["session_id"], control.audit
+                batch, ledger, inputs.corpus, session_id, control.audit
             )
     except (ContractError, InferenceError, OSError, ValueError):
-        return {"batch_status": "FINALIZATION_UNCONFIRMED", "finalized": False}
+        return {"batch_status": "FINALIZATION_UNCONFIRMED", "finalized": False, "next_rank": None}
+    rank = inputs.rank
+    # Only the current session is bound; earlier sessions were terminated at admission.
     finalized = (
-        state["completed_documents"] == 1
-        and len(state["sessions"]) == 1
-        and state["sessions"][0]["ledger"]["status"] == "TERMINATED"
+        state["completed_documents"] == rank
+        and len(state["sessions"]) == rank
+        and state["sessions"][-1]["ledger"]["session_id"] == session_id
+        and state["sessions"][-1]["ledger"]["status"] == "TERMINATED"
     )
-    return {"batch_status": state["status"], "finalized": finalized}
+    return {
+        "batch_status": state["status"],
+        "finalized": finalized,
+        "next_rank": state["next_rank"],
+    }
 
 
 def execute(inputs: Inputs) -> dict[str, Any]:
-    """One rank-one operation. S41 owns open/close even when the workload raises."""
+    """One document session. S41 owns open/close even when the workload raises."""
     require_versioned_live_entrypoint()
     inputs.window_gate()
-    for name in ("batch", "ledger", "audit", "output"):
-        require(not inputs.path(name).exists(), "C1_RANK1_OUTPUT_ALREADY_EXISTS")
+    admit_batch(inputs)
+    # Batch and ledger are shared by the campaign; audit and output belong to one session.
+    for name in ("audit", "output"):
+        require(not inputs.path(name).exists(), "C1_SESSION_OUTPUT_ALREADY_EXISTS")
     targets = [inputs.path(name) for name in ("batch", "ledger", "audit", "output")]
     # S41 protects the approval parent and writes its used-* claim there.
     protected = [
@@ -440,7 +544,7 @@ def execute(inputs: Inputs) -> dict[str, Any]:
         ),
         "C1_OUTPUT_OVERLAP",
     )
-    control = RankOneControl(inputs)
+    control = DocumentControl(inputs)
     control.gates()
     current = control.validate_before_scheduling()
     control.confirm_watchdog_lease_before_scheduling()
@@ -452,10 +556,16 @@ def execute(inputs: Inputs) -> dict[str, Any]:
     safety = AdministrativeShutdownGuard(control.cloud)
     approval = storage.unseal(inputs.directory / "shutdown-authorization.json")
     command = safety.application_command(current, inputs.shutdown, approval, utc())
-    inputs.window_gate()
+    inputs.admission_gate()
     storage.save(
         inputs.directory / "execution-intent.json",
-        {"dossier_sha256": inputs.expected, "at": utc().isoformat()},
+        {
+            "dossier_sha256": inputs.expected,
+            "rank": inputs.rank,
+            "candidate_id": inputs.plan["candidate_id"],
+            "session_id": inputs.execution["session_id"],
+            "at": utc().isoformat(),
+        },
     )
     # A command error is uncertain, so verify instead of repeating the mutation.
     try:
@@ -471,19 +581,23 @@ def execute(inputs: Inputs) -> dict[str, Any]:
         control=control,
         enable_live=True,
         key_file=Path(inputs.config.api_key_path),
-        before_claim=inputs.window_gate,
+        before_claim=inputs.admission_gate,
         diagnostics=True,
-        workload=RankOneWorkload(inputs, control),
+        workload=DocumentWorkload(inputs, control),
     )
     terminal: dict[str, Any] = {
         "status": result["status"],
         "reason": result["reason"],
+        "rank": inputs.rank,
+        "candidate_id": inputs.plan["candidate_id"],
+        "session_id": inputs.execution["session_id"],
         "shutdown": result["shutdown"],
         "calls": result["calls"],
         "supervisor_receipt": str(inputs.path("output") / "receipt.json"),
         "batch_directory": str(inputs.path("batch")),
         "batch_status": None,
         "finalized": False,
+        "next_rank": None,
     }
     # A sealed checkpoint is bound to a confirmed shutdown even if S41 later marked the
     # lifecycle ABORTED (for example a late STOP); unconfirmed shutdown never finalizes.
@@ -492,7 +606,7 @@ def execute(inputs: Inputs) -> dict[str, Any]:
         if terminal["batch_status"] == "FINALIZATION_UNCONFIRMED":
             terminal["status"] = "FINALIZATION_UNCONFIRMED"
         elif terminal["finalized"] and result["status"] == "COMPLETE":
-            terminal["status"] = "RANK1_SESSION_COMPLETED"
+            terminal["status"] = "DOCUMENT_SESSION_COMPLETED"
     storage.save(inputs.path("output") / "entrypoint-result.json", terminal)
     return terminal
 
@@ -514,14 +628,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = (
             execute(inputs)
             if args.execute_live
-            else {"status": "READINESS_PASS", "generation_authorized_by_this_command": False}
+            else {
+                "status": "READINESS_PASS",
+                "rank": inputs.rank,
+                "candidate_id": inputs.plan["candidate_id"],
+                "completed_documents": len(admit_batch(inputs)),
+                "generation_authorized_by_this_command": False,
+            }
         )
     except Exception as error:
         code = failure_code(error, "C1_OPERATIONAL_GATE_FAILED")
         print(json.dumps({"status": "FAIL", "code": code}, sort_keys=True))
         return 2
     print(json.dumps(result, sort_keys=True))
-    return 0 if result["status"] in {"READINESS_PASS", "RANK1_SESSION_COMPLETED"} else 2
+    return 0 if result["status"] in {"READINESS_PASS", "DOCUMENT_SESSION_COMPLETED"} else 2
 
 
 if __name__ == "__main__":
