@@ -317,6 +317,11 @@ def test_complete_rank1_supervised_entrypoint(assembly):
     assert state["completed_documents"] == 1 and state["next_rank"] == 2
     assert state["status"] == "RESUMABLE"
     assert _stages(state) == {"A05": "SUCCEEDED", "A06": "SUCCEEDED", "A08": "SUCCEEDED"}
+    # The LIVE entrypoint runs the revised C1-v2 A05 protocol (no retrieval references).
+    a05 = state["checkpoints"][0]["result"]["stages"]["A05"]
+    assert a05["result"]["classifier_id"] == "s51-c1-v2-s37-direct-llama"
+    assert a05["references"] == []
+    assert state["manifest"]["producer"] == runner_implementation()
     assert [a["agent"] for a in state["ledger"]["attempts"]] == ["A05", "A06", "A08"]
     assert all(a["status"] == "SUCCESS" for a in state["ledger"]["attempts"])
     session = state["sessions"][0]

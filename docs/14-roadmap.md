@@ -1,5 +1,14 @@
 # Roadmap
 
+## S51-B C1-v1 encerrada / C1-v2 implementada, 11/11/2026
+
+A primeira sessão LIVE (rank 1) encerrou com shutdown confirmado e A05
+`INVALID_RESPONSE` por contradição de formato no prompt; o lote C1-v1 permanece
+tecnicamente `RESUMABLE`, mas foi encerrado cientificamente após o rank 1
+([RCA](s51-b-c1-rank1-a05-rca-v1.md)). A condição revisada C1-v2 (A05 com S37-v2
+direto) foi implementada e validada offline, ainda sem execução
+([revisão](s51-b-c1-c1v2-protocol-revision-v1.md)). O registro abaixo é histórico.
+
 ## S51-B C1 — construção encerrada offline, 11/11/2026
 
 Desde `3868119`, a C1 ganhou o adaptador GCP privado, a retomada documental, as

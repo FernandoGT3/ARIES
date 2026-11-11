@@ -64,6 +64,11 @@ def runner_implementation() -> dict[str, str]:
         root / "extensions/s49/executor.py",
         root / "extensions/s49/protocol.py",
         root / "extensions/s49/token_preflight.py",
+        # C1-v2: the prompt and parser sources the agents actually use.
+        root / "experimental/s37_gcp/config.py",
+        root / "experimental/s37_gcp/protocol.py",
+        root / "experimental/s37_gcp_v2/protocol.py",
+        root / "extensions/s43_m/agents.py",
     ]
     return {str(path.relative_to(root)): file_hash(path) for path in sorted(paths)}
 

@@ -10,6 +10,10 @@ consultar a [revisão](docs/s51-b-c1-architecture-review-v1.md) antes de qualque
 mudança. Validação somente offline; nenhuma VM, inferência ou transmissão do E23.
 A primeira sessão real exige as autorizações humanas e o dossiê listados na revisão;
 estado atual NO-GO, gates e runbook na [preparação do rank 1](docs/s51-b-c1-rank1-operational-readiness-v1.md).
+A C1-v1 rodou só o rank 1 (A05 `INVALID_RESPONSE` por contradição de formato) e foi
+encerrada; a C1-v2 (A05 com S37-v2 direto) é condição revisada, ainda não executada.
+Ver [RCA](docs/s51-b-c1-rank1-a05-rca-v1.md) e [revisão](docs/s51-b-c1-c1v2-protocol-revision-v1.md);
+artefatos C1-v1 reabrem somente com o código de `c7c4530`.
 
 ## S51-A v2 encerrado / S51-B C0 executada localmente
 

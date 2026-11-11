@@ -22,6 +22,7 @@ from .authorization import (
     validate_gcp_authorization,
     validate_gcp_execution_authorization,
 )
+from .c1v2_protocol import parse, request
 from .gcp_runtime import validate_gcp_runtime_evidence, verify_gcp_runtime
 from .ledger import FINAL_STATES, BatchAttemptLedger
 from .resumability import (
@@ -37,8 +38,6 @@ from .runner import (
     TokenPreflight,
     _operational_preflight,
     _run_document,
-    parse,
-    request,
     runner_implementation,
 )
 

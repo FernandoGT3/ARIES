@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, revisão versionada do protocolo A05
+
+- [RCA](docs/s51-b-c1-rank1-a05-rca-v1.md) da primeira sessão LIVE: contradição entre o
+  formato S37-v2 e o envelope S43 no prompt do A05; C1-v1 encerrada após o rank 1.
+- `extensions/s51_b_c1/c1v2_protocol.py`: A05 com requisição e parser S37-v2 sem
+  alteração, A06/A08 no S49, contexto recuperado recusado; padrão da retomada GCP.
+- Produtor passa a vincular as fontes de prompt/parser S37 e S43; C1-v1 reabre com o
+  código de `c7c4530` ([revisão](docs/s51-b-c1-c1v2-protocol-revision-v1.md)).
+- Testes `test_s51_b_c1_v2_protocol.py`. Sem inferência, GCP ou nova sessão.
+
+## Unreleased — S51-B C1, preparação dos gates B1–B7
+
+- [Gates do rank 1](docs/s51-b-c1-rank1-gates-preparation-v1.md): argv esperado do túnel
+  derivado offline (B5), matriz de campos B1–B4, proposta de dossiê não aprovada,
+  readback B7 e janela recomendada T+30/T+35. NO-GO; sem GCP, `gcloud` ou LIVE.
+
 ## Unreleased — S51-B C1, preparação operacional do rank 1
 
 - [Preparação do rank 1](docs/s51-b-c1-rank1-operational-readiness-v1.md): identidades

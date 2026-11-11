@@ -330,6 +330,9 @@ antes do incremento C1: sem claim de sessão, sem tentativa e com STOP
 supervisionado, consumindo apenas a decisão de sessão e minutos de VM. Não é
 necessário código novo.
 
+A preparação campo a campo de B1–B7 está em
+[gates do rank 1](s51-b-c1-rank1-gates-preparation-v1.md).
+
 ## 15. Recomendação
 
 **NO-GO** para a sessão real neste momento. O software está pronto e congelado,

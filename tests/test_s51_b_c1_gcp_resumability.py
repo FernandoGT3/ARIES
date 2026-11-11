@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from dataclasses import asdict, replace
 from datetime import datetime, timedelta
@@ -19,6 +20,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
 from s39_p.storage import save, unseal
 from s42_p.cloud import INSTANCE_ID, RESOURCE
 from s49.executor import Generation, LiveExecutor, SimulatedExecutor
+from s49.protocol import http_payload
+from s49.protocol import request as s49_request
+from s51_b_c1.c1v2_protocol import PROTOCOL as C1V2_PROTOCOL
 from s51_b_c1.gcp_resumability import (
     finalize_gcp_live_session,
     reopen_gcp_live_resumable,
@@ -42,13 +46,26 @@ from aries.preprocessing.contracts import fingerprint
 
 
 class AuthoredLiveExecutor:
+    """Authored replies in the format each C1-v2 prompt teaches; no model."""
+
     mode = "LIVE"
 
     def __init__(self, agent: str) -> None:
         self.inner = SimulatedExecutor(agent=agent)
 
     def invoke(self, request: dict[str, Any], document: Any) -> Generation:
-        value = self.inner.invoke(request, document)
+        if request.get("protocol") == C1V2_PROTOCOL:
+            # The S43 lexical fixture decides the label; C1-v2 A05 answers directly.
+            wrapped = self.inner.invoke(
+                s49_request("classification", document, {"chunks": []}, {}), document
+            )
+            value = replace(
+                wrapped,
+                final=json.dumps(json.loads(wrapped.final)["result"]),
+                request_sha256=fingerprint(http_payload(request, document)),
+            )
+        else:
+            value = self.inner.invoke(request, document)
         return replace(
             value,
             provenance="LIVE",
