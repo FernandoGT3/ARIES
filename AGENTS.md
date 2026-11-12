@@ -14,7 +14,12 @@ A C1-v1 rodou só o rank 1 (A05 `INVALID_RESPONSE` por contradição de formato)
 encerrada; a C1-v2 (A05 com S37-v2 direto) é condição revisada; seu rank 1 concluiu
 (A05/A06/A08 `SUCCEEDED`, lote `RESUMABLE` no rank 2): [sessão](docs/s51-b-c1-c1v2-rank1-session-v1.md).
 O driver agora admite o próximo rank do mesmo lote/ledger (dossiê v2 por sessão,
-produtor C1-v2 inalterado); rank 2 exige Recovery A, decisões novas e não rodou.
+produtor C1-v2 inalterado). Rank 2 selado como A05 `OPERATIONAL_ERROR` sem envio
+(lote `RESUMABLE` no rank 3): [sessões](docs/s51-b-c1-c1v2-rank2-sessions-v1.md).
+Ranks 3–23 seguem por [pacote de sessões](docs/s51-b-c1-session-pack-v1.md) (ADR-050,
+offline, não executado LIVE): uma decisão humana para N sessões, uma VM por documento,
+limpeza do scheduling da própria sessão; produtor C1-v2 intacto. Reutilizar a VM
+exigiria produtor novo ([viabilidade](docs/s51-b-c1-batching-feasibility-v1.md)).
 Ver [RCA](docs/s51-b-c1-rank1-a05-rca-v1.md) e [revisão](docs/s51-b-c1-c1v2-protocol-revision-v1.md);
 artefatos C1-v1 reabrem somente com o código de `c7c4530`.
 

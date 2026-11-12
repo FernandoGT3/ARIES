@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased — S51-B C1, pacote de sessões pré-autorizadas (ADR-050)
+
+- `extensions/s43_p/session_cleanup.py`: limpeza do scheduling da própria sessão,
+  ainda válido, depois do STOP confirmado; autorização própria emitida antes da
+  sessão, uma mutação, claim atômico e leituras independentes. Scheduling expirado
+  continua sendo Recovery A.
+- Driver: dossiê `s51-c1-document-operational-dossier-v3` (faixa de ranks, sessões do
+  pacote, corte de admissão de 1.410 s), limpeza ao fim de cada sessão de pacote,
+  `run_pack()`/`pack_readiness()` e `--pack` na CLI; um slot v3 nunca roda sozinho
+  (`C1_SLOT_REQUIRES_PACK`); dossiê v2 inalterado.
+- `extensions/s51_b_c1_operational/assembly.py`: montador versionado de pacotes, sem
+  nuvem, que valida tudo antes de gravar.
+- Testes `test_s43_p_session_cleanup.py` e `test_s51_b_c1_pack.py`;
+  [contrato e runbook](docs/s51-b-c1-session-pack-v1.md) e
+  [plano do piloto dos ranks 3–5](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md). Produtor C1-v2 `3e823d85…`,
+  ledger e lote inalterados; sem GCP, LIVE, Recovery A ou commit.
+
+## Unreleased — S51-B C1, viabilidade do batching e registro do rank 2
+
+- [Registro](docs/s51-b-c1-c1v2-rank2-sessions-v1.md) das duas sessões LIVE do rank 2
+  da C1-v2: 23:00Z abortada na prontidão SSH antes do claim; 00:10Z com A05
+  `OPERATIONAL_ERROR` consumido sem envio, checkpoint 2 selado, lote `RESUMABLE` no
+  rank 3 e scheduling residual 00:45Z.
+- [Viabilidade do batching](docs/s51-b-c1-batching-feasibility-v1.md): reutilizar a
+  VM entre documentos é inviável sem mudar o produtor (o ledger só admite o documento
+  seguinte depois do shutdown confirmado); proposta de pacote de sessões
+  pré-autorizadas com limpeza do scheduling, produtor intacto; reutilização de VM só
+  como condição nova (C1-v3). Pendente de aprovação; sem código, GCP ou inferência.
+
 ## Unreleased — S51-B C1, fronteira da tentativa no driver operacional
 
 - Após o rank 2 da C1-v2 (A05 `OPERATIONAL_ERROR` por timeout de `gcloud` sem
@@ -8,6 +37,15 @@
   tentativa ficam só verificações locais
   ([contrato](docs/s51-b-c1-gcp-live-resumability-v1.md#entrypoint-versionado-por-documento-validado-offline-test_only)).
   Produtor C1-v2 `3e823d85…`, ledger e lote inalterados; sem GCP, LIVE ou rank 3.
+
+## Unreleased — S51-B C1, reavaliação operacional (scheduling, batching, recorrência)
+
+- [Avaliação](docs/s51-b-c1-operational-scheduling-batching-review-v1.md): causa do
+  scheduling residual (nenhuma etapa após `TERMINATED` usa `rollback_command()`),
+  proposta de limpeza normal autorizada antes da sessão, inventário de limites,
+  medições reais de boot, inferência e STOP, comparação das alternativas A–D e
+  janela de 5 h. A decisão sobre batching foi substituída pela avaliação de
+  viabilidade acima. Sem alteração de código, GCP, Recovery A ou inferência.
 
 ## Unreleased — S51-B C1, entrypoint operacional por documento
 

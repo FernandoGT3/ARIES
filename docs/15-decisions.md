@@ -1595,3 +1595,28 @@ com estratégia explícita opt-in no grafo S48, contratos e fingerprints própri
 Reutiliza a topologia estabelecida pelas ADRs 045/048/049; não as reescreve.
 RRF normalizado e política 210/35 são escolhas de engenharia sem validação científica.
 Schemas históricos não são ampliados para aceitar novas provas. Sem S52 ou LIVE.
+
+## ADR-050 — Pacote de sessões pré-autorizadas e limpeza do scheduling da própria sessão
+
+**Status: ACCEPTED pelo responsável em 12/11/2026; implementado e verificado offline;
+não executado LIVE.** A C1-v2 exige um shutdown confirmado por documento: o ledger
+só admite a sessão seguinte depois de `TERMINATED`, que exige a VM parada. Reutilizar
+a VM entre documentos exigiria produtor novo e uma condição C1-v3. O custo repetido,
+porém, estava nas decisões por sessão, na Recovery A e na espera pela expiração do
+scheduling, não no boot.
+
+Decisão: (1) cada sessão de pacote limpa o próprio scheduling, ainda válido, depois
+do STOP confirmado, com autorização emitida junto com a do S43, uma única mutação e
+leituras independentes; scheduling expirado continua sendo Recovery A; (2) um único
+ato humano aprova N decisões de sessão concretas (`s51-c1-session-pack-v1`), cada
+uma `HUMAN_DECISION` com plano S43, lease e desafio próprios, válida para o próximo
+rank pendente da faixa aprovada; a admissão exige o prefixo selado na emissão e só
+sessões do próprio pacote depois dele; (3) um slot só começa se couber o pior caso de
+um documento inteiro antes do STOP lógico.
+
+Preservados: produtor C1-v2, ledger, manifesto, checkpoints, recibos, S41, S42,
+`s43_p/safety.py` e `recovery_operational.py`, dossiê v2 e comparabilidade C0 × C1-v2.
+Alternativas rejeitadas: reutilizar a VM na C1-v2 (exige C1-v3 e reexecução dos ranks
+1–2), decisões geradas por software sem ato humano, janelas fixas pré-aprovadas sem
+corte de admissão, e reinterpretar `allow_set_scheduling` como autorização de limpeza.
+[Contrato](s51-b-c1-session-pack-v1.md), [avaliação](s51-b-c1-batching-feasibility-v1.md).

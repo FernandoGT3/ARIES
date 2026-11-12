@@ -1,5 +1,25 @@
 # Roadmap
 
+## S51-B C1-v2 em execução, rank 3 pendente, 12/11/2026
+
+Rank 1 concluído ([sessão](s51-b-c1-c1v2-rank1-session-v1.md)); rank 2
+(`s51v2-sci-006`) preservado como A05 `OPERATIONAL_ERROR` sem chamada ao modelo,
+sem retry. A fronteira da tentativa foi corrigida no driver em `6906c88`
+([contrato](s51-b-c1-gcp-live-resumability-v1.md#entrypoint-versionado-por-documento-validado-offline-test_only)):
+a observação remota saiu da janela entre `TRANSPORT_STARTED` e o POST. Continuam
+abertos o consumo conservador de A06/A08 quando a observação anterior ao claim
+falha e o bloqueio do lote se a verificação de runtime do produtor falhar antes do
+claim. Rank 2 registrado em [sessões do rank 2](s51-b-c1-c1v2-rank2-sessions-v1.md).
+Próximo: Recovery A do residual 00:45Z e piloto do pacote de sessões para os
+ranks 3–5 ([plano](s51-b-c1-pack-pilot-ranks3-5-v1.md)).
+
+Pacote de sessões pré-autorizadas (ADR-050, [contrato](s51-b-c1-session-pack-v1.md)):
+uma decisão humana para N sessões, uma VM por documento e limpeza do scheduling
+da própria sessão; produtor e manifesto C1-v2 inalterados; verificado offline, não
+executado LIVE. Reutilizar a VM entre documentos exigiria uma condição C1-v3
+([viabilidade](s51-b-c1-batching-feasibility-v1.md)) e fica para o modo operacional
+([avaliação](s51-b-c1-operational-scheduling-batching-review-v1.md)).
+
 ## S51-B C1-v1 encerrada / C1-v2 implementada, 11/11/2026
 
 A primeira sessão LIVE (rank 1) encerrou com shutdown confirmado e A05

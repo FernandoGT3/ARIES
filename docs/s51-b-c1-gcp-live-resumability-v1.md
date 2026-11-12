@@ -205,8 +205,11 @@ somente para a sessão corrente. Rank repetido, salto de rank, candidato diverge
 checkpoint adulterado, sessão anterior sem shutdown terminal, produtor ou lote
 divergente, decisão vencida ou de outra sessão, saídas sobrepostas e sessão
 concorrente falham antes de mutação. O scheduling residual da sessão anterior
-bloqueia o S43 antes do novo scheduling; removê-lo continua sendo uma Recovery A
-com autorização própria, nunca parte do driver.
+bloqueia o S43 antes do novo scheduling. Com dossiê v2, removê-lo continua sendo uma
+Recovery A com autorização própria. Com o dossiê v3 de um
+[pacote de sessões](s51-b-c1-session-pack-v1.md), a própria sessão limpa o seu
+scheduling, ainda válido, depois do STOP confirmado (ADR-050); scheduling expirado
+continua sendo Recovery A.
 
 A generalização mudou somente o pacote operacional: o produtor C1-v2
 `3e823d85…` e os manifestos existentes continuam válidos. Dossiês v1 deixam de ser

@@ -24,6 +24,7 @@ from s42_p.cloud import GCloud, utc
 from s42_p.control import Config
 from s43_p.rehearsal import GovernedRehearsalControl, validate_temporal_projection
 from s43_p.safety import AdministrativeShutdownGuard, ShutdownPlan, validate_authorization
+from s43_p.session_cleanup import clear_own_scheduling, validate_cleanup_authorization
 from s49.executor import LiveExecutor
 from s49.generative_tokens import LlamaCppTokenCounter
 from s49.token_preflight import Preflight
@@ -49,6 +50,22 @@ from aries.preprocessing import PreparedDocument
 from aries.preprocessing.contracts import fingerprint
 
 SCHEMA = "s51-c1-document-operational-dossier-v2"
+# One pre-approved slot of a session pack: the plan names a rank range of the same
+# batch, not one rank, and the slot clears its own scheduling after a confirmed STOP.
+SLOT_SCHEMA = "s51-c1-document-operational-dossier-v3"
+PACK_SCHEMA = "s51-c1-session-pack-v1"
+PACK_RESULT_SCHEMA = "s51-c1-session-pack-result-v1"
+CLEANUP_AUTHORIZATION = "scheduling-cleanup-authorization.json"
+MAX_PACK_SLOTS = 25
+# Contractual worst case of one complete document inside an open session (rank-1
+# readiness window): first full S42 observation, full C1 runtime verification, three
+# stages of C1 probe + S42 observation + attempt, and persistence. Boot is added from
+# the S42 config. A pack slot starts only if all of it fits before the logical STOP.
+C1_RUNTIME_VERIFY_SECONDS = 180
+C1_STAGE_PROBE_SECONDS = 30
+S42_STAGE_OBSERVATION_SECONDS = 15
+PERSISTENCE_MARGIN_SECONDS = 60
+PACK_WAIT_STEP_SECONDS = 30.0
 PLAN_KEYS = {
     "mode",
     "rank",
@@ -61,6 +78,8 @@ PLAN_KEYS = {
     "rights_sha256",
     "token_preflight",
 }
+SLOT_PLAN_KEYS = (PLAN_KEYS - {"rank", "candidate_id"}) | {"rank_range", "pack"}
+CONTINUATION_KEYS = {"completed_documents", "previous_checkpoint_sha256", "batch_manifest_sha256"}
 VERSIONED_LIVE_ENTRYPOINT = "s51_b_c1_operational.driver"
 TERMINAL_WAIT_SECONDS = 10.0
 # Batch states in which a sealed checkpoint still waits for the S42/S43 shutdown binding.
@@ -101,6 +120,22 @@ def failure_code(error: BaseException, default: str) -> str:
     return code
 
 
+def _continuation_hashes(continuation: dict[str, Any], rank: int, code: str) -> None:
+    hashes = (continuation["previous_checkpoint_sha256"], continuation["batch_manifest_sha256"])
+    if rank == 1:
+        require(hashes == (None, None), code)
+    else:
+        require(
+            all(
+                isinstance(value, str)
+                and len(value) == 64
+                and all(c in "0123456789abcdef" for c in value)
+                for value in hashes
+            ),
+            code,
+        )
+
+
 def plan_rank(plan: dict[str, Any], corpus: dict[str, Any]) -> int:
     """Static plan binding: one rank of the frozen order and the batch state it expects."""
     selected = _selected(corpus)
@@ -112,25 +147,70 @@ def plan_rank(plan: dict[str, Any], corpus: dict[str, Any]) -> int:
         and 1 <= rank <= len(selected)
         and plan["candidate_id"] == selected[rank - 1]["candidate"]["example_id"]
         and isinstance(continuation, dict)
-        and set(continuation)
-        == {"completed_documents", "previous_checkpoint_sha256", "batch_manifest_sha256"}
+        and set(continuation) == CONTINUATION_KEYS
         and continuation["completed_documents"] == rank - 1,
         "C1_PLAN_RANK_INVALID",
     )
     assert isinstance(rank, int) and isinstance(continuation, dict)
-    hashes = (continuation["previous_checkpoint_sha256"], continuation["batch_manifest_sha256"])
-    if rank == 1:
-        require(hashes == (None, None), "C1_PLAN_RANK_INVALID")
-    else:
-        require(
-            all(
-                isinstance(value, str)
-                and len(value) == 64
-                and all(c in "0123456789abcdef" for c in value)
-                for value in hashes
-            ),
-            "C1_PLAN_RANK_INVALID",
-        )
+    _continuation_hashes(continuation, rank, "C1_PLAN_RANK_INVALID")
+    return rank
+
+
+def slot_plan(plan: dict[str, Any], corpus: dict[str, Any]) -> tuple[int, int]:
+    """Static binding of a pack slot: a rank range and the batch state when the pack
+    was issued. The slot runs whichever rank of the range is next, so the human
+    decision is not bound to a checkpoint that did not exist when it was approved."""
+    selected = _selected(corpus)
+    span, pack, continuation = plan.get("rank_range"), plan.get("pack"), plan.get("continuation")
+    require(
+        set(plan) == SLOT_PLAN_KEYS
+        and isinstance(span, dict)
+        and set(span) == {"first", "last"}
+        and type(span["first"]) is int
+        and type(span["last"]) is int
+        and 1 <= span["first"] <= span["last"] <= len(selected)
+        and isinstance(pack, dict)
+        and set(pack) == {"pack_id", "slot", "session_ids"}
+        and isinstance(pack["pack_id"], str)
+        and bool(pack["pack_id"].strip())
+        and isinstance(pack["session_ids"], list)
+        and 1 <= len(pack["session_ids"]) <= MAX_PACK_SLOTS
+        and all(isinstance(value, str) and bool(value.strip()) for value in pack["session_ids"])
+        and len(set(pack["session_ids"])) == len(pack["session_ids"])
+        and type(pack["slot"]) is int
+        and 1 <= pack["slot"] <= len(pack["session_ids"])
+        and isinstance(continuation, dict)
+        and set(continuation) == CONTINUATION_KEYS
+        and continuation["completed_documents"] == span["first"] - 1,
+        "C1_SLOT_PLAN_INVALID",
+    )
+    assert isinstance(span, dict) and isinstance(continuation, dict)
+    _continuation_hashes(continuation, span["first"], "C1_SLOT_PLAN_INVALID")
+    return span["first"], span["last"]
+
+
+def _reopen_batch(inputs: Inputs) -> dict[str, Any]:
+    try:
+        return reopen_gcp_live_resumable(inputs.path("batch"), inputs.path("ledger"), inputs.corpus)
+    except (ContractError, InferenceError, OSError, ValueError):
+        raise ContractError("C1_BATCH_REOPEN_REJECTED") from None
+
+
+def slot_rank(inputs: Inputs) -> int:
+    """Read-only: the next pending rank, which must lie inside the slot's range."""
+    first, last = inputs.rank_range
+    batch, ledger = inputs.path("batch"), inputs.path("ledger")
+    if not batch.exists() and not ledger.exists():
+        require(first == 1, "C1_BATCH_NOT_FOUND")
+        return 1
+    require(batch.exists() and ledger.exists(), "C1_BATCH_NOT_FOUND")
+    state = _reopen_batch(inputs)
+    rank = state["next_rank"]
+    require(
+        state["status"] == "RESUMABLE" and isinstance(rank, int) and first <= rank <= last,
+        "C1_PACK_RANK_NOT_ADMISSIBLE",
+    )
+    assert isinstance(rank, int)
     return rank
 
 
@@ -138,6 +218,8 @@ def admit_batch(inputs: Inputs) -> list[str]:
     """Read-only admission of the planned rank; never creates or repairs the batch.
 
     Returns the fingerprints of the sealed checkpoint prefix this session preserves.
+    A v2 dossier binds the exact previous checkpoint; a pack slot binds the prefix
+    sealed when the pack was issued, and every later session must belong to the pack.
     """
     rank, continuation = inputs.rank, inputs.plan["continuation"]
     batch, ledger = inputs.path("batch"), inputs.path("ledger")
@@ -145,22 +227,35 @@ def admit_batch(inputs: Inputs) -> list[str]:
         require(not batch.exists() and not ledger.exists(), "C1_BATCH_ALREADY_EXISTS")
         return []
     require(batch.exists() and ledger.exists(), "C1_BATCH_NOT_FOUND")
-    try:
-        state = reopen_gcp_live_resumable(batch, ledger, inputs.corpus)
-    except (ContractError, InferenceError, OSError, ValueError):
-        raise ContractError("C1_BATCH_REOPEN_REJECTED") from None
+    state = _reopen_batch(inputs)
     prefix = [fingerprint(checkpoint) for checkpoint in state["checkpoints"]]
     sessions = [session["ledger"] for session in state["sessions"]]
+    # The current state is checked first: it guarantees len(prefix) == rank - 1, so the
+    # binding below never indexes past the sealed prefix.
     require(
         state["status"] == "RESUMABLE"
         and state["next_rank"] == rank
         and state["completed_documents"] == len(prefix) == len(sessions) == rank - 1
         and all(session["status"] == "TERMINATED" for session in sessions)
-        and inputs.execution["session_id"] not in {s["session_id"] for s in sessions}
-        and prefix[-1] == continuation["previous_checkpoint_sha256"]
-        and fingerprint(state["manifest"]) == continuation["batch_manifest_sha256"],
+        and inputs.execution["session_id"] not in {s["session_id"] for s in sessions},
         "C1_BATCH_ADMISSION_MISMATCH",
     )
+    manifest = continuation["batch_manifest_sha256"]
+    if inputs.slot:
+        issued = continuation["completed_documents"]
+        pack_sessions = set(inputs.plan["pack"]["session_ids"])
+        bound = (
+            issued <= rank - 1
+            and (issued == 0 or prefix[issued - 1] == continuation["previous_checkpoint_sha256"])
+            and (manifest is None or fingerprint(state["manifest"]) == manifest)
+            and all(session["session_id"] in pack_sessions for session in sessions[issued:])
+        )
+    else:
+        bound = (
+            prefix[-1] == continuation["previous_checkpoint_sha256"]
+            and fingerprint(state["manifest"]) == manifest
+        )
+    require(bound, "C1_BATCH_ADMISSION_MISMATCH")
     return prefix
 
 
@@ -174,6 +269,8 @@ class Inputs:
         # The frozen corpus is fully inspected once; the session transmits this
         # in-memory copy, and later gates keep its hash bound to the plan.
         self.corpus: dict[str, Any] = {}
+        # A pack slot resolves its rank once, from the batch, and keeps it for the session.
+        self.slot_rank: int | None = None
         self.refresh()
 
     def path(self, name: str) -> Path:
@@ -181,15 +278,30 @@ class Inputs:
 
     def refresh(self) -> None:
         d = storage.unseal(self.directory / "dossier.json")
-        require(fingerprint(d) == self.expected and d.get("schema") == SCHEMA, "C1_DOSSIER_CHANGED")
+        require(
+            fingerprint(d) == self.expected and d.get("schema") in {SCHEMA, SLOT_SCHEMA},
+            "C1_DOSSIER_CHANGED",
+        )
         self.dossier = d
+        self.slot = d["schema"] == SLOT_SCHEMA
         require(d["software"] == implementation(), "C1_SOFTWARE_CHANGED")
         self.plan = storage.unseal(self.directory / "plan.json")
         require(fingerprint(self.plan) == d["plan_sha256"], "C1_PLAN_CHANGED")
         if not self.corpus:
             self.corpus = reopen_corpus(self.path("corpus"))
         require(fingerprint(self.corpus) == self.plan["corpus_sha256"], "C1_CORPUS_CHANGED")
-        self.rank = plan_rank(self.plan, self.corpus)
+        if self.slot:
+            require(
+                "cleanup" in d["paths"] and "cleanup_authorization_sha256" in d,
+                "C1_DOSSIER_BINDING_MISMATCH",
+            )
+            self.rank_range = slot_plan(self.plan, self.corpus)
+            if self.slot_rank is None:
+                self.slot_rank = slot_rank(self)
+            self.rank = self.slot_rank
+        else:
+            self.rank = plan_rank(self.plan, self.corpus)
+        self.candidate_id = _selected(self.corpus)[self.rank - 1]["candidate"]["example_id"]
         self.authorization = storage.unseal(self.path("authorization"))
         self.execution = storage.unseal(self.path("execution_authorization"))
         local = storage.unseal(self.path("local_authorization"))
@@ -246,11 +358,43 @@ class Inputs:
             == self.execution["challenge_sha256"],
             "C1_CHALLENGE_CHANGED",
         )
+        if self.slot:
+            pack = self.plan["pack"]
+            require(
+                d["session_id"] == pack["session_ids"][pack["slot"] - 1],
+                "C1_DOSSIER_BINDING_MISMATCH",
+            )
+            cleanup = storage.unseal(self.directory / CLEANUP_AUTHORIZATION)
+            require(
+                fingerprint(cleanup) == d["cleanup_authorization_sha256"],
+                "C1_CLEANUP_AUTHORIZATION_CHANGED",
+            )
+            validate_cleanup_authorization(cleanup, self.shutdown, utc())
+            self.cleanup_authorization = cleanup
 
     def admission_gate(self) -> None:
         """S41 before_claim: time, approvals and the unchanged batch state."""
         self.window_gate()
         admit_batch(self)
+
+    def reserve_seconds(self) -> float:
+        """Time a session needs before the logical STOP to start at all.
+
+        A v2 dossier keeps the historical gate (boot + one attempt): its command
+        starts at the window opening. A pack slot may start late, so it requires
+        boot plus the contractual worst case of a whole document; otherwise a late
+        slot could reach a per-attempt time gate and consume an attempt without POST.
+        """
+        if not self.slot:
+            return self.config.boot_seconds + self.limits.attempt_seconds
+        stage = C1_STAGE_PROBE_SECONDS + S42_STAGE_OBSERVATION_SECONDS + self.limits.attempt_seconds
+        return (
+            self.config.boot_seconds
+            + self.config.probe_seconds
+            + C1_RUNTIME_VERIFY_SECONDS
+            + self.limits.max_calls * stage
+            + PERSISTENCE_MARGIN_SECONDS
+        )
 
     def window_gate(self) -> None:
         self.refresh()
@@ -260,7 +404,7 @@ class Inputs:
         )
         require(
             (instant_from_json(self.shutdown.planned_stop_utc) - utc()).total_seconds()
-            >= self.config.boot_seconds + self.limits.attempt_seconds,
+            >= self.reserve_seconds(),
             "SESSION_RESERVE_INSUFFICIENT",
         )
 
@@ -513,7 +657,7 @@ class DocumentWorkload:
         storage.save(
             output / "scientific-reference.json",
             {
-                "input": {"rank": rank, "candidate_id": self.inputs.plan["candidate_id"]},
+                "input": {"rank": rank, "candidate_id": self.inputs.candidate_id},
                 "method": {"name": "s51-protocol-a-c1", "mode": "LIVE"},
                 "state": "SUCCEEDED" if gate is None else "OPERATIONAL_ERROR",
                 "error_code": gate,
@@ -586,9 +730,10 @@ def execute(inputs: Inputs) -> dict[str, Any]:
     inputs.window_gate()
     admit_batch(inputs)
     # Batch and ledger are shared by the campaign; audit and output belong to one session.
-    for name in ("audit", "output"):
+    own = ("audit", "output", "cleanup") if inputs.slot else ("audit", "output")
+    for name in own:
         require(not inputs.path(name).exists(), "C1_SESSION_OUTPUT_ALREADY_EXISTS")
-    targets = [inputs.path(name) for name in ("batch", "ledger", "audit", "output")]
+    targets = [inputs.path(name) for name in ("batch", "ledger", *own)]
     # S41 protects the approval parent and writes its used-* claim there.
     protected = [
         inputs.directory,
@@ -621,7 +766,7 @@ def execute(inputs: Inputs) -> dict[str, Any]:
         {
             "dossier_sha256": inputs.expected,
             "rank": inputs.rank,
-            "candidate_id": inputs.plan["candidate_id"],
+            "candidate_id": inputs.candidate_id,
             "session_id": inputs.execution["session_id"],
             "at": utc().isoformat(),
         },
@@ -648,7 +793,7 @@ def execute(inputs: Inputs) -> dict[str, Any]:
         "status": result["status"],
         "reason": result["reason"],
         "rank": inputs.rank,
-        "candidate_id": inputs.plan["candidate_id"],
+        "candidate_id": inputs.candidate_id,
         "session_id": inputs.execution["session_id"],
         "shutdown": result["shutdown"],
         "calls": result["calls"],
@@ -666,41 +811,336 @@ def execute(inputs: Inputs) -> dict[str, Any]:
             terminal["status"] = "FINALIZATION_UNCONFIRMED"
         elif terminal["finalized"] and result["status"] == "COMPLETE":
             terminal["status"] = "DOCUMENT_SESSION_COMPLETED"
+    # Operational only: the scientific status above never depends on this outcome.
+    terminal["scheduling_cleanup"] = cleanup_scheduling(inputs, control, result["shutdown"])
     storage.save(inputs.path("output") / "entrypoint-result.json", terminal)
     return terminal
 
 
+def cleanup_scheduling(inputs: Inputs, control: DocumentControl, shutdown: str) -> dict[str, Any]:
+    """Clear this session's own scheduling after its confirmed STOP (pack slots only).
+
+    Failure keeps the next plan blocked by the existing S43 precondition
+    (`PREEXISTING_SCHEDULING_REVIEW_REQUIRED`); the runbook then uses Recovery A.
+    """
+    if not inputs.slot:
+        return {"status": "NOT_AUTHORIZED", "code": None}
+    if shutdown != "TERMINATED":
+        return {"status": "NOT_ADMISSIBLE", "code": "SHUTDOWN_NOT_CONFIRMED"}
+    lease = inputs.execution["watchdog_lease_sha256"]
+    try:
+        wait_terminal(control.audit, inputs.finish, lease)
+        outcome = clear_own_scheduling(
+            control.cloud,
+            inputs.shutdown,
+            inputs.cleanup_authorization,
+            supervision=control.audit,
+            lease_sha256=lease,
+            firewall_sha256=inputs.config.firewall_sha256,
+            output=inputs.path("cleanup"),
+            protected=(inputs.directory,),
+        )
+    except Exception as error:
+        # Before the claim nothing was mutated; after it, the outcome is unknown.
+        claimed = inputs.path("cleanup").exists()
+        return {
+            "status": "UNCONFIRMED" if claimed else "NOT_ADMISSIBLE",
+            "code": failure_code(error, "CLEANUP_GATE_FAILED"),
+        }
+    return {"status": outcome["status"], "code": outcome.get("code")}
+
+
+def preclaim_abort(result: dict[str, Any]) -> bool:
+    """A session that stopped before the S51 session claim: no attempt, batch unchanged."""
+    return (
+        result.get("status") == "ABORTED"
+        and result.get("calls") == 0
+        and result.get("shutdown") == "TERMINATED"
+        and result.get("finalized") is False
+        and result.get("batch_status") == "RESUMABLE"
+        and result.get("next_rank") == result.get("rank")
+    )
+
+
+def reopen_pack(directory: Path, expected: str, now: datetime) -> dict[str, Any]:
+    """One human decision approving a list of concrete, hash-bound session slots."""
+    value = storage.unseal(storage.private(directory) / "pack.json")
+    require(fingerprint(value) == expected, "C1_PACK_CHANGED")
+    keys = {
+        "schema",
+        "kind",
+        "pack_id",
+        "approved_by",
+        "reference",
+        "provenance",
+        "received_at",
+        "expires_at",
+        "revoked",
+        "rank_range",
+        "repeat_preclaim_abort",
+        "slots",
+    }
+    require(set(value) == keys, "C1_PACK_INVALID")
+    span, slots = value["rank_range"], value["slots"]
+    slot_keys = {"dossier_directory", "dossier_sha256", "session_id", "start_not_before_utc"}
+    require(
+        value["schema"] == PACK_SCHEMA
+        and value["kind"] == "HUMAN_DECISION"
+        and all(
+            isinstance(value[key], str) and bool(value[key].strip())
+            for key in ("pack_id", "approved_by", "reference", "provenance")
+        )
+        and value["revoked"] is False
+        and instant_from_json(value["received_at"]) <= now < instant_from_json(value["expires_at"])
+        and isinstance(span, dict)
+        and set(span) == {"first", "last"}
+        and type(span["first"]) is int
+        and type(span["last"]) is int
+        and 1 <= span["first"] <= span["last"]
+        and type(value["repeat_preclaim_abort"]) is int
+        and 0 <= value["repeat_preclaim_abort"] <= 1
+        and isinstance(slots, list)
+        and 1 <= len(slots) <= MAX_PACK_SLOTS
+        and all(isinstance(slot, dict) and set(slot) == slot_keys for slot in slots),
+        "C1_PACK_INVALID",
+    )
+    starts = [instant_from_json(slot["start_not_before_utc"]) for slot in slots]
+    require(
+        all(earlier < later for earlier, later in zip(starts, starts[1:]))
+        and len({slot["session_id"] for slot in slots}) == len(slots)
+        and len({slot["dossier_directory"] for slot in slots}) == len(slots),
+        "C1_PACK_INVALID",
+    )
+    return value
+
+
+def pack_slot(pack: dict[str, Any], index: int, preflight: Preflight) -> Inputs:
+    """Reopen one slot dossier and require it to be exactly the slot the pack lists."""
+    entry = pack["slots"][index - 1]
+    inputs = Inputs(Path(entry["dossier_directory"]), entry["dossier_sha256"], preflight)
+    require(inputs.slot, "C1_PACK_SLOT_MISMATCH")
+    bound = inputs.plan["pack"]
+    require(
+        bound["pack_id"] == pack["pack_id"]
+        and bound["slot"] == index
+        and bound["session_ids"] == [slot["session_id"] for slot in pack["slots"]]
+        and inputs.plan["rank_range"] == pack["rank_range"]
+        and inputs.execution["session_id"] == entry["session_id"]
+        and instant_from_json(inputs.shutdown.start_not_before_utc)
+        == instant_from_json(entry["start_not_before_utc"]),
+        "C1_PACK_SLOT_MISMATCH",
+    )
+    return inputs
+
+
+def validate_pack(directory: Path, expected: str, preflight: Preflight) -> list[Inputs]:
+    """Every slot is reopened before any mutation; outputs are new and pairwise disjoint."""
+    pack = reopen_pack(directory, expected, utc())
+    slots = [pack_slot(pack, index, preflight) for index in range(1, len(pack["slots"]) + 1)]
+    first = slots[0]
+    owned = [
+        path
+        for slot in slots
+        for path in (
+            slot.directory,
+            slot.path("audit"),
+            slot.path("output"),
+            slot.path("cleanup"),
+        )
+    ]
+    require(
+        all(
+            slot.path("batch") == first.path("batch")
+            and slot.path("ledger") == first.path("ledger")
+            and slot.plan["continuation"] == first.plan["continuation"]
+            for slot in slots
+        )
+        and all(
+            a != b and not a.is_relative_to(b) and not b.is_relative_to(a)
+            for i, a in enumerate(owned)
+            for b in owned[i + 1 :]
+        )
+        and not any(
+            slot.path(name).exists() for slot in slots for name in ("audit", "output", "cleanup")
+        ),
+        "C1_PACK_OUTPUT_OVERLAP",
+    )
+    return slots
+
+
+def pack_readiness(directory: Path, expected: str, preflight: Preflight) -> dict[str, Any]:
+    slots = validate_pack(directory, expected, preflight)
+    pack = reopen_pack(directory, expected, utc())
+    completed = len(admit_batch(slots[0]))
+    return {
+        "status": "PACK_READINESS_PASS",
+        "pack_id": pack["pack_id"],
+        "slots": len(slots),
+        "rank_range": pack["rank_range"],
+        "next_rank": slots[0].rank,
+        "completed_documents": completed,
+        "generation_authorized_by_this_command": False,
+    }
+
+
+def wait_until(instant: datetime, sleep: Callable[[float], None] = time.sleep) -> None:
+    """Bounded steps; the operator stays present and may interrupt before any mutation."""
+    while (remaining := (instant - utc()).total_seconds()) > 0:
+        sleep(min(PACK_WAIT_STEP_SECONDS, remaining))
+
+
+def _range_completed(slot: Inputs, last: int) -> bool:
+    if not (slot.path("batch").exists() and slot.path("ledger").exists()):
+        return False
+    state = _reopen_batch(slot)
+    return state["next_rank"] is None or state["next_rank"] > last
+
+
+def run_pack(
+    directory: Path,
+    expected: str,
+    preflight: Preflight,
+    *,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict[str, Any]:
+    """Run the approved slots in order, one document session each, through `execute()`.
+
+    A slot continues the pack only after `DOCUMENT_SESSION_COMPLETED` with its own
+    scheduling cleared; an abort before the S51 session claim may be repeated once for
+    the same rank if the pack allows it. Anything else stops the pack for review.
+    """
+    require_versioned_live_entrypoint()
+    directory = storage.private(directory)
+    slots = validate_pack(directory, expected, preflight)
+    pack = reopen_pack(directory, expected, utc())
+    output = storage.create(directory.with_name(f"{directory.name}-result"), (directory,))
+    last = pack["rank_range"]["last"]
+    outcomes: list[dict[str, Any]] = []
+    repeats: dict[int, int] = {}
+    stop = "PACK_SLOTS_EXHAUSTED"
+    for index, entry in enumerate(pack["slots"], 1):
+        try:
+            if _range_completed(slots[0], last):
+                stop = "PACK_RANGE_COMPLETED"
+                break
+            wait_until(instant_from_json(entry["start_not_before_utc"]), sleep)
+            reopen_pack(directory, expected, utc())  # revocation or expiry stops the pack
+            result = execute(pack_slot(pack, index, preflight))
+        except Exception as error:
+            outcome = {
+                "slot": index,
+                "session_id": entry["session_id"],
+                "status": "SLOT_NOT_COMPLETED",
+                "code": failure_code(error, "C1_PACK_SLOT_FAILED"),
+            }
+            outcomes.append(outcome)
+            storage.save(output / f"slot-{index:02d}.json", outcome)
+            stop = "SLOT_REJECTED"
+            break
+        outcome = {"slot": index, **result}
+        outcomes.append(outcome)
+        storage.save(output / f"slot-{index:02d}.json", outcome)
+        cleared = result["scheduling_cleanup"]["status"] == "CLEARED"
+        if result["status"] == "DOCUMENT_SESSION_COMPLETED" and cleared:
+            continue
+        rank = result["rank"]
+        if (
+            preclaim_abort(result)
+            and cleared
+            and repeats.get(rank, 0) < pack["repeat_preclaim_abort"]
+        ):
+            repeats[rank] = repeats.get(rank, 0) + 1
+            continue
+        stop = "SLOT_REQUIRES_REVIEW"
+        break
+    else:
+        try:
+            if _range_completed(slots[0], last):
+                stop = "PACK_RANGE_COMPLETED"
+        except ContractError:
+            stop = "SLOT_REQUIRES_REVIEW"
+    try:
+        state = _reopen_batch(slots[0])
+        batch_status, next_rank = state["status"], state["next_rank"]
+    except ContractError:
+        batch_status, next_rank = "BATCH_REOPEN_REJECTED", None
+    summary = {
+        "schema": PACK_RESULT_SCHEMA,
+        "status": (
+            "PACK_COMPLETED"
+            if stop in {"PACK_RANGE_COMPLETED", "PACK_SLOTS_EXHAUSTED"}
+            else "PACK_STOPPED"
+        ),
+        "stop_reason": stop,
+        "pack_id": pack["pack_id"],
+        "pack_sha256": expected,
+        "slots_used": len(outcomes),
+        "documents_completed": sum(
+            1 for item in outcomes if item.get("status") == "DOCUMENT_SESSION_COMPLETED"
+        ),
+        "repeats": {str(rank): count for rank, count in sorted(repeats.items())},
+        "batch_status": batch_status,
+        "next_rank": next_rank,
+        "finished_at": utc().isoformat(),
+    }
+    storage.save(output / "pack-result.json", summary)
+    return summary
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("directory", type=Path)
-    parser.add_argument("dossier_sha256")
+    parser.add_argument("directory", type=Path, help="dossier directory, or pack with --pack")
+    parser.add_argument("dossier_sha256", help="dossier sha256, or pack sha256 with --pack")
+    parser.add_argument("--pack", action="store_true")
     parser.add_argument("--tokenizer-runtime", type=Path, required=True)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--execute-live", action="store_true")
     args = parser.parse_args(argv)
     try:
-        plan = storage.unseal(args.directory / "plan.json")
+        # The token-preflight specification is only located here; every gate below
+        # verifies it against the hash-bound plans.
+        source = args.directory
+        if args.pack:
+            source = Path(
+                storage.unseal(args.directory / "pack.json")["slots"][0]["dossier_directory"]
+            )
+        plan = storage.unseal(source / "plan.json")
         exact = Preflight(
             plan["token_preflight"], LlamaCppTokenCounter(args.tokenizer_runtime, args.model)
         )
-        inputs = Inputs(args.directory, args.dossier_sha256, exact)
-        result = (
-            execute(inputs)
-            if args.execute_live
-            else {
-                "status": "READINESS_PASS",
-                "rank": inputs.rank,
-                "candidate_id": inputs.plan["candidate_id"],
-                "completed_documents": len(admit_batch(inputs)),
-                "generation_authorized_by_this_command": False,
-            }
-        )
+        if args.pack:
+            result = (
+                run_pack(args.directory, args.dossier_sha256, exact)
+                if args.execute_live
+                else pack_readiness(args.directory, args.dossier_sha256, exact)
+            )
+        else:
+            inputs = Inputs(args.directory, args.dossier_sha256, exact)
+            # A pack slot was approved with the pack's stop rules; it never runs alone.
+            require(not inputs.slot, "C1_SLOT_REQUIRES_PACK")
+            result = (
+                execute(inputs)
+                if args.execute_live
+                else {
+                    "status": "READINESS_PASS",
+                    "rank": inputs.rank,
+                    "candidate_id": inputs.candidate_id,
+                    "completed_documents": len(admit_batch(inputs)),
+                    "generation_authorized_by_this_command": False,
+                }
+            )
     except Exception as error:
         code = failure_code(error, "C1_OPERATIONAL_GATE_FAILED")
         print(json.dumps({"status": "FAIL", "code": code}, sort_keys=True))
         return 2
     print(json.dumps(result, sort_keys=True))
-    return 0 if result["status"] in {"READINESS_PASS", "DOCUMENT_SESSION_COMPLETED"} else 2
+    passed = {
+        "READINESS_PASS",
+        "DOCUMENT_SESSION_COMPLETED",
+        "PACK_READINESS_PASS",
+        "PACK_COMPLETED",
+    }
+    return 0 if result["status"] in passed else 2
 
 
 if __name__ == "__main__":
