@@ -18,7 +18,7 @@ from typing import Any, Callable, Sequence
 
 from s37_gcp.config import InferenceError
 from s39_p import storage
-from s41_p.contracts import Approval, Limits, require
+from s41_p.contracts import Approval, Limits, Observation, require
 from s41_p.workflow import run as supervised_run
 from s42_p.cloud import GCloud, utc
 from s42_p.control import Config
@@ -40,7 +40,7 @@ from s51_b_c1.gcp_resumability import (
     run_gcp_live_increment,
 )
 from s51_b_c1.gcp_runtime import SESSION_SCHEMA, _validate_session, _verify_tunnel
-from s51_b_c1.runner import _operational_preflight, runner_implementation
+from s51_b_c1.runner import AGENTS, _operational_preflight, runner_implementation
 
 from aries.classification.contracts import instant_from_json
 from aries.contracts import ContractError
@@ -277,6 +277,18 @@ class PinnedCloud(GCloud):
 
 
 class DocumentControl(GovernedRehearsalControl):
+    """S43 control for one document session.
+
+    Inside the S51 increment (`attempt_window`), the attempt boundary is the ledger
+    TRANSPORT_STARTED mark, which precedes the executor guard. There, observation is
+    local only (approvals, plan, watchdog, tunnel, deadline): the remote administrative
+    observation (GCE, scheduling, firewall, guest probe, health) runs before each claim,
+    so an administrative timeout cannot consume an attempt that never reached the model.
+    """
+
+    attempt_window = False
+    deferred_failure: str | None = None
+
     def __init__(self, inputs: Inputs) -> None:
         self.inputs = inputs
         super().__init__(
@@ -300,6 +312,33 @@ class DocumentControl(GovernedRehearsalControl):
     def plan_authorization_gate(self) -> None:
         self.inputs.refresh()
         self.shutdown_authorization_gate()
+
+    def observe(self) -> Observation:
+        if not self.attempt_window:
+            return super().observe()
+        self.gates()
+        self.guard_alive()
+        self.remaining(1)
+        require(self.claimed and not self.confirmed, "SESSION_NOT_OPEN")
+        require(self.tunnel is not None and self.tunnel.poll() is None, "TUNNEL_LOST")
+        if self.deferred_failure is not None:
+            raise ContractError(self.deferred_failure)
+        require(self.last_observation is not None, "OBSERVATION_REQUIRED")
+        assert self.last_observation is not None
+        return self.last_observation
+
+    def observe_before_claim(self) -> None:
+        """Remote observation before a downstream claim; a failure blocks that POST.
+
+        Raising here, inside the increment, would leave a claimed session without a
+        checkpoint (BLOCKED for the whole batch), so the failure is deferred to the
+        in-attempt guard, which consumes only that stage, as before.
+        """
+        self.deferred_failure = None
+        try:
+            super().observe()
+        except Exception as error:
+            self.deferred_failure = failure_code(error, "SESSION_FAILED")
 
 
 def session_evidence(inputs: Inputs, control: DocumentControl) -> Path:
@@ -401,6 +440,13 @@ class DocumentWorkload:
         # exactly the planned rank, and the sealed prefix must survive unchanged.
         prefix = admit_batch(self.inputs)
         session_path = session_evidence(self.inputs, self.control)
+        # A05 decides the whole document: its remote administrative observation runs here,
+        # before the increment claims the session, so a failure leaves rank and batch as
+        # they were (S41 ABORTED with the sanitized code, no attempt consumed).
+        try:
+            self.control.observe()
+        except Exception as error:
+            return [], 0, "ABORTED", failure_code(error, "SESSION_FAILED")
 
         gate_failures: list[str] = []
 
@@ -429,18 +475,31 @@ class DocumentWorkload:
             token_preflight=self.inputs.preflight,
         )
         self.executor = executor
-        state = run_gcp_live_increment(
-            self.inputs.corpus,
-            self.inputs.authorization,
-            self.inputs.path("batch"),
-            self.inputs.path("ledger"),
-            self.inputs.preflight,
-            executor_factory=lambda agent: executor,
-            execution_authorization_path=self.inputs.path("execution_authorization"),
-            local_authorization_path=self.inputs.path("local_authorization"),
-            gcp_rights_path=self.inputs.path("rights"),
-            gcp_session_path=session_path,
-        )
+
+        def factory(agent: str) -> LiveExecutor:
+            # The runner calls the factory before each claim; downstream stages refresh
+            # the remote observation here, never between TRANSPORT_STARTED and the POST.
+            if agent != AGENTS["A05"]:
+                self.control.observe_before_claim()
+            return executor
+
+        self.control.attempt_window = True
+        try:
+            state = run_gcp_live_increment(
+                self.inputs.corpus,
+                self.inputs.authorization,
+                self.inputs.path("batch"),
+                self.inputs.path("ledger"),
+                self.inputs.preflight,
+                executor_factory=factory,
+                execution_authorization_path=self.inputs.path("execution_authorization"),
+                local_authorization_path=self.inputs.path("local_authorization"),
+                gcp_rights_path=self.inputs.path("rights"),
+                gcp_session_path=session_path,
+            )
+        finally:
+            self.control.attempt_window = False
+            self.control.deferred_failure = None
         rank = self.inputs.rank
         require(
             state["completed_documents"] == rank

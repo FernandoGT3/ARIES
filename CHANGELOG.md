@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — S51-B C1, fronteira da tentativa no driver operacional
+
+- Após o rank 2 da C1-v2 (A05 `OPERATIONAL_ERROR` por timeout de `gcloud` sem
+  chamada ao modelo, desfecho preservado), a observação remota do S42 sai do guard do
+  executor: roda antes do claim da sessão (A05) ou do estágio (A06/A08), e dentro da
+  tentativa ficam só verificações locais
+  ([contrato](docs/s51-b-c1-gcp-live-resumability-v1.md#entrypoint-versionado-por-documento-validado-offline-test_only)).
+  Produtor C1-v2 `3e823d85…`, ledger e lote inalterados; sem GCP, LIVE ou rank 3.
+
 ## Unreleased — S51-B C1, entrypoint operacional por documento
 
 - `s51_b_c1_operational.driver` deixa de ser exclusivo do rank 1: admite o próximo

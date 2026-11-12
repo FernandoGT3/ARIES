@@ -167,6 +167,24 @@ sem retry. Nesse caso o workload devolve ao S41 `ABORTED` com o código
 sanitizado do gate, em vez de `COMPLETE`; `calls` do recibo S41 conta envios
 iniciados pelo executor, e o ledger conta tentativas consumidas.
 
+Fronteira da tentativa (corrigida após o rank 2 da C1-v2, em 12/11/2026). Naquela
+sessão, a observação remota do S42 (describe, firewall, sonda guest por SSH, health)
+rodava dentro do guard do executor, depois de `TRANSPORT_STARTED`; um timeout de
+`gcloud` consumiu o A05 sem nenhuma chamada HTTP ao modelo. Agora, durante o
+incremento (`DocumentControl.attempt_window`), o guard do executor faz somente
+verificações locais: aprovações e plano reabertos, watchdog e túnel vivos, prazo e
+tempo para a tentativa. A observação remota roda antes de cada claim: a do A05 antes
+de o incremento reivindicar a sessão, e uma falha ali encerra o S41 `ABORTED` com o
+código sanitizado, sem sessão nem tentativa; a do A06/A08 roda na factory do
+executor, antes do claim do estágio. Uma falha nesse ponto não é levantada (dentro
+do incremento, isso deixaria a sessão reivindicada sem checkpoint e bloquearia o
+lote): ela é adiada para o guard e consome só aquele estágio, como antes. Falhas de
+envio ou incertas continuam conservadoras. Mudança restrita ao driver: o produtor
+C1-v2 `3e823d85…`, o ledger e o lote não mudam; o software vinculado ao dossiê muda,
+então cada sessão nova exige dossiê novo. Limite remanescente do produtor: a
+verificação de runtime por SSH que o runner faz antes de cada claim, se falhar, deixa
+o lote `BLOCKED_UNCERTAIN_*` sem tentativa consumida.
+
 Resultado `DOCUMENT_SESSION_COMPLETED` exige S41 `COMPLETE`, o checkpoint do rank
 planejado selado pela sessão corrente, o prefixo de checkpoints inalterado e a
 sessão corrente `TERMINATED` no ledger. Falha de transporte consome a tentativa e é desfecho documental, sem retry;

@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import multiprocessing
+import sqlite3
 import subprocess
 import sys
 import time
@@ -488,13 +489,11 @@ def test_watchdog_loss_fails_closed_and_withholds_terminal_receipt(assembly, mon
     result = driver.execute(inputs)
     # S42 STOP is independent of the lost watchdog; terminal evidence is not inferred.
     assert result["shutdown"] == "TERMINATED" and fake.commands.calls.count(["stop"]) == 1
-    assert result["status"] == "FINALIZATION_UNCONFIRMED" and result["finalized"] is False
+    assert result["status"] == "ABORTED" and result["finalized"] is False
     assert result["reason"] == "WATCHDOG_LOST"
-    assert assembly.executors[0].calls == 0
-    state = _reopen(inputs)
-    assert state["status"] == "AWAITING_SHUTDOWN_CONFIRMATION"
-    assert _stages(state)["A05"] == "OPERATIONAL_ERROR"
-    assert state["sessions"][0]["ledger"]["status"] == "CHECKPOINTED"
+    # The loss is caught by the observation before the increment: no session, no attempt.
+    assert assembly.executors == []
+    assert result["batch_status"] == "NOT_INITIALIZED" and not inputs.path("ledger").exists()
 
 
 def test_unconfirmed_shutdown_blocks_finalization_and_next_document(assembly, monkeypatch):
@@ -1225,3 +1224,143 @@ def test_readiness_reports_the_admitted_rank_without_mutation(after_rank1, monke
     assert report["status"] == "READINESS_PASS"
     assert report["rank"] == 2 and report["completed_documents"] == 1
     assert _mutations(after_rank1.fake) == before and not inputs.path("audit").exists()
+
+
+# Attempt boundary: the ledger TRANSPORT_STARTED mark precedes the executor guard, so no
+# remote administrative call may run between that mark and the HTTP POST.
+
+
+def _transport_started(inputs: driver.Inputs) -> int:
+    path = inputs.path("ledger")
+    if not path.exists():
+        return 0
+    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as connection:
+        row = connection.execute(
+            "SELECT count(*) FROM attempts WHERE status = 'TRANSPORT_STARTED'"
+        ).fetchone()
+    return int(row[0])
+
+
+def _record_remote_observations(monkeypatch: pytest.MonkeyPatch, inputs: driver.Inputs) -> list:
+    calls: list[tuple[bool, int]] = []
+    original = control.GcpSessionControl.observe
+
+    def observe(self):
+        calls.append((self.attempt_window, _transport_started(inputs)))
+        return original(self)
+
+    monkeypatch.setattr(control.GcpSessionControl, "observe", observe)
+    return calls
+
+
+def test_remote_observation_never_runs_between_transport_start_and_post(assembly, monkeypatch):
+    inputs = assembly.inputs
+    calls = _record_remote_observations(monkeypatch, inputs)
+    result = driver.execute(inputs)
+    assert result["status"] == "DOCUMENT_SESSION_COMPLETED"
+    assert _stages(_reopen(inputs)) == {"A05": "SUCCEEDED", "A06": "SUCCEEDED", "A08": "SUCCEEDED"}
+    # Remote observation still precedes every POST (A05 before the increment, A06/A08
+    # before their claims), but never while an attempt is TRANSPORT_STARTED.
+    assert all(started == 0 for _, started in calls)
+    assert sum(1 for window, _ in calls if window) >= 2
+
+
+@pytest.mark.parametrize("rank", [1, 2])
+def test_administrative_timeout_before_a05_claim_consumes_nothing(assembly, monkeypatch, rank):
+    if rank == 2:
+        driver.execute(assembly.inputs)
+        _recover_scheduling(assembly.fake)
+        inputs = _next_dossier(assembly)
+    else:
+        inputs = assembly.inputs
+    before = _reopen(inputs)["ledger"] if rank == 2 else None
+    failing = {"on": False}
+    original_observe = control.GcpSessionControl.observe
+
+    def observe(self):
+        if failing["on"] and not self.attempt_window:
+            raise ContractError("CLOUD_COMMAND_UNAVAILABLE_OR_TIMEOUT")
+        return original_observe(self)
+
+    def evidence(_inputs, control_):
+        failing["on"] = True  # Only the observation that precedes the increment fails.
+        return control_.audit / "synthetic-session.json"
+
+    monkeypatch.setattr(control.GcpSessionControl, "observe", observe)
+    monkeypatch.setattr(driver, "session_evidence", evidence)
+    executors = len(assembly.executors)
+    result = driver.execute(inputs)
+    assert result["status"] == "ABORTED"
+    assert result["reason"] == "CLOUD_COMMAND_UNAVAILABLE_OR_TIMEOUT"
+    assert result["shutdown"] == "TERMINATED" and result["calls"] == 0
+    assert len(assembly.executors) == executors  # No executor, no claim, no POST.
+    if rank == 1:
+        assert result["batch_status"] == "NOT_INITIALIZED"
+        assert not inputs.path("ledger").exists()
+    else:
+        state = _reopen(inputs)
+        assert state["status"] == "RESUMABLE" and state["next_rank"] == 2
+        assert state["ledger"] == before
+        assert [s["ledger"]["session_id"] for s in state["sessions"]] == [RANK1_SESSION]
+
+
+def test_downstream_administrative_failure_consumes_only_that_stage(assembly, monkeypatch):
+    inputs, fake = assembly.inputs, assembly.fake
+    original = driver.DocumentControl.observe_before_claim
+
+    def observe_before_claim(self):
+        original(self)
+        self.deferred_failure = "CLOUD_COMMAND_UNAVAILABLE_OR_TIMEOUT"
+
+    monkeypatch.setattr(driver.DocumentControl, "observe_before_claim", observe_before_claim)
+    result = driver.execute(inputs)
+    # Raising before the A06 claim would leave a claimed session without a checkpoint
+    # (BLOCKED batch); the deferred failure blocks only the A06 POST, as before.
+    assert assembly.executors[0].calls == 1
+    assert result["status"] == "ABORTED"
+    assert result["reason"] == "CLOUD_COMMAND_UNAVAILABLE_OR_TIMEOUT"
+    assert result["shutdown"] == "TERMINATED" and result["finalized"] is True
+    state = _reopen(inputs)
+    assert state["status"] == "RESUMABLE" and state["next_rank"] == 2
+    assert _stages(state) == {"A05": "SUCCEEDED", "A06": "OPERATIONAL_ERROR", "A08": "SKIPPED"}
+    assert [(a["agent"], a["status"]) for a in state["ledger"]["attempts"]] == [
+        ("A05", "SUCCESS"),
+        ("A06", "OPERATIONAL_ERROR"),
+    ]
+    assert fake.commands.calls.count(["start"]) == 1
+
+
+@pytest.mark.parametrize("loss", ["tunnel", "watchdog", "revoked"])
+def test_local_loss_inside_attempt_window_blocks_the_post(assembly, monkeypatch, loss):
+    inputs, fake = assembly.inputs, assembly.fake
+    original = driver.DocumentControl.observe_before_claim
+
+    def observe_before_claim(self):
+        original(self)  # Remote observation succeeds before the A06 claim ...
+        if loss == "tunnel":  # ... and a local condition is lost before the POST.
+            self.tunnel = Mock(poll=Mock(return_value=255))
+        elif loss == "watchdog":
+            self.watchdog.poll.return_value = 1
+        else:
+            _replace(inputs.path("execution_authorization"), revoked=True)
+
+    monkeypatch.setattr(driver.DocumentControl, "observe_before_claim", observe_before_claim)
+    result = driver.execute(inputs)
+    # No HTTP after the loss, no retry; the stage is consumed conservatively.
+    assert assembly.executors[0].calls == 1
+    assert assembly.executors[0].agents == ["classification"]
+    assert result["status"] in {"ABORTED", "FINALIZATION_UNCONFIRMED"}
+    assert result["shutdown"] == "TERMINATED" and fake.commands.calls.count(["stop"]) == 1
+    expected = {"tunnel": "TUNNEL_LOST", "watchdog": "WATCHDOG_LOST"}.get(loss)
+    if expected is not None:
+        assert result["reason"] == expected
+    stages = {
+        a["agent"]: a["status"]
+        for a in BatchAttemptLedger(
+            inputs.path("ledger"),
+            corpus_sha256=inputs.authorization["corpus_sha256"],
+            max_attempts=inputs.authorization["max_attempts_aggregated"],
+            max_total_tokens=inputs.authorization["max_total_tokens"],
+        ).snapshot()["attempts"]
+    }
+    assert stages == {"A05": "SUCCESS", "A06": "OPERATIONAL_ERROR"}
