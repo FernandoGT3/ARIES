@@ -20,7 +20,7 @@ from s37_gcp.config import InferenceError
 from s39_p import storage
 from s41_p.contracts import Approval, Limits, Observation, require
 from s41_p.workflow import run as supervised_run
-from s42_p.cloud import GCloud, utc
+from s42_p.cloud import GCloud, identity, utc
 from s42_p.control import Config
 from s43_p.rehearsal import GovernedRehearsalControl, validate_temporal_projection
 from s43_p.safety import AdministrativeShutdownGuard, ShutdownPlan, validate_authorization
@@ -82,6 +82,10 @@ SLOT_PLAN_KEYS = (PLAN_KEYS - {"rank", "candidate_id"}) | {"rank_range", "pack"}
 CONTINUATION_KEYS = {"completed_documents", "previous_checkpoint_sha256", "batch_manifest_sha256"}
 VERSIONED_LIVE_ENTRYPOINT = "s51_b_c1_operational.driver"
 TERMINAL_WAIT_SECONDS = 10.0
+# Upper bound to wait for the GCE STOP operation to be DONE after TERMINATED is seen
+# (observed: 3.8 s after TERMINATED in the C1-v2 rank-4 session); never past `finish`.
+OPERATIONS_SETTLE_SECONDS = 120.0
+OPERATIONS_POLL_SECONDS = 2.0
 # Batch states in which a sealed checkpoint still waits for the S42/S43 shutdown binding.
 SHUTDOWN_BINDING_STATES = {
     "AWAITING_SHUTDOWN_CONFIRMATION",
@@ -694,6 +698,28 @@ def wait_terminal(audit: Path, deadline: datetime, lease_sha256: str) -> None:
         return
 
 
+def wait_operations_settled(cloud: GCloud, deadline: datetime) -> None:
+    """Read-only: TERMINATED and no unfinished zonal operation, before the canonical finalizer.
+
+    `finalize_gcp_live_session` seals the supervision evidence before its own readback;
+    calling it while the STOP operation is still running leaves that evidence written and
+    the session unfinalized. Waiting here first writes nothing on timeout, so a later
+    canonical finalization remains possible.
+    """
+    end = time.monotonic() + min(
+        OPERATIONS_SETTLE_SECONDS, max(0.0, (deadline - utc()).total_seconds())
+    )
+    while True:
+        try:
+            if not cloud.operations(15) and identity(cloud.describe(15)) == "TERMINATED":
+                return
+        except ContractError:
+            pass  # An unavailable read is not a settled state; keep waiting, bounded.
+        if time.monotonic() >= end:
+            raise ContractError("C1_OPERATIONS_NOT_SETTLED")
+        time.sleep(min(OPERATIONS_POLL_SECONDS, max(0.0, end - time.monotonic())))
+
+
 def bind_shutdown(inputs: Inputs, control: DocumentControl) -> dict[str, Any]:
     """After a confirmed S42 shutdown only; the S51 ledger decides admissibility."""
     batch, ledger = inputs.path("batch"), inputs.path("ledger")
@@ -703,6 +729,7 @@ def bind_shutdown(inputs: Inputs, control: DocumentControl) -> dict[str, Any]:
     try:
         state = reopen_gcp_live_resumable(batch, ledger, inputs.corpus)
         if state["status"] in SHUTDOWN_BINDING_STATES:
+            wait_operations_settled(control.cloud, inputs.finish)
             wait_terminal(control.audit, inputs.finish, inputs.execution["watchdog_lease_sha256"])
             state = finalize_gcp_live_session(
                 batch, ledger, inputs.corpus, session_id, control.audit

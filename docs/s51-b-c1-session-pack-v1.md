@@ -188,3 +188,53 @@ A limpeza de um `terminationTime` ainda futuro e o encadeamento de sessões reai
 não foram observados ao vivo; se o GCE recusar a limpeza, o resultado é
 `UNCONFIRMED` e o pacote para sem perda. O pacote não reduz o boot e o STOP por
 documento (≈5 min de VM cada). Nenhuma métrica científica decorre deste mecanismo.
+
+## Finalização parcial: prevenção e reconciliação excepcional
+
+**Ocorrido no piloto (rank 4, 12/11/2026).** O S42 observou a VM `TERMINATED` às
+15:21:21,95Z. O finalizador canônico selou `supervision-evidence.json` e fez a leitura
+independente às 15:21:22Z, enquanto a operação de STOP do GCE ainda estava em curso:
+ela só ficou `DONE` às 15:21:25,77Z, segundo o histórico de operações. A leitura exige
+zero operações pendentes, então falhou depois de a evidência ter sido gravada. A sessão
+ficou `CHECKPOINTED`, e repetir o mesmo finalizador para na escrita exclusiva do mesmo
+arquivo.
+
+**Prevenção, no driver.** `wait_operations_settled()` espera, por leituras
+administrativas, `TERMINATED` e zero operações pendentes antes de chamar o
+finalizador. O limite é 120 s, nunca além do prazo final da sessão. Se o tempo esgotar,
+a sessão fica `FINALIZATION_UNCONFIRMED` **sem nenhuma escrita**, e o finalizador
+canônico continua aplicável depois.
+
+**Reconciliação excepcional** (`python -m s51_b_c1_operational.reconcile`, fora do
+produtor). Executa o próprio `finalize_gcp_live_session`, sem modificá-lo, e só
+tolera a escrita de `supervision-evidence.json` se a evidência reconstruída a partir
+da auditoria S42 for idêntica ao arquivo selado. Nesse caso o arquivo não é regravado.
+Validações, readback, recibo terminal e transição do ledger são os do finalizador, e o
+resultado é julgado pela reabertura canônica. Só se aplica com o lote em
+`AWAITING_SHUTDOWN_CONFIRMATION`, a sessão `CHECKPOINTED`, a evidência selada e sem
+readback nem recibo terminal. Grava `claim.json` (estado anterior, hash da evidência
+histórica e horário do `done.json`) e `result.json` num diretório novo; o readback
+emitido carrega o horário da reconciliação, distinguível da evidência histórica. Sem
+`--execute`, só verifica a aplicabilidade e faz uma leitura somente leitura.
+
+Procedimento para o rank 4 (exige autorização própria). Na raiz do repositório, com
+`PYTHONPATH=src:extensions:experimental`:
+
+```bash
+python -m s51_b_c1_operational.reconcile data/s51-c1v2-pack-r3-r5-v1-slot02 55c66c4e06c16bed51b5eab7dc39ad4e20186e7df63cd70ecaad4138e6005910 data/s51-c1v2-rank4-reconciliation-v1 --execute
+```
+
+GO: versão publicada com CI verde; dry-run `RECONCILIATION_APPLICABLE` com VM
+`TERMINATED`, zero operações e firewall esperado; evidência reconstruída idêntica à
+selada; autorização explícita. Aceite: `RECONCILED`, arquivos adicionados somente
+`shutdown-readback.json` e `terminal-receipt.json`, evidência e checkpoints com hashes
+inalterados, lote `RESUMABLE` com `next_rank = 5`. Qualquer outro resultado é NO-GO;
+o ledger permanece bloqueado e nada é repetido sem nova análise.
+
+Testes: [`test_s51_b_c1_reconcile.py`](../tests/test_s51_b_c1_reconcile.py), 10 casos.
+Cobrem STOP pendente depois de `TERMINATED` e depois `DONE`, pendência até o timeout
+sem escrita e finalização canônica posterior, reconciliação completa com a reabertura
+canônica, evidência preservada e o rank seguinte executando normalmente, evidência
+divergente, evidência de shutdown inconsistente, falha durante a reconciliação e nova
+tentativa, segunda execução e recibo existente, dry-run sem escrita e código fora do
+produtor.

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — S51-B C1, corrida de finalização e reconciliação excepcional
+
+- Driver: `wait_operations_settled()` espera `TERMINATED` e zero operações GCE
+  pendentes, com limite, antes do finalizador canônico; no timeout, nada é escrito.
+- `extensions/s51_b_c1_operational/reconcile.py`: completa uma finalização parcial
+  executando o próprio `finalize_gcp_live_session`, tolerando somente uma evidência de
+  supervisão idêntica à já selada; dry-run por padrão; registro próprio da intervenção.
+- Testes `test_s51_b_c1_reconcile.py`; [procedimento e GO/NO-GO](docs/s51-b-c1-session-pack-v1.md#finalização-parcial-prevenção-e-reconciliação-excepcional).
+  Produtor C1-v2 inalterado; reconciliação do rank 4 não executada.
+
 ## Unreleased — S51-B C1, pacote de sessões pré-autorizadas (ADR-050)
 
 - `extensions/s43_p/session_cleanup.py`: limpeza do scheduling da própria sessão,
