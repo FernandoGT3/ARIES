@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, pacote r5-r7-v1
+
+- [Registro](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md#pacote-r5-r7-v1-12112026): ranks
+  5–7 concluídos sem reconciliação; a prevenção da corrida de finalização atuou em
+  duas sessões; três limpezas `CLEARED`; lote `RESUMABLE` no rank 8; R1–R5 sem
+  disparo; A08 do rank 6 `INVALID_RESPONSE` selado. Plano dos pacotes `r8-r15-v1` e
+  `r16-r23-v1`.
+
 ## Unreleased — S51-B C1-v2, piloto dos ranks 3–4 e qualidade do A06
 
 - [Registro do piloto](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md#resultado-do-piloto-12112026):

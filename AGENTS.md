@@ -20,7 +20,8 @@ Ranks 3+ seguem por [pacote de sessões](docs/s51-b-c1-session-pack-v1.md) (ADR-
 uma decisão humana para N sessões, uma VM por documento, limpeza do scheduling da
 própria sessão; produtor C1-v2 intacto. Piloto em 12/11: rank 3 concluído; rank 4
 selado (A06 `INVALID_RESPONSE`) e reconciliado após finalização parcial (`74158f7`);
-lote `RESUMABLE` no rank 5 ([piloto](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md)).
+pacote `r5-r7-v1` concluído sem reconciliação, com a prevenção comprovada em LIVE;
+lote `RESUMABLE` no rank 8 ([pacotes](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md)).
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.

@@ -1,6 +1,6 @@
 # S51-B C1-v2 — piloto do pacote de sessões, ranks 3–5 v1
 
-Estado: `EXECUTED / PACK_STOPPED_FOR_REVIEW / RANK4_RECONCILED / BATCH_RESUMABLE_RANK5`.
+Estado: `PILOT_EXECUTED / R5_R7_COMPLETED / BATCH_RESUMABLE_RANK8`.
 Plano operacional do primeiro [pacote de sessões](s51-b-c1-session-pack-v1.md) e
 registro da execução, na seção [Resultado do piloto](#resultado-do-piloto-12112026).
 Os artefatos citados são privados; aqui constam identidades e estados.
@@ -137,25 +137,47 @@ os checkpoints, e deixou o lote `RESUMABLE` no rank 5.
 retry. Análises: [falhas dos ranks 2 e 4](s51-b-c1-c1v2-failure-analysis-v1.md) e
 [qualidade do A06](s51-b-c1-c1v2-extraction-quality-review-v1.md).
 
-## Pacote seguinte: ranks 5–7 (preparação, não autorizado)
+## Pacote r5-r7-v1 (12/11/2026)
 
-O mesmo runbook acima, com estas diferenças:
+Montado às 18:19Z sobre uma leitura limpa, sem Recovery A (sha `63fdbdb0…`, aprovador
+humano, 4 slots, vínculo de software `4ace3c45…` com a prevenção de `74158f7`).
+Dry-run independente `PACK_READINESS_PASS`; execução autorizada iniciada às 19:26Z.
+Resultado `PACK_COMPLETED / PACK_RANGE_COMPLETED`, slot reserva sem uso.
 
-- **Versão:** `main` no commit que incluir esta documentação, que contém a
-  prevenção de `74158f7`. O vínculo de software muda, então os dossiês são novos.
-- **Recovery A:** não é necessária. As duas sessões do piloto limparam o próprio
-  scheduling; a leitura de 17:36Z mostrou a VM `TERMINATED` e zero operações.
-- **Leitura limpa:** nova, no máximo 30 min antes da montagem. Precisa mostrar o
-  scheduling no baseline `b3427bce…`, sem `terminationTime`.
-- **Pacote:** `--pack-id r5-r7-v1 --first-rank 5 --last-rank 7 --slots 4`, com os
-  demais parâmetros do piloto. Documentos: `s51v2e-sci-017`, `s51v2-off-011`,
-  `s51v2s-nws-sd-010`.
-- **`gcloud`:** a revisão 724 está retida até 13/11/2026 às 15:02Z. Executar antes
-  disso ou renovar o hold, e recalcular o hash do túnel.
-- **Ambiente privado, tokenizador, chaves e host key:** os mesmos já verificados.
-- **Critério de aceite adicional:** as três sessões terminam
-  `DOCUMENT_SESSION_COMPLETED` **sem** reconciliação, o que confirma em LIVE a espera
-  pelas operações antes do finalizador, e o lote fica `RESUMABLE` no rank 8.
-- **Depois do pacote:** aplicar os gatilhos R1–R5
-  ([definição](s51-b-c1-c1v2-extraction-quality-review-v1.md#5-gatilhos-de-revisão-humana-r1r5))
-  e só então ampliar os pacotes.
+| Slot | Rank / documento | A05 / A06 / A08 | S41 | Limpeza |
+| --- | --- | --- | --- | --- |
+| 1 | 5 · `s51v2e-sci-017` | `SUCCEEDED` (irrelevante) / `SKIPPED` / `SKIPPED` | `COMPLETE`, 385 s, 1 chamada | `CLEARED` |
+| 2 | 6 · `s51v2-off-011` | `SUCCEEDED` (relevante) / `SUCCEEDED` (1 menção) / `INVALID_RESPONSE` (chaves ausentes ou desconhecidas) | `COMPLETE`, 592 s, 3 chamadas | `CLEARED` |
+| 3 | 7 · `s51v2s-nws-sd-010` | `SUCCEEDED` (irrelevante) / `SKIPPED` / `SKIPPED` | `COMPLETE`, 420 s, 1 chamada | `CLEARED` |
+
+**Prevenção da corrida comprovada em LIVE.** Nos slots 2 e 3, o S42 viu a VM
+`TERMINATED` antes de a operação de STOP ficar `DONE` (19:52:09,7 contra 19:52:14,7Z
+e 20:01:19,3 contra 20:01:21,0Z): a mesma corrida do rank 4. Em todos os slots a
+leitura do finalizador ocorreu depois do `DONE` (19:36:55, 19:52:24 e 20:01:32Z), e
+nenhuma sessão precisou de reconciliação. Lote `RESUMABLE` no rank 8: 7 documentos,
+14 tentativas, 19.906 tokens reais, produtor inalterado.
+
+**R1–R5 (só ranks 5–7):** R1 1/1 (A06 válido não vazio entre os executados em
+documentos relevantes, denominador < 8); R2 0/1; R3 0/3; R4 1/1 (denominador < 4);
+R5 0. Nenhum gatilho disparado. O A08 do rank 6 continua selado, sem retry, e entra
+no conjunto F do diagnóstico.
+
+## Próximos pacotes: ranks 8–23 (preparação)
+
+Dois pacotes de 8 documentos, cada um com 2 slots reserva, revisando R1–R5 entre eles:
+
+- `r8-r15-v1`: `s51v2e-off-013`, `s51v2e-sci-013`, `s51v2e-sci-004`,
+  `s51v2e-off-014`, `s51v2-off-005`, `s51v2e-off-015`, `s51v2-off-009`,
+  `s51v2e-sci-007`;
+- `r16-r23-v1`: `s51v2-off-021`, `s51v2s-nws-sd-003`, `s51v2e-off-008`,
+  `s51v2s-nws-sd-011`, `s51v2e-sci-005`, `s51v2e-sci-008`, `s51v2e-sci-011`,
+  `s51v2e-sci-003`.
+
+Mesmos parâmetros dos pacotes anteriores (espaçamento de 12 min; STOP lógico em +45,
+`terminationTime` em +50; orçamento 1,00/0,25/0,25; uma repetição em aborto antes do
+claim), com `--slots 10`. Duração esperada: cerca de 96 min por pacote, porque os
+slots medidos levaram de 7,1 a 10,7 min. Validade de cada pacote: `t0 + 162 min`; o
+responsável fica presente durante toda a execução. Cada pacote exige leitura limpa
+nova, montagem com autorização, dry-run e autorização de execução. A revisão 724 do
+`gcloud` só está retida até 13/11/2026 às 15:02Z; para executar depois disso, o hold
+precisa ser renovado e o hash do túnel conferido.

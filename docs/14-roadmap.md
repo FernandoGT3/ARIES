@@ -1,6 +1,13 @@
 # Roadmap
 
-## S51-B C1-v2 em execução, rank 5 pendente, 12/11/2026
+## S51-B C1-v2 em execução, rank 8 pendente, 12/11/2026
+
+Pacote `r5-r7-v1` concluído (ranks 5–7), sem reconciliação; a espera pelas operações
+GCE antes do finalizador atuou em duas sessões. Nenhum gatilho R1–R5. Próximo: pacotes
+`r8-r15-v1` e `r16-r23-v1`, de 8 documentos cada
+([plano](s51-b-c1-pack-pilot-ranks3-5-v1.md#próximos-pacotes-ranks-823-preparação)).
+
+### Registro anterior: rank 5 pendente, 12/11/2026
 
 Piloto do pacote de sessões (ranks 3–5): rank 3 concluído, rank 4 selado com A06
 `INVALID_RESPONSE` e reconciliado após finalização parcial; prevenção da corrida em
