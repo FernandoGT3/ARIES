@@ -1,9 +1,9 @@
 # S51-B C1-v2 — piloto do pacote de sessões, ranks 3–5 v1
 
-Estado: `PLAN_READY / NO-GO_UNTIL_GATES / LIVE_NOT_AUTHORIZED`. Plano operacional do
-primeiro [pacote de sessões](s51-b-c1-session-pack-v1.md). Nenhuma Recovery A,
-mutação GCP, inferência ou sessão foi executada na preparação. Os artefatos citados
-são privados; aqui constam identidades e estados.
+Estado: `EXECUTED / PACK_STOPPED_FOR_REVIEW / RANK4_RECONCILED / BATCH_RESUMABLE_RANK5`.
+Plano operacional do primeiro [pacote de sessões](s51-b-c1-session-pack-v1.md) e
+registro da execução, na seção [Resultado do piloto](#resultado-do-piloto-12112026).
+Os artefatos citados são privados; aqui constam identidades e estados.
 
 ## Estado de partida (leitura de 12/11/2026)
 
@@ -104,3 +104,58 @@ Leitura final; reabertura do lote (esperado `RESUMABLE` no rank 6); registro das
 sessões no formato dos ranks 1 e 2; só então decidir o pacote seguinte (6–7
 documentos com 1–2 slots reserva). Estimativa sem falhas: ≈36 min de execução,
 ≈31 min de VM, ≈US$ 0,14 na tarifa histórica não reconfirmada.
+
+## Resultado do piloto (12/11/2026)
+
+**Preparação.** A Recovery A do residual de 00:45Z foi executada às 14:31:36Z
+(`RECOVERED`, uma mutação). A leitura limpa das 14:32:30Z precedeu a montagem do
+pacote `r3-r5-v1` (sha `8b73f64a…`, aprovador humano, 4 slots). O dry-run em processo
+novo deu `PACK_READINESS_PASS`, e a execução foi iniciada às 14:56Z com autorização
+explícita.
+
+| Slot | Rank / documento | A05 / A06 / A08 | VM (START → `TERMINATED`) | Limpeza | Desfecho |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 3 · `s51v2e-off-006` | `SUCCEEDED` / `SUCCEEDED` (vazio) / `SUCCEEDED`; 4.937 tokens | 15:00:39 → 15:09:40 | `CLEARED` | `DOCUMENT_SESSION_COMPLETED` |
+| 2 | 4 · `s51v2-off-007` | `SUCCEEDED` / `INVALID_RESPONSE` (`INVALID_LITERAL_EVIDENCE`) / `SKIPPED`; 4.367 tokens | 15:12:43 → 15:21:21 | `CLEARED` | `FINALIZATION_UNCONFIRMED`; pacote parado |
+
+**Validações operacionais na infraestrutura real:** a limpeza do scheduling da
+própria sessão funcionou nas duas sessões, com scheduling ainda não expirado, e o
+encadeamento de slots dispensou a Recovery A entre as sessões. O pacote parou no
+primeiro estado incerto. O rank 5 e o slot reserva não rodaram; as decisões deles
+expiraram sem uso.
+
+**Finalização parcial do rank 4.** O finalizador selou a evidência de supervisão e
+fez a leitura às 15:21:22Z, enquanto a operação de STOP do GCE só ficou `DONE` às
+15:21:25,77Z. A leitura falhou e repetir o finalizador era impossível por causa da
+escrita exclusiva. A prevenção e o reconciliador entraram em `74158f7`
+([contrato](s51-b-c1-session-pack-v1.md#finalização-parcial-prevenção-e-reconciliação-excepcional)).
+A reconciliação, autorizada e executada às 17:37Z com CI verde, deu `RECONCILED`,
+acrescentou apenas o readback e o recibo terminal, preservou a evidência histórica e
+os checkpoints, e deixou o lote `RESUMABLE` no rank 5.
+
+**Leitura científica.** O `INVALID_RESPONSE` do A06 no rank 4 permanece selado, sem
+retry. Análises: [falhas dos ranks 2 e 4](s51-b-c1-c1v2-failure-analysis-v1.md) e
+[qualidade do A06](s51-b-c1-c1v2-extraction-quality-review-v1.md).
+
+## Pacote seguinte: ranks 5–7 (preparação, não autorizado)
+
+O mesmo runbook acima, com estas diferenças:
+
+- **Versão:** `main` no commit que incluir esta documentação, que contém a
+  prevenção de `74158f7`. O vínculo de software muda, então os dossiês são novos.
+- **Recovery A:** não é necessária. As duas sessões do piloto limparam o próprio
+  scheduling; a leitura de 17:36Z mostrou a VM `TERMINATED` e zero operações.
+- **Leitura limpa:** nova, no máximo 30 min antes da montagem. Precisa mostrar o
+  scheduling no baseline `b3427bce…`, sem `terminationTime`.
+- **Pacote:** `--pack-id r5-r7-v1 --first-rank 5 --last-rank 7 --slots 4`, com os
+  demais parâmetros do piloto. Documentos: `s51v2e-sci-017`, `s51v2-off-011`,
+  `s51v2s-nws-sd-010`.
+- **`gcloud`:** a revisão 724 está retida até 13/11/2026 às 15:02Z. Executar antes
+  disso ou renovar o hold, e recalcular o hash do túnel.
+- **Ambiente privado, tokenizador, chaves e host key:** os mesmos já verificados.
+- **Critério de aceite adicional:** as três sessões terminam
+  `DOCUMENT_SESSION_COMPLETED` **sem** reconciliação, o que confirma em LIVE a espera
+  pelas operações antes do finalizador, e o lote fica `RESUMABLE` no rank 8.
+- **Depois do pacote:** aplicar os gatilhos R1–R5
+  ([definição](s51-b-c1-c1v2-extraction-quality-review-v1.md#5-gatilhos-de-revisão-humana-r1r5))
+  e só então ampliar os pacotes.

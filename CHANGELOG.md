@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, piloto dos ranks 3–4 e qualidade do A06
+
+- [Registro do piloto](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md#resultado-do-piloto-12112026):
+  rank 3 concluído; rank 4 com A06 `INVALID_RESPONSE` selado e reconciliado após
+  finalização parcial; limpeza real do scheduling validada nas duas sessões; lote
+  `RESUMABLE` no rank 5; preparação do pacote dos ranks 5–7.
+- [Revisão da qualidade do A06](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md):
+  extrações vazias potencialmente incompletas, limitações do contrato, conjuntos F e Q
+  e gatilhos R1–R5 prospectivos para os ranks 5–23. Sem inferência nem mudança
+  científica.
+
 ## Unreleased — S51-B C1, corrida de finalização e reconciliação excepcional
 
 - Driver: `wait_operations_settled()` espera `TERMINATED` e zero operações GCE

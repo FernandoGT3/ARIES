@@ -1,6 +1,16 @@
 # Roadmap
 
-## S51-B C1-v2 em execução, rank 3 pendente, 12/11/2026
+## S51-B C1-v2 em execução, rank 5 pendente, 12/11/2026
+
+Piloto do pacote de sessões (ranks 3–5): rank 3 concluído, rank 4 selado com A06
+`INVALID_RESPONSE` e reconciliado após finalização parcial; prevenção da corrida em
+`74158f7`; lote `RESUMABLE` no rank 5 ([registro](s51-b-c1-pack-pilot-ranks3-5-v1.md)).
+Próximo: pacote dos ranks 5–7, sem Recovery A, para confirmar a prevenção em LIVE;
+depois, pacotes maiores com os gatilhos R1–R5
+([revisão do A06](s51-b-c1-c1v2-extraction-quality-review-v1.md)). Diagnóstico
+complementar (conjuntos F e Q) só após o rank 23, fora das métricas primárias.
+
+### Registro anterior: rank 3 pendente, 12/11/2026
 
 Rank 1 concluído ([sessão](s51-b-c1-c1v2-rank1-session-v1.md)); rank 2
 (`s51v2-sci-006`) preservado como A05 `OPERATIONAL_ERROR` sem chamada ao modelo,

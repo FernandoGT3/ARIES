@@ -16,10 +16,14 @@ encerrada; a C1-v2 (A05 com S37-v2 direto) é condição revisada; seu rank 1 co
 O driver agora admite o próximo rank do mesmo lote/ledger (dossiê v2 por sessão,
 produtor C1-v2 inalterado). Rank 2 selado como A05 `OPERATIONAL_ERROR` sem envio
 (lote `RESUMABLE` no rank 3): [sessões](docs/s51-b-c1-c1v2-rank2-sessions-v1.md).
-Ranks 3–23 seguem por [pacote de sessões](docs/s51-b-c1-session-pack-v1.md) (ADR-050,
-offline, não executado LIVE): uma decisão humana para N sessões, uma VM por documento,
-limpeza do scheduling da própria sessão; produtor C1-v2 intacto. Reutilizar a VM
-exigiria produtor novo ([viabilidade](docs/s51-b-c1-batching-feasibility-v1.md)).
+Ranks 3+ seguem por [pacote de sessões](docs/s51-b-c1-session-pack-v1.md) (ADR-050):
+uma decisão humana para N sessões, uma VM por documento, limpeza do scheduling da
+própria sessão; produtor C1-v2 intacto. Piloto em 12/11: rank 3 concluído; rank 4
+selado (A06 `INVALID_RESPONSE`) e reconciliado após finalização parcial (`74158f7`);
+lote `RESUMABLE` no rank 5 ([piloto](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md)).
+Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
+[revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
+revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.
 Ver [RCA](docs/s51-b-c1-rank1-a05-rca-v1.md) e [revisão](docs/s51-b-c1-c1v2-protocol-revision-v1.md);
 artefatos C1-v1 reabrem somente com o código de `c7c4530`.
 
