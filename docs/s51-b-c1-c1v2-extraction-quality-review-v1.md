@@ -139,6 +139,9 @@ prompt, parser, validador ou retry. A revisão decide, por registro próprio, en
   informativos, porque a falha é ela própria um resultado;
 - encerrar a C1-v2 no rank corrente e abrir uma condição versionada.
 
+Primeiro disparo: R4, ao fim do pacote `r8-r15-v1`
+([revisão R4](s51-b-c1-c1v2-r4-review-v1.md)).
+
 Para contexto, sem entrar nas contagens: nos ranks 1–4, o A06 foi executado com
 envio em 3 documentos relevantes, com 0 válidos não vazios e 1 `INVALID_RESPONSE`.
 

@@ -1,6 +1,15 @@
 # Roadmap
 
-## S51-B C1-v2 em execução, rank 8 pendente, 12/11/2026
+## S51-B C1-v2 em execução, rank 16 pendente, 12/11/2026
+
+Pacote `r8-r15-v1` concluído (ranks 8–15), sem reconciliação; lote `RESUMABLE` no
+rank 16 ([registro](s51-b-c1-pack-pilot-ranks3-5-v1.md#pacote-r8-r15-v1-12112026)).
+Gatilho R4 disparado (A08 rejeitado em 5 de 5 envios nos ranks 5–15); a
+[revisão R4](s51-b-c1-c1v2-r4-review-v1.md) decidiu concluir a C1-v2 sem mudança.
+Próximo: pacote `r16-r23-v1`, com autorizações próprias. Diagnóstico F/Q depois do
+rank 23, fora das métricas primárias.
+
+### Registro anterior: rank 8 pendente, 12/11/2026
 
 Pacote `r5-r7-v1` concluído (ranks 5–7), sem reconciliação; a espera pelas operações
 GCE antes do finalizador atuou em duas sessões. Nenhum gatilho R1–R5. Próximo: pacotes

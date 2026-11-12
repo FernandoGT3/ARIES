@@ -21,7 +21,10 @@ uma decisão humana para N sessões, uma VM por documento, limpeza do scheduling
 própria sessão; produtor C1-v2 intacto. Piloto em 12/11: rank 3 concluído; rank 4
 selado (A06 `INVALID_RESPONSE`) e reconciliado após finalização parcial (`74158f7`);
 pacote `r5-r7-v1` concluído sem reconciliação, com a prevenção comprovada em LIVE;
-lote `RESUMABLE` no rank 8 ([pacotes](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md)).
+pacote `r8-r15-v1` concluído (8 sessões, sem reconciliação); lote `RESUMABLE` no
+rank 16 ([pacotes](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md)). **R4 disparado** (A08
+5/5 `INVALID_RESPONSE`); decisão humana A na [revisão R4](docs/s51-b-c1-c1v2-r4-review-v1.md):
+concluir a C1-v2 sem mudança, com `r16-r23-v1` sujeito a autorizações próprias.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.

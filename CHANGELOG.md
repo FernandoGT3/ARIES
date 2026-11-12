@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, pacote r8-r15-v1 e revisão R4
+
+- [Registro](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md#pacote-r8-r15-v1-12112026): ranks
+  8–15 concluídos em 8 sessões, sem reconciliação; oito limpezas `CLEARED`; lote
+  `RESUMABLE` no rank 16. A06 do rank 10 (`INVALID_JSON_RESPONSE`) e A08 dos ranks 8,
+  11, 12 e 15 selados como `INVALID_RESPONSE`, sem retry.
+- [Revisão R4](docs/s51-b-c1-c1v2-r4-review-v1.md): gatilho disparado (A08 5/5
+  rejeitado nos ranks 5–15). Mecanismos do validador, viabilidade textual, assimetria
+  entre prompt e validador, hipóteses e opções de decisão. Sem inferência nem mudança
+  científica. Decisão humana registrada: opção A, concluir a C1-v2 sem mudança.
+
 ## Unreleased — S51-B C1-v2, pacote r5-r7-v1
 
 - [Registro](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md#pacote-r5-r7-v1-12112026): ranks

@@ -1,6 +1,6 @@
 # S51-B C1-v2 — piloto do pacote de sessões, ranks 3–5 v1
 
-Estado: `PILOT_EXECUTED / R5_R7_COMPLETED / BATCH_RESUMABLE_RANK8`.
+Estado: `PILOT_EXECUTED / R8_R15_COMPLETED / R4_DECISION_A / BATCH_RESUMABLE_RANK16`.
 Plano operacional do primeiro [pacote de sessões](s51-b-c1-session-pack-v1.md) e
 registro da execução, na seção [Resultado do piloto](#resultado-do-piloto-12112026).
 Os artefatos citados são privados; aqui constam identidades e estados.
@@ -162,7 +162,44 @@ documentos relevantes, denominador < 8); R2 0/1; R3 0/3; R4 1/1 (denominador < 4
 R5 0. Nenhum gatilho disparado. O A08 do rank 6 continua selado, sem retry, e entra
 no conjunto F do diagnóstico.
 
+## Pacote r8-r15-v1 (12/11/2026)
+
+Montado às 20:09Z a partir de `8a8d9f0` (Quality `43297295142` verde), sobre leitura
+limpa (sha `5e0c160d…`, aprovador humano, 10 slots, `t0` 21:10Z, validade até
+23:52Z). Dry-run independente `PACK_READINESS_PASS`; execução autorizada iniciada às
+20:58Z. Resultado às 22:44:35Z: `PACK_COMPLETED / PACK_RANGE_COMPLETED`, com 8 slots
+usados e os 2 de reserva sem uso.
+
+| Slot | Rank / documento | A05 / A06 / A08 | S41 | Limpeza |
+| --- | --- | --- | --- | --- |
+| 1 | 8 · `s51v2e-off-013` | relevante / `SUCCEEDED` (vazio) / `INVALID_RESPONSE` (chaves ausentes ou desconhecidas) | `COMPLETE`, 580 s, 3 chamadas | `CLEARED` |
+| 2 | 9 · `s51v2e-sci-013` | irrelevante / `SKIPPED` / `SKIPPED` | `COMPLETE`, 383 s, 1 chamada | `CLEARED` |
+| 3 | 10 · `s51v2e-sci-004` | relevante / `INVALID_RESPONSE` (`INVALID_JSON_RESPONSE`) / `SKIPPED` | `COMPLETE`, 555 s, 2 chamadas | `CLEARED` |
+| 4 | 11 · `s51v2e-off-014` | relevante / `SUCCEEDED` (vazio) / `INVALID_RESPONSE` (`INVALID_LITERAL_EVIDENCE`) | `COMPLETE`, 574 s, 3 chamadas | `CLEARED` |
+| 5 | 12 · `s51v2-off-005` | relevante / `SUCCEEDED` (vazio) / `INVALID_RESPONSE` (`INVALID_LITERAL_EVIDENCE`) | `COMPLETE`, 564 s, 3 chamadas | `CLEARED` |
+| 6 | 13 · `s51v2e-off-015` | irrelevante / `SKIPPED` / `SKIPPED` | `COMPLETE`, 404 s, 1 chamada | `CLEARED` |
+| 7 | 14 · `s51v2-off-009` | irrelevante / `SKIPPED` / `SKIPPED` | `COMPLETE`, 376 s, 1 chamada | `CLEARED` |
+| 8 | 15 · `s51v2e-sci-007` | relevante / `SUCCEEDED` (vazio) / `INVALID_RESPONSE` (`SUMMARY_REQUIRES_COMPLETE_LITERAL_UNIT`) | `COMPLETE`, 586 s, 3 chamadas | `CLEARED` |
+
+**Operação.** Em todos os slots houve um único START e a VM ficou `TERMINATED`. A
+leitura do finalizador ocorreu de 9 a 12 s depois de a operação STOP ficar `DONE`,
+com zero operações pendentes e firewall `bb298e70…`, e nenhuma sessão precisou de
+reconciliação. No GCE houve exatamente 32 operações (aplicar scheduling, start, stop
+e limpar, por slot). Foram ≈65 min de VM em 94 min de execução. A leitura final, só
+de consulta, mostrou a VM `TERMINATED`, sem scheduling e sem operações pendentes.
+Lote `RESUMABLE` no rank 16: 15 documentos, 31 tentativas, 41.714 tokens reais (só
+das respostas aceitas), produtor `3e823d85…` inalterado, zero retry e fallback.
+
+**R1–R5 (ranks 5–15):** R1 1/6 (só o rank 6 trouxe menção); R2 1/6; R3 0/11;
+**R4 5/5, disparado**; R5 0. Na [revisão humana do R4](s51-b-c1-c1v2-r4-review-v1.md),
+o responsável decidiu concluir a C1-v2 sem mudança (opção A). Os `INVALID_RESPONSE` dos
+ranks 8, 10, 11, 12 e 15 permanecem selados, sem retry, e entram no conjunto F.
+
 ## Próximos pacotes: ranks 8–23 (preparação)
+
+`r8-r15-v1` foi executado ([acima](#pacote-r8-r15-v1-12112026)). Com a decisão A da
+[revisão R4](s51-b-c1-c1v2-r4-review-v1.md#8-registro-da-decisão), `r16-r23-v1` segue o
+plano original abaixo, sem mudança científica:
 
 Dois pacotes de 8 documentos, cada um com 2 slots reserva, revisando R1–R5 entre eles:
 
