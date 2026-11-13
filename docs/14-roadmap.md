@@ -18,9 +18,12 @@ com extensão A05 opcional. As análises são reproduzidas por
 limites S41/S49 atuais. Próximo, cada um com autorização própria: revisão Q e
 diagnóstico F1–F4. A revisão Q também tem uma trilha automatizada pelo Claude Code
 ([protocolo](s51-b-c1-c1v2-q-judge-protocol-v1.md)): 32 julgamentos selados e
-revelados, com [síntese e errata](s51-b-c1-c1v2-q-judge-results-v1.md). Próximo:
-diagnóstico F. Uma
-condição versionada para A06/A08 só será decidida depois disso.
+revelados, com [síntese e errata](s51-b-c1-c1v2-q-judge-results-v1.md); frente Q
+encerrada. O [executor F1](s51-b-c1-c1v2-f1-diagnostic-executor-v1.md) foi implementado
+e verificado offline em pacote próprio (ADR-051), sem VM nem inferência. Próximo, cada
+um com autorização própria: F2 (leitura limpa, decisão diagnóstica e montagem), F3
+(4 sessões de 3 chamadas) e F4 (análise offline). Uma condição versionada para A06/A08
+só será decidida depois disso.
 
 ### Registro anterior: rank 16 pendente, 12/11/2026
 

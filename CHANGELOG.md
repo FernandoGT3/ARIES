@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, executor do diagnóstico F (F1)
+
+- `extensions/s51_b_c1_diagnostic/`: executor F1 em pacote próprio, fora das
+  assinaturas da C1 (produtor `3e823d85…` e sessões C1 inalterados). Reutiliza S41,
+  o controle S42/S43 da C1, o `LiveExecutor` do S49 com preflight exato, a
+  verificação de runtime GCP, o construtor e o parser da C1-v2 e a montagem dos
+  pacotes (ADR-050).
+- Decisão diagnóstica `s51-c1v2-f-diagnostic-authorization-v1`, gerada por CLI a partir
+  do lote selado: exatamente as falhas seladas, com hash reconstruído e tokens exatos;
+  grupos de 3; um envio por item; retenção local da resposta bruta.
+- Registro com claim exclusivo por item, campanha com reserva só para aborto antes do
+  claim, e driver seco por padrão.
+- 11 testes offline sobre um lote C1 sintético com falhas injetadas, incluindo os
+  estados de interrupção; derivação conferida contra o lote C1-v2 real: exatamente os
+  12 itens do F0, somente leitura.
+- [Contrato](docs/s51-b-c1-c1v2-f1-diagnostic-executor-v1.md) e ADR-051.
+- Correção do F0 §7: o módulo não pode ficar em `s51_b_c1_operational`.
+- Nenhuma VM, inferência ou operação GCP.
+
 ## Unreleased — S51-B C1-v2, resultados da revisão Q e errata do A06
 
 - [Resultados da revisão Q](docs/s51-b-c1-c1v2-q-judge-results-v1.md): síntese da

@@ -1620,3 +1620,48 @@ Alternativas rejeitadas: reutilizar a VM na C1-v2 (exige C1-v3 e reexecução do
 1–2), decisões geradas por software sem ato humano, janelas fixas pré-aprovadas sem
 corte de admissão, e reinterpretar `allow_set_scheduling` como autorização de limpeza.
 [Contrato](s51-b-c1-session-pack-v1.md), [avaliação](s51-b-c1-batching-feasibility-v1.md).
+
+## ADR-051 — Executor diagnóstico F em pacote separado com envio único por item
+
+**Status: IMPLEMENTADA sob a autorização de desenvolvimento do F1 (13/11/2026) e
+verificada offline; não executada LIVE.** A retenção e o agrupamento só passam a valer
+quando o responsável assinar a decisão diagnóstica, no F2.
+
+Contexto: o diagnóstico F precisa reenviar, uma vez, as 12 requisições seladas que
+falharam na C1-v2, sem tocar no lote encerrado. Duas assinaturas da C1 cobrem pacotes
+inteiros: o produtor (`runner_implementation`, `3e823d85…`) e a assinatura das sessões
+(`s51_b_c1_operational.driver.implementation`).
+
+Decisão:
+
+1. **Pacote próprio**, `extensions/s51_b_c1_diagnostic/`, que importa sem alterar S41,
+   S42/S43, S49, o produtor C1-v2 e o código das sessões C1. Tem assinatura própria,
+   que inclui o produtor.
+2. **Decisão diagnóstica derivada do lote selado**
+   (`s51-c1v2-f-diagnostic-authorization-v1`):
+   - exatamente as falhas seladas, cada uma com o `request_sha256` reconstruído e a
+     contagem exata de tokens;
+   - grupos de 3;
+   - um envio por item, sem retry;
+   - retenção local da resposta bruta;
+   - validade limitada pela autorização GCP.
+3. **Registro com claim exclusivo por item** antes do transporte. Um item reivindicado
+   nunca é reenviado.
+4. **Campanha que espelha o ADR-050**, com decisão de execução v2 por sessão. A sessão
+   para antes do claim quando a observação remota falha, e a campanha só segue após
+   sessão completa ou aborto sem claim.
+
+Preservados: produtor, lote, ledger, checkpoints e recibos da C1-v2, o ADR-050, os
+contratos S41/S42/S43/S49 e a revisão Q. Os resultados ficam fora dos denominadores da
+C1-v2.
+
+Alternativas rejeitadas:
+
+- módulo dentro de `s51_b_c1_operational`, que mudaria a assinatura das sessões seladas
+  (correção do F0 §7);
+- reaproveitar o lote e o ledger da C1, que exigiria reabrir ranks selados;
+- 12 sessões de 1 chamada, que custam cerca do dobro de VM;
+- repassar à reserva os itens de sessões parcialmente consumidas, em vez de parar para
+  revisão.
+
+[Contrato](s51-b-c1-c1v2-f1-diagnostic-executor-v1.md).

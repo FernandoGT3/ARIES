@@ -142,6 +142,11 @@ de inferência, dentro da janela de 45 minutos.
   diagnóstico fica em `extensions/s51_b_c1_operational/`, fora dos arquivos que
   compõem `runner_implementation()`, então o produtor `3e823d85…` não muda. Os
   resultados são rotulados diagnósticos e nunca entram nos denominadores da C1-v2.
+  **Correção (13/11/2026, F1):** o local indicado preserva o produtor, mas não a
+  assinatura das sessões C1: `s51_b_c1_operational.driver.implementation()` calcula o
+  hash de todos os `.py` desse pacote, e os dossiês selados a conferem. O executor foi
+  implementado em `extensions/s51_b_c1_diagnostic/`
+  ([F1](s51-b-c1-c1v2-f1-diagnostic-executor-v1.md#2-separação-e-reprodutibilidade)).
 - **Segurança.** Zero retry e zero fallback; a mesma supervisão S41/S42/S43, com
   watchdog, STOP, leitura independente e limpeza do scheduling dos pacotes; leitura
   limpa nova antes da montagem; renovação do hold da revisão 724 do `gcloud` e
