@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, análises reproduzíveis, revisão Q e desenho do F
+
+- [`scripts/s51_c1v2_offline_analysis.py`](scripts/s51_c1v2_offline_analysis.py):
+  subcomandos `compare`, `f0`, `q-prepare` e `q-reveal`, somente leitura, com
+  reabertura canônica, caminhos privados por argumento, saídas determinísticas e
+  recusa de destino rastreável pelo Git. Reproduz os números da comparação e do F0.
+  Testes em `tests/test_s51_c1v2_offline_analysis.py`, sobre fixtures autorais.
+- [Protocolo Q](docs/s51-b-c1-c1v2-q-review-protocol-v1.md): chaves e valores da
+  ficha, congelamento na geração, selo da etapa 1 antes do contraste e extensão A05
+  opcional com fichas cegas (observação de revisor único, sem precision/recall/F1).
+- [F0, seção 7](docs/s51-b-c1-c1v2-f0-request-reconstruction-v1.md#7-desenho-mínimo-do-f1f4-não-implementado):
+  desenho mínimo do diagnóstico F dentro dos limites S41/S49 (4 sessões de 3
+  chamadas, autorização com as 12 requisições, retenção local, subcódigos offline,
+  separação da C1-v2). Executor não implementado.
+
 ## Unreleased — S51-B C1-v2, pacote r16-r23-v2, revisão R2 e encerramento
 
 - [Registro](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md#pacote-r16-r23-v2-1213112026): ranks

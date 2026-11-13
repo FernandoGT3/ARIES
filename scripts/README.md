@@ -28,3 +28,36 @@ recusa sobrescrever resultados; verificação/replay não executam inferência.
 
 S29: inventory_s29_host.py coleta inventário; prepare_s29_readiness.py registra capacidade/estado pendente; preflight_s29_model.py é probe artificial opt-in; verify_s29_readiness.py verifica offline; reopen_s29_predecessors.py reabre S20–S28 sem inferência. Nenhum script executa A/B.
 [Contrato e limites S29](../docs/gpt-oss-20b-execution-and-readiness-v1.md).
+
+## S51-B C1-v2 — análises offline e revisão Q
+
+`s51_c1v2_offline_analysis.py` reproduz, só por leitura, as análises posteriores ao
+encerramento da C1-v2. O C0 e a C1-v2 são reabertos pelos validadores canônicos
+(`reopen_deterministic`, `reopen_gcp_live_resumable`), o hash lógico do corpus é
+conferido e o pareamento é verificado. Não há inferência, rede, GCP, claim no ledger
+nem escrita em artefato selado. Os caminhos privados são sempre argumentos; nada
+privado entra no Git, e as saídas gravadas exigem destino fora do repositório ou
+ignorado pelo Git. Rodar a partir da raiz do repositório, com o `.venv` do projeto:
+
+```bash
+E23="--corpus data/s51-a-v2-enriched-e23-freeze-20261107-v1 --corpus-sha256 67009260c71c8417f5ab971d4efdcc8dc6e5c8dd33df623db46cf57b9f0f7c89 --c1-batch data/s51-c1v2-rank1-20261111T2030Z-v1-batch --c1-ledger data/s51-c1v2-rank1-20261111T2030Z-v1-ledger.sqlite"
+.venv/bin/python scripts/s51_c1v2_offline_analysis.py compare $E23 --c0 data/s51-protocol-a-deterministic-baseline-20261107-v1
+.venv/bin/python scripts/s51_c1v2_offline_analysis.py f0 $E23
+```
+
+(Em zsh, expandir a variável com `${=E23}`.)
+
+- `compare`: resumo JSON determinístico da [comparação pareada](../docs/s51-b-c0-c1v2-comparison-v1.md).
+  Com `--rows <arquivo privado>`, grava também o detalhe por documento.
+- `f0`: reconstrução das requisições com falha e dos controles, como no
+  [F0](../docs/s51-b-c1-c1v2-f0-request-reconstruction-v1.md).
+- `q-prepare`: gera as fichas da etapa 1 da [revisão Q](../docs/s51-b-c1-c1v2-q-review-protocol-v1.md),
+  com `--protocol docs/s51-b-c1-c1v2-q-review-protocol-v1.md`, `--protocol-sha256 <sha256sum
+  do arquivo commitado>`, `--output <diretório privado novo>` e, opcionalmente,
+  `--include-a05`. A geração congela o protocolo.
+- `q-reveal`: com `--c0` e o mesmo `--output`, sela as fichas completas da etapa 1 e
+  só então gera as da etapa 2, com o contraste S32/C0.
+
+Testes: `tests/test_s51_c1v2_offline_analysis.py`, sobre o lote sintético de 23
+documentos das fixtures autorais. Não é infraestrutura de avaliação: não calcula
+métricas supervisionadas e não substitui os relatórios.

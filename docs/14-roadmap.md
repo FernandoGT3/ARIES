@@ -12,9 +12,12 @@ sem mudança (opção A). Resultados consolidados no
 [F0](s51-b-c1-c1v2-f0-request-reconstruction-v1.md) (12/12 requisições com falha
 reconstruídas exatamente), [comparação C0 × C1-v2](s51-b-c0-c1v2-comparison-v1.md)
 (A05 concorda em 16 de 17 pares decididos; concordância, não acurácia) e
-[protocolo Q](s51-b-c1-c1v2-q-review-protocol-v1.md). Próximo, cada um com
-autorização própria: revisão Q e diagnóstico F1–F4. Uma condição versionada para
-A06/A08 só será decidida depois disso.
+[protocolo Q](s51-b-c1-c1v2-q-review-protocol-v1.md), agora pronto para congelamento e
+com extensão A05 opcional. As análises são reproduzidas por
+`scripts/s51_c1v2_offline_analysis.py`, e o F1–F4 tem desenho mínimo dentro dos
+limites S41/S49 atuais. Próximo, cada um com autorização própria: revisão Q e
+diagnóstico F1–F4. Uma condição versionada para A06/A08 só será decidida depois
+disso.
 
 ### Registro anterior: rank 16 pendente, 12/11/2026
 

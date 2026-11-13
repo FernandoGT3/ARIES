@@ -138,5 +138,11 @@ Esse tempo está incluído nos 3.298 s.
 - O κ é instável com 17 pares e uma discordância.
 - Os custos de saída da C1-v2 são parciais, como indicado na seção 5.
 
-Os números foram obtidos por um script de leitura rodado localmente fora do
-repositório; os resultados por documento ficam em arquivo privado.
+## 8. Reprodução
+
+Todos os números deste documento são reproduzidos pelo subcomando `compare` do
+[script de análise offline](../scripts/s51_c1v2_offline_analysis.py). Ele reabre o
+corpus, o C0 e a C1-v2 pelos validadores canônicos, confere o pareamento e imprime um
+resumo JSON determinístico (mesmo SHA-256 em execuções repetidas). O detalhe por
+documento só é gravado com `--rows`, em caminho privado ignorado pelo Git. Comandos
+em [scripts/README](../scripts/README.md#s51-b-c1-v2--análises-offline-e-revisão-q).

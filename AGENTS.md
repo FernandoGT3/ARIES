@@ -33,9 +33,12 @@ repetido uma vez após aborto SSH antes do claim; `r16-r23-v1` substituído sem 
 substituir ranks selados. Offline em 13/11: [F0](docs/s51-b-c1-c1v2-f0-request-reconstruction-v1.md)
 reconstruiu as 12 requisições com falha (12/12 idênticas; executor não implementado),
 [comparação C0 × C1-v2](docs/s51-b-c0-c1v2-comparison-v1.md) feita (concordância,
-não acurácia) e [protocolo Q](docs/s51-b-c1-c1v2-q-review-protocol-v1.md) preparado.
-F1–F4 (executor, LIVE) e a revisão Q exigem autorizações próprias; condição
-versionada só depois. "Válido" é validade estrutural, não qualidade científica.
+não acurácia) e [protocolo Q](docs/s51-b-c1-c1v2-q-review-protocol-v1.md) pronto para congelamento,
+com extensão A05 opcional (observação de revisor único, sem P/R/F1). Reprodução por
+`scripts/s51_c1v2_offline_analysis.py` (somente leitura). F1–F4 têm desenho mínimo
+(4 sessões × 3 chamadas, limites S41/S49 inalterados), sem implementação; revisão Q
+e F exigem autorizações próprias; condição versionada só depois. "Válido" é
+validade estrutural, não qualidade científica.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.
