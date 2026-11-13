@@ -42,6 +42,9 @@ validade estrutural, não qualidade científica. Revisão Q automatizada pelo pr
 Claude Code: [protocolo](docs/s51-b-c1-c1v2-q-judge-protocol-v1.md) com lotes neutros,
 contextos novos (nunca fork), validação literal das citações e selo antes da
 revelação; sem API, SDK ou cliente próprio; referência exploratória, não gold.
+Em 13/11: 8 lotes avaliados em sessões independentes e 32 julgamentos selados
+(diretório privado fora do repositório); `judge-reveal` implementado, não executado.
+Não editar o protocolo selado nem os julgamentos.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.

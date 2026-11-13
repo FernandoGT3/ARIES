@@ -17,7 +17,9 @@ and docs/s51-b-c1-c1v2-q-review-protocol-v1.md.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
+import io
 import json
 import os
 import re
@@ -1218,6 +1220,774 @@ def judge_seal(corpus: dict[str, Any], c1: dict[str, Any], root: Path) -> dict[s
     return {"sealed_batches": len(report)}
 
 
+# --- Q review reveal: sealed judgments x C0 x C1-v2 --------------------------------
+# Runs only after the seal. Never edits a judgment; every derived classification is a
+# conservative, rule-based hypothesis, labelled as such. Agreement is never accuracy.
+
+JUDGE_REVEAL_SCHEMA = "s51-c1v2-q-judge-reveal-v1"
+BACKLOG_CATEGORIES = (
+    "MODEL_GENERATION",
+    "PROMPT_INSTRUCTIONS",
+    "CONTRACT_VALIDATOR",
+    "PARSER",
+    "PREPROCESSING",
+    "SEMANTIC_COVERAGE",
+    "AGENT_CHAINING",
+    "OPERATIONAL_ONLY",
+)
+ABBREVIATION_END = re.compile(r"(?:\bspp|\bsp|\bet al|\be\.g|\bi\.e|\bvs|\bcf)\.$")
+REVEAL_LIMITATIONS = (
+    "Referência exploratória automatizada, não gold: concordância não é acurácia.",
+    "Avaliador único (claude-opus-5-5 via Claude Code), da mesma família do modelo de "
+    "desenvolvimento, sem temperatura nem semente controláveis.",
+    "Isolamento por instrução, conteúdo neutro e permissões, não por sandbox técnico.",
+    "Amostra pequena: 23 documentos (3/10/10 por estrato), 7 extrações e 2 resumos.",
+    "Citabilidade calculada por contagem literal: indica possibilidade, não causa.",
+    "Rubrica e contrato A06 sem definição de categorias, de evento surveillance e do "
+    "escopo antiparasitário/antifúngico; julgamentos podem variar entre sessões.",
+)
+
+
+def a05_agreement(judge: str, c0: str, c1: str) -> str:
+    """Judge label against both conditions; UNCERTAIN stays its own class."""
+    if judge == "UNCERTAIN":
+        return "JUDGE_UNCERTAIN"
+    label = judge.lower()
+    if c0 == label and c1 == label:
+        return "ALL_THREE_AGREE"
+    if c0 == label:
+        return "JUDGE_AGREES_ONLY_WITH_C0"
+    if c1 == label:
+        return "JUDGE_AGREES_ONLY_WITH_C1V2"
+    return "JUDGE_DIFFERS_FROM_BOTH"
+
+
+def occurrences(text: str, needle: str) -> list[int]:
+    """Start offsets of every exact occurrence, overlapping included (locator semantics)."""
+    if not needle:
+        return []
+    return [i for i in range(len(text) - len(needle) + 1) if text.startswith(needle, i)]
+
+
+def _fields(document: PreparedDocument) -> dict[str, str]:
+    return {
+        "normalized_title": document.normalized_title or "",
+        "prepared_text": document.prepared_text or "",
+    }
+
+
+def _field_of(sentence: int) -> str:
+    return "normalized_title" if sentence == 0 else "prepared_text"
+
+
+def _sentences_of(index: list[tuple[int, int, int]], field: str, start: int, end: int) -> list[int]:
+    if field != "prepared_text":
+        return [0]
+    return [n for s, e, n in index if s < end and start < e]
+
+
+def omission_citability(
+    document: PreparedDocument, term: str, quote: str, sentence: int
+) -> dict[str, Any]:
+    """Conservative citability of an omitted term under the unique-literal-quote rule.
+
+    A unique occurrence makes a model omission *possible*, not proven; a repeated term
+    with a unique enclosing quote needs review (the mention boundary would change).
+    """
+    fields = _fields(document)
+    counts = {name: len(occurrences(text, term)) for name, text in fields.items()}
+    quote_count = len(occurrences(fields[_field_of(sentence)], quote))
+    if not any(counts.values()):
+        classification, reason = "NEEDS_REVIEW", "TERM_NOT_LITERAL"
+    elif 1 in counts.values():
+        classification, reason = "POTENTIAL_MODEL_OMISSION", "UNIQUE_OCCURRENCE_AVAILABLE"
+    elif quote_count == 1:
+        classification, reason = "NEEDS_REVIEW", "ONLY_LONGER_SPAN_IS_UNIQUE"
+    else:
+        classification, reason = "POTENTIAL_CONTRACT_LIMITATION", "TERM_REPEATED_IN_EVERY_FIELD"
+    return {
+        "term_occurrences": counts,
+        "quote_occurrences_in_field": quote_count,
+        "classification": classification,
+        "reason": reason,
+    }
+
+
+def event_linkability(
+    document: PreparedDocument, event: dict[str, Any], terms: list[str]
+) -> dict[str, Any]:
+    """Could a contract event link a unique mention located inside its own clause?"""
+    field = _field_of(event["sentence"])
+    text = _fields(document)[field]
+    starts = occurrences(text, event["quote"])
+    linkable: list[str] = []
+    if len(starts) == 1:
+        start, end = starts[0], starts[0] + len(event["quote"])
+        for term in sorted(set(terms)):
+            found = occurrences(text, term)
+            if len(found) == 1 and start <= found[0] and found[0] + len(term) <= end:
+                linkable.append(term)
+    if len(starts) != 1:
+        classification, reason = "NEEDS_REVIEW", "EVENT_QUOTE_NOT_UNIQUE"
+    elif linkable:
+        classification, reason = "POTENTIAL_MODEL_OMISSION", "LINKABLE_UNIQUE_MENTION_IN_CLAUSE"
+    else:
+        classification, reason = "POTENTIAL_CONTRACT_LIMITATION", "NO_UNIQUE_MENTION_IN_CLAUSE"
+    return {
+        "event_quote_occurrences": len(starts),
+        "linkable_unique_mentions": linkable,
+        "classification": classification,
+        "reason": reason,
+    }
+
+
+def preprocessing_profile(document: PreparedDocument) -> dict[str, Any]:
+    text = document.prepared_text or ""
+    _, index = numbered_text(text)
+    covered = [False] * len(text)
+    for start, end, _ in index:
+        for position in range(start, end):
+            covered[position] = True
+    uncovered = sum(1 for i, c in enumerate(text) if not covered[i] and not c.isspace())
+    gaps, inside = 0, False
+    for i, c in enumerate(text):
+        outside = not covered[i] and not c.isspace()
+        if outside and not inside:
+            gaps += 1
+        inside = outside or (inside and c.isspace() and not covered[i])
+    splits = [n for s, e, n in index if ABBREVIATION_END.search(text[s:e])]
+    return {
+        "sentence_units": len(index),
+        "uncovered_non_space_chars": uncovered,
+        "uncovered_segments": gaps,
+        "abbreviation_split_units": splits,
+    }
+
+
+def _hypothesis(
+    category: str,
+    agent: str,
+    code: str,
+    link: dict[str, Any],
+    observation: str,
+    hypothesis: str,
+    evidence: list[str],
+    confidence: str,
+) -> dict[str, Any]:
+    assert category in BACKLOG_CATEGORIES and confidence in CONFIDENCE
+    return {
+        "category": category,
+        "agent": agent,
+        "code": code,
+        "rank": link["rank"],
+        "candidate_id": link["candidate_id"],
+        "observation": observation,
+        "hypothesis": hypothesis,
+        "evidence": evidence,
+        "confidence": confidence,
+        "status": "HYPOTHESIS_NOT_VERIFIED",
+    }
+
+
+def _sealed_judgments(
+    corpus: dict[str, Any], c1: dict[str, Any], root: Path
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    report = require_sealed(corpus, c1, root)  # seal, manifest, packages, outputs, schema
+    manifest = _judge_manifest(corpus, c1, root)
+    judgments: dict[str, Any] = {}
+    outputs: dict[str, Any] = {}
+    for batch in manifest["batches"]:
+        selected = report[batch["batch_id"]]["selected"]
+        path = root / "outputs" / selected
+        data = json.loads(path.read_text(encoding="utf-8"))
+        outputs[selected] = {
+            "batch_id": batch["batch_id"],
+            "sha256": file_sha256(path),
+            "evaluator": data["evaluator"],
+        }
+        for item in data["items"]:
+            judgments[item["code"]] = {
+                "batch_id": batch["batch_id"],
+                "judgment": item,
+                "judgment_sha256": fingerprint(item),
+            }
+    _require(set(judgments) == set(manifest["items"]), "JUDGMENT_SET_MISMATCH")
+    record_path = root / "seal-record.json"
+    if record_path.exists():
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        _require(
+            record.get("seal_sha256") == file_sha256(root / "seal.json")
+            and record.get("outputs") == {k: v["sha256"] for k, v in outputs.items()}
+            and record.get("items") == {k: v["judgment_sha256"] for k, v in judgments.items()},
+            "SEAL_RECORD_MISMATCH",
+        )
+    return manifest, judgments, outputs
+
+
+def _csv(rows: list[dict[str, Any]], columns: list[str]) -> str:
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
+    writer.writeheader()
+    for row in rows:
+        writer.writerow(
+            {
+                k: json.dumps(v, ensure_ascii=False, sort_keys=True)
+                if isinstance(v, (list, dict))
+                else v
+                for k, v in row.items()
+            }
+        )
+    return buffer.getvalue()
+
+
+def judge_reveal(
+    corpus: dict[str, Any],
+    c1: dict[str, Any],
+    c0: dict[str, Any],
+    root: Path,
+    output: Path,
+) -> dict[str, Any]:
+    """Cross the sealed judgments with C0 and C1-v2 into a private, write-once compilation."""
+    root = private_target(root)
+    manifest, judgments, outputs = _sealed_judgments(corpus, c1, root)
+    output = private_target(output)
+    _require(not output.exists(), "REVEAL_OUTPUT_EXISTS")
+    selected = _selected(corpus)
+    c0_rows = c0["results"]["rows"]
+    links = manifest["items"]
+    a05, a06, a08, preprocessing, backlog = [], [], [], [], []
+    for code in sorted(links):
+        link, judged = links[code], judgments[code]["judgment"]
+        rank = link["rank"]
+        row, checkpoint, c0_row = selected[rank - 1], c1["checkpoints"][rank - 1], c0_rows[rank - 1]
+        result = checkpoint["result"]
+        _require(
+            row["candidate"]["example_id"]
+            == link["candidate_id"]
+            == result["candidate_id"]
+            == c0_row["candidate_id"]
+            and result["prepared_sha256"] == link["prepared_sha256"] == c0_row["prepared_sha256"],
+            f"PAIRING_MISMATCH:{code}",
+        )
+        document = PreparedDocument.from_mapping(row["prepared"])
+        _, index = numbered_text(document.prepared_text or "")
+        stratum = STRATUM[c0_row["category"]]
+        base = {
+            "code": code,
+            "rank": rank,
+            "candidate_id": link["candidate_id"],
+            "stratum": stratum,
+            "prepared_sha256": link["prepared_sha256"],
+            "judgment_sha256": judgments[code]["judgment_sha256"],
+            "batch_id": judgments[code]["batch_id"],
+        }
+        if link["kind"] == "A05":
+            c0_label, c0_reason, c0_evidence = a05_outcome(c0_row["stages"]["A05"])
+            c1_label, c1_reason, c1_evidence = a05_outcome(result["stages"]["A05"])
+            judge_sentences = sorted({e["sentence"] for e in judged["evidence"]})
+
+            def cited(spans: list[dict[str, Any]]) -> list[int]:
+                return sorted(
+                    {
+                        n
+                        for e in spans
+                        for n in _sentences_of(index, e["field"], e["start"], e["end"])
+                    }
+                )
+
+            agreement = a05_agreement(judged["label"], c0_label, c1_label)
+            entry = base | {
+                "judge": judged,
+                "c0": {
+                    "label": c0_label,
+                    "reason": c0_reason,
+                    "evidence_sentences": cited(c0_evidence),
+                },
+                "c1v2": {
+                    "label": c1_label,
+                    "reason": c1_reason,
+                    "status": result["stages"]["A05"]["status"],
+                    "evidence_sentences": cited(c1_evidence),
+                },
+                "agreement": agreement,
+                "c0_abstained": c0_label == "abstained",
+                "c1v2_operational_error": c1_label == "error",
+                "shared_evidence_sentences": {
+                    "c0": sorted(set(judge_sentences) & set(cited(c0_evidence))),
+                    "c1v2": sorted(set(judge_sentences) & set(cited(c1_evidence))),
+                },
+            }
+            a05.append(entry)
+            preprocessing.append(base | {"profile": preprocessing_profile(document)})
+            judge_label = judged["label"].lower()
+            if c1_label == "error":
+                backlog.append(
+                    _hypothesis(
+                        "OPERATIONAL_ONLY",
+                        "A05",
+                        code,
+                        link,
+                        "C1-v2 A05 terminou em OPERATIONAL_ERROR sem envio.",
+                        "Falha operacional sem observação do modelo; o diagnóstico F trata este caso.",
+                        [f"c1v2:{result['stages']['A05']['status']}"],
+                        "high",
+                    )
+                )
+            elif judged["label"] != "UNCERTAIN" and c1_label != judge_label:
+                backlog.append(
+                    _hypothesis(
+                        "MODEL_GENERATION",
+                        "A05",
+                        code,
+                        link,
+                        f"Avaliador {judged['label']} ({judged['confidence']}), C1-v2 {c1_label}.",
+                        "A classificação da C1-v2 pode divergir da rubrica; confirmar com leitura humana.",
+                        [
+                            f"judge_sentences:{judge_sentences}",
+                            f"c1v2_sentences:{cited(c1_evidence)}",
+                        ],
+                        "medium" if judged["confidence"] == "high" else "low",
+                    )
+                )
+                backlog.append(
+                    _hypothesis(
+                        "AGENT_CHAINING",
+                        "A05",
+                        code,
+                        link,
+                        "A decisão do A05 define se A06/A08 executam.",
+                        "Uma divergência no A05 propaga-se como perda ou excesso de processamento a jusante.",
+                        [f"c1v2_label:{c1_label}", f"judge_label:{judged['label']}"],
+                        "low",
+                    )
+                )
+            if judged["label"] != "UNCERTAIN" and c0_label == "abstained":
+                backlog.append(
+                    _hypothesis(
+                        "SEMANTIC_COVERAGE",
+                        "A05",
+                        code,
+                        link,
+                        f"C0 se absteve ({c0_reason}); avaliador decidiu {judged['label']}.",
+                        "As regras léxicas do C0 não cobrem a formulação deste documento.",
+                        [f"c0_reason:{c0_reason}"],
+                        "medium",
+                    )
+                )
+            elif judged["label"] != "UNCERTAIN" and c0_label in DECIDED and c0_label != judge_label:
+                backlog.append(
+                    _hypothesis(
+                        "SEMANTIC_COVERAGE",
+                        "A05",
+                        code,
+                        link,
+                        f"C0 {c0_label} ({c0_reason}), avaliador {judged['label']}.",
+                        "A regra léxica do C0 pode não refletir a relevância substantiva.",
+                        [f"c0_reason:{c0_reason}"],
+                        "low",
+                    )
+                )
+            if judged["label"] == "UNCERTAIN":
+                backlog.append(
+                    _hypothesis(
+                        "PROMPT_INSTRUCTIONS",
+                        "A05",
+                        code,
+                        link,
+                        "Avaliador registrou UNCERTAIN.",
+                        "Escopo da rubrica/prompt ambíguo para este tipo de documento.",
+                        judged["uncertainties"],
+                        "medium",
+                    )
+                )
+        elif link["kind"] == "A06":
+            sealed = result["stages"]["A06"]["result"]
+            c0_set = {t for _, t in mention_set(c0_row["stages"]["A06"]["result"]) or []}
+            omissions = [
+                o
+                | {"c0_extracted": o["term"].lower() in c0_set}
+                | omission_citability(document, o["term"], o["quote"], o["sentence"])
+                for o in judged["omissions"]
+            ]
+            terms = [o["term"] for o in judged["omissions"]] + [
+                m["text"] for m in sealed["mentions"]
+            ]
+            events = [e | event_linkability(document, e, terms) for e in judged["events_expected"]]
+            mentions = [
+                {"text": m["text"], "category": m["category"]} | j
+                for m, j in zip(sealed["mentions"], judged["mentions"], strict=True)
+            ]
+            a06.append(
+                base
+                | {
+                    "judge": judged,
+                    "sealed_c1v2": {
+                        "mentions": len(sealed["mentions"]),
+                        "events": len(sealed["events"]),
+                    },
+                    "c0_mentions": sorted(c0_set),
+                    "mentions": mentions,
+                    "omissions": omissions,
+                    "events_expected": events,
+                }
+            )
+            for o in omissions:
+                category = {
+                    "POTENTIAL_MODEL_OMISSION": "MODEL_GENERATION",
+                    "POTENTIAL_CONTRACT_LIMITATION": "CONTRACT_VALIDATOR",
+                }.get(
+                    o["classification"],
+                    "SEMANTIC_COVERAGE"
+                    if o["reason"] == "TERM_NOT_LITERAL"
+                    else "CONTRACT_VALIDATOR",
+                )
+                backlog.append(
+                    _hypothesis(
+                        category,
+                        "A06",
+                        code,
+                        link,
+                        f"Omissão `{o['term']}` ({o['category']}, {o['importance']}): "
+                        f"{o['classification']} / {o['reason']}.",
+                        "Hipótese derivada da contagem literal; não comprova a causa.",
+                        [f"sentence:{o['sentence']}", f"occurrences:{o['term_occurrences']}"],
+                        "low" if o["classification"] == "NEEDS_REVIEW" else "medium",
+                    )
+                )
+            for e in events:
+                backlog.append(
+                    _hypothesis(
+                        "MODEL_GENERATION"
+                        if e["classification"] == "POTENTIAL_MODEL_OMISSION"
+                        else "CONTRACT_VALIDATOR",
+                        "A06",
+                        code,
+                        link,
+                        f"Evento esperado `{e['event_type']}` ausente na saída: {e['reason']}.",
+                        "A regra de ligação local (menção única dentro da cláusula) pode restringir o evento.",
+                        [f"sentence:{e['sentence']}", f"linkable:{e['linkable_unique_mentions']}"],
+                        "low",
+                    )
+                )
+            for m in mentions:
+                if m["verdict"] != "CORRECT":
+                    backlog.append(
+                        _hypothesis(
+                            "PROMPT_INSTRUCTIONS",
+                            "A06",
+                            code,
+                            link,
+                            f"Menção `{m['text']}` julgada {m['verdict']}.",
+                            "Categorias do contrato sem definição podem induzir erro de categoria.",
+                            [m["note"]],
+                            "low",
+                        )
+                    )
+            if judged["empty_verdict"] == "UNJUSTIFIED_EMPTY":
+                backlog.append(
+                    _hypothesis(
+                        "PROMPT_INSTRUCTIONS",
+                        "A06",
+                        code,
+                        link,
+                        "Saída vazia julgada não justificada.",
+                        "A instrução de devolver vazio sem extração sustentada, somada à unicidade, "
+                        "pode favorecer a abstenção.",
+                        [f"omissions:{len(omissions)}"],
+                        "low",
+                    )
+                )
+        else:
+            sealed_spans = result["stages"]["A08"]["result"]["evidence"]
+            c0_stage = c0_row["stages"]["A08"]
+            sealed_sentences = [
+                _sentences_of(index, e["span"]["field"], e["span"]["start"], e["span"]["end"])
+                for e in sealed_spans
+            ]
+            c0_sentences = (
+                [
+                    _sentences_of(index, s[0], s[1], s[2])
+                    for s in summary_spans(c0_stage["result"]) or []
+                ]
+                if c0_stage["result"]
+                else None
+            )
+            a08.append(
+                base
+                | {
+                    "judge": judged,
+                    "c1v2_span_sentences": sealed_sentences,
+                    "c0_status": c0_stage["status"],
+                    "c0_span_sentences": c0_sentences,
+                    "shared_sentences_with_c0": None
+                    if c0_sentences is None
+                    else sorted(
+                        {n for s in sealed_sentences for n in s}
+                        & {n for s in c0_sentences for n in s}
+                    ),
+                }
+            )
+            for position, span in enumerate(judged["spans"], 1):
+                if span["fidelity"] != "FAITHFUL" or not span["context_preserved"]:
+                    backlog.append(
+                        _hypothesis(
+                            "CONTRACT_VALIDATOR",
+                            "A08",
+                            code,
+                            link,
+                            f"Trecho T{position} julgado {span['fidelity']}, contexto preservado = {span['context_preserved']}.",
+                            "A regra de frase completa não basta para preservar o contexto.",
+                            [span["note"]],
+                            "low",
+                        )
+                    )
+            if judged["coverage"] < 2 or judged["usefulness"] < 2:
+                backlog.append(
+                    _hypothesis(
+                        "PROMPT_INSTRUCTIONS",
+                        "A08",
+                        code,
+                        link,
+                        f"Cobertura {judged['coverage']}, utilidade {judged['usefulness']}.",
+                        "A instrução de seleção pode não priorizar a informação central de AMR.",
+                        [f"omissions:{len(judged['omissions'])}"],
+                        "low",
+                    )
+                )
+    for entry in preprocessing:
+        profile = entry["profile"]
+        if profile["uncovered_non_space_chars"] or profile["abbreviation_split_units"]:
+            backlog.append(
+                _hypothesis(
+                    "PREPROCESSING",
+                    "A05",
+                    entry["code"],
+                    links[entry["code"]],
+                    f"{profile['uncovered_non_space_chars']} caracteres fora de frases; "
+                    f"cortes em abreviação nas frases {profile['abbreviation_split_units']}.",
+                    "A segmentação limita citações literais e unidades de resumo.",
+                    [f"segments:{profile['uncovered_segments']}"],
+                    "high",
+                )
+            )
+    a06_rows = []
+    for item in a06:
+        for kind, values in (
+            ("mention", item["mentions"]),
+            ("omission", item["omissions"]),
+            ("event_expected", item["events_expected"]),
+        ):
+            for value in values:
+                a06_rows.append(
+                    {
+                        "code": item["code"],
+                        "rank": item["rank"],
+                        "candidate_id": item["candidate_id"],
+                        "kind": kind,
+                        "term": value.get("term", value.get("text")),
+                        "category": value.get("category", value.get("event_type")),
+                        "judge_verdict": value.get("verdict", value.get("importance")),
+                        "sentence": value.get("sentence"),
+                        "quote": value.get("quote"),
+                        "classification": value.get("classification"),
+                        "reason": value.get("reason"),
+                        "term_occurrences": value.get("term_occurrences"),
+                        "c0_extracted": value.get("c0_extracted"),
+                        "item_overall": item["judge"]["overall"],
+                        "item_empty_verdict": item["judge"]["empty_verdict"],
+                    }
+                )
+    summary = {
+        "a05": {
+            "documents": len(a05),
+            "agreement": dict(sorted(Counter(e["agreement"] for e in a05).items())),
+            "judge_labels": dict(sorted(Counter(e["judge"]["label"] for e in a05).items())),
+            "judge_x_c0": dict(
+                sorted(Counter(f"{e['judge']['label']}|{e['c0']['label']}" for e in a05).items())
+            ),
+            "judge_x_c1v2": dict(
+                sorted(Counter(f"{e['judge']['label']}|{e['c1v2']['label']}" for e in a05).items())
+            ),
+            "by_stratum": {
+                s: dict(sorted(Counter(e["agreement"] for e in a05 if e["stratum"] == s).items()))
+                for s in ("NEWS", "OFFICIAL", "SCIENTIFIC")
+            },
+            "c0_abstentions": sum(e["c0_abstained"] for e in a05),
+            "c1v2_operational_errors": sum(e["c1v2_operational_error"] for e in a05),
+            "judge_confidence": dict(
+                sorted(Counter(e["judge"]["confidence"] for e in a05).items())
+            ),
+        },
+        "a06": {
+            "items": len(a06),
+            "overall": dict(sorted(Counter(i["judge"]["overall"] for i in a06).items())),
+            "empty_verdict": dict(
+                sorted(Counter(i["judge"]["empty_verdict"] for i in a06).items())
+            ),
+            "omissions": dict(
+                sorted(Counter(o["classification"] for i in a06 for o in i["omissions"]).items())
+            ),
+            "events_expected": dict(
+                sorted(
+                    Counter(e["classification"] for i in a06 for e in i["events_expected"]).items()
+                )
+            ),
+        },
+        "a08": {
+            "items": len(a08),
+            "summary_quality": dict(
+                sorted(Counter(i["judge"]["summary_quality"] for i in a08).items())
+            ),
+            "with_c0_contrast": sum(i["c0_span_sentences"] is not None for i in a08),
+        },
+        "backlog": dict(sorted(Counter(h["category"] for h in backlog).items())),
+        "interpretation": "EXPLORATORY_AUTOMATED_JUDGE_AGREEMENT_NOT_ACCURACY",
+    }
+    compiled: dict[str, Any] = {
+        "schema": JUDGE_REVEAL_SCHEMA,
+        "classification": "EXPLORATORY_AUTOMATED_JUDGE",
+        "provenance": {
+            "protocol": manifest["protocol"],
+            "protocol_sha256": manifest["protocol_sha256"],
+            "instructions_sha256": manifest["instructions_sha256"],
+            "manifest_sha256": file_sha256(root / "manifest.json"),
+            "seal_sha256": file_sha256(root / "seal.json"),
+            "corpus_sha256": manifest["corpus_sha256"],
+            "c1_checkpoint_sha256": manifest["c1_checkpoint_sha256"],
+            "c0_plan_sha256": c0["results"]["plan_sha256"],
+            "producer_sha256": fingerprint(runner_implementation()),
+            "analysis_script_sha256": file_sha256(Path(__file__)),
+            "outputs": outputs,
+            "judgments": {code: judgments[code]["judgment_sha256"] for code in sorted(judgments)},
+        },
+        "summary": summary,
+        "a05": a05,
+        "a06": a06,
+        "a08": a08,
+        "preprocessing": preprocessing,
+        "backlog": backlog,
+        "limitations": list(REVEAL_LIMITATIONS),
+    }
+    a05_columns = [
+        "code",
+        "rank",
+        "candidate_id",
+        "stratum",
+        "judge_label",
+        "judge_confidence",
+        "judge_criteria",
+        "judge_exclusions",
+        "c0_label",
+        "c0_reason",
+        "c1v2_label",
+        "c1v2_status",
+        "agreement",
+        "c0_abstained",
+        "c1v2_operational_error",
+        "judge_evidence_sentences",
+        "c0_evidence_sentences",
+        "c1v2_evidence_sentences",
+        "judgment_sha256",
+    ]
+    a05_rows = [
+        {
+            "code": e["code"],
+            "rank": e["rank"],
+            "candidate_id": e["candidate_id"],
+            "stratum": e["stratum"],
+            "judge_label": e["judge"]["label"],
+            "judge_confidence": e["judge"]["confidence"],
+            "judge_criteria": e["judge"]["criteria"],
+            "judge_exclusions": e["judge"]["exclusions"],
+            "c0_label": e["c0"]["label"],
+            "c0_reason": e["c0"]["reason"],
+            "c1v2_label": e["c1v2"]["label"],
+            "c1v2_status": e["c1v2"]["status"],
+            "agreement": e["agreement"],
+            "c0_abstained": e["c0_abstained"],
+            "c1v2_operational_error": e["c1v2_operational_error"],
+            "judge_evidence_sentences": sorted({x["sentence"] for x in e["judge"]["evidence"]}),
+            "c0_evidence_sentences": e["c0"]["evidence_sentences"],
+            "c1v2_evidence_sentences": e["c1v2"]["evidence_sentences"],
+            "judgment_sha256": e["judgment_sha256"],
+        }
+        for e in a05
+    ]
+    a08_rows = [
+        {
+            "code": i["code"],
+            "rank": i["rank"],
+            "candidate_id": i["candidate_id"],
+            "summary_quality": i["judge"]["summary_quality"],
+            "coverage": i["judge"]["coverage"],
+            "usefulness": i["judge"]["usefulness"],
+            "redundancy": i["judge"]["redundancy"],
+            "span_fidelity": [s["fidelity"] for s in i["judge"]["spans"]],
+            "span_context_preserved": [s["context_preserved"] for s in i["judge"]["spans"]],
+            "span_grounded": [s["grounded"] for s in i["judge"]["spans"]],
+            "omissions": len(i["judge"]["omissions"]),
+            "c1v2_span_sentences": i["c1v2_span_sentences"],
+            "c0_status": i["c0_status"],
+            "c0_span_sentences": i["c0_span_sentences"],
+            "shared_sentences_with_c0": i["shared_sentences_with_c0"],
+            "judgment_sha256": i["judgment_sha256"],
+        }
+        for i in a08
+    ]
+    backlog_columns = [
+        "category",
+        "agent",
+        "code",
+        "rank",
+        "candidate_id",
+        "observation",
+        "hypothesis",
+        "evidence",
+        "confidence",
+        "status",
+    ]
+    a06_columns = [
+        "code",
+        "rank",
+        "candidate_id",
+        "kind",
+        "term",
+        "category",
+        "judge_verdict",
+        "sentence",
+        "quote",
+        "classification",
+        "reason",
+        "term_occurrences",
+        "c0_extracted",
+        "item_overall",
+        "item_empty_verdict",
+    ]
+    files = {
+        "compiled.json": _dump(compiled) + "\n",
+        "a05.csv": _csv(a05_rows, a05_columns),
+        "a06.csv": _csv(a06_rows, a06_columns),
+        "a08.csv": _csv(a08_rows, list(a08_rows[0]) if a08_rows else ["code"]),
+        "backlog.csv": _csv(backlog, backlog_columns),
+    }
+    output.mkdir(mode=0o700)
+    for name, text in files.items():
+        _write(output / name, text)
+    index_file = {name: file_sha256(output / name) for name in sorted(files)}
+    _write(
+        output / "reveal-manifest.json",
+        _dump(
+            {
+                "schema": JUDGE_REVEAL_SCHEMA,
+                "files": index_file,
+                "seal_sha256": file_sha256(root / "seal.json"),
+            }
+        )
+        + "\n",
+    )
+    return {"files": index_file, "summary": summary}
+
+
 # --- CLI -----------------------------------------------------------------------------
 
 
@@ -1234,6 +2004,7 @@ def _parser() -> argparse.ArgumentParser:
         "judge-prepare",
         "judge-check",
         "judge-seal",
+        "judge-reveal",
     ):
         command = commands.add_parser(name)
         command.add_argument(
@@ -1242,7 +2013,7 @@ def _parser() -> argparse.ArgumentParser:
         command.add_argument("--corpus-sha256", required=True, help="expected logical corpus hash")
         command.add_argument("--c1-batch", type=Path, required=True)
         command.add_argument("--c1-ledger", type=Path, required=True)
-        if name in ("compare", "q-reveal"):
+        if name in ("compare", "q-reveal", "judge-reveal"):
             command.add_argument("--c0", type=Path, required=True, help="C0 result directory")
         if name == "compare":
             command.add_argument("--rows", type=Path, help="optional private per-document JSON")
@@ -1259,6 +2030,10 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--protocol-sha256", required=True)
             command.add_argument("--instructions", type=Path, required=True)
             command.add_argument("--instructions-sha256", required=True)
+        if name == "judge-reveal":
+            command.add_argument(
+                "--reveal-output", type=Path, required=True, help="new private directory"
+            )
     return parser
 
 
@@ -1307,8 +2082,12 @@ def main(argv: list[str] | None = None) -> int:
             report = judge_check(corpus, c1, args.output)
             print(_dump(report))
             return 0 if all(v["status"] == "VALID" for v in report.values()) else 1
-        else:
+        elif args.command == "judge-seal":
             print(_dump(judge_seal(corpus, c1, args.output)))
+        else:
+            assert c0 is not None
+            value = judge_reveal(corpus, c1, c0, args.output, args.reveal_output)
+            print(_dump(value))
     except AnalysisError as error:
         print(f"refused: {error}", file=sys.stderr)
         return 2

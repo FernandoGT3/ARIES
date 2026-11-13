@@ -68,6 +68,14 @@ E23="--corpus data/s51-a-v2-enriched-e23-freeze-20261107-v1 --corpus-sha256 6700
   `judge-check` valida as saídas sem escrever nada; `judge-seal` congela os julgamentos
   quando todos os lotes são válidos; depois disso, `judge-check` recusa julgamento
   alterado. O script não chama modelo algum.
+- `judge-reveal`: com `--c0`, o mesmo `--output` e `--reveal-output <diretório privado
+  novo>`, só roda depois de `require_sealed`. Revalida selo, manifesto, pacotes, saídas
+  e os 32 julgamentos (e o `seal-record.json`, se existir), reabre C0 e C1-v2 pelos
+  validadores canônicos, liga códigos a documentos só pelo manifesto e grava, uma
+  única vez, `compiled.json`, `a05.csv`, `a06.csv`, `a08.csv`, `backlog.csv` e
+  `reveal-manifest.json`. A citabilidade das omissões do A06 é conservadora
+  (`POTENTIAL_MODEL_OMISSION`, `POTENTIAL_CONTRACT_LIMITATION`, `NEEDS_REVIEW`), e o
+  backlog traz hipóteses `HYPOTHESIS_NOT_VERIFIED`. Concordância não é acurácia.
 
 Testes: `tests/test_s51_c1v2_offline_analysis.py`, sobre o lote sintético de 23
 documentos das fixtures autorais. Não é infraestrutura de avaliação: não calcula

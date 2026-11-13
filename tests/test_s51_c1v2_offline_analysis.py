@@ -319,3 +319,135 @@ def test_judge_packages_validation_and_seal(sealed, tmp_path):
     package.write_text(package.read_text() + "tampered\n")
     with pytest.raises(analysis.AnalysisError, match="PACKAGE_CHANGED"):
         analysis.judge_check(corpus, c1, root)
+
+
+def test_a05_agreement_keeps_uncertain_abstention_and_error_apart():
+    assert analysis.a05_agreement("RELEVANT", "relevant", "relevant") == "ALL_THREE_AGREE"
+    assert analysis.a05_agreement("RELEVANT", "relevant", "irrelevant") == (
+        "JUDGE_AGREES_ONLY_WITH_C0"
+    )
+    assert analysis.a05_agreement("IRRELEVANT", "abstained", "irrelevant") == (
+        "JUDGE_AGREES_ONLY_WITH_C1V2"
+    )
+    assert analysis.a05_agreement("RELEVANT", "abstained", "error") == "JUDGE_DIFFERS_FROM_BOTH"
+    assert analysis.a05_agreement("UNCERTAIN", "relevant", "relevant") == "JUDGE_UNCERTAIN"
+
+
+def test_citability_is_conservative():
+    from types import SimpleNamespace
+
+    doc = SimpleNamespace(
+        normalized_title="Gamma report", prepared_text="Alpha resists. Beta grows. Beta again."
+    )
+
+    def cls(term, quote, sentence=1):
+        value = analysis.omission_citability(doc, term, quote, sentence)
+        return value["classification"], value["reason"]
+
+    assert cls("Alpha", "Alpha resists") == (
+        "POTENTIAL_MODEL_OMISSION",
+        "UNIQUE_OCCURRENCE_AVAILABLE",
+    )
+    assert cls("Beta", "Beta grows") == ("NEEDS_REVIEW", "ONLY_LONGER_SPAN_IS_UNIQUE")
+    assert cls("Beta", "Beta") == ("POTENTIAL_CONTRACT_LIMITATION", "TERM_REPEATED_IN_EVERY_FIELD")
+    assert cls("beta", "beta") == ("NEEDS_REVIEW", "TERM_NOT_LITERAL")
+    titled = SimpleNamespace(normalized_title="Beta report", prepared_text=doc.prepared_text)
+    assert analysis.omission_citability(titled, "Beta", "Beta", 2)["classification"] == (
+        "POTENTIAL_MODEL_OMISSION"  # unique in the title field, repeated in the text
+    )
+
+    def event(quote):
+        value = {"event_type": "surveillance", "sentence": 1, "quote": quote}
+        return analysis.event_linkability(doc, value, ["Alpha", "Beta"])["classification"]
+
+    assert event("Alpha resists") == "POTENTIAL_MODEL_OMISSION"
+    assert event("Beta grows") == "POTENTIAL_CONTRACT_LIMITATION"
+    assert event("Beta") == "NEEDS_REVIEW"
+
+
+def test_judge_reveal_requires_intact_seal_and_is_write_once(sealed, tmp_path):
+    corpus_dir, digest, batch, ledger, c0_dir = sealed
+    corpus, c1, c0 = analysis.reopen_inputs(corpus_dir, digest, batch, ledger, c0_dir)
+    protocol, instructions = tmp_path / "protocol.md", tmp_path / "instructions.md"
+    protocol.write_text("authored protocol fixture\n", encoding="utf-8")
+    instructions.write_text("# Authored judge instructions fixture\n", encoding="utf-8")
+    root = tmp_path / "judge"
+    manifest = analysis.judge_prepare(
+        corpus,
+        c1,
+        protocol,
+        analysis.file_sha256(protocol),
+        instructions,
+        analysis.file_sha256(instructions),
+        root,
+        require_committed=False,
+    )
+    items = {item["code"]: item for item in analysis.judge_items(corpus, c1)}
+
+    def uncertain_first(value):
+        if value["batch_id"] == "A05-B1":
+            value["items"][0] |= {
+                "label": "UNCERTAIN",
+                "criteria": [],
+                "uncertainties": ["evidência ambígua"],
+            }
+
+    for b in manifest["batches"]:
+        _write_output(root, b, items, mutate=uncertain_first)
+    with pytest.raises(analysis.AnalysisError, match="NOT_SEALED"):
+        analysis.judge_reveal(corpus, c1, c0, root, tmp_path / "reveal-early")
+    assert not (tmp_path / "reveal-early").exists()
+    analysis.judge_seal(corpus, c1, root)
+    outputs_before = {p.name: p.read_bytes() for p in (root / "outputs").iterdir()}
+    with pytest.raises(analysis.AnalysisError, match="OUTPUT_NOT_GIT_IGNORED"):
+        analysis.judge_reveal(corpus, c1, c0, root, ROOT / "docs" / "reveal-test")
+    first = analysis.judge_reveal(corpus, c1, c0, root, tmp_path / "reveal-1")
+    second = analysis.judge_reveal(corpus, c1, c0, root, tmp_path / "reveal-2")
+    assert first == second  # deterministic, byte for byte
+    for name in first["files"]:
+        assert (tmp_path / "reveal-1" / name).read_bytes() == (
+            tmp_path / "reveal-2" / name
+        ).read_bytes()
+    with pytest.raises(analysis.AnalysisError, match="REVEAL_OUTPUT_EXISTS"):
+        analysis.judge_reveal(corpus, c1, c0, root, tmp_path / "reveal-1")
+    compiled = json.loads((tmp_path / "reveal-1" / "compiled.json").read_text(encoding="utf-8"))
+    assert compiled["classification"] == "EXPLORATORY_AUTOMATED_JUDGE"
+    assert len(compiled["a05"]) == 23
+    # Judgments are carried verbatim: same content and the same canonical hash.
+    sealed_items = {}
+    for path in (root / "outputs").iterdir():
+        for item in json.loads(path.read_text(encoding="utf-8"))["items"]:
+            sealed_items[item["code"]] = item
+    for entry in compiled["a05"] + compiled["a06"] + compiled["a08"]:
+        assert entry["judge"] == sealed_items[entry["code"]]
+        assert entry["judgment_sha256"] == fingerprint(sealed_items[entry["code"]])
+    assert len(compiled["provenance"]["judgments"]) == len(sealed_items)
+    # Pairing by the private manifest only: code -> rank -> the same candidate in C0 and C1.
+    for entry in compiled["a05"]:
+        link = manifest["items"][entry["code"]]
+        assert entry["candidate_id"] == link["candidate_id"]
+        assert c0["results"]["rows"][link["rank"] - 1]["candidate_id"] == link["candidate_id"]
+        assert c1["checkpoints"][link["rank"] - 1]["result"]["candidate_id"] == link["candidate_id"]
+    uncertain = [e for e in compiled["a05"] if e["judge"]["label"] == "UNCERTAIN"]
+    assert len(uncertain) == 1 and uncertain[0]["agreement"] == "JUDGE_UNCERTAIN"
+    abstained = sum(
+        analysis.a05_outcome(r["stages"]["A05"])[0] == "abstained" for r in c0["results"]["rows"]
+    )
+    assert compiled["summary"]["a05"]["c0_abstentions"] == abstained
+    assert {h["category"] for h in compiled["backlog"]} <= set(analysis.BACKLOG_CATEGORIES)
+    assert all(h["status"] == "HYPOTHESIS_NOT_VERIFIED" for h in compiled["backlog"])
+    assert {p.name: p.read_bytes() for p in (root / "outputs").iterdir()} == outputs_before
+    sealed_output = root / "outputs" / f"{manifest['batches'][2]['batch_id']}.json"
+    original = sealed_output.read_text(encoding="utf-8")
+    sealed_output.write_text(original.replace('"confidence": "medium"', '"confidence": "high"', 1))
+    with pytest.raises(analysis.AnalysisError, match="SEALED_JUDGMENTS_CHANGED"):
+        analysis.judge_reveal(corpus, c1, c0, root, tmp_path / "reveal-tampered")
+    sealed_output.write_text(original)
+    seal = root / "seal.json"
+    seal_text = seal.read_text(encoding="utf-8")
+    seal.chmod(0o600)
+    seal.write_text(seal_text.replace('"VALID"', '"INVALID"', 1))
+    with pytest.raises(analysis.AnalysisError, match="SEALED_JUDGMENTS_CHANGED"):
+        analysis.judge_reveal(corpus, c1, c0, root, tmp_path / "reveal-bad-seal")
+    assert not (tmp_path / "reveal-tampered").exists()
+    assert not (tmp_path / "reveal-bad-seal").exists()

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, revelação da revisão Q automatizada
+
+- `scripts/s51_c1v2_offline_analysis.py`: `judge-reveal` cruza os julgamentos selados
+  com C0 e C1-v2 depois de `require_sealed`, sem editar julgamentos. Gera, uma única
+  vez e em diretório privado, o compilado JSON, CSVs por agente e o backlog de
+  hipóteses por categoria (modelo, prompt, contrato e validador, parser,
+  pré-processamento, cobertura semântica, encadeamento e falha operacional). A
+  citabilidade das omissões do A06 é conservadora. Testes de selo ausente ou
+  adulterado, determinismo, recusa de sobrescrita e preservação dos julgamentos.
+  Ainda não executado sobre os 32 julgamentos reais.
+
 ## Unreleased — S51-B C1-v2, revisão Q automatizada pelo Claude Code
 
 - [Protocolo `s51-c1v2-q-judge-v1`](docs/s51-b-c1-c1v2-q-judge-protocol-v1.md) e
