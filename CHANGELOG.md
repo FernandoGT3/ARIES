@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, revisão Q automatizada pelo Claude Code
+
+- [Protocolo `s51-c1v2-q-judge-v1`](docs/s51-b-c1-c1v2-q-judge-protocol-v1.md) e
+  [instruções do avaliador](docs/s51-b-c1-c1v2-q-judge-instructions-v1.md): A05 nos 23
+  documentos e A06/A08 nas 9 saídas válidas, em lotes de até 5 itens com códigos
+  neutros, avaliados em contextos novos do Claude Code; rubrica R1–R5/E1–E3; formato
+  JSON; direitos fechados por decisão do responsável. O protocolo Q v1 é preservado.
+- `scripts/s51_c1v2_offline_analysis.py`: `judge-prepare` (pacotes e prompts de
+  lançamento privados), `judge-check` (esquema, coerência e citações literais contra o
+  documento congelado) e `judge-seal` (congelamento antes da revelação). Sem chamada a
+  modelo, API ou SDK. Testes no lote sintético.
+
 ## Unreleased — S51-B C1-v2, análises reproduzíveis, revisão Q e desenho do F
 
 - [`scripts/s51_c1v2_offline_analysis.py`](scripts/s51_c1v2_offline_analysis.py):

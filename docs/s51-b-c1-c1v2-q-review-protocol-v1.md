@@ -1,6 +1,9 @@
 # S51-B C1-v2 — protocolo da revisão Q v1
 
 Estado: `PROTOCOL_READY_TO_FREEZE / NOT_STARTED / NO_INFERENCE`.
+Nota de 13/11/2026: preservado como protocolo da revisão humana. A avaliação
+automatizada pelo Claude Code segue protocolo próprio,
+[`s51-c1v2-q-judge-v1`](s51-b-c1-c1v2-q-judge-protocol-v1.md), sem alterar este.
 Protocolo da revisão Q prevista na [decisão R2](s51-b-c1-c1v2-r2-review-v1.md#decisão)
 e na [revisão de qualidade do A06](s51-b-c1-c1v2-extraction-quality-review-v1.md#3-campanha-diagnóstica-após-o-rank-23).
 Avalia a qualidade semântica das saídas da C1-v2 que passaram no validador, com uma

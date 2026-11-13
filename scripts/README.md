@@ -58,6 +58,16 @@ E23="--corpus data/s51-a-v2-enriched-e23-freeze-20261107-v1 --corpus-sha256 6700
 - `q-reveal`: com `--c0` e o mesmo `--output`, sela as fichas completas da etapa 1 e
   só então gera as da etapa 2, com o contraste S32/C0.
 
+- `judge-prepare`, `judge-check` e `judge-seal`: revisão Q automatizada pelo Claude Code
+  ([protocolo](../docs/s51-b-c1-c1v2-q-judge-protocol-v1.md)). `judge-prepare` exige
+  `--protocol docs/s51-b-c1-c1v2-q-judge-protocol-v1.md`, `--instructions
+  docs/s51-b-c1-c1v2-q-judge-instructions-v1.md`, os SHA-256 dos dois arquivos
+  commitados e `--output <diretório privado novo>`; gera os lotes com `PACKAGE.md` e
+  `LAUNCH.txt`. Cada lote é avaliado num contexto novo do Claude Code (subagente que
+  não herda a conversa, ou sessão nova) com o texto exato do `LAUNCH.txt`.
+  `judge-check` valida as saídas sem escrever nada; `judge-seal` congela os julgamentos
+  quando todos os lotes são válidos. O script não chama modelo algum.
+
 Testes: `tests/test_s51_c1v2_offline_analysis.py`, sobre o lote sintético de 23
 documentos das fixtures autorais. Não é infraestrutura de avaliação: não calcula
 métricas supervisionadas e não substitui os relatórios.

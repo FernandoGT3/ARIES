@@ -16,8 +16,9 @@ reconstruídas exatamente), [comparação C0 × C1-v2](s51-b-c0-c1v2-comparison-
 com extensão A05 opcional. As análises são reproduzidas por
 `scripts/s51_c1v2_offline_analysis.py`, e o F1–F4 tem desenho mínimo dentro dos
 limites S41/S49 atuais. Próximo, cada um com autorização própria: revisão Q e
-diagnóstico F1–F4. Uma condição versionada para A06/A08 só será decidida depois
-disso.
+diagnóstico F1–F4. A revisão Q também tem uma trilha automatizada pelo Claude Code
+([protocolo](s51-b-c1-c1v2-q-judge-protocol-v1.md)), pronta para congelamento. Uma
+condição versionada para A06/A08 só será decidida depois disso.
 
 ### Registro anterior: rank 16 pendente, 12/11/2026
 

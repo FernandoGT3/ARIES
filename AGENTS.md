@@ -38,7 +38,10 @@ com extensão A05 opcional (observação de revisor único, sem P/R/F1). Reprodu
 `scripts/s51_c1v2_offline_analysis.py` (somente leitura). F1–F4 têm desenho mínimo
 (4 sessões × 3 chamadas, limites S41/S49 inalterados), sem implementação; revisão Q
 e F exigem autorizações próprias; condição versionada só depois. "Válido" é
-validade estrutural, não qualidade científica.
+validade estrutural, não qualidade científica. Revisão Q automatizada pelo próprio
+Claude Code: [protocolo](docs/s51-b-c1-c1v2-q-judge-protocol-v1.md) com lotes neutros,
+contextos novos (nunca fork), validação literal das citações e selo antes da
+revelação; sem API, SDK ou cliente próprio; referência exploratória, não gold.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.

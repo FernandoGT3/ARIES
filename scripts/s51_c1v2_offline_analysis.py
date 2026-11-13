@@ -725,6 +725,482 @@ def q_reveal(
     return {"sealed": len(seal), "stage2_written": len(manifest["forms"])}
 
 
+# --- Q review by Claude Code judges ------------------------------------------------
+# The script only organizes packages and verifies results; the judge is a fresh
+# Claude Code context (never a fork) that reads one package and writes one JSON.
+
+JUDGE_PROTOCOL = "s51-c1v2-q-judge-v1"
+JUDGE_MANIFEST_SCHEMA = "s51-c1v2-q-judge-manifest-v1"
+JUDGE_OUTPUT_SCHEMA = "s51-c1v2-q-judge-output-v1"
+JUDGE_SEAL_SCHEMA = "s51-c1v2-q-judge-seal-v1"
+BATCH_SIZE = 5
+CODE_PREFIX = {"A05": "D", "A06": "E", "A08": "S"}
+CATEGORIES = ("microorganism", "antimicrobial", "resistance", "one_health", "location", "date")
+EVENT_TYPES = ("outbreak", "resistance_detection", "surveillance")
+CONFIDENCE = ("high", "medium", "low")
+SURFACES = ("claude-code-subagent", "claude-code-session")
+AGENT_LABEL = {
+    "A05": "A05 — relevância do documento (nenhuma saída de agente é mostrada)",
+    "A06": "A06 — extração de menções e eventos",
+    "A08": "A08 — resumo extrativo",
+}
+LAUNCH = """Avalie o pacote do ARIES indicado abaixo, como avaliador independente.
+
+1. Leia somente o arquivo: {package}
+2. Siga exatamente as instruções contidas nele.
+3. Grave o resultado, um único objeto JSON, como arquivo novo em: {output}
+   Use "batch_id": "{batch_id}" e "package_sha256": "{package_sha256}".
+4. Não leia outros arquivos, não pesquise o repositório, não execute comandos e não
+   acesse a web.
+5. Ao terminar, responda apenas "concluído" ou descreva o impedimento.
+"""
+
+
+def judge_items(corpus: dict[str, Any], c1: dict[str, Any]) -> list[dict[str, Any]]:
+    """A05 for all 23 documents plus every valid A06/A08 output, under neutral codes."""
+    items = []
+    for rank, (row, checkpoint) in enumerate(
+        zip(_selected(corpus), c1["checkpoints"], strict=True), 1
+    ):
+        stages = checkpoint["result"]["stages"]
+        for kind in STAGES:
+            if kind == "A05" or stages[kind]["status"] == "SUCCEEDED":
+                items.append({"kind": kind, "rank": rank, "row": row, "stages": stages})
+    for kind in STAGES:
+        group = sorted(
+            (i for i in items if i["kind"] == kind),
+            key=lambda i: hashlib.sha256(
+                f"s51-q-judge|{i['kind']}|{i['row']['candidate']['example_id']}".encode()
+            ).hexdigest(),
+        )
+        for number, item in enumerate(group, 1):
+            item["code"] = f"{CODE_PREFIX[kind]}{number:02d}"
+    return sorted(items, key=lambda i: i["code"])
+
+
+def balanced_batches(codes: list[str], size: int = BATCH_SIZE) -> list[list[str]]:
+    """Fewest batches of at most `size`, as even as possible (23 -> 5,5,5,4,4)."""
+    if not codes:
+        return []
+    count = -(-len(codes) // size)
+    base, extra = divmod(len(codes), count)
+    batches, start = [], 0
+    for index in range(count):
+        end = start + base + (1 if index < extra else 0)
+        batches.append(codes[start:end])
+        start = end
+    return batches
+
+
+def document_units(row: dict[str, Any]) -> list[str]:
+    """Citable units: 0 is the title, 1..n the `sentences()` units of `prepared_text`."""
+    document = PreparedDocument.from_mapping(row["prepared"])
+    text = document.prepared_text or ""
+    units = sentences(text, "prepared_text")
+    return [document.normalized_title or ""] + [text[u.span.start : u.span.end] for u in units]
+
+
+def judge_item_block(item: dict[str, Any]) -> str:
+    document = PreparedDocument.from_mapping(item["row"]["prepared"])
+    body, index = numbered_text(document.prepared_text or "")
+    parts = [
+        f"### Item {item['code']}\n",
+        f"[0] {document.normalized_title or '(sem título)'}\n{body}\n",
+    ]
+    if item["kind"] == "A06":
+        result = item["stages"]["A06"]["result"]
+        mentions = "\n".join(
+            f"- M{i}: `{m['category']}` — “{m['text']}” (frase "
+            f"{sentence_numbers(index, m['evidence']['start'], m['evidence']['end'], m['evidence']['field'])})"
+            for i, m in enumerate(result["mentions"], 1)
+        )
+        events = "\n".join(
+            f"- V{i}: `{e['event_type']}` — “{e['text']}”"
+            for i, e in enumerate(result["events"], 1)
+        )
+        parts.append(
+            "Saída do agente avaliado (A06):\n\n"
+            f"Menções:\n{mentions or '- (nenhuma)'}\n\nEventos:\n{events or '- (nenhum)'}\n"
+        )
+    elif item["kind"] == "A08":
+        spans = "\n".join(
+            f"- T{i} (frase "
+            f"{sentence_numbers(index, e['span']['start'], e['span']['end'], e['span']['field'])}"
+            f"): “{e['text']}”"
+            for i, e in enumerate(item["stages"]["A08"]["result"]["evidence"], 1)
+        )
+        parts.append(f"Saída do agente avaliado (A08), trechos selecionados:\n\n{spans}\n")
+    return "\n".join(parts)
+
+
+def judge_package(
+    batch_id: str, kind: str, items: list[dict[str, Any]], instructions: str, digest: str
+) -> str:
+    header = (
+        f"# Pacote de avaliação {batch_id}\n\n"
+        f"- Protocolo: `{JUDGE_PROTOCOL}`\n"
+        f"- Instruções: `s51-c1v2-q-judge-instructions-v1`, SHA-256 `{digest}`\n"
+        f"- Agente avaliado: {AGENT_LABEL[kind]}\n"
+        f"- Itens, na ordem da saída: {', '.join(i['code'] for i in items)}\n\n"
+        "Frases numeradas `[n]` podem ser citadas como `sentence: n`; o título é `[0]`. "
+        "Linhas `[—]` não pertencem a frases numeradas e não podem ser citadas.\n\n"
+        "## Instruções congeladas\n\n"
+    )
+    blocks = "\n".join(judge_item_block(item) for item in items)
+    return f"{header}{instructions.rstrip()}\n\n## Itens\n\n{blocks}"
+
+
+def judge_prepare(
+    corpus: dict[str, Any],
+    c1: dict[str, Any],
+    protocol: Path,
+    protocol_sha256: str,
+    instructions: Path,
+    instructions_sha256: str,
+    root: Path,
+    require_committed: bool = True,
+) -> dict[str, Any]:
+    for path, digest, name in (
+        (protocol, protocol_sha256, "PROTOCOL"),
+        (instructions, instructions_sha256, "INSTRUCTIONS"),
+    ):
+        _require(file_sha256(path) == digest, f"{name}_HASH_MISMATCH")
+        if require_committed:
+            _require(_committed(path), f"{name}_NOT_COMMITTED_UNCHANGED")
+    root = private_target(root)
+    root.mkdir(mode=0o700)  # one preparation per freeze; never reused
+    (root / "batches").mkdir(mode=0o700)
+    (root / "outputs").mkdir(mode=0o700)
+    items = judge_items(corpus, c1)
+    by_code = {item["code"]: item for item in items}
+    text = instructions.read_text(encoding="utf-8")
+    batches = []
+    for kind in STAGES:
+        codes = [item["code"] for item in items if item["kind"] == kind]
+        for number, group in enumerate(balanced_batches(codes), 1):
+            batch_id = f"{kind}-B{number}"
+            directory = root / "batches" / batch_id
+            directory.mkdir(mode=0o700)
+            package = directory / "PACKAGE.md"
+            _write(
+                package,
+                judge_package(
+                    batch_id, kind, [by_code[c] for c in group], text, instructions_sha256
+                ),
+            )
+            digest = file_sha256(package)
+            for suffix in ("", ".r2"):
+                launch = LAUNCH.format(
+                    package=package,
+                    output=root / "outputs" / f"{batch_id}{suffix}.json",
+                    batch_id=batch_id,
+                    package_sha256=digest,
+                )
+                _write(directory / f"LAUNCH{suffix.replace('.', '-')}.txt", launch)
+            batches.append(
+                {"batch_id": batch_id, "kind": kind, "codes": group, "package_sha256": digest}
+            )
+    manifest = {
+        "schema": JUDGE_MANIFEST_SCHEMA,
+        "protocol": JUDGE_PROTOCOL,
+        "protocol_sha256": protocol_sha256,
+        "instructions_sha256": instructions_sha256,
+        "corpus_sha256": fingerprint(corpus),
+        "c1_checkpoint_sha256": [fingerprint(c) for c in c1["checkpoints"]],
+        "batches": batches,
+        "items": {
+            item["code"]: {
+                "kind": item["kind"],
+                "rank": item["rank"],
+                "candidate_id": item["row"]["candidate"]["example_id"],
+                "prepared_sha256": PreparedDocument.from_mapping(
+                    item["row"]["prepared"]
+                ).output_sha256,
+            }
+            for item in items
+        },
+        "classification": "EXPLORATORY_AUTOMATED_JUDGE",
+    }
+    _write(root / "manifest.json", _dump(manifest) + "\n")
+    return manifest
+
+
+def _quote_ok(units: list[str], evidence: Any, keys: set[str]) -> bool:
+    return (
+        isinstance(evidence, dict)
+        and set(evidence) == keys
+        and type(evidence["sentence"]) is int
+        and 0 <= evidence["sentence"] < len(units)
+        and isinstance(evidence["quote"], str)
+        and bool(evidence["quote"].strip())
+        and evidence["quote"] in units[evidence["sentence"]]
+    )
+
+
+def _common_errors(entry: dict[str, Any], keys: set[str]) -> list[str]:
+    expected = keys | {"code", "justification", "confidence", "uncertainties"}
+    if set(entry) != expected:
+        return ["KEYS"]
+    errors = []
+    if not isinstance(entry["justification"], str) or not entry["justification"].strip():
+        errors.append("JUSTIFICATION")
+    if entry["confidence"] not in CONFIDENCE:
+        errors.append("CONFIDENCE")
+    if not isinstance(entry["uncertainties"], list) or not all(
+        isinstance(u, str) for u in entry["uncertainties"]
+    ):
+        errors.append("UNCERTAINTIES")
+    return errors
+
+
+def _a05_errors(entry: dict[str, Any], item: dict[str, Any]) -> list[str]:
+    keys = {"label", "criteria", "exclusions", "amr_one_health_relation", "evidence"}
+    errors = _common_errors(entry, keys)
+    if errors[:1] == ["KEYS"]:
+        return errors
+    units = document_units(item["row"])
+    label, criteria, exclusions = entry["label"], entry["criteria"], entry["exclusions"]
+    if label not in ("RELEVANT", "IRRELEVANT", "UNCERTAIN"):
+        errors.append("LABEL")
+    if (
+        not isinstance(criteria, list)
+        or len(set(criteria)) != len(criteria)
+        or not set(criteria) <= {"R1", "R2", "R3", "R4", "R5"}
+    ):
+        errors.append("CRITERIA")
+    if (
+        not isinstance(exclusions, list)
+        or len(set(exclusions)) != len(exclusions)
+        or not set(exclusions) <= {"E1", "E2", "E3"}
+    ):
+        errors.append("EXCLUSIONS")
+    relation = entry["amr_one_health_relation"]
+    if not isinstance(relation, str) or not relation.strip():
+        errors.append("AMR_ONE_HEALTH_RELATION")
+    evidence = entry["evidence"]
+    if not isinstance(evidence, list) or not all(
+        _quote_ok(units, e, {"sentence", "quote"}) for e in evidence
+    ):
+        errors.append("EVIDENCE_NOT_LITERAL")
+    elif label in ("RELEVANT", "IRRELEVANT") and not evidence:
+        errors.append("EVIDENCE_MISSING")
+    if label == "RELEVANT" and not criteria:
+        errors.append("RELEVANT_WITHOUT_CRITERIA")
+    if label == "IRRELEVANT" and (criteria or not exclusions):
+        errors.append("IRRELEVANT_CRITERIA_INCOHERENT")
+    if label == "UNCERTAIN" and not entry["uncertainties"]:
+        errors.append("UNCERTAIN_WITHOUT_UNCERTAINTIES")
+    return errors
+
+
+def _a06_errors(entry: dict[str, Any], item: dict[str, Any]) -> list[str]:
+    keys = {"mentions", "omissions", "events_expected", "coverage", "empty_verdict", "overall"}
+    errors = _common_errors(entry, keys)
+    if errors[:1] == ["KEYS"]:
+        return errors
+    units = document_units(item["row"])
+    result = item["stages"]["A06"]["result"]
+    mentions = entry["mentions"]
+    verdicts = ("CORRECT", "WRONG_CATEGORY", "INSUFFICIENT_EVIDENCE", "NOT_PERTINENT")
+    if not isinstance(mentions, list) or len(mentions) != len(result["mentions"]):
+        errors.append("MENTIONS_COUNT")
+    else:
+        for position, judged in enumerate(mentions, 1):
+            if (
+                not isinstance(judged, dict)
+                or set(judged) != {"index", "verdict", "expected_category", "note"}
+                or judged["index"] != position
+                or judged["verdict"] not in verdicts
+                or judged["expected_category"] not in (None, *CATEGORIES)
+                or (judged["verdict"] == "WRONG_CATEGORY" and judged["expected_category"] is None)
+                or not isinstance(judged["note"], str)
+            ):
+                errors.append(f"MENTION_{position}")
+    omissions = entry["omissions"]
+    keys_omission = {"term", "category", "sentence", "quote", "importance"}
+    if not isinstance(omissions, list) or not all(
+        _quote_ok(units, {k: o[k] for k in ("sentence", "quote")}, {"sentence", "quote"})
+        if isinstance(o, dict) and set(o) == keys_omission
+        else False
+        for o in omissions
+    ):
+        errors.append("OMISSION_NOT_LITERAL")
+    elif not all(
+        o["category"] in CATEGORIES
+        and o["importance"] in ("high", "medium")
+        and isinstance(o["term"], str)
+        and bool(o["term"].strip())
+        and o["term"] in o["quote"]
+        for o in omissions
+    ):
+        errors.append("OMISSION_FIELDS")
+    events = entry["events_expected"]
+    if not isinstance(events, list) or not all(
+        _quote_ok(units, {k: e[k] for k in ("sentence", "quote")}, {"sentence", "quote"})
+        and e["event_type"] in EVENT_TYPES
+        if isinstance(e, dict) and set(e) == {"event_type", "sentence", "quote"}
+        else False
+        for e in events
+    ):
+        errors.append("EVENTS_EXPECTED")
+    if type(entry["coverage"]) is not int or entry["coverage"] not in (0, 1, 2):
+        errors.append("COVERAGE")
+    produced = len(result["mentions"]) + len(result["events"])
+    allowed = ("NOT_EMPTY",) if produced else ("JUSTIFIED_EMPTY", "UNJUSTIFIED_EMPTY")
+    if entry["empty_verdict"] not in allowed:
+        errors.append("EMPTY_VERDICT")
+    if entry["overall"] not in ("ADEQUATE", "PARTIAL", "INADEQUATE"):
+        errors.append("OVERALL")
+    return errors
+
+
+def _a08_errors(entry: dict[str, Any], item: dict[str, Any]) -> list[str]:
+    keys = {"spans", "coverage", "usefulness", "redundancy", "omissions", "summary_quality"}
+    errors = _common_errors(entry, keys)
+    if errors[:1] == ["KEYS"]:
+        return errors
+    units = document_units(item["row"])
+    sealed = item["stages"]["A08"]["result"]["evidence"]
+    spans = entry["spans"]
+    if not isinstance(spans, list) or len(spans) != len(sealed):
+        errors.append("SPANS_COUNT")
+    else:
+        for position, judged in enumerate(spans, 1):
+            if (
+                not isinstance(judged, dict)
+                or set(judged) != {"index", "fidelity", "context_preserved", "grounded", "note"}
+                or judged["index"] != position
+                or judged["fidelity"] not in ("FAITHFUL", "DISTORTED")
+                or type(judged["context_preserved"]) is not bool
+                or type(judged["grounded"]) is not bool
+                or not isinstance(judged["note"], str)
+            ):
+                errors.append(f"SPAN_{position}")
+    for name in ("coverage", "usefulness"):
+        if type(entry[name]) is not int or entry[name] not in (0, 1, 2):
+            errors.append(name.upper())
+    if type(entry["redundancy"]) is not bool:
+        errors.append("REDUNDANCY")
+    omissions = entry["omissions"]
+    if not isinstance(omissions, list) or not all(
+        _quote_ok(units, {k: o[k] for k in ("sentence", "quote")}, {"sentence", "quote"})
+        and o["importance"] in ("high", "medium")
+        if isinstance(o, dict) and set(o) == {"sentence", "quote", "importance"}
+        else False
+        for o in omissions
+    ):
+        errors.append("OMISSION_NOT_LITERAL")
+    if entry["summary_quality"] not in ("GOOD", "PARTIAL", "POOR"):
+        errors.append("SUMMARY_QUALITY")
+    return errors
+
+
+ITEM_VALIDATORS = {"A05": _a05_errors, "A06": _a06_errors, "A08": _a08_errors}
+
+
+def validate_judge_output(
+    path: Path, batch: dict[str, Any], items: dict[str, dict[str, Any]]
+) -> list[str]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return ["INVALID_JSON"]
+    if not isinstance(value, dict) or set(value) != {
+        "schema",
+        "batch_id",
+        "package_sha256",
+        "evaluator",
+        "items",
+    }:
+        return ["TOP_LEVEL_KEYS"]
+    errors = []
+    if value["schema"] != JUDGE_OUTPUT_SCHEMA:
+        errors.append("SCHEMA")
+    if value["batch_id"] != batch["batch_id"]:
+        errors.append("BATCH_ID")
+    if value["package_sha256"] != batch["package_sha256"]:
+        errors.append("PACKAGE_SHA256")
+    evaluator = value["evaluator"]
+    if (
+        not isinstance(evaluator, dict)
+        or set(evaluator) != {"model", "surface"}
+        or not isinstance(evaluator["model"], str)
+        or not evaluator["model"].strip()
+        or evaluator["surface"] not in SURFACES
+    ):
+        errors.append("EVALUATOR")
+    entries = value["items"]
+    codes = (
+        [e.get("code") if isinstance(e, dict) else None for e in entries]
+        if isinstance(entries, list)
+        else None
+    )
+    if codes != batch["codes"]:
+        return errors + ["ITEM_CODES"]
+    for entry in entries:
+        item = items[entry["code"]]
+        errors += [f"{entry['code']}:{e}" for e in ITEM_VALIDATORS[item["kind"]](entry, item)]
+    return errors
+
+
+def _judge_manifest(corpus: dict[str, Any], c1: dict[str, Any], root: Path) -> dict[str, Any]:
+    manifest: dict[str, Any] = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    _require(manifest["schema"] == JUDGE_MANIFEST_SCHEMA, "MANIFEST_INVALID")
+    _require(manifest["corpus_sha256"] == fingerprint(corpus), "CORPUS_IDENTITY_MISMATCH")
+    _require(
+        manifest["c1_checkpoint_sha256"] == [fingerprint(c) for c in c1["checkpoints"]],
+        "C1_CHECKPOINTS_CHANGED",
+    )
+    return manifest
+
+
+def judge_check(corpus: dict[str, Any], c1: dict[str, Any], root: Path) -> dict[str, Any]:
+    """Per batch: VALID (first valid attempt), INVALID or MISSING. Writes nothing."""
+    root = private_target(root)
+    manifest = _judge_manifest(corpus, c1, root)
+    items = {item["code"]: item for item in judge_items(corpus, c1)}
+    _require(set(items) == set(manifest["items"]), "ITEM_SET_CHANGED")
+    report = {}
+    for batch in manifest["batches"]:
+        batch_id = batch["batch_id"]
+        package = root / "batches" / batch_id / "PACKAGE.md"
+        _require(file_sha256(package) == batch["package_sha256"], f"PACKAGE_CHANGED:{batch_id}")
+        attempts = []
+        for name in (f"{batch_id}.json", f"{batch_id}.r2.json"):
+            path = root / "outputs" / name
+            if path.exists():
+                attempts.append(
+                    {
+                        "file": name,
+                        "sha256": file_sha256(path),
+                        "errors": validate_judge_output(path, batch, items),
+                    }
+                )
+        valid = [a for a in attempts if not a["errors"]]
+        report[batch_id] = {
+            "status": "VALID" if valid else ("INVALID" if attempts else "MISSING"),
+            "selected": valid[0]["file"] if valid else None,
+            "attempts": attempts,
+        }
+    return report
+
+
+def judge_seal(corpus: dict[str, Any], c1: dict[str, Any], root: Path) -> dict[str, Any]:
+    """Freeze every judgment before any reveal: all batches valid, hashes recorded once."""
+    root = private_target(root)
+    _require(not (root / "seal.json").exists(), "ALREADY_SEALED")
+    report = judge_check(corpus, c1, root)
+    pending = sorted(k for k, v in report.items() if v["status"] != "VALID")
+    _require(not pending, "BATCHES_NOT_VALID:" + ",".join(pending))
+    seal = {
+        "schema": JUDGE_SEAL_SCHEMA,
+        "manifest_sha256": file_sha256(root / "manifest.json"),
+        "batches": report,
+    }
+    _write(root / "seal.json", _dump(seal) + "\n")  # exclusive: a second seal is refused
+    return {"sealed_batches": len(report)}
+
+
 # --- CLI -----------------------------------------------------------------------------
 
 
@@ -733,7 +1209,15 @@ def _parser() -> argparse.ArgumentParser:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("compare", "f0", "q-prepare", "q-reveal"):
+    for name in (
+        "compare",
+        "f0",
+        "q-prepare",
+        "q-reveal",
+        "judge-prepare",
+        "judge-check",
+        "judge-seal",
+    ):
         command = commands.add_parser(name)
         command.add_argument(
             "--corpus", type=Path, required=True, help="frozen E23 corpus directory"
@@ -745,7 +1229,7 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--c0", type=Path, required=True, help="C0 result directory")
         if name == "compare":
             command.add_argument("--rows", type=Path, help="optional private per-document JSON")
-        if name.startswith("q-"):
+        if name.startswith(("q-", "judge-")):
             command.add_argument(
                 "--output", type=Path, required=True, help="private, git-ignored directory"
             )
@@ -753,6 +1237,11 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--protocol", type=Path, required=True)
             command.add_argument("--protocol-sha256", required=True)
             command.add_argument("--include-a05", action="store_true")
+        if name == "judge-prepare":
+            command.add_argument("--protocol", type=Path, required=True)
+            command.add_argument("--protocol-sha256", required=True)
+            command.add_argument("--instructions", type=Path, required=True)
+            command.add_argument("--instructions-sha256", required=True)
     return parser
 
 
@@ -783,9 +1272,26 @@ def main(argv: list[str] | None = None) -> int:
                     }
                 )
             )
-        else:
+        elif args.command == "q-reveal":
             assert c0 is not None
             print(_dump(q_reveal(corpus, c1, c0, args.output)))
+        elif args.command == "judge-prepare":
+            manifest = judge_prepare(
+                corpus,
+                c1,
+                args.protocol,
+                args.protocol_sha256,
+                args.instructions,
+                args.instructions_sha256,
+                args.output,
+            )
+            print(_dump({b["batch_id"]: b["codes"] for b in manifest["batches"]}))
+        elif args.command == "judge-check":
+            report = judge_check(corpus, c1, args.output)
+            print(_dump(report))
+            return 0 if all(v["status"] == "VALID" for v in report.values()) else 1
+        else:
+            print(_dump(judge_seal(corpus, c1, args.output)))
     except AnalysisError as error:
         print(f"refused: {error}", file=sys.stderr)
         return 2

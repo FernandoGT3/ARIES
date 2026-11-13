@@ -1,5 +1,6 @@
 """Offline analysis script: authored fixtures only; no private data, model or network."""
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -139,3 +140,139 @@ def test_q_forms_hide_contrast_until_stage1_is_sealed(sealed, tmp_path):
         analysis.q_prepare(
             corpus, c1, protocol, digest_protocol, output, True, require_committed=False
         )
+
+
+def test_batches_are_few_and_balanced():
+    sizes = [len(b) for b in analysis.balanced_batches([f"D{i:02d}" for i in range(1, 24)])]
+    assert sizes == [5, 5, 5, 4, 4]
+    assert [len(b) for b in analysis.balanced_batches(list("abcdefg"))] == [4, 3]
+    assert analysis.balanced_batches(["S01", "S02"]) == [["S01", "S02"]]
+    assert analysis.balanced_batches([]) == []
+
+
+def _valid_entry(item):
+    units = analysis.document_units(item["row"])
+    quote = {"sentence": 1, "quote": units[1][:12]}
+    common = {"code": item["code"], "justification": "j", "confidence": "medium"}
+    if item["kind"] == "A05":
+        return common | {
+            "label": "RELEVANT",
+            "criteria": ["R1"],
+            "exclusions": [],
+            "amr_one_health_relation": "r",
+            "evidence": [quote],
+            "uncertainties": [],
+        }
+    if item["kind"] == "A06":
+        result = item["stages"]["A06"]["result"]
+        produced = len(result["mentions"]) + len(result["events"])
+        return common | {
+            "mentions": [
+                {"index": i, "verdict": "CORRECT", "expected_category": None, "note": ""}
+                for i in range(1, len(result["mentions"]) + 1)
+            ],
+            "omissions": [],
+            "events_expected": [],
+            "coverage": 1,
+            "empty_verdict": "NOT_EMPTY" if produced else "JUSTIFIED_EMPTY",
+            "overall": "PARTIAL",
+            "uncertainties": [],
+        }
+    spans = item["stages"]["A08"]["result"]["evidence"]
+    return common | {
+        "spans": [
+            {
+                "index": i,
+                "fidelity": "FAITHFUL",
+                "context_preserved": True,
+                "grounded": True,
+                "note": "",
+            }
+            for i in range(1, len(spans) + 1)
+        ],
+        "coverage": 1,
+        "usefulness": 1,
+        "redundancy": False,
+        "omissions": [],
+        "summary_quality": "PARTIAL",
+        "uncertainties": [],
+    }
+
+
+def _write_output(root, batch, items, name=None, mutate=None):
+    value = {
+        "schema": analysis.JUDGE_OUTPUT_SCHEMA,
+        "batch_id": batch["batch_id"],
+        "package_sha256": batch["package_sha256"],
+        "evaluator": {"model": "authored-fixture", "surface": "claude-code-subagent"},
+        "items": [_valid_entry(items[code]) for code in batch["codes"]],
+    }
+    if mutate:
+        mutate(value)
+    path = root / "outputs" / (name or f"{batch['batch_id']}.json")
+    path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+
+
+def test_judge_packages_validation_and_seal(sealed, tmp_path):
+    corpus_dir, digest, batch, ledger, _ = sealed
+    corpus, c1, _ = analysis.reopen_inputs(corpus_dir, digest, batch, ledger)
+    protocol, instructions = tmp_path / "protocol.md", tmp_path / "instructions.md"
+    protocol.write_text("authored protocol fixture\n", encoding="utf-8")
+    instructions.write_text("# Authored judge instructions fixture\n", encoding="utf-8")
+    root = tmp_path / "judge"
+    with pytest.raises(analysis.AnalysisError, match="INSTRUCTIONS_HASH_MISMATCH"):
+        analysis.judge_prepare(
+            corpus,
+            c1,
+            protocol,
+            analysis.file_sha256(protocol),
+            instructions,
+            "0" * 64,
+            root,
+            require_committed=False,
+        )
+    manifest = analysis.judge_prepare(
+        corpus,
+        c1,
+        protocol,
+        analysis.file_sha256(protocol),
+        instructions,
+        analysis.file_sha256(instructions),
+        root,
+        require_committed=False,
+    )
+    a05 = [b for b in manifest["batches"] if b["kind"] == "A05"]
+    assert [len(b["codes"]) for b in a05] == [5, 5, 5, 4, 4]
+    identities = [v["candidate_id"] for v in manifest["items"].values()]
+    for path in root.glob("batches/*/*"):
+        text = path.read_text(encoding="utf-8")
+        # Packages and launch prompts never name the document, its rank or any result.
+        assert not any(identity in text for identity in identities)
+        assert "relevant" not in text.lower().replace("relevância", "")
+    assert "Authored judge instructions fixture" in (root / "batches/A05-B1/PACKAGE.md").read_text()
+    items = {item["code"]: item for item in analysis.judge_items(corpus, c1)}
+    report = analysis.judge_check(corpus, c1, root)
+    assert {v["status"] for v in report.values()} == {"MISSING"}
+    first = manifest["batches"][0]
+
+    def break_quote(value):
+        value["items"][0]["evidence"] = [{"sentence": 1, "quote": "not in the text at all"}]
+
+    _write_output(root, first, items, mutate=break_quote)
+    assert analysis.judge_check(corpus, c1, root)[first["batch_id"]]["status"] == "INVALID"
+    with pytest.raises(analysis.AnalysisError, match="BATCHES_NOT_VALID"):
+        analysis.judge_seal(corpus, c1, root)
+    _write_output(root, first, items, name=f"{first['batch_id']}.r2.json")
+    for other in manifest["batches"][1:]:
+        _write_output(root, other, items)
+    report = analysis.judge_check(corpus, c1, root)
+    assert {v["status"] for v in report.values()} == {"VALID"}
+    assert report[first["batch_id"]]["selected"] == f"{first['batch_id']}.r2.json"
+    assert analysis.judge_seal(corpus, c1, root) == {"sealed_batches": len(manifest["batches"])}
+    with pytest.raises(analysis.AnalysisError, match="ALREADY_SEALED"):
+        analysis.judge_seal(corpus, c1, root)
+    package = root / "batches" / first["batch_id"] / "PACKAGE.md"
+    package.chmod(0o600)
+    package.write_text(package.read_text() + "tampered\n")
+    with pytest.raises(analysis.AnalysisError, match="PACKAGE_CHANGED"):
+        analysis.judge_check(corpus, c1, root)
