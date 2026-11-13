@@ -1182,7 +1182,24 @@ def judge_check(corpus: dict[str, Any], c1: dict[str, Any], root: Path) -> dict[
             "selected": valid[0]["file"] if valid else None,
             "attempts": attempts,
         }
+    seal_path = root / "seal.json"
+    if seal_path.exists():
+        # After the freeze nothing may change: no edited, added or removed judgment.
+        seal = json.loads(seal_path.read_text(encoding="utf-8"))
+        _require(
+            seal.get("schema") == JUDGE_SEAL_SCHEMA
+            and seal.get("manifest_sha256") == file_sha256(root / "manifest.json")
+            and seal.get("batches") == report,
+            "SEALED_JUDGMENTS_CHANGED",
+        )
     return report
+
+
+def require_sealed(corpus: dict[str, Any], c1: dict[str, Any], root: Path) -> dict[str, Any]:
+    """Gate for any reveal: the seal must exist and still match every judgment."""
+    root = private_target(root)
+    _require((root / "seal.json").exists(), "NOT_SEALED")
+    return judge_check(corpus, c1, root)
 
 
 def judge_seal(corpus: dict[str, Any], c1: dict[str, Any], root: Path) -> dict[str, Any]:

@@ -27,8 +27,8 @@ Por decisão do responsável, registrada em 13/11/2026, a questão de direitos d
 documentos do E23 para esta avaliação está **fechada e aprovada**: o processamento
 dos textos pelo Claude Code, nos serviços aos quais o responsável já tem acesso, está
 coberto. Não se desenvolve integração de API, SDK ou cliente próprio. Os pacotes e
-os julgamentos ficam em diretório privado ignorado pelo Git; nada com texto dos
-documentos é commitado.
+os julgamentos ficam em diretório privado, de preferência fora do repositório, ou
+ignorado pelo Git; nada com texto dos documentos é commitado.
 
 ## 3. Itens e lotes
 
@@ -47,7 +47,7 @@ dos outros agentes.
 ## 4. Organização privada
 
 ```text
-<diretório privado, ignorado pelo Git>/
+<diretório privado, de preferência fora do repositório>/
   manifest.json            código → candidato, rank e hash; hashes do protocolo,
                            das instruções, do corpus e dos checkpoints C1-v2
   batches/<lote>/
@@ -67,23 +67,30 @@ O avaliador recebe só o caminho do `PACKAGE.md` e o caminho de saída. O
 O Claude Code não oferece um sandbox que impeça um subagente de ler outros arquivos.
 O isolamento combina contexto novo, conteúdo neutro e instrução:
 
-1. **Contexto novo, nunca bifurcado.** Cada lote é avaliado por um subagente iniciado
-   sem herdar a conversa (nunca o tipo `fork`) ou por uma sessão nova do Claude Code
-   em que o responsável cola o `LAUNCH.txt`. A sessão que conhece os resultados não
-   avalia; no máximo lança o subagente com o texto exato do `LAUNCH.txt`.
-2. **Um lote por contexto**, e cada contexto avalia um único lote.
-3. **Conteúdo neutro:** códigos sem rank e sem identificadores; nenhum resultado nos
+1. **Contexto novo, nunca bifurcado.** Cada lote é avaliado por uma sessão nova do
+   Claude Code em que o responsável cola o `LAUNCH.txt` (preferida, sobretudo no A05)
+   ou por um subagente iniciado sem herdar a conversa (nunca o tipo `fork`). A sessão
+   que conhece os resultados não avalia; no máximo lança o subagente com o texto exato
+   do `LAUNCH.txt`.
+2. **Sessão aberta na pasta do lote, fora do repositório.** Com o diretório privado
+   fora do repositório, a sessão nova não carrega o `AGENTS.md`, que resume os
+   resultados da C1-v2, nem a memória do projeto. A única gravação é a do JSON de
+   saída, fora da pasta do lote, que o Claude Code pede para aprovar.
+3. **Um lote por contexto**, e cada contexto avalia um único lote.
+4. **Conteúdo neutro:** códigos sem rank e sem identificadores; nenhum resultado nos
    pacotes; o mapeamento fica no `manifest.json`.
-4. **Instrução:** ler só o pacote, gravar só a saída, não pesquisar o repositório, não
+5. **Instrução:** ler só o pacote, gravar só a saída, não pesquisar o repositório, não
    executar comandos e não acessar a web.
-5. **Modelo:** o padrão é o modelo da sessão (Claude Opus 5.5). O avaliador informa o
+6. **Modelo:** o padrão é o modelo da sessão (Claude Opus 5.5). O avaliador informa o
    identificador do modelo em `evaluator.model`. Uma segunda leitura, quando houver,
    pode usar outro modelo disponível no Claude Code, como o Sonnet, para alguma
    independência.
 
-Limite residual: um subagente tecnicamente poderia ler outros arquivos do
-repositório, inclusive relatórios com os resultados. Isso é declarado; a verificação
-possível é que a saída não cite nada além do pacote.
+Limites residuais, declarados: o Claude Code não impede tecnicamente que o avaliador
+leia outros caminhos do disco, inclusive o repositório, o `manifest.json` ou outros
+lotes; instruções gerais do usuário, se existirem, também são carregadas; e o modelo
+é o mesmo que o desenvolvedor usa. O cegamento não é absoluto. A verificação possível
+é que a saída não cite nada além do pacote.
 
 ## 6. Saída, validação e congelamento
 
@@ -109,8 +116,10 @@ reavaliado num contexto novo com `LAUNCH-r2.txt`. Vale a primeira tentativa vál
 Lote sem tentativa válida fica registrado como tal; nada é corrigido à mão.
 
 **Congelamento:** `judge-seal` só prossegue se todos os lotes forem válidos. Ele grava
-`seal.json` uma única vez, com o SHA-256 de cada saída. Só depois disso os
-resultados de C0 e C1-v2 são revelados.
+`seal.json` uma única vez, com o SHA-256 de cada saída. Depois do selo, `judge-check`
+recusa qualquer julgamento editado, acrescentado ou removido
+(`SEALED_JUDGMENTS_CHANGED`). Sem selo válido, a revelação é recusada (`NOT_SEALED`).
+Só depois do congelamento os resultados de C0 e C1-v2 são revelados.
 
 **Congelamento do protocolo:** `judge-prepare` exige este arquivo e o de instruções
 commitados, sem alterações locais, e seus SHA-256. Mudanças de significado depois da

@@ -66,7 +66,8 @@ E23="--corpus data/s51-a-v2-enriched-e23-freeze-20261107-v1 --corpus-sha256 6700
   `LAUNCH.txt`. Cada lote é avaliado num contexto novo do Claude Code (subagente que
   não herda a conversa, ou sessão nova) com o texto exato do `LAUNCH.txt`.
   `judge-check` valida as saídas sem escrever nada; `judge-seal` congela os julgamentos
-  quando todos os lotes são válidos. O script não chama modelo algum.
+  quando todos os lotes são válidos; depois disso, `judge-check` recusa julgamento
+  alterado. O script não chama modelo algum.
 
 Testes: `tests/test_s51_c1v2_offline_analysis.py`, sobre o lote sintético de 23
 documentos das fixtures autorais. Não é infraestrutura de avaliação: não calcula

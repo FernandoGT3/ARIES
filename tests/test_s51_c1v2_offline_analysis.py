@@ -248,12 +248,45 @@ def test_judge_packages_validation_and_seal(sealed, tmp_path):
         text = path.read_text(encoding="utf-8")
         # Packages and launch prompts never name the document, its rank or any result.
         assert not any(identity in text for identity in identities)
-        assert "relevant" not in text.lower().replace("relevância", "")
+    prior = (
+        "TOPIC_AMR",
+        "OUT_OF_SCOPE",
+        "EXPLICIT_AMR_PHRASE",
+        "NO_RULE_MATCH",
+        "AMBIGUOUS_SCOPE",
+        "TITLE_ONLY_SIGNAL",
+        "SUCCEEDED",
+        "INVALID_RESPONSE",
+        "SKIPPED",
+        "Saída do agente",
+    )
+    for path in root.glob("batches/A05-*/PACKAGE.md"):
+        # A05 judges receive no prior classification, status or agent output at all.
+        assert not any(marker in path.read_text(encoding="utf-8") for marker in prior)
+    for path in root.glob("batches/A0[68]-*/PACKAGE.md"):
+        assert "Saída do agente avaliado" in path.read_text(encoding="utf-8")
     assert "Authored judge instructions fixture" in (root / "batches/A05-B1/PACKAGE.md").read_text()
     items = {item["code"]: item for item in analysis.judge_items(corpus, c1)}
     report = analysis.judge_check(corpus, c1, root)
     assert {v["status"] for v in report.values()} == {"MISSING"}
+    with pytest.raises(analysis.AnalysisError, match="NOT_SEALED"):
+        analysis.require_sealed(corpus, c1, root)  # no reveal before the freeze
     first = manifest["batches"][0]
+    units = analysis.document_units(items[first["codes"][0]]["row"])
+    quote = units[1][:12]
+    wrong = next(j for j in range(len(units)) if j != 1 and quote not in units[j])
+
+    def wrong_sentence(value):
+        value["items"][0]["evidence"] = [{"sentence": wrong, "quote": quote}]
+
+    def missing_item(value):
+        value["items"].pop()
+
+    for mutate, code in ((wrong_sentence, "EVIDENCE_NOT_LITERAL"), (missing_item, "ITEM_CODES")):
+        _write_output(root, first, items, mutate=mutate)
+        errors = analysis.judge_check(corpus, c1, root)[first["batch_id"]]["attempts"][0]["errors"]
+        assert any(code in error for error in errors)
+        (root / "outputs" / f"{first['batch_id']}.json").unlink()
 
     def break_quote(value):
         value["items"][0]["evidence"] = [{"sentence": 1, "quote": "not in the text at all"}]
@@ -271,6 +304,16 @@ def test_judge_packages_validation_and_seal(sealed, tmp_path):
     assert analysis.judge_seal(corpus, c1, root) == {"sealed_batches": len(manifest["batches"])}
     with pytest.raises(analysis.AnalysisError, match="ALREADY_SEALED"):
         analysis.judge_seal(corpus, c1, root)
+    assert analysis.require_sealed(corpus, c1, root) == report
+    sealed_output = root / "outputs" / f"{manifest['batches'][1]['batch_id']}.json"
+    original = sealed_output.read_text(encoding="utf-8")
+    sealed_output.write_text(original.replace('"justification": "j"', '"justification": "k"', 1))
+    with pytest.raises(analysis.AnalysisError, match="SEALED_JUDGMENTS_CHANGED"):
+        analysis.judge_check(corpus, c1, root)  # a judgment edited after the seal
+    with pytest.raises(analysis.AnalysisError, match="SEALED_JUDGMENTS_CHANGED"):
+        analysis.require_sealed(corpus, c1, root)
+    sealed_output.write_text(original)
+    assert analysis.require_sealed(corpus, c1, root) == report
     package = root / "batches" / first["batch_id"] / "PACKAGE.md"
     package.chmod(0o600)
     package.write_text(package.read_text() + "tampered\n")
