@@ -1,8 +1,10 @@
 # S51-B C1-v2 — diagnóstico F: executor F1 (v1)
 
-**Status: IMPLEMENTADO E VERIFICADO OFFLINE em 13/11/2026; NÃO EXECUTADO LIVE.** Nesta
-etapa não houve VM, inferência, leitura ou mutação GCP. A preparação (F2) e as sessões
-LIVE (F3) dependem de autorizações próprias. A análise offline (F4) não foi implementada.
+**Status: IMPLEMENTADO E VALIDADO em 13/11/2026 (commit `05d89c4`, CI verde na segunda
+tentativa); NÃO EXECUTADO LIVE.** O F1 não usou VM, inferência, leitura ou mutação GCP.
+A preparação administrativa do F2 foi concluída à parte, com autorizações próprias. O F3
+foi executado e o F4 analisou as respostas retidas em 13/11/2026:
+[resultados](s51-b-c1-c1v2-f4-diagnosis-results-v1.md).
 Decisão registrada na [ADR-051](15-decisions.md#adr-051--executor-diagnóstico-f-em-pacote-separado-com-envio-único-por-item).
 
 ## 1. Objetivo e limites
@@ -76,7 +78,7 @@ Vínculos verificados:
 | Supervisão | S41 `workflow.run` | claim da decisão de execução, guard, recibos, fechamento |
 | Controle de sessão | `DocumentControl` (S42/S43) | scheduling, lease do watchdog, túnel SSH/IAP, observação, STOP; só `load_plan` devolve os 3 documentos do grupo |
 | Evidência e limpeza | `session_evidence`, `cleanup_scheduling`, `wait_operations_settled`, `wait_until`, `failure_code` | iguais aos pacotes |
-| Execução | S49 `LiveExecutor` com preflight exato | no máximo 3 chamadas e 60.000 tokens por sessão |
+| Execução | S49 `LiveExecutor` com preflight exato | no máximo 3 chamadas e 98.304 tokens por sessão, herdados da autorização GCP da C1-v2 como nos pacotes (o F0 §7 citava 60.000 por engano) |
 | Runtime | `verify_gcp_runtime` | sonda completa antes do primeiro claim; identidade do processo conferida antes de cada envio |
 | Protocolo | `c1v2_protocol.request` e `.parse`, `s49.protocol.http_payload` | requisição selada e parser canônico |
 | Montagem | `Environment`, `Window`, `Budget`, `_validate_parameters`, constantes do pacote | mesmos parâmetros e validação do ADR-050 |
@@ -266,6 +268,22 @@ Comandos e resultados:
 | `ruff check`, `ruff format --check`, `mypy` (CI), `compileall`, `git diff --check` | sem erros |
 | `pytest` (suíte completa, com os 11 testes do F1) | 3.110 passed, 2 skipped (opt-in) |
 
+### CI Quality: deferido e depois verde
+
+O commit `05d89c4` foi publicado em `origin/main`. Na
+[execução 43492056206](https://github.com/FernandoGT3/ARIES/actions/runs/43492056206):
+
+- o job `frontend` passou;
+- o job `quality` foi cancelado ao atingir o `timeout-minutes: 30` do workflow
+  (19:25:30–19:55:45Z), com o pytest em 97% e sem nenhuma falha até ali;
+- os 11 testes do F1 passaram no CI (19:42:55–19:46:50Z);
+- o mesmo job levou 15 e 25 minutos nos dois commits anteriores.
+
+Por decisão do responsável em 13/11/2026, o CI ficou `DEFERRED / NON_BLOCKING` para o
+F2; o workflow não foi alterado. A nova tentativa, sem mudança de código, passou: job
+`quality` `success` na tentativa 2 (19:56:37–20:21:43Z, cerca de 25 minutos). O CI do
+`05d89c4` está verde; o limite de 30 minutos continua apertado para a suíte atual.
+
 ### Verificação somente leitura contra o lote real (13/11/2026)
 
 O E23 congelado (`67009260…`) e o lote C1-v2 real foram reabertos só pela reabertura
@@ -284,19 +302,55 @@ A contagem exata de tokens por item fica para a geração da decisão diagnósti
 
 ## 9. Próximos passos e decisões
 
-Cada passo exige autorização própria:
+### F2 — preparação
 
-1. **F2 — preparação.**
-   - Leitura administrativa limpa da VM e renovação do hold da revisão 724 do `gcloud`
-     (leituras GCP).
-   - Ambiente privado.
-   - Decisão diagnóstica pelo CLI, com o agrupamento, a retenção e a validade
-     escolhidos.
-   - Montagem e prontidão da campanha, que são offline.
-2. **F3 — sessões LIVE.** `python -m s51_b_c1_diagnostic.driver <campanha> <sha>
+Cada etapa marcada como decisão ou como GCP exige autorização específica.
+
+| # | Etapa | Natureza |
+| --- | --- | --- |
+| 1 | Renovar o hold da revisão 724 do `gcloud` (snap) e conferir revisão e hold | mudança no sistema local, não GCP |
+| 2 | Recalcular `tunnel_arguments_sha256` a partir do comando de túnel esperado da revisão 724 | local |
+| 3 | Escrever o ambiente privado (JSON sob `data/`) | local |
+| 4 | Gerar a decisão diagnóstica pelo CLI, com o nome do responsável | local, decisão humana |
+| 5 | Leitura administrativa: describe da instância, operações zonais e firewall | **leitura GCP** |
+| 5a | Recovery A, só se a leitura mostrar scheduling residual | **mutação GCP**, autorização própria |
+| 6 | Montar a campanha com a leitura de no máximo 30 minutos, `--label REAL` e `--t0` pelo menos 15 minutos depois | local, decisão humana (emite as decisões de execução) |
+| 7 | Dry-run do driver, sem `--execute-live` | local, sem START nem scheduling |
+
+**Gate de versão**, decidido em 13/11/2026 para não esperar o CI e hoje também
+atendido pelo CI verde do `05d89c4`:
+
+- commit `05d89c4` publicado e árvore sincronizada;
+- testes locais e checks estáticos aprovados;
+- fingerprint do produtor `3e823d85…` preservado;
+- nenhuma divergência nos artefatos científicos selados;
+- nenhum defeito funcional conhecido que comprometa a execução diagnóstica.
+
+**Demais gates GO para o F3**, todos obrigatórios:
+
+- hold renovado e hash do túnel recalculado;
+- leitura limpa de no máximo 30 minutos: VM `TERMINATED`, sem `terminationTime`, zero
+  operações e firewall `bb298e70…`;
+- decisão diagnóstica revisada, com os 12 itens e o `max_total_tokens`;
+- `F_CAMPAIGN_READINESS_PASS` com registro vazio;
+- dry-run sem mutação;
+- responsável presente durante a campanha, cerca de 1h40.
+
+**NO-GO:**
+
+- divergência de vínculo (produtor, manifesto `5a56e871…`, último checkpoint
+  `4f265ecf…`);
+- contagem de tokens diferente da autorizada;
+- registro já existente;
+- hold expirado;
+- scheduling residual sem Recovery A.
+
+### Depois do F2
+
+1. **F3 — sessões LIVE.** `python -m s51_b_c1_diagnostic.driver <campanha> <sha>
    --execute-live`. São 4 sessões de 3 chamadas, mais a reserva, com cerca de 40
-   minutos de VM.
-3. **F4 — análise offline**, ainda não implementada. Um subcomando do script de
+   minutos de VM. É mutação GCP com inferência e tem autorização própria.
+2. **F4 — análise offline**, ainda não implementada. Um subcomando do script de
    análise:
    - aplica de novo o parser e o `failure()` às respostas retidas;
    - classifica cada item como `REPRODUZIDO`, `DIVERGENTE` ou `PRIMEIRA_OBSERVAÇÃO`

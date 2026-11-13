@@ -76,6 +76,18 @@ E23="--corpus data/s51-a-v2-enriched-e23-freeze-20261107-v1 --corpus-sha256 6700
   `reveal-manifest.json`. A citabilidade das omissões do A06 é conservadora
   (`POTENTIAL_MODEL_OMISSION`, `POTENTIAL_CONTRACT_LIMITATION`, `NEEDS_REVIEW`), e o
   backlog traz hipóteses `HYPOTHESIS_NOT_VERIFIED`. Concordância não é acurácia.
+- `f4`: diagnóstico offline das respostas retidas pelo F3
+  ([resultados](../docs/s51-b-c1-c1v2-f4-diagnosis-results-v1.md)).
+  - **Argumentos:** `--diagnostic-authorization`, `--gcp-authorization`, opcionalmente
+    `--campaign` (confere o executor F1) e `--q-root` (confere o selo e a revelação Q),
+    e `--f4-output <diretório privado novo>`.
+  - **Integridade:** reabre claims, respostas, desfechos, fechamentos de sessão e
+    recibos S41; qualquer divergência recusa tudo (`F4_EVIDENCE_REJECTED`).
+  - **Reparse:** reaplica o parser C1-v2 e o `failure()` sem flexibilizar regra
+    nenhuma.
+  - **Saída:** análise descritiva por elemento, classificação (`REPRODUZIDO`,
+    `DIVERGENTE`, `PRIMEIRA_OBSERVAÇÃO`, `SEM_OBSERVAÇÃO_DIAGNÓSTICA`) e hipóteses, num
+    compilado escrito uma única vez. Não chama modelo nem GCP.
 
 Testes: `tests/test_s51_c1v2_offline_analysis.py`, sobre o lote sintético de 23
 documentos das fixtures autorais. Não é infraestrutura de avaliação: não calcula

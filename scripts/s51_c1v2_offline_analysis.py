@@ -6,6 +6,7 @@ Subcommands (every private path is an argument; nothing private lives in Git):
   f0         F0: rebuild every failed C1-v2 request and compare its sealed hash
   q-prepare  Q review: write the stage-1 forms (no contrast) to a private directory
   q-reveal   Q review: seal the filled stage-1 forms, then write the stage-2 contrast
+  f4         F4: reparse the responses retained by the F3 diagnosis, offline, write-once
 
 Both conditions are reopened only through their canonical validators
 (`reopen_deterministic`, `reopen_gcp_live_resumable`). No inference, network, GCP,
@@ -35,18 +36,29 @@ for _path in ("src", "extensions", "experimental"):
     if str(ROOT / _path) not in sys.path:
         sys.path.insert(0, str(ROOT / _path))
 
+from s37_gcp.config import InferenceError  # noqa: E402
+from s37_gcp.transport import strict_json  # noqa: E402
+from s37_gcp_v2.protocol import locate  # noqa: E402
 from s39_p.storage import unseal  # noqa: E402
+from s49.diagnostics import failure  # noqa: E402
 from s49.protocol import http_payload  # noqa: E402
 from s51_a.corpus import reopen as reopen_corpus  # noqa: E402
 from s51_b.adapter import reopen_deterministic  # noqa: E402
 from s51_b_c1.authorization import _selected  # noqa: E402
+from s51_b_c1.c1v2_protocol import parse as c1v2_parse  # noqa: E402
 from s51_b_c1.c1v2_protocol import request  # noqa: E402
 from s51_b_c1.gcp_resumability import reopen_gcp_live_resumable  # noqa: E402
 from s51_b_c1.runner import runner_implementation  # noqa: E402
+from s51_b_c1_diagnostic import authorization as f_authorization  # noqa: E402
+from s51_b_c1_diagnostic import binding as f_binding  # noqa: E402
+from s51_b_c1_diagnostic.registry import Registry as FRegistry  # noqa: E402
 
+from aries.contracts import ContractError  # noqa: E402
+from aries.extraction.contracts import CATEGORIES as EXTRACTION_CATEGORIES  # noqa: E402
 from aries.extraction.rules import VOCABULARY  # noqa: E402
 from aries.preprocessing.contracts import PreparedDocument, fingerprint  # noqa: E402
 from aries.summarization.baseline import sentences  # noqa: E402
+from aries.summarization.contracts import STATES as SUMMARY_STATES  # noqa: E402
 
 AGENTS = {"A05": "classification", "A06": "extraction", "A08": "summarization"}
 STAGES = ("A05", "A06", "A08")
@@ -1988,6 +2000,785 @@ def judge_reveal(
     return {"files": index_file, "summary": summary}
 
 
+# --- F4: offline diagnosis of the responses retained by F3 ---------------------------
+
+F4_SCHEMA = "s51-c1v2-f4-diagnosis-v1"
+F4_MANIFEST_SCHEMA = "s51-c1v2-f4-manifest-v1"
+ITEM_FILES = {"claim.json", "transport.json", "response.json", "outcome.json"}
+TERMINAL = {"SUCCEEDED", "INVALID_RESPONSE", "OPERATIONAL_ERROR"}
+EVIDENCE_FIELDS = ("prepared_text", "normalized_title")
+EVENT_KEYS = {
+    "event_type",
+    "field",
+    "quote",
+    "mention_indices",
+    "location_index",
+    "date_index",
+    "negation",
+    "uncertainty",
+}
+TYPOGRAPHIC = str.maketrans(
+    {
+        "\u2010": "-",
+        "\u2011": "-",
+        "\u00a0": " ",
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+    }
+)
+QUALIFIERS = (
+    ("negation", r"\b(not|no|never)\b"),
+    ("uncertainty", r"\b(possible|possibly|suspected|may|might)\b"),
+)
+
+
+def _failure_code(error: BaseException) -> str:
+    return str(failure(error)["code"])
+
+
+def evidence_check(document: PreparedDocument, field: object, quote: object) -> dict[str, Any]:
+    """The locator's verdict on one quote, plus where else it occurs. Descriptive only."""
+    fields = _fields(document)
+    text_quote = quote if isinstance(quote, str) else ""
+    counts = {name: len(occurrences(fields[name], text_quote)) for name in EVIDENCE_FIELDS}
+    try:
+        located = locate(document, field, quote)
+        verdict, span = "OK", (located["start"], located["end"])
+    except InferenceError as error:
+        verdict, span = str(error.code), None
+    collapse = " ".join(text_quote.split())
+    plain = text_quote.translate(TYPOGRAPHIC)
+    return {
+        "field": field if isinstance(field, str) else None,
+        "quote_chars": len(text_quote),
+        "locate": verdict,
+        "span": span,
+        "occurrences": counts,
+        "whitespace_normalized_found": bool(collapse)
+        and any(collapse in " ".join(t.split()) for t in fields.values()),
+        "casefold_found": bool(text_quote)
+        and any(text_quote.casefold() in t.casefold() for t in fields.values()),
+        # Found only after mapping typographic variants (e.g. U+2011) to ASCII.
+        "typographic_variant_found": verdict == "EVIDENCE_NOT_FOUND"
+        and plain != text_quote
+        and any(plain in t.translate(TYPOGRAPHIC) for t in fields.values()),
+    }
+
+
+def _decode(final: str) -> tuple[dict[str, Any] | None, list[str]]:
+    """Outer envelope as the S43 parser reads it; returns the `result` and key problems."""
+    try:
+        decoded = strict_json(final)
+    except InferenceError as error:
+        duplicates: list[str] = []
+
+        def pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
+            names = [name for name, _ in items]
+            duplicates.extend(sorted({n for n in names if names.count(n) > 1}))
+            return dict(items)
+
+        try:
+            json.loads(final, object_pairs_hook=pairs)
+        except ValueError:
+            pass
+        detail = f":DUPLICATE_KEYS={sorted(set(duplicates))}" if duplicates else ""
+        return None, [f"JSON:{error.code}{detail}"]
+    if not isinstance(decoded, dict):
+        return None, ["JSON:NOT_OBJECT"]
+    problems = []
+    if set(decoded) != {"result", "context_references"}:
+        problems.append(f"OUTER_KEYS:{sorted(decoded)}")
+    result = decoded.get("result")
+    return (result if isinstance(result, dict) else None), problems
+
+
+def _key_problems(value: object, expected: set[str], where: str) -> list[str]:
+    if not isinstance(value, dict):
+        return [f"{where}:NOT_OBJECT"]
+    missing, extra = sorted(expected - set(value)), sorted(set(value) - expected)
+    return [f"{where}:missing={missing}:extra={extra}"] if missing or extra else []
+
+
+def a06_structure(document: PreparedDocument, final: str) -> dict[str, Any]:
+    """Every mention and event checked against each S43/S49/A06 rule, in parser order."""
+    result, problems = _decode(final)
+    if result is None:
+        return {"decoded": False, "envelope_problems": problems}
+    problems += _key_problems(
+        result, {"prepared_id", "snapshot_sha256", "mentions", "events"}, "RESULT"
+    )
+    found_mentions, found_events = result.get("mentions"), result.get("events")
+    raw_mentions: list[Any] = found_mentions if isinstance(found_mentions, list) else []
+    raw_events: list[Any] = found_events if isinstance(found_events, list) else []
+    mentions: list[dict[str, Any]] = []
+    seen: dict[tuple[Any, ...], int] = {}
+    for index, raw in enumerate(raw_mentions):
+        violations = _key_problems(raw, {"category", "field", "quote"}, "MENTION_KEYS")
+        data = raw if isinstance(raw, dict) else {}
+        check = evidence_check(document, data.get("field"), data.get("quote"))
+        if check["locate"] != "OK":
+            violations.append(f"LITERAL:{check['locate']}")
+        if data.get("category") not in EXTRACTION_CATEGORIES:
+            violations.append("CATEGORY_UNKNOWN")
+        identity = (data.get("category"), check["field"], check["span"])
+        if check["span"] is not None and identity in seen:
+            violations.append(f"DUPLICATE_OF:{seen[identity]}")
+        seen.setdefault(identity, index)
+        mentions.append(
+            {"index": index, "category": data.get("category"), **check, "violations": violations}
+        )
+    events: list[dict[str, Any]] = []
+    for index, raw in enumerate(raw_events):
+        violations = _key_problems(raw, EVENT_KEYS, "EVENT_KEYS")
+        data = raw if isinstance(raw, dict) else {}
+        check = evidence_check(document, data.get("field"), data.get("quote"))
+        if check["locate"] != "OK":
+            violations.append(f"LITERAL:{check['locate']}")
+        if data.get("event_type") not in EVENT_TYPES:
+            violations.append("EVENT_TYPE_UNKNOWN")
+        found_quote = data.get("quote")
+        quote = found_quote if isinstance(found_quote, str) else ""
+        for attribute, pattern in QUALIFIERS:
+            if re.search(pattern, quote, re.I) and data.get(attribute) != "explicit":
+                violations.append(f"QUALIFIER_OMITTED:{attribute}")
+            if data.get(attribute) not in {"explicit", "not_detected"}:
+                violations.append(f"QUALIFIER_VALUE:{attribute}")
+        indices = data.get("mention_indices")
+        links: list[dict[str, Any]] = []
+        if not isinstance(indices, list) or not indices:
+            violations.append("NO_LINKED_MENTION")
+            indices = []
+        if len(set(map(str, indices))) != len(indices):
+            violations.append("DUPLICATE_LINK")
+        for i in indices:
+            if type(i) is not int or not 0 <= i < len(mentions):
+                violations.append(f"INVALID_MENTION_INDEX:{i}")
+                continue
+            linked = mentions[i]
+            local = (
+                check["span"] is not None
+                and linked["span"] is not None
+                and linked["field"] == check["field"]
+                and check["span"][0] <= linked["span"][0] < linked["span"][1] <= check["span"][1]
+            )
+            term = raw_mentions[i].get("quote") if isinstance(raw_mentions[i], dict) else None
+            field_text = _fields(document).get(str(check["field"]), "")
+            clause = field_text[check["span"][0] : check["span"][1]] if check["span"] else ""
+            links.append(
+                {
+                    "mention": i,
+                    "category": linked["category"],
+                    "inside_clause": local,
+                    "term_in_clause": len(occurrences(clause, term))
+                    if isinstance(term, str)
+                    else 0,
+                    "term_in_field": len(occurrences(field_text, term))
+                    if isinstance(term, str)
+                    else 0,
+                }
+            )
+            if not local:
+                violations.append(f"LINK_NOT_LOCAL:{i}")
+        for key, category in (("location_index", "location"), ("date_index", "date")):
+            value = data.get(key)
+            if value is not None and (
+                type(value) is not int
+                or value not in indices
+                or not 0 <= value < len(mentions)
+                or mentions[value]["category"] != category
+            ):
+                violations.append(f"ATTRIBUTE_UNSUPPORTED:{key}")
+        locatable = [
+            m["index"]
+            for m in mentions
+            if not m["violations"]
+            and check["span"] is not None
+            and m["field"] == check["field"]
+            and check["span"][0] <= m["span"][0] < m["span"][1] <= check["span"][1]
+        ]
+        events.append(
+            {
+                "index": index,
+                "event_type": data.get("event_type"),
+                **check,
+                "links": links,
+                "valid_mentions_inside_clause": locatable,
+                "violations": violations,
+            }
+        )
+    return {
+        "decoded": True,
+        "envelope_problems": problems,
+        "mentions": mentions,
+        "events": events,
+        "mentions_total": len(mentions),
+        "mentions_individually_valid": sum(1 for m in mentions if not m["violations"]),
+        "events_total": len(events),
+        "events_individually_valid": sum(1 for e in events if not e["violations"]),
+        "first_violation": next(
+            (
+                f"{kind}[{element['index']}]:{element['violations'][0]}"
+                for kind, group in (("mention", mentions), ("event", events))
+                for element in group
+                if element["violations"]
+            ),
+            problems[0] if problems else None,
+        ),
+    }
+
+
+def a08_structure(document: PreparedDocument, final: str) -> dict[str, Any]:
+    """Each summary evidence checked for schema, literality and complete sentence units."""
+    result, problems = _decode(final)
+    if result is None:
+        return {"decoded": False, "envelope_problems": problems}
+    problems += _key_problems(
+        result, {"prepared_id", "snapshot_sha256", "status", "evidence"}, "RESULT"
+    )
+    found = result.get("evidence")
+    raw: list[Any] = found if isinstance(found, list) else []
+    if result.get("status") not in SUMMARY_STATES:
+        problems.append(f"STATUS_UNKNOWN:{result.get('status')}")
+    if len(raw) > 3:
+        problems.append("EVIDENCE_BUDGET")
+    items: list[dict[str, Any]] = []
+    last: dict[str, int] = {}
+    seen: set[str] = set()
+    for index, value in enumerate(raw):
+        violations = _key_problems(value, {"field", "quote"}, "EVIDENCE_KEYS")
+        data = value if isinstance(value, dict) else {}
+        check = evidence_check(document, data.get("field"), data.get("quote"))
+        unit, touched, units_in_span = None, [], 0
+        if check["locate"] != "OK":
+            violations.append(f"LITERAL:{check['locate']}")
+        else:
+            text = _fields(document)[check["field"]]
+            start, end = check["span"]
+            units = [(s.span.start, s.span.end) for s in sentences(text, check["field"])]
+            touched = [n for n, (s, e) in enumerate(units, 1) if s < end and start < e]
+            units_in_span = sum(1 for s, e in units if start <= s and e <= end)
+            if (start, end) in units:
+                unit = "ONE_SENTENCE_UNIT"
+            elif (start, end) == (0, len(text)):
+                unit = "ENTIRE_FIELD"
+            elif (
+                units_in_span >= 2
+                and any(s == start for s, _ in units)
+                and any(e == end for _, e in units)
+            ):
+                unit = "SEVERAL_COMPLETE_UNITS"
+            elif len(touched) == 1:
+                unit = "PART_OF_ONE_UNIT"
+            else:
+                unit = "CROSSES_UNIT_BOUNDARY"
+            if unit not in {"ONE_SENTENCE_UNIT", "ENTIRE_FIELD"}:
+                violations.append(f"NOT_COMPLETE_UNIT:{unit}")
+            if start < last.get(check["field"], 0):
+                violations.append("ORDER_OR_OVERLAP")
+            last[check["field"]] = end
+            quote = str(data.get("quote"))
+            if quote.casefold() in seen:
+                violations.append("DUPLICATE")
+            seen.add(quote.casefold())
+        items.append(
+            {
+                "index": index,
+                **check,
+                "unit": unit,
+                "sentence_units_touched": touched,
+                "complete_units_inside": units_in_span,
+                "violations": violations,
+            }
+        )
+    return {
+        "decoded": True,
+        "envelope_problems": problems,
+        "status": result.get("status"),
+        "evidence": items,
+        "evidence_total": len(items),
+        "evidence_individually_valid": sum(1 for i in items if not i["violations"]),
+        "first_violation": problems[0]
+        if problems
+        else next(
+            (f"evidence[{i['index']}]:{i['violations'][0]}" for i in items if i["violations"]),
+            None,
+        ),
+    }
+
+
+def _sealed_observation(c1_batch: Path, checkpoint: dict[str, Any], stage: str) -> dict[str, Any]:
+    """Usage and duration of the original call, from the sealed scientific receipt."""
+    path = c1_batch / "sessions" / checkpoint["session_id"] / "scientific-receipt.json"
+    if not path.exists():
+        return {"available": False}
+    receipt = unseal(path)
+    found = [o for o in receipt["performance_observations"] if o["stage"] == stage]
+    if not found:
+        return {"available": False}
+    return {
+        "available": True,
+        "status": found[-1]["status"],
+        "usage": found[-1]["usage"],
+        "duration_seconds": found[-1]["duration_seconds"],
+    }
+
+
+def f4_integrity(
+    corpus: dict[str, Any],
+    c1: dict[str, Any],
+    authorization_path: Path,
+    gcp_authorization_path: Path,
+    campaign: Path | None,
+    q_root: Path | None,
+) -> dict[str, Any]:
+    """Reopen every input of the diagnosis; any divergence refuses before analysis."""
+    try:
+        return _f4_integrity(
+            corpus, c1, authorization_path, gcp_authorization_path, campaign, q_root
+        )
+    except (ContractError, InferenceError, OSError, KeyError) as error:
+        code = (
+            str(error) if str(error).isupper() and " " not in str(error) else type(error).__name__
+        )
+        raise AnalysisError(f"F4_EVIDENCE_REJECTED:{code}") from None
+
+
+def _f4_integrity(
+    corpus: dict[str, Any],
+    c1: dict[str, Any],
+    authorization_path: Path,
+    gcp_authorization_path: Path,
+    campaign: Path | None,
+    q_root: Path | None,
+) -> dict[str, Any]:
+    """Reopen every input of the diagnosis; any divergence refuses before analysis."""
+    authorization = unseal(authorization_path)
+    gcp = unseal(gcp_authorization_path)
+    # Evaluated at its own issue instant: the analysis never depends on today's date.
+    items = f_authorization.validate(
+        authorization, corpus, c1, gcp, _instant(authorization["received_at"])
+    )
+    _require(
+        authorization["producer_sha256"] == fingerprint(runner_implementation()),
+        "F4_PRODUCER_CHANGED",
+    )
+    root = Path(authorization["registry_directory"])
+    registry = FRegistry(authorization)
+    states: dict[str, str] = {}
+    sessions_used: set[str] = set()
+    for item in items:
+        key = item["key"]
+        state = registry.state(key)
+        states[key] = state
+        if state == "NOT_CLAIMED":
+            continue
+        folder = root / "items" / key
+        present = {p.name for p in folder.iterdir()}
+        _require(present <= ITEM_FILES, f"F4_UNEXPECTED_FILES:{key}")
+        claim = unseal(folder / "claim.json")
+        _require(
+            claim["key"] == key
+            and claim["request_sha256"] == item["request_sha256"]
+            and (claim["prompt_tokens"], claim["output_reserve_tokens"])
+            == (item["prompt_tokens"], item["output_reserve_tokens"]),
+            f"F4_CLAIM_MISMATCH:{key}",
+        )
+        sessions_used.add(claim["session_id"])
+        if state in TERMINAL:
+            outcome = unseal(folder / "outcome.json")
+            _require(outcome["session_id"] == claim["session_id"], f"F4_SESSION_MISMATCH:{key}")
+            if outcome["response_sha256"] is not None:
+                response = unseal(folder / "response.json")
+                _require(
+                    outcome["response_sha256"] == file_sha256(folder / "response.json")
+                    and response["request_sha256"] == item["request_sha256"]
+                    and response["key"] == key,
+                    f"F4_RESPONSE_MISMATCH:{key}",
+                )
+    closures = {}
+    for path in sorted((root / "sessions").glob("*.json")) if (root / "sessions").exists() else []:
+        closure = unseal(path)
+        receipt = unseal(Path(closure["supervisor_receipt"]))
+        _require(
+            closure["shutdown"] == receipt["shutdown"] == "TERMINATED",
+            f"F4_SHUTDOWN_NOT_CONFIRMED:{closure['session_id']}",
+        )
+        closures[closure["session_id"]] = {
+            "status": closure["status"],
+            "receipt_status": receipt["status"],
+            "shutdown": receipt["shutdown"],
+            "calls": closure["calls"],
+            "group": closure["group"],
+            "scheduling_cleanup": closure.get("scheduling_cleanup", {}).get("status"),
+            "receipt_sha256": file_sha256(Path(closure["supervisor_receipt"])),
+        }
+    _require(sessions_used <= set(closures), "F4_ITEM_FROM_UNCLOSED_SESSION")
+    executor = None
+    if campaign is not None:
+        value = unseal(campaign / "campaign.json")
+        bound = f_binding.implementation()
+        executor = {
+            "campaign_sha256": fingerprint(value),
+            "slots_with_current_executor": sum(
+                1
+                for slot in value["slots"]
+                if unseal(Path(slot["dossier_directory"]) / "dossier.json")["software"] == bound
+            ),
+            "slots": len(value["slots"]),
+        }
+        _require(
+            executor["slots_with_current_executor"] == executor["slots"], "F4_EXECUTOR_CHANGED"
+        )
+    q = None
+    if q_root is not None:
+        require_sealed(corpus, c1, q_root)
+        reveal = q_root / "reveal"
+        index = json.loads((reveal / "reveal-manifest.json").read_text(encoding="utf-8"))
+        _require(
+            all(file_sha256(reveal / name) == digest for name, digest in index["files"].items()),
+            "F4_Q_REVEAL_CHANGED",
+        )
+        q = {
+            "seal_sha256": file_sha256(q_root / "seal.json"),
+            "reveal_manifest_sha256": file_sha256(reveal / "reveal-manifest.json"),
+            "compiled": json.loads((reveal / "compiled.json").read_text(encoding="utf-8")),
+        }
+    return {
+        "authorization": authorization,
+        "authorization_sha256": fingerprint(authorization),
+        "items": items,
+        "states": states,
+        "sessions": closures,
+        "executor": executor,
+        "q": q,
+    }
+
+
+def _hypotheses(item: dict[str, Any]) -> list[dict[str, str]]:
+    """Rule-based candidate causes from the observed structure; never verdicts."""
+    out: list[dict[str, str]] = []
+    structure = item["structure"]
+    first = structure.get("first_violation") or ""
+    stage = item["stage"]
+
+    def add(category: str, hypothesis: str, evidence: str) -> None:
+        out.append({"category": category, "hypothesis": hypothesis, "evidence": evidence})
+
+    def literal(element: dict[str, Any], name: str) -> None:
+        if element["locate"] == "EVIDENCE_AMBIGUOUS":
+            other = [f for f in EVIDENCE_FIELDS if f != element["field"]]
+            unique_elsewhere = any(element["occurrences"][f] == 1 for f in other)
+            add(
+                "PROMPT_INSTRUCTIONS" if unique_elsewhere else "CONTRACT_VALIDATOR",
+                "citação repetida no campo declarado; "
+                + ("única no outro campo" if unique_elsewhere else "repetida em todos os campos"),
+                f"{name} occurrences={element['occurrences']}",
+            )
+        elif element["locate"] == "EVIDENCE_NOT_FOUND":
+            if element["typographic_variant_found"]:
+                hypothesis = "variante tipográfica na citação (ex.: hífen não separável)"
+            elif element["whitespace_normalized_found"]:
+                hypothesis = "citação só aparece após normalizar espaços"
+            elif element["casefold_found"]:
+                hypothesis = "citação com alteração de caixa"
+            else:
+                hypothesis = "citação não literal (paráfrase ou alteração de caracteres)"
+            add(
+                "PREPROCESSING" if element["whitespace_normalized_found"] else "MODEL_GENERATION",
+                hypothesis,
+                name,
+            )
+        elif element["locate"] == "INVALID_EVIDENCE_SCHEMA":
+            add("MODEL_GENERATION", "campo de origem ou citação inválidos", name)
+
+    if not structure.get("decoded", True):
+        problem = (structure.get("envelope_problems") or ["JSON"])[0]
+        add(
+            "MODEL_GENERATION",
+            "JSON com chaves duplicadas no mesmo objeto"
+            if "DUPLICATE_KEYS" in problem
+            else "saída fora do envelope JSON exigido",
+            problem,
+        )
+        return out
+    if "OUTER_KEYS" in first or "RESULT:" in first or "KEYS:" in first:
+        add("PROMPT_INSTRUCTIONS", "esquema de chaves divergente do contrato", first)
+    if stage == "A06":
+        for mention in structure["mentions"]:
+            literal(mention, f"mention[{mention['index']}]")
+        for event in structure["events"]:
+            literal(event, f"event[{event['index']}]")
+            for link in event["links"]:
+                name = f"event[{event['index']}] mention[{link['mention']}]"
+                if link["inside_clause"]:
+                    continue
+                if link["term_in_clause"]:
+                    add(
+                        "CONTRACT_VALIDATOR",
+                        "menção presente na cláusula, mas citada fora dela (não única no campo)",
+                        f"{name} in_field={link['term_in_field']}",
+                    )
+                elif event["valid_mentions_inside_clause"]:
+                    add(
+                        "MODEL_GENERATION",
+                        "ligação a menção de outra cláusula; havia menção válida na cláusula",
+                        name,
+                    )
+                else:
+                    add(
+                        "CONTRACT_VALIDATOR",
+                        "relação entre cláusulas: nenhuma menção válida na cláusula do evento",
+                        name,
+                    )
+        if (
+            structure["mentions_individually_valid"]
+            and item["diagnostic"]["status"] == "INVALID_RESPONSE"
+        ):
+            add(
+                "CONTRACT_VALIDATOR",
+                "rejeição integral apesar de menções individualmente válidas",
+                f"{structure['mentions_individually_valid']}/{structure['mentions_total']}",
+            )
+    if stage == "A08":
+        for evidence in structure["evidence"]:
+            name = f"evidence[{evidence['index']}]"
+            literal(evidence, name)
+            if evidence["unit"] == "SEVERAL_COMPLETE_UNITS":
+                add(
+                    "CONTRACT_VALIDATOR",
+                    "vários períodos completos num trecho: o prompt pede frases completas "
+                    "e o validador aceita uma unidade por trecho",
+                    f"{name} touched={evidence['sentence_units_touched']}",
+                )
+            elif evidence["unit"] == "CROSSES_UNIT_BOUNDARY":
+                add(
+                    "PREPROCESSING",
+                    "trecho atravessa a fronteira de uma unidade do segmentador",
+                    f"{name} touched={evidence['sentence_units_touched']}",
+                )
+            elif evidence["unit"] == "PART_OF_ONE_UNIT":
+                add("MODEL_GENERATION", "frase encurtada (parte de uma unidade)", name)
+        if (
+            structure["evidence_individually_valid"]
+            and item["diagnostic"]["status"] == "INVALID_RESPONSE"
+        ):
+            add(
+                "CONTRACT_VALIDATOR",
+                "resumo rejeitado com trechos individualmente válidos",
+                f"{structure['evidence_individually_valid']}/{structure['evidence_total']}",
+            )
+    return out
+
+
+def f4_diagnose(
+    corpus: dict[str, Any],
+    c1: dict[str, Any],
+    c1_batch: Path,
+    inputs: dict[str, Any],
+    output: Path,
+) -> dict[str, Any]:
+    """Reparse each retained response with the unchanged C1-v2 parser; write once."""
+    output = private_target(output)
+    _require(not output.exists(), "F4_OUTPUT_EXISTS")
+    selected = _selected(corpus)
+    authorization = inputs["authorization"]
+    root = Path(authorization["registry_directory"])
+    q = inputs["q"]
+    q_a05 = {r["rank"]: r for r in q["compiled"]["a05"]} if q else {}
+    q_a06 = {r["rank"]: r for r in q["compiled"]["a06"]} if q else {}
+    rows: list[dict[str, Any]] = []
+    for item in inputs["items"]:
+        key, rank, stage = item["key"], item["rank"], item["stage"]
+        checkpoint = c1["checkpoints"][rank - 1]
+        result = checkpoint["result"]
+        _require(
+            selected[rank - 1]["candidate"]["example_id"]
+            == result["candidate_id"]
+            == item["candidate_id"],
+            f"F4_PAIRING_MISMATCH:{key}",
+        )
+        sealed = result["stages"][stage]
+        original = {
+            "status": sealed["status"],
+            "reason": sealed["reason"],
+            "failure_code": _failure_code(ContractError(sealed["reason"]))
+            if sealed["status"] == "INVALID_RESPONSE"
+            else None,
+            "request_sha256": sealed["request_sha256"],
+            "response_retained": False,
+            "observation": _sealed_observation(c1_batch, checkpoint, stage),
+        }
+        state = inputs["states"][key]
+        row: dict[str, Any] = {
+            "key": key,
+            "rank": rank,
+            "candidate_id": item["candidate_id"],
+            "stage": stage,
+            "original": original,
+            "diagnostic_state": state,
+        }
+        if state not in TERMINAL or not (root / "items" / key / "response.json").exists():
+            row["classification"] = "SEM_OBSERVAÇÃO_DIAGNÓSTICA"
+            rows.append(row)
+            continue
+        folder = root / "items" / key
+        outcome, response = unseal(folder / "outcome.json"), unseal(folder / "response.json")
+        _, document, _, upstream = f_authorization.rebuild(corpus, c1, rank, stage)
+        try:
+            c1v2_parse(
+                AGENTS[stage],
+                response["final"],
+                document,
+                {"chunks": []},
+                upstream,
+                _instant(outcome["started_at"]),
+            )
+            status, reason, code = "SUCCEEDED", None, None
+        except ContractError as error:
+            status, reason, code = "INVALID_RESPONSE", str(error), _failure_code(error)
+        _require(
+            (status, reason) == (outcome["status"], outcome["reason"]),
+            f"F4_REPARSE_DIVERGES_FROM_EXECUTION:{key}",
+        )
+        usage = response["usage"] or {}
+        sealed_usage = (
+            (original["observation"].get("usage") or {})
+            if original["observation"]["available"]
+            else {}
+        )
+        row["diagnostic"] = {
+            "status": status,
+            "reason": reason,
+            "failure_code": code,
+            "session_id": outcome["session_id"],
+            "usage": usage,
+            "duration_seconds": response["duration_seconds"],
+            "raw_response": {
+                "path": str((folder / "response.json").relative_to(root)),
+                "sha256": outcome["response_sha256"],
+            },
+        }
+        row["usage_comparison"] = {
+            "prompt_tokens_equal": usage.get("prompt_tokens") == sealed_usage.get("prompt_tokens"),
+            "completion_tokens_equal": bool(sealed_usage)
+            and usage.get("completion_tokens") == sealed_usage.get("completion_tokens"),
+            "original_completion_tokens": sealed_usage.get("completion_tokens"),
+        }
+        if original["status"] == "OPERATIONAL_ERROR":
+            row["classification"] = "PRIMEIRA_OBSERVAÇÃO"
+        elif status == original["status"] and reason == original["reason"]:
+            row["classification"] = "REPRODUZIDO"
+        else:
+            row["classification"] = "DIVERGENTE"
+        row["status_reproduced"] = status == original["status"]
+        row["reason_reproduced"] = reason == original["reason"]
+        if stage == "A05":
+            parsed = json.loads(response["final"]) if status == "SUCCEEDED" else {}
+            row["structure"] = {
+                "decoded": True,
+                "label": parsed.get("label"),
+                "decision": parsed.get("decision"),
+                "reason_code": parsed.get("reason_code"),
+            }
+        elif stage == "A06":
+            row["structure"] = a06_structure(document, response["final"])
+        else:
+            row["structure"] = a08_structure(document, response["final"])
+        row["q_context"] = (
+            {
+                "a05_judge_label": (q_a05.get(rank) or {}).get("judge", {}).get("label"),
+                "a05_agreement": (q_a05.get(rank) or {}).get("agreement"),
+                "a06_judge_overall": (q_a06.get(rank) or {}).get("judge", {}).get("overall"),
+                "a06_judge_omissions": len((q_a06.get(rank) or {}).get("omissions") or []),
+                "a06_judge_events_expected": len(
+                    (q_a06.get(rank) or {}).get("events_expected") or []
+                ),
+            }
+            if q
+            else None
+        )
+        row["hypotheses"] = _hypotheses(row)
+        rows.append(row)
+    counts = Counter(r["classification"] for r in rows)
+    backlog = [
+        {"key": r["key"], "stage": r["stage"], **h} for r in rows for h in r.get("hypotheses", [])
+    ]
+    compiled = {
+        "schema": F4_SCHEMA,
+        "interpretation": "DIAGNOSTIC_ONLY_EXCLUDED_FROM_C1V2_DENOMINATORS",
+        "provenance": {
+            "authorization_sha256": inputs["authorization_sha256"],
+            "producer_sha256": fingerprint(runner_implementation()),
+            "corpus_sha256": fingerprint(corpus),
+            "c1_batch": f_authorization.batch_binding(c1),
+            "executor": inputs["executor"],
+            "sessions": inputs["sessions"],
+            "q": {k: v for k, v in (q or {}).items() if k != "compiled"} or None,
+            "analysis_script_sha256": file_sha256(Path(__file__)),
+        },
+        "summary": {
+            "items": len(rows),
+            "classification": dict(sorted(counts.items())),
+            "status_reproduced": sum(1 for r in rows if r.get("status_reproduced")),
+            "reason_reproduced": sum(1 for r in rows if r.get("reason_reproduced")),
+            "hypotheses_by_category": dict(sorted(Counter(b["category"] for b in backlog).items())),
+        },
+        "items": rows,
+        "backlog": backlog,
+        "limitations": [
+            "As respostas originais da C1-v2 não foram retidas: coincidência de status, motivo "
+            "e tokens não prova identidade textual.",
+            "Uma amostra por requisição: não estima taxa de falha.",
+            "A análise por elemento é descritiva; o desfecho oficial é o do parser canônico.",
+            "Hipóteses são regras sobre a estrutura observada, não julgamentos científicos.",
+        ],
+    }
+    item_rows = [
+        {
+            "key": r["key"],
+            "stage": r["stage"],
+            "classification": r["classification"],
+            "original_status": r["original"]["status"],
+            "original_reason": r["original"]["reason"],
+            "diagnostic_status": (r.get("diagnostic") or {}).get("status"),
+            "diagnostic_reason": (r.get("diagnostic") or {}).get("reason"),
+            "failure_code": (r.get("diagnostic") or {}).get("failure_code"),
+            "first_violation": (r.get("structure") or {}).get("first_violation"),
+            "prompt_tokens": ((r.get("diagnostic") or {}).get("usage") or {}).get("prompt_tokens"),
+            "completion_tokens": ((r.get("diagnostic") or {}).get("usage") or {}).get(
+                "completion_tokens"
+            ),
+            "original_completion_tokens": (r.get("usage_comparison") or {}).get(
+                "original_completion_tokens"
+            ),
+        }
+        for r in rows
+    ]
+    files = {
+        "compiled.json": _dump(compiled) + "\n",
+        "items.csv": _csv(item_rows, list(item_rows[0])),
+        "backlog.csv": _csv(backlog, ["key", "stage", "category", "hypothesis", "evidence"]),
+    }
+    output.mkdir(mode=0o700)
+    for name, text in files.items():
+        _write(output / name, text)
+    index = {name: file_sha256(output / name) for name in sorted(files)}
+    _write(
+        output / "f4-manifest.json",
+        _dump(
+            {
+                "schema": F4_MANIFEST_SCHEMA,
+                "files": index,
+                "authorization_sha256": inputs["authorization_sha256"],
+            }
+        )
+        + "\n",
+    )
+    return {"files": index, "summary": compiled["summary"]}
+
+
 # --- CLI -----------------------------------------------------------------------------
 
 
@@ -2005,6 +2796,7 @@ def _parser() -> argparse.ArgumentParser:
         "judge-check",
         "judge-seal",
         "judge-reveal",
+        "f4",
     ):
         command = commands.add_parser(name)
         command.add_argument(
@@ -2033,6 +2825,14 @@ def _parser() -> argparse.ArgumentParser:
         if name == "judge-reveal":
             command.add_argument(
                 "--reveal-output", type=Path, required=True, help="new private directory"
+            )
+        if name == "f4":
+            command.add_argument("--diagnostic-authorization", type=Path, required=True)
+            command.add_argument("--gcp-authorization", type=Path, required=True)
+            command.add_argument("--campaign", type=Path, help="F3 campaign directory")
+            command.add_argument("--q-root", type=Path, help="sealed Q judge directory")
+            command.add_argument(
+                "--f4-output", type=Path, required=True, help="new private directory"
             )
     return parser
 
@@ -2084,6 +2884,16 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if all(v["status"] == "VALID" for v in report.values()) else 1
         elif args.command == "judge-seal":
             print(_dump(judge_seal(corpus, c1, args.output)))
+        elif args.command == "f4":
+            inputs = f4_integrity(
+                corpus,
+                c1,
+                args.diagnostic_authorization,
+                args.gcp_authorization,
+                args.campaign,
+                args.q_root,
+            )
+            print(_dump(f4_diagnose(corpus, c1, args.c1_batch, inputs, args.f4_output)))
         else:
             assert c0 is not None
             value = judge_reveal(corpus, c1, c0, args.output, args.reveal_output)

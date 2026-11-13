@@ -50,7 +50,11 @@ citável no A06). Não editar o protocolo selado, os julgamentos nem o compilado
 Frente Q encerrada após CI verde do `c220ba9`. F1 implementado e verificado offline em
 pacote próprio, `extensions/s51_b_c1_diagnostic/` ([contrato](docs/s51-b-c1-c1v2-f1-diagnostic-executor-v1.md),
 ADR-051). Não colocar código F em `s51_b_c1` nem em `s51_b_c1_operational`: os dois
-entram em assinaturas da C1. F2/F3 (VM, LIVE) e F4 exigem autorizações próprias.
+entram em assinaturas da C1. F3 executado em 13/11 (campanha `f3-v1`: 12 envios
+únicos, 4 sessões `TERMINATED`, sem retry); F4 offline: 11/11 rejeições reproduzem
+status e motivo, rank 2 A05 aceito como primeira observação
+([resultados F4 e síntese Q+F](docs/s51-b-c1-c1v2-f4-diagnosis-results-v1.md)). Não
+reenviar as 12 requisições; respostas retidas são evidência imutável e privada.
 C1-v3 só após Q e F, com o E23 como conjunto de desenvolvimento.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de

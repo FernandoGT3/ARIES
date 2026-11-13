@@ -3,7 +3,9 @@
 import json
 import re
 import sys
+from datetime import timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -12,13 +14,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
 
 import s51_c1v2_offline_analysis as analysis
+from s39_p import storage
 from s51_b.adapter import execute_deterministic
+from s51_b_c1.gcp_resumability import reopen_gcp_live_resumable
+from s51_b_c1_diagnostic import authorization as f_authorization
+from s51_b_c1_diagnostic.registry import Registry as FRegistry
 from test_s51_a import request_data as request_data
 from test_s51_a_v2 import v2 as v2
 from test_s51_b import _auth as c0_authorization
+from test_s51_b_c1 import FixedPreflight, _authorization, _gcp_authorization, _gcp_rights
 from test_s51_b_c1 import authored_corpus as authored_corpus
+from test_s51_b_c1_diagnostic import InjectedExecutor, _seal_c1_batch
 from test_s51_b_c1_gcp_resumability import _finalize, _run
 
+from aries.contracts import ContractError
+from aries.preprocessing import PreparedDocument
 from aries.preprocessing.contracts import fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -451,3 +461,216 @@ def test_judge_reveal_requires_intact_seal_and_is_write_once(sealed, tmp_path):
         analysis.judge_reveal(corpus, c1, c0, root, tmp_path / "reveal-bad-seal")
     assert not (tmp_path / "reveal-tampered").exists()
     assert not (tmp_path / "reveal-bad-seal").exists()
+
+
+# --- F4 ----------------------------------------------------------------------------
+
+
+def _f4_fixture(authored_corpus, kinds: dict[int, str]) -> SimpleNamespace:
+    """Sealed synthetic batch with six failures (position 0 = rank-2 A05, 1-2 = A06,
+    3-5 = A08), an F authorization and a registry filled through `Registry`, as F3
+    leaves it. `kinds` sets per position: VALID (default), INVALID, CLAIMED, UNCERTAIN
+    or NOT_CLAIMED."""
+    frozen, now, root = authored_corpus
+    batch, ledger, failures = _seal_c1_batch(frozen, now, root)
+    c1 = reopen_gcp_live_resumable(batch, ledger, frozen)
+    local, rights = _authorization(frozen, now), _gcp_rights(frozen)
+    gcp = _gcp_authorization(frozen, local, rights, now)
+    exact = FixedPreflight()
+    exact.specification = {"test_only": True}  # type: ignore[attr-defined]
+    keys = [f_authorization.item_key(rank, stage) for rank, stage in failures]
+    authorization = f_authorization.build(
+        frozen,
+        c1,
+        gcp,
+        exact,  # type: ignore[arg-type]
+        groups=[keys[:3], keys[3:]],
+        registry=root / "f-registry",
+        approved_by="TEST_ONLY",
+        reference="S51-C1V2-F-TEST-ONLY",
+        provenance="TEST_ONLY",
+        expires_at=now + timedelta(minutes=50),
+    )
+    decisions = root / "f-decisions"
+    decisions.mkdir()
+    storage.save(decisions / "diagnostic.json", authorization)
+    storage.save(decisions / "gcp.json", gcp)
+    registry = FRegistry(authorization)
+    items = {item["key"]: item for item in authorization["items"]}
+    for number, group in enumerate(authorization["groups"]):
+        session = f"TEST-ONLY-SESSION-{number}"
+        for key in group:
+            item, kind = items[key], kinds.get(keys.index(key), "VALID")
+            if kind == "NOT_CLAIMED":
+                continue
+            stage_request, document, _, upstream = f_authorization.rebuild(
+                frozen, c1, item["rank"], item["stage"]
+            )
+            registry.claim(
+                key,
+                session_id=session,
+                request_sha256=item["request_sha256"],
+                prompt_tokens=10,
+                output_reserve_tokens=10,
+            )
+            if kind == "CLAIMED":
+                continue
+            registry.transport_started(key, session)
+            if kind == "UNCERTAIN":
+                continue
+            agent = analysis.AGENTS[item["stage"]]
+            injected = "INVALID" if kind == "INVALID" else None
+            generation = InjectedExecutor(agent, injected).invoke(stage_request, document)
+            digest = registry.retain(key, generation)
+            try:
+                analysis.c1v2_parse(
+                    agent, generation.final, document, {"chunks": []}, upstream, now
+                )
+                status, reason = "SUCCEEDED", None
+            except ContractError as error:
+                status, reason = "INVALID_RESPONSE", str(error)
+            registry.finish(
+                key,
+                session_id=session,
+                status=status,
+                reason=reason,
+                usage=generation.usage,
+                response_sha256=digest,
+                started=now,
+            )
+        receipt = root / f"receipt-{number}.json"
+        storage.save(receipt, {"status": "COMPLETE", "shutdown": "TERMINATED"})
+        registry.close_session(
+            session,
+            {
+                "status": "DIAGNOSTIC_SESSION_COMPLETED",
+                "shutdown": "TERMINATED",
+                "calls": 3,
+                "group": group,
+                "supervisor_receipt": str(receipt),
+                "scheduling_cleanup": {"status": "CLEARED", "code": None},
+            },
+        )
+    return SimpleNamespace(
+        frozen=frozen,
+        c1=c1,
+        batch=batch,
+        root=root,
+        keys=keys,
+        authorization=authorization,
+        paths=(decisions / "diagnostic.json", decisions / "gcp.json"),
+    )
+
+
+def _run_f4(f: SimpleNamespace, output: Path) -> dict:
+    inputs = analysis.f4_integrity(f.frozen, f.c1, *f.paths, None, None)
+    return analysis.f4_diagnose(f.frozen, f.c1, f.batch, inputs, output)
+
+
+def test_f4_reproduced_divergent_first_observation_and_write_once(authored_corpus):
+    f = _f4_fixture(authored_corpus, {1: "INVALID"})
+    result = _run_f4(f, f.root / "f4-out")
+    compiled = json.loads((f.root / "f4-out" / "compiled.json").read_text())
+    by_key = {r["key"]: r for r in compiled["items"]}
+    first, reproduced, divergent = f.keys[0], f.keys[1], f.keys[2]
+    assert by_key[first]["classification"] == "PRIMEIRA_OBSERVAÇÃO"
+    # Same status AND the same specific reason as sealed: reproduction of the reason.
+    assert by_key[reproduced]["classification"] == "REPRODUZIDO"
+    assert by_key[reproduced]["reason_reproduced"] and by_key[reproduced]["status_reproduced"]
+    # An accepted answer where C1-v2 had a rejection diverges in status and reason.
+    assert by_key[divergent]["classification"] == "DIVERGENTE"
+    assert not by_key[divergent]["status_reproduced"]
+    assert by_key[reproduced]["diagnostic"]["raw_response"]["sha256"]
+    assert result["summary"]["items"] == 6
+    assert compiled["interpretation"] == "DIAGNOSTIC_ONLY_EXCLUDED_FROM_C1V2_DENOMINATORS"
+    assert all(
+        (f.root / "f4-out" / name).stat().st_mode & 0o777 == 0o600 for name in result["files"]
+    )
+    # Determinism: an independent second output is byte-identical.
+    assert _run_f4(f, f.root / "f4-out-2")["files"] == result["files"]
+    with pytest.raises(analysis.AnalysisError, match="F4_OUTPUT_EXISTS"):
+        _run_f4(f, f.root / "f4-out")
+
+
+def test_f4_interrupted_states_and_tampered_evidence(authored_corpus):
+    f = _f4_fixture(authored_corpus, {3: "CLAIMED", 4: "UNCERTAIN", 5: "NOT_CLAIMED"})
+    _run_f4(f, f.root / "f4-out")
+    compiled = json.loads((f.root / "f4-out" / "compiled.json").read_text())
+    by_key = {r["key"]: r for r in compiled["items"]}
+    assert [by_key[k]["diagnostic_state"] for k in f.keys[3:]] == [
+        "CLAIMED",
+        "UNCERTAIN",
+        "NOT_CLAIMED",
+    ]
+    assert {by_key[k]["classification"] for k in f.keys[3:]} == {"SEM_OBSERVAÇÃO_DIAGNÓSTICA"}
+    # Retained evidence is immutable: one changed byte refuses the whole diagnosis.
+    response = Path(f.authorization["registry_directory"]) / "items" / f.keys[0] / "response.json"
+    response.chmod(0o600)
+    response.write_text(response.read_text().replace('"LIVE"', '"LIVF"', 1))
+    with pytest.raises(analysis.AnalysisError, match="F4_EVIDENCE_REJECTED"):
+        analysis.f4_integrity(f.frozen, f.c1, *f.paths, None, None)
+    # A GCP authorization that is not the one the diagnosis was bound to is refused.
+    with pytest.raises(analysis.AnalysisError, match="F4_EVIDENCE_REJECTED"):
+        analysis.f4_integrity(f.frozen, f.c1, f.paths[0], f.paths[0], None, None)
+
+
+def test_element_analysis_finds_usable_parts_and_unit_kinds(authored_corpus):
+    frozen, _, _ = authored_corpus
+    rows = analysis._selected(frozen)
+    document = next(
+        d
+        for d in (PreparedDocument.from_mapping(r["prepared"]) for r in rows)
+        if len(d.prepared_text or "") > 40
+        and analysis.sentences(d.prepared_text or "", "prepared_text")
+    )
+    text = document.prepared_text or ""
+    repeated = next(c for c in text if c.isalpha() and text.count(c) >= 2)
+    unique = next(
+        text[i : i + 24]
+        for i in range(len(text) - 24)
+        if len(analysis.occurrences(text, text[i : i + 24])) == 1
+    )
+    envelope = {
+        "prepared_id": document.prepared_id,
+        "snapshot_sha256": "x",
+        "mentions": [
+            {"category": "location", "field": "prepared_text", "quote": unique},
+            {"category": "location", "field": "prepared_text", "quote": repeated},
+        ],
+        "events": [],
+    }
+    final = json.dumps({"result": envelope, "context_references": []})
+    a06 = analysis.a06_structure(document, final)
+    assert a06["mentions_individually_valid"] == 1 and a06["mentions_total"] == 2
+    assert a06["first_violation"] == "mention[1]:LITERAL:EVIDENCE_AMBIGUOUS"
+    units = analysis.sentences(text, "prepared_text")
+    first_unit = units[0].span
+    part = text[first_unit.start : first_unit.end - 1]
+    summary = {
+        "prepared_id": "x",
+        "snapshot_sha256": "x",
+        "status": "SUMMARIZED",
+        "evidence": [{"field": "prepared_text", "quote": part}],
+    }
+    a08 = analysis.a08_structure(
+        document, json.dumps({"result": summary, "context_references": []})
+    )
+    assert a08["evidence"][0]["unit"] in {"PART_OF_ONE_UNIT", "CROSSES_UNIT_BOUNDARY"}
+    assert analysis.a08_structure(document, "not json")["decoded"] is False
+    duplicated = '{"result": {"mentions": [], "mentions": []}, "context_references": []}'
+    problem = analysis.a06_structure(document, duplicated)["envelope_problems"][0]
+    assert problem == "JSON:INVALID_JSON:DUPLICATE_KEYS=['mentions']"
+    hyphenated = next(
+        (
+            d
+            for d in (PreparedDocument.from_mapping(r["prepared"]) for r in rows)
+            if "-" in (d.prepared_text or "")
+        ),
+        None,
+    )
+    if hyphenated is not None:
+        source = hyphenated.prepared_text or ""
+        at = source.index("-")
+        quote = source[max(0, at - 8) : at + 8].replace("-", "\u2011")
+        check = analysis.evidence_check(hyphenated, "prepared_text", quote)
+        assert check["locate"] == "EVIDENCE_NOT_FOUND" and check["typographic_variant_found"]

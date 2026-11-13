@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, diagnóstico F3/F4 e síntese Q+F
+
+- F3 executado em 13/11/2026 (campanha `f3-v1`): 12 requisições seladas com falha
+  enviadas uma vez cada, 4 sessões `TERMINATED` com scheduling limpo, sem retry,
+  25.024 tokens; respostas brutas retidas em privado.
+- `scripts/s51_c1v2_offline_analysis.py`: subcomando `f4`. Reabre o registry, as
+  sessões, o executor, o lote e o selo Q; reaplica o parser C1-v2 e o `failure()`; faz
+  a análise descritiva por elemento (A06 e A08); classifica cada item; escreve uma vez
+  um compilado privado com proveniência e hashes. Tem 3 testes offline: classificação,
+  determinismo, escrita única, estados interrompidos, adulteração e unidades de frase.
+- [Resultados F4 e síntese Q+F](docs/s51-b-c1-c1v2-f4-diagnosis-results-v1.md):
+  - 11/11 rejeições `REPRODUZIDO`, com mesmo status e motivo; rank 2 A05 aceito
+    (`PRIMEIRA_OBSERVAÇÃO`);
+  - causas: chaves JSON duplicadas, termos repetidos, relações entre frases, ligação
+    excedente, trechos com várias frases, hífen U+2011 e envelope aninhado;
+  - 21/30 menções e 1/7 eventos válidos descartados pela regra tudo-ou-nada;
+  - backlog Q+F priorizado e recomendações não implementadas.
+- Contrato F1: CI do `05d89c4` registrado como deferido e depois verde; teto real de
+  98.304 tokens por sessão.
+
 ## Unreleased — S51-B C1-v2, executor do diagnóstico F (F1)
 
 - `extensions/s51_b_c1_diagnostic/`: executor F1 em pacote próprio, fora das

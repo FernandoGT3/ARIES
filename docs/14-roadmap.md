@@ -22,8 +22,11 @@ revelados, com [síntese e errata](s51-b-c1-c1v2-q-judge-results-v1.md); frente 
 encerrada. O [executor F1](s51-b-c1-c1v2-f1-diagnostic-executor-v1.md) foi implementado
 e verificado offline em pacote próprio (ADR-051), sem VM nem inferência. Próximo, cada
 um com autorização própria: F2 (leitura limpa, decisão diagnóstica e montagem), F3
-(4 sessões de 3 chamadas) e F4 (análise offline). Uma condição versionada para A06/A08
-só será decidida depois disso.
+(4 sessões de 3 chamadas) e F4 (análise offline). F3 e F4 foram concluídos em 13/11:
+as 11 rejeições se reproduzem com o mesmo motivo e o rank 2 foi observado pela primeira
+vez ([resultados e backlog Q+F](s51-b-c1-c1v2-f4-diagnosis-results-v1.md)). Uma condição
+versionada para A06/A08 (C1-v3) depende de decisão própria, com o E23 como conjunto de
+desenvolvimento e documentos independentes para generalização.
 
 ### Registro anterior: rank 16 pendente, 12/11/2026
 
