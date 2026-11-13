@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, resultados da revisão Q e errata do A06
+
+- [Resultados da revisão Q](docs/s51-b-c1-c1v2-q-judge-results-v1.md): síntese da
+  revelação única dos 32 julgamentos selados, com identidade e hashes, comparação A05
+  (16 de 23 unânimes; o erro operacional do rank 2 tratado como ausência de
+  observação), omissões e citabilidade do A06, qualidade dos 2 resumos A08,
+  limitações de segmentação, backlog priorizado e próximos passos. Fatos, julgamentos
+  automatizados, hipóteses e melhorias candidatas são marcados separadamente.
+- Errata: menções repetidas no `prepared_text` podem ser citáveis pelo
+  `normalized_title`; referências inseridas na revisão de qualidade do A06 e na
+  revisão R2, sem alterar resultados.
+
 ## Unreleased — S51-B C1-v2, revelação da revisão Q automatizada
 
 - `scripts/s51_c1v2_offline_analysis.py`: `judge-reveal` cruza os julgamentos selados

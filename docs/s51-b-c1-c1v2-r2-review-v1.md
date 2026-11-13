@@ -103,7 +103,10 @@ indireta, e ambas foram rejeitadas inteiras.
 Para cada documento relevante, os termos do vocabulário S32 encontrados no
 `prepared_text` congelado foram contados como substring exata, a mesma semântica do
 localizador, sem fronteira de palavra. "Único" significa ocorrência única no campo;
-só esses termos são citáveis como menção.
+só esses termos são citáveis como menção. *Errata de 13/11/2026: a contagem considerou
+só o `prepared_text`; um termo repetido no texto pode ser citável pelo
+`normalized_title`. A restrição continua válida para a ligação de eventos. Ver a
+[errata](s51-b-c1-c1v2-q-judge-results-v1.md#6-errata-citabilidade-pelo-título-no-a06).*
 
 | Rank | Termos únicos | Termos repetidos (ocorrências) | Frases com termo único / total |
 | --- | --- | --- | --- |

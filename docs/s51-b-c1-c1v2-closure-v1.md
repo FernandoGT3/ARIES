@@ -160,7 +160,7 @@ etapas offline correm em paralelo, em vez de em série:
 | F0: reconstrução offline das requisições com falha | Concluída: 12/12 idênticas; reproduzível por script | [F0](s51-b-c1-c1v2-f0-request-reconstruction-v1.md) |
 | Comparação C0 × C1-v2 | Concluída, descritiva; reproduzível por script | [comparação](s51-b-c0-c1v2-comparison-v1.md) |
 | Revisão Q (e extensão A05 opcional) | Protocolo pronto para congelamento; gerador das fichas versionado; não iniciada | [protocolo](s51-b-c1-c1v2-q-review-protocol-v1.md) |
-| Revisão Q automatizada pelo Claude Code (A05 nos 23, A06 e A08 nos 9 válidos) | 8 lotes avaliados em sessões independentes, todos válidos na 1ª tentativa; 32 julgamentos selados em 13/11; `judge-reveal` implementado e testado, ainda não executado | [protocolo](s51-b-c1-c1v2-q-judge-protocol-v1.md) |
+| Revisão Q automatizada pelo Claude Code (A05 nos 23, A06 e A08 nos 9 válidos) | 8 lotes avaliados em sessões independentes, todos válidos na 1ª tentativa; 32 julgamentos selados e revelados em 13/11 | [protocolo](s51-b-c1-c1v2-q-judge-protocol-v1.md), [resultados e errata](s51-b-c1-c1v2-q-judge-results-v1.md) |
 | F1–F4: executor, dry-run, sessão LIVE e relatório | Desenho mínimo pronto; não implementados; exigem decisões e autorizações próprias | [F0, seção 7](s51-b-c1-c1v2-f0-request-reconstruction-v1.md#7-desenho-mínimo-do-f1f4-não-implementado) |
 
 O ajuste muda só a ordem de trabalho. A decisão R2 e a definição do conjunto F

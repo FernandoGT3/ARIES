@@ -26,7 +26,9 @@ categorias (`microorganism`, `antimicrobial`, `resistance`, `one_health`,
 `location`, `date`), sem defini-las nem dizer quais locais ou termos One Health são
 pertinentes. Por isso não se afirma que cada candidata seja um erro de extração:
 isso depende da revisão Q (seção 3). No rank 3, o local principal do documento não
-pode ser citado sob o contrato. São observações sobre dois documentos, não uma
+pode ser citado sob o contrato. *Errata de 13/11/2026: a contagem acima considerou só o
+`prepared_text`; o contrato também admite o `normalized_title`, onde `Albania` ocorre
+uma única vez e é, portanto, citável. Ver a [errata](s51-b-c1-c1v2-q-judge-results-v1.md#6-errata-citabilidade-pelo-título-no-a06).* São observações sobre dois documentos, não uma
 métrica. Sem resposta bruta, não se sabe se o modelo se absteve por prudência
 diante da exigência de unicidade ou se não reconheceu as entidades.
 
@@ -43,7 +45,7 @@ diante da exigência de unicidade ou se não reconheceu as entidades.
 
 | Regra | Efeito observado ou provável |
 | --- | --- |
-| Citação única por substring | Pode rejeitar menções pertinentes de entidades repetidas (Albânia 3×, CRECC 4×, K. pneumoniae 2×), e o conceito mais central de um documento costuma ser o mais repetido. A pertinência só se confirma com referência anotada |
+| Citação única por substring | Pode rejeitar menções pertinentes de entidades repetidas (Albânia 3×, CRECC 4×, K. pneumoniae 2×), e o conceito mais central de um documento costuma ser o mais repetido. A pertinência só se confirma com referência anotada. *Errata de 13/11/2026: a unicidade vale dentro do campo, e o título pode oferecer a ocorrência única (caso de `Albania`); ver a [errata](s51-b-c1-c1v2-q-judge-results-v1.md#6-errata-citabilidade-pelo-título-no-a06)* |
 | Comparação por substring, sem fronteira de palavra | Ambiguidade falsa (`CRE` dentro de `CRECC` e `CRE25`; `ECC` dentro de `CRECC`). Também aceitaria uma citação cortada no meio de uma palavra, se única |
 | Rejeição integral | Uma citação inválida descarta todas as válidas e deixa o A08 em `SKIPPED` |
 | Código agregado | `INVALID_EVIDENCE_SCHEMA`, `EVIDENCE_NOT_FOUND` e `EVIDENCE_AMBIGUOUS` viram um só código; o subcódigo existe na causa da exceção, mas não é registrado |

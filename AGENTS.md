@@ -43,8 +43,11 @@ Claude Code: [protocolo](docs/s51-b-c1-c1v2-q-judge-protocol-v1.md) com lotes ne
 contextos novos (nunca fork), validação literal das citações e selo antes da
 revelação; sem API, SDK ou cliente próprio; referência exploratória, não gold.
 Em 13/11: 8 lotes avaliados em sessões independentes e 32 julgamentos selados
-(diretório privado fora do repositório); `judge-reveal` implementado, não executado.
-Não editar o protocolo selado nem os julgamentos.
+(diretório privado fora do repositório) e revelados uma vez:
+[resultados e errata](docs/s51-b-c1-c1v2-q-judge-results-v1.md) (avaliador concorda com
+C0 e C1-v2 em 16/23; vazios do A06 não decorrem de impossibilidade literal; título
+citável no A06). Não editar o protocolo selado, os julgamentos nem o compilado.
+Próximo: diagnóstico F; C1-v3 só após Q e F, com o E23 como conjunto de desenvolvimento.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.
