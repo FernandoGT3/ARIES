@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased — S51-B C1-v2, pacote r16-r23-v2, revisão R2 e encerramento
+
+- [Registro](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md#pacote-r16-r23-v2-1213112026): ranks
+  16–23 concluídos, sem reconciliação; nove limpezas `CLEARED`. O slot 8 abortou por
+  falha de SSH antes do claim S51 (0 chamadas, sem linha no ledger) e o rank 23 foi
+  repetido uma vez, como o pacote permitia. `r16-r23-v1` foi substituído sem uso.
+  Lote `COMPLETE`: C1-v2 executada nos 23 documentos do E23, produtor inalterado. A06
+  dos ranks 20–23 selados como `INVALID_RESPONSE`, sem retry.
+- [Revisão R2](docs/s51-b-c1-c1v2-r2-review-v1.md): gatilho disparado (A06 5/10
+  rejeitado nos ranks 5–23). Mecanismo do novo motivo "relação sem evidência local",
+  contraste léxico de unicidade, tensão entre unicidade e ligação local, hipóteses,
+  consequências para a comparação com o C0 e opções. Sem inferência nem mudança
+  científica. Decisão humana registrada: opção A, encerrar a C1-v2 sem mudança, com
+  R2 e R4 mantidos como resultado.
+- [Encerramento da C1-v2](docs/s51-b-c1-c1v2-closure-v1.md): identidade da condição,
+  execução, resultado por documento, agregados, gatilhos, limites, reabertura e
+  sequência posterior (diagnóstico F, revisão Q, comparação C0 × C1-v2), com o ajuste
+  de ordem para as etapas offline em paralelo. Somente leitura dos artefatos selados.
+- [F0](docs/s51-b-c1-c1v2-f0-request-reconstruction-v1.md): as 12 requisições com
+  falha, reconstruídas a partir do documento congelado e das saídas anteriores
+  seladas, são idênticas às seladas (e 31/31 nos controles). É possível executar só os
+  agentes que falharam; o A06/A08 do rank 2 dependem de informação ausente. Executor
+  não implementado.
+- [Comparação C0 × C1-v2](docs/s51-b-c0-c1v2-comparison-v1.md): 23 documentos
+  pareados. A05 concorda em 16 de 17 pares decididos (κ 0,88, instável), a C1-v2
+  decide as 5 abstenções do C0; A06/A08 diferem sobretudo em validade estrutural;
+  custos e tokens com as medições incompletas indicadas. Concordância, não acurácia.
+- [Protocolo da revisão Q](docs/s51-b-c1-c1v2-q-review-protocol-v1.md): ficha
+  estruturada para 7 extrações A06 e 2 resumos A08 válidos, com critérios de correção,
+  cobertura, fundamentação, omissões e escopo; contraste S32 só como auxiliar.
+
 ## Unreleased — S51-B C1-v2, pacote r8-r15-v1 e revisão R4
 
 - [Registro](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md#pacote-r8-r15-v1-12112026): ranks

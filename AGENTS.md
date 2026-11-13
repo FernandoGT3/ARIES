@@ -1,6 +1,6 @@
 # ARIES Agent Instructions
 
-## S51-B C1 — arquitetura consolidada offline / C1 não executada
+## S51-B C1 — C1-v2 encerrada nos 23 documentos
 
 Estado de 11/11/2026: a C1 executa um documento
 por sessão GCP supervisionada pelo entrypoint versionado
@@ -21,10 +21,21 @@ uma decisão humana para N sessões, uma VM por documento, limpeza do scheduling
 própria sessão; produtor C1-v2 intacto. Piloto em 12/11: rank 3 concluído; rank 4
 selado (A06 `INVALID_RESPONSE`) e reconciliado após finalização parcial (`74158f7`);
 pacote `r5-r7-v1` concluído sem reconciliação, com a prevenção comprovada em LIVE;
-pacote `r8-r15-v1` concluído (8 sessões, sem reconciliação); lote `RESUMABLE` no
-rank 16 ([pacotes](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md)). **R4 disparado** (A08
+pacote `r8-r15-v1` concluído (8 sessões, sem reconciliação); **R4 disparado** (A08
 5/5 `INVALID_RESPONSE`); decisão humana A na [revisão R4](docs/s51-b-c1-c1v2-r4-review-v1.md):
-concluir a C1-v2 sem mudança, com `r16-r23-v1` sujeito a autorizações próprias.
+concluir a C1-v2 sem mudança. Pacote `r16-r23-v2` concluído em 13/11 (rank 23
+repetido uma vez após aborto SSH antes do claim; `r16-r23-v1` substituído sem uso):
+**lote `COMPLETE`, C1-v2 executada nos 23 documentos**, produtor intacto
+([pacotes](docs/s51-b-c1-pack-pilot-ranks3-5-v1.md)). **R2 disparado** (A06 5/10
+`INVALID_RESPONSE`); decisão humana A na [revisão R2](docs/s51-b-c1-c1v2-r2-review-v1.md):
+**C1-v2 formalmente encerrada** em 13/11, R2/R4 registrados como resultado
+([encerramento](docs/s51-b-c1-c1v2-closure-v1.md)). Não reexecutar, repetir nem
+substituir ranks selados. Offline em 13/11: [F0](docs/s51-b-c1-c1v2-f0-request-reconstruction-v1.md)
+reconstruiu as 12 requisições com falha (12/12 idênticas; executor não implementado),
+[comparação C0 × C1-v2](docs/s51-b-c0-c1v2-comparison-v1.md) feita (concordância,
+não acurácia) e [protocolo Q](docs/s51-b-c1-c1v2-q-review-protocol-v1.md) preparado.
+F1–F4 (executor, LIVE) e a revisão Q exigem autorizações próprias; condição
+versionada só depois. "Válido" é validade estrutural, não qualidade científica.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.

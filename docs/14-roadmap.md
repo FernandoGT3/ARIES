@@ -1,6 +1,22 @@
 # Roadmap
 
-## S51-B C1-v2 em execução, rank 16 pendente, 12/11/2026
+## S51-B C1-v2 encerrada nos 23 documentos, 13/11/2026
+
+Pacote `r16-r23-v2` concluído (ranks 16–23), sem reconciliação; o rank 23 foi
+repetido uma vez após aborto antes do claim por falha de SSH. Lote `COMPLETE`, com
+produtor inalterado ([registro](s51-b-c1-pack-pilot-ranks3-5-v1.md#pacote-r16-r23-v2-1213112026)).
+Gatilho R2 disparado (A06 rejeitado em 5 de 10 envios nos ranks 5–23); na
+[revisão R2](s51-b-c1-c1v2-r2-review-v1.md), o responsável decidiu encerrar a C1-v2
+sem mudança (opção A). Resultados consolidados no
+[encerramento](s51-b-c1-c1v2-closure-v1.md). Etapas offline feitas em paralelo:
+[F0](s51-b-c1-c1v2-f0-request-reconstruction-v1.md) (12/12 requisições com falha
+reconstruídas exatamente), [comparação C0 × C1-v2](s51-b-c0-c1v2-comparison-v1.md)
+(A05 concorda em 16 de 17 pares decididos; concordância, não acurácia) e
+[protocolo Q](s51-b-c1-c1v2-q-review-protocol-v1.md). Próximo, cada um com
+autorização própria: revisão Q e diagnóstico F1–F4. Uma condição versionada para
+A06/A08 só será decidida depois disso.
+
+### Registro anterior: rank 16 pendente, 12/11/2026
 
 Pacote `r8-r15-v1` concluído (ranks 8–15), sem reconciliação; lote `RESUMABLE` no
 rank 16 ([registro](s51-b-c1-pack-pilot-ranks3-5-v1.md#pacote-r8-r15-v1-12112026)).
@@ -14,7 +30,7 @@ rank 23, fora das métricas primárias.
 Pacote `r5-r7-v1` concluído (ranks 5–7), sem reconciliação; a espera pelas operações
 GCE antes do finalizador atuou em duas sessões. Nenhum gatilho R1–R5. Próximo: pacotes
 `r8-r15-v1` e `r16-r23-v1`, de 8 documentos cada
-([plano](s51-b-c1-pack-pilot-ranks3-5-v1.md#próximos-pacotes-ranks-823-preparação)).
+([plano](s51-b-c1-pack-pilot-ranks3-5-v1.md#plano-dos-pacotes-ranks-823-histórico)).
 
 ### Registro anterior: rank 5 pendente, 12/11/2026
 

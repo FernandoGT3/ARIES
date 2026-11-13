@@ -1,6 +1,6 @@
 # S51-B C1-v2 — piloto do pacote de sessões, ranks 3–5 v1
 
-Estado: `PILOT_EXECUTED / R8_R15_COMPLETED / R4_DECISION_A / BATCH_RESUMABLE_RANK16`.
+Estado: `PILOT_EXECUTED / R16_R23_COMPLETED / BATCH_COMPLETE / C1V2_CLOSED`.
 Plano operacional do primeiro [pacote de sessões](s51-b-c1-session-pack-v1.md) e
 registro da execução, na seção [Resultado do piloto](#resultado-do-piloto-12112026).
 Os artefatos citados são privados; aqui constam identidades e estados.
@@ -195,10 +195,75 @@ das respostas aceitas), produtor `3e823d85…` inalterado, zero retry e fallback
 o responsável decidiu concluir a C1-v2 sem mudança (opção A). Os `INVALID_RESPONSE` dos
 ranks 8, 10, 11, 12 e 15 permanecem selados, sem retry, e entram no conjunto F.
 
-## Próximos pacotes: ranks 8–23 (preparação)
+## Pacote r16-r23-v2 (12–13/11/2026)
 
-`r8-r15-v1` foi executado ([acima](#pacote-r8-r15-v1-12112026)). Com a decisão A da
-[revisão R4](s51-b-c1-c1v2-r4-review-v1.md#8-registro-da-decisão), `r16-r23-v1` segue o
+Último pacote da C1-v2. Leitura limpa às 22:55Z (VM `TERMINATED`, zero operações,
+firewall conforme, sem scheduling; lote `RESUMABLE` no rank 16; produtor igual).
+Montado sobre `224d79b` (Quality `43324208064` verde, conferido antes do disparo).
+
+- **`r16-r23-v1` substituído sem uso.** Montado às 23:14Z (sha `f0849f27…`, `t0`
+  00:15Z) e dry-run `PACK_READINESS_PASS`. O responsável pediu o início às 20:30 BRT,
+  então o pacote foi remontado e o v1 nunca foi executado. Sua validade termina às
+  02:57Z de 13/11.
+- **`r16-r23-v2`.** Montado às 23:17Z (sha `ae128b82…`, aprovador humano, 10 slots,
+  `t0` 23:30Z, validade até 02:12Z), com os mesmos parâmetros do plano. A montagem
+  ocorreu 13 min antes do `t0`, abaixo dos 15 min recomendados pelo runbook; isso está
+  registrado na proveniência. Dry-run `PACK_READINESS_PASS`. Execução autorizada
+  iniciada às 23:23Z.
+
+Resultado às 01:16:07Z: `PACK_COMPLETED / PACK_RANGE_COMPLETED`, com 9 slots usados
+e 1 de reserva sem uso.
+
+| Slot | Rank / documento | A05 / A06 / A08 | S41 | Limpeza |
+| --- | --- | --- | --- | --- |
+| 1 | 16 · `s51v2-off-021` | irrelevante / `SKIPPED` / `SKIPPED` | `COMPLETE`, 475 s, 1 chamada | `CLEARED` |
+| 2 | 17 · `s51v2s-nws-sd-003` | irrelevante / `SKIPPED` / `SKIPPED` | `COMPLETE`, 379 s, 1 chamada | `CLEARED` |
+| 3 | 18 · `s51v2e-off-008` | irrelevante / `SKIPPED` / `SKIPPED` | `COMPLETE`, 387 s, 1 chamada | `CLEARED` |
+| 4 | 19 · `s51v2s-nws-sd-011` | irrelevante / `SKIPPED` / `SKIPPED` | `COMPLETE`, 408 s, 1 chamada | `CLEARED` |
+| 5 | 20 · `s51v2e-sci-005` | relevante / `INVALID_RESPONSE` (`extraction: relação sem evidência local`) / `SKIPPED` | `COMPLETE`, 505 s, 2 chamadas | `CLEARED` |
+| 6 | 21 · `s51v2e-sci-008` | relevante / `INVALID_RESPONSE` (`INVALID_LITERAL_EVIDENCE`) / `SKIPPED` | `COMPLETE`, 539 s, 2 chamadas | `CLEARED` |
+| 7 | 22 · `s51v2e-sci-011` | relevante / `INVALID_RESPONSE` (`extraction: relação sem evidência local`) / `SKIPPED` | `COMPLETE`, 524 s, 2 chamadas | `CLEARED` |
+| 8 | 23 · `s51v2e-sci-003` | sessão `ABORTED / SESSION_FAILED` antes do claim S51 | 176 s, 0 chamadas, `TERMINATED` | `CLEARED` |
+| 9 | 23 · `s51v2e-sci-003` (repetição) | relevante / `INVALID_RESPONSE` (`INVALID_LITERAL_EVIDENCE`) / `SKIPPED` | `COMPLETE`, 553 s, 2 chamadas | `CLEARED` |
+
+**Aborto do slot 8 e repetição.** A VM ligou e ficou `RUNNING`, mas a prontidão SSH
+via IAP falhou duas vezes: `SSH_BANNER_TIMEOUT` (transitória) às 00:55:03Z e
+`SSH_FAILURE_UNCLASSIFIED` (código 255, tratada como permanente) às 00:55:22Z. O
+controlador falhou fechado no `control_open`, pediu STOP às 00:55:24Z e confirmou
+`TERMINATED`. Não houve claim da sessão S51, chamada, linha no ledger nem checkpoint.
+O lote ficou inalterado no rank 23 e a limpeza do scheduling ocorreu. O desfecho
+cumpre exatamente `preclaim_abort()` (`ABORTED`, `calls = 0`, `TERMINATED`, não
+finalizado, lote `RESUMABLE` no mesmo rank), e o pacote aprovado permitia uma
+repetição (`repeat_preclaim_abort: 1`). O slot 9 repetiu o rank 23 uma vez,
+conforme o [contrato do pacote](s51-b-c1-session-pack-v1.md). A causa da falha
+SSH não foi diagnosticada; o modo `SSH_BANNER_TIMEOUT` já havia aparecido no
+[diagnóstico S43-P](development.md#diagnóstico-direcionado-sshiap--s43-p).
+
+**Operação.** Em todos os slots houve um único START e a VM ficou `TERMINATED`. A
+leitura do finalizador ocorreu de 7 a 12 s depois de a operação STOP ficar `DONE`,
+com zero operações pendentes e firewall `bb298e70…`, e nenhuma sessão precisou de
+reconciliação. No GCE houve exatamente 36 operações (aplicar scheduling, start, stop
+e limpar, por slot). Foram ≈63 min de VM em 106 min de execução. A leitura final,
+só de consulta, mostrou a VM `TERMINATED`, sem scheduling e sem operações pendentes.
+
+**Fim da execução primária.** Lote `COMPLETE`: 23 documentos, 23 sessões
+`TERMINATED` no ledger, 43 tentativas e 57.880 tokens reais (só das 31 respostas
+aceitas; o pacote somou 16.166). Produtor `3e823d85…` inalterado, zero retry e
+fallback. Por agente, nos 23 documentos: A05 com 22 válidos (13 relevantes, 9
+irrelevantes) e 1 `OPERATIONAL_ERROR` sem envio; A06 com 7 válidos em 13 envios;
+A08 com 2 válidos em 7 envios.
+
+**R1–R5 (ranks 5–23):** R1 1/10; **R2 5/10 (50%), disparado**; R3 0/19; R4 5/5, já
+revisado; R5 0. Na [revisão humana do R2](s51-b-c1-c1v2-r2-review-v1.md), o
+responsável decidiu encerrar a C1-v2 sem mudança (opção A)
+([encerramento](s51-b-c1-c1v2-closure-v1.md)). Os `INVALID_RESPONSE` dos ranks 20–23
+permanecem selados, sem retry, e entram no conjunto F.
+
+## Plano dos pacotes: ranks 8–23 (histórico)
+
+`r8-r15-v1` e `r16-r23-v2` foram executados ([r8-r15](#pacote-r8-r15-v1-12112026),
+[r16-r23](#pacote-r16-r23-v2-1213112026)). Com a decisão A da
+[revisão R4](s51-b-c1-c1v2-r4-review-v1.md#8-registro-da-decisão), `r16-r23` seguiu o
 plano original abaixo, sem mudança científica:
 
 Dois pacotes de 8 documentos, cada um com 2 slots reserva, revisando R1–R5 entre eles:
