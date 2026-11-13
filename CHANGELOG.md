@@ -11,6 +11,10 @@
 - Errata: menções repetidas no `prepared_text` podem ser citáveis pelo
   `normalized_title`; referências inseridas na revisão de qualidade do A06 e na
   revisão R2, sem alterar resultados.
+- Ajuste de redação: na revisão de qualidade do A06, a impossibilidade de citar
+  `Albania` passa a valer só para o `prepared_text`, com nota de rodapé histórica; na
+  síntese, omissões "potencialmente citáveis" distinguem-se de menções elegíveis, e os
+  dois eventos de vigilância passam a ser descritos como candidatos do avaliador.
 
 ## Unreleased — S51-B C1-v2, revelação da revisão Q automatizada
 

@@ -99,13 +99,16 @@ Leitura:
 | 6 | `s51v2-off-011` | 1 menção (`fluoroquinolones`), julgada `CORRECT` | `PARTIAL`, cobertura 1 |
 | 3, 15, 8, 1, 11, 12 | `s51v2e-off-006`, `s51v2e-sci-007`, `s51v2e-off-013`, `s51v2-sci-014`, `s51v2e-off-014`, `s51v2-off-005` | vazias | `INADEQUATE`, `UNJUSTIFIED_EMPTY` |
 
-**Omissões apontadas pelo avaliador (35) e citabilidade calculada pelo script** [F],
-por contagem literal (substring, sensível a maiúsculas), nos dois campos que o
-contrato admite:
+**Omissões apontadas pelo avaliador (35) [J] e citabilidade calculada pelo script
+[F]**, por contagem literal (substring, sensível a maiúsculas), nos dois campos que o
+contrato admite. Terminologia: *ocorrência literal única* é um fato de contagem;
+*potencialmente citável* é a omissão com ocorrência única em algum campo; *menção
+elegível* exigiria ainda categoria correta, pertinência ao escopo e as demais regras
+do contrato, o que não foi verificado. Os rótulos de classe são os do compilado:
 
 | Classe | Total | Detalhe |
 | --- | --- | --- |
-| `POTENTIAL_MODEL_OMISSION` | 32 | 27 com ocorrência única no `prepared_text`; 5 únicas só no `normalized_title` |
+| `POTENTIAL_MODEL_OMISSION` (potencialmente citável) | 32 | 27 com ocorrência literal única no `prepared_text`; 5 únicas só no `normalized_title` |
 | `POTENTIAL_CONTRACT_LIMITATION` | 1 | `antimicrobials`, repetido no único campo em que aparece |
 | `NEEDS_REVIEW` | 2 | `One Health` (rank 6) e `antibiotics` (rank 8): só um trecho maior seria único |
 
@@ -114,10 +117,13 @@ Por categoria atribuída pelo avaliador [J]: `one_health` 11, `location` 10,
 `high` e 20 `medium`. O C0 extraiu 8 dos 35 termos [F]; os outros 27 estão fora do
 léxico dele, sobretudo locais e termos de Saúde Única.
 
-**Eventos esperados (2)** [F]: a avaliação de AMR na Albânia (rank 3) e o envio de
-dados de vigilância pelo InFARM (rank 11). Nos dois, nenhuma menção única no campo
-fica dentro da cláusula do evento, então a regra de ligação local não permite
-extraí-los (`NO_UNIQUE_MENTION_IN_CLAUSE`). Isso converge com as rejeições "relação
+**Eventos esperados (2)**: candidatos identificados pelo avaliador automatizado [J],
+ambos do tipo `surveillance`: a avaliação de AMR na Albânia (rank 3) e o envio de dados
+de vigilância pelo InFARM (rank 11); o próprio avaliador registrou dúvida sobre se
+essas atividades contam como evento. Para essas representações candidatas, verificou-se
+[F] que nenhuma menção com ocorrência única no campo fica dentro da cláusula, então a
+regra de ligação local não permitiria extraí-las (`NO_UNIQUE_MENTION_IN_CLAUSE`). Isso
+não comprova, sozinho, a pertinência científica desses eventos. Isso converge com as rejeições "relação
 sem evidência local" dos ranks 20 e 22 ([revisão R2](s51-b-c1-c1v2-r2-review-v1.md#3-mecanismo-dos-três-motivos-código-do-produtor)).
 
 Leitura:
@@ -126,8 +132,7 @@ Leitura:
   algum campo; o termo de resistência antimicrobiana (`antimicrobial resistance` ou
   `Antimicrobial resistance`) era único em quatro delas (ranks 3, 11, 12 e 15). O
   vazio não decorre de impossibilidade literal.
-- **As 32 omissões potencialmente citáveis não demonstram, sozinhas, falha do
-  modelo.** A elegibilidade depende também de categoria e pertinência (por exemplo,
+- **As 32 omissões potencialmente citáveis não são 32 erros comprovados do modelo.** A elegibilidade depende também de categoria e pertinência (por exemplo,
   `veterinary medicine sellers`, `Food systems` e `livestock producers` como
   `one_health` são escolhas do avaliador, que ele mesmo marcou como incertas), da
   semântica de substring do localizador e de o modelo usar o campo do título.
@@ -171,7 +176,7 @@ segmentação muda o PreparedDocument e, portanto, não se aplica ao E23 congela
 | Interpretação anterior | Termos repetidos no `prepared_text` foram tratados como não citáveis como menção. Exemplos: "No rank 3, o local principal do documento não pode ser citado sob o contrato" e "Albania 3×" como não citável ([revisão de qualidade do A06, seções 1 e 2](s51-b-c1-c1v2-extraction-quality-review-v1.md#1-extrações-vazias-dos-ranks-1-e-3)); contagem só no `prepared_text` na [revisão R2, seção 5](s51-b-c1-c1v2-r2-review-v1.md#5-viabilidade-lexical-contraste-s32) |
 | Regra não considerada | O contrato `s49-explicit-source-fields-v3` admite como campo de cada menção e evento tanto o `prepared_text` quanto o `normalized_title`, e a unicidade da citação é exigida **dentro do campo** escolhido |
 | Evidência da correção | A citabilidade revelada [F] encontrou 5 omissões únicas só no título: `Bangladesh` e `antibiotic` (rank 6), `Albania` (rank 3), `Serbia` (rank 8) e `One Health` (rank 15). No rank 3, o título contém `Albania` uma única vez |
-| Documentos e conclusões afetados | A revisão de qualidade do A06 (seções 1 e 2) e a revisão R2 (seção 5). A afirmação de impossibilidade de citar menções repetidas estava superestimada. A [análise de falhas](s51-b-c1-c1v2-failure-analysis-v1.md) e a [revisão R4](s51-b-c1-c1v2-r4-review-v1.md) não afirmam essa impossibilidade e não são afetadas |
+| Documentos e conclusões afetados | A revisão de qualidade do A06 (seções 1 e 2) e a revisão R2 (seção 5). A afirmação de impossibilidade de citar menções repetidas estava superestimada. A [análise de falhas](s51-b-c1-c1v2-failure-analysis-v1.md) e a [revisão R4](s51-b-c1-c1v2-r4-review-v1.md) não afirmam essa impossibilidade e não são afetadas. Na revisão de qualidade, as frases foram reformuladas para qualificar o campo (`prepared_text`), com nota de rodapé que registra a redação original; na revisão R2, a nota foi acrescentada sem mudar a tabela |
 | Nova interpretação | Uma menção cujo termo se repete no texto pode ser citável pelo título, se lá ocorrer uma única vez. A restrição continua válida para a **ligação de eventos**: menção e evento precisam estar no mesmo campo, e os eventos ficam no texto. Limites: a citabilidade é contagem literal e mostra possibilidade, não comportamento do modelo; não se sabe se o modelo considerou o título |
 
 Os resultados experimentais selados não mudam. Os documentos afetados recebem só uma
@@ -186,8 +191,8 @@ operacional; nenhuma de parser, que depende do F. Todas estão como
 
 | Prioridade | Problema | Documentos e evidência | Componente | Hipótese de causa [H] | Impacto esperado | Modificação candidata [M] | Como verificar |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Cobertura semântica do A06 | 6 de 7 vazios julgados não justificados; 32 de 35 omissões com ocorrência única (seção 3) | Prompt e modelo do A06 | Abstenção induzida pela instrução e pelas regras, ou limite do modelo | A06 informativo e A08 com insumo | Instruir a extrair os termos centrais de AMR presentes e lembrar que o título é citável | Nova condição nos mesmos documentos, avaliada às cegas pelo mesmo protocolo; omissões citáveis recuperadas |
-| 2 | Regras de evidência e ligação entre menções e eventos | 2 de 2 eventos esperados sem menção única na cláusula; rejeições dos ranks 20 e 22 | Contrato e validador do A06 | A conjunção de unicidade no campo com contenção na cláusula impede eventos | Eventos extraíveis em textos com termos repetidos | Referenciar a menção pela posição dentro da cláusula, ou exigir unicidade só na cláusula | Reexecução offline sobre o texto selado; respostas brutas do F nos ranks 20 e 22 |
+| 1 | Cobertura semântica do A06 | 6 de 7 vazios julgados não justificados [J]; 32 de 35 omissões potencialmente citáveis, por ocorrência literal única [F] (seção 3) | Prompt e modelo do A06 | Abstenção induzida pela instrução e pelas regras, ou limite do modelo | A06 informativo e A08 com insumo | Instruir a extrair os termos centrais de AMR presentes e lembrar que o título é citável | Nova condição nos mesmos documentos, avaliada às cegas pelo mesmo protocolo; omissões potencialmente citáveis recuperadas, conferindo a elegibilidade |
+| 2 | Regras de evidência e ligação entre menções e eventos | 2 eventos candidatos [J] sem menção única na cláusula [F]; rejeições dos ranks 20 e 22 | Contrato e validador do A06 | A conjunção de unicidade no campo com contenção na cláusula impede eventos | Eventos extraíveis em textos com termos repetidos | Referenciar a menção pela posição dentro da cláusula, ou exigir unicidade só na cláusula | Reexecução offline sobre o texto selado; respostas brutas do F nos ranks 20 e 22 |
 | 3 | Compatibilidade entre prompt e validador do A08 | 2 de 7 válidos, os dois `GOOD`; [revisão R4](s51-b-c1-c1v2-r4-review-v1.md) | Prompt e validador do A08 | Prompt sem a regra de unicidade e de unidade de frase; normalização | Mais resumos aceitos sem perder fidelidade | Alinhar o prompt ao validador e declarar a política de normalização | Respostas brutas do F; taxa de aceitação na nova condição |
 | 4 | Definição das categorias e do evento `surveillance` | Categorias marcadas como incertas pelo avaliador; tratamento divergente de vigilância planejada | Contrato e prompt do A06 | Ausência de definições | Extração e avaliação mais consistentes | Definições com exemplos positivos e negativos | Consistência numa avaliação repetida |
 | 5 | Escopo da resistência antiparasitária e antifúngica | `UNCERTAIN` do rank 1; micetoma no rank 7 | Guia de relevância e instruções | Escopo não definido | Classificação reprodutível nesses casos | Decisão do projeto registrada no guia e nos prompts | Reavaliação dos dois documentos com a rubrica revista |

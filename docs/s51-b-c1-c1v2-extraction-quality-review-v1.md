@@ -14,7 +14,7 @@ de referência gold.** Nenhum resultado, contrato, código ou fingerprint foi al
 | A06 | `SUCCEEDED`, 0 menções e 0 eventos (115 tokens) | `SUCCEEDED`, 0 menções e 0 eventos (112 tokens) |
 | Conteúdo | Revisão sobre clima e parasitas veterinários; resistência anti-helmíntica e One Health | Missão do ECDC sobre AMR na Albânia |
 | Menções permitidas e citáveis uma vez | "anthelmintic resistance", "One Health", "livestock", "wildlife" | "antimicrobial resistance", "One Health", "Kosovo", "North Macedonia", "Montenegro", "Serbia" |
-| Não citáveis sozinhas | "surveillance" 2×, "parasite" 4× | "Albania" 3×, "AMR" 5×, "EU" 3×, "ECDC" 2× |
+| Repetidas no `prepared_text` (não citáveis nesse campo)¹ | "surveillance" 2×, "parasite" 4× | "Albania" 3×, "AMR" 5×, "EU" 3×, "ECDC" 2× |
 | Eventos do contrato (surto, detecção de resistência, vigilância) | Nenhum evidente | Nenhum evidente (é uma missão de avaliação) |
 | S32 (contraste) | 5 menções One Health genéricas | 1 menção de resistência |
 
@@ -26,11 +26,16 @@ categorias (`microorganism`, `antimicrobial`, `resistance`, `one_health`,
 `location`, `date`), sem defini-las nem dizer quais locais ou termos One Health são
 pertinentes. Por isso não se afirma que cada candidata seja um erro de extração:
 isso depende da revisão Q (seção 3). No rank 3, o local principal do documento não
-pode ser citado sob o contrato. *Errata de 13/11/2026: a contagem acima considerou só o
-`prepared_text`; o contrato também admite o `normalized_title`, onde `Albania` ocorre
-uma única vez e é, portanto, citável. Ver a [errata](s51-b-c1-c1v2-q-judge-results-v1.md#6-errata-citabilidade-pelo-título-no-a06).* São observações sobre dois documentos, não uma
+pode ser citado pelo `prepared_text`, onde se repete; o `normalized_title` oferece uma
+ocorrência única admissível.¹ São observações sobre dois documentos, não uma
 métrica. Sem resposta bruta, não se sabe se o modelo se absteve por prudência
 diante da exigência de unicidade ou se não reconheceu as entidades.
+
+¹ *Errata de 13/11/2026: a versão original desta seção afirmava, sem qualificar o
+campo, que esses termos não eram citáveis e que o local principal do rank 3 não podia
+ser citado. A contagem considerou só o `prepared_text`; o contrato também admite o
+`normalized_title`, onde `Albania` e `AMR` ocorrem uma única vez. Ver a
+[errata](s51-b-c1-c1v2-q-judge-results-v1.md#6-errata-citabilidade-pelo-título-no-a06).*
 
 ### Consolidação dos ranks 1–4
 
@@ -45,7 +50,7 @@ diante da exigência de unicidade ou se não reconheceu as entidades.
 
 | Regra | Efeito observado ou provável |
 | --- | --- |
-| Citação única por substring | Pode rejeitar menções pertinentes de entidades repetidas (Albânia 3×, CRECC 4×, K. pneumoniae 2×), e o conceito mais central de um documento costuma ser o mais repetido. A pertinência só se confirma com referência anotada. *Errata de 13/11/2026: a unicidade vale dentro do campo, e o título pode oferecer a ocorrência única (caso de `Albania`); ver a [errata](s51-b-c1-c1v2-q-judge-results-v1.md#6-errata-citabilidade-pelo-título-no-a06)* |
+| Citação única por substring | Pode rejeitar menções pertinentes de entidades repetidas no campo citado (Albânia 3× no `prepared_text`, CRECC 4×, K. pneumoniae 2×), e o conceito mais central de um documento costuma ser o mais repetido. A pertinência só se confirma com referência anotada. *Errata de 13/11/2026: a unicidade vale dentro do campo, e o título pode oferecer a ocorrência única (caso de `Albania`); ver a [errata](s51-b-c1-c1v2-q-judge-results-v1.md#6-errata-citabilidade-pelo-título-no-a06)* |
 | Comparação por substring, sem fronteira de palavra | Ambiguidade falsa (`CRE` dentro de `CRECC` e `CRE25`; `ECC` dentro de `CRECC`). Também aceitaria uma citação cortada no meio de uma palavra, se única |
 | Rejeição integral | Uma citação inválida descarta todas as válidas e deixa o A08 em `SKIPPED` |
 | Código agregado | `INVALID_EVIDENCE_SCHEMA`, `EVIDENCE_NOT_FOUND` e `EVIDENCE_AMBIGUOUS` viram um só código; o subcódigo existe na causa da exceção, mas não é registrado |
