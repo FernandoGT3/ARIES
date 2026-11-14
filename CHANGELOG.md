@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased — S51-B C1-v3, pré-registro E1 congelado e ADR-052 aceita
+
+- [Pré-registro E1](docs/s51-c1v3-preregistration-e1-v1.md) congelado em
+  2026-11-14T00:21Z. SHA-256: `dcd3087d2a3bd0852deac481b288f52e29006d55d96235e39ee5fd6ff80e6254`. O hash é registrado fora do arquivo.
+- Conteúdo do E1:
+  - E23 como conjunto de desenvolvimento, com o A05 fixo;
+  - braços P, P+V, A08-iso e r2;
+  - hipóteses H0, H1, H2a-V1, H2a-V2 e H3;
+  - Q-v2 em dois estágios;
+  - cobertura contratual como critério e cobertura semântica como complemento;
+  - execução A06/A08 em duas fases, com deduplicação por hash exato (teto de 52
+    chamadas na P·r1, condicionado à E2);
+  - seleção P → P+V2 → P+V1 → P+V1+V2;
+  - quatro níveis de recursos, sem orçamento autorizado.
+- [ADR-052](docs/15-decisions.md#adr-052--produtor-c1-v3-em-pacote-próprio-com-fases-a06a08-e-variantes-de-validação) aceita: produtor em `extensions/s51_b_c1v3/`,
+  análise em script próprio, reutilização de S41/S42/S43/S49 e dos padrões do F,
+  variantes V1/V2 como funções puras, retenção privada, zero retry e C1-v2 preservada.
+- [Discussão E0](docs/s51-c1v3-design-proposal-v1.md) mantida como histórico.
+- Alteração só documental: nada implementado nem executado.
+
 ## Unreleased — S51-B C1-v2, diagnóstico F3/F4 e síntese Q+F
 
 - F3 executado em 13/11/2026 (campanha `f3-v1`): 12 requisições seladas com falha

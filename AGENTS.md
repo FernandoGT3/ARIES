@@ -55,7 +55,13 @@ entram em assinaturas da C1. F3 executado em 13/11 (campanha `f3-v1`: 12 envios
 status e motivo, rank 2 A05 aceito como primeira observação
 ([resultados F4 e síntese Q+F](docs/s51-b-c1-c1v2-f4-diagnosis-results-v1.md)). Não
 reenviar as 12 requisições; respostas retidas são evidência imutável e privada.
-C1-v3 só após Q e F, com o E23 como conjunto de desenvolvimento.
+C1-v3: planejamento E0 encerrado; [pré-registro E1](docs/s51-c1v3-preregistration-e1-v1.md)
+congelado em 14/11/2026 (SHA-256 `dcd3087d2a3bd0852deac481b288f52e29006d55d96235e39ee5fd6ff80e6254`) e [ADR-052](docs/15-decisions.md#adr-052--produtor-c1-v3-em-pacote-próprio-com-fases-a06a08-e-variantes-de-validação)
+aceita. O E1 v1 é imutável: mudança material exige versão nova antes da execução
+afetada. Produtor em `extensions/s51_b_c1v3/`, análise em `scripts/s51_c1v3_analysis.py`;
+nunca alterar `scripts/s51_c1v2_offline_analysis.py`, que está na proveniência F4 e Q.
+O E23 é conjunto de desenvolvimento; não afirmar generalização. O E2 (implementação
+offline) ainda não começou; inferência, GCP e despesa exigem autorizações próprias.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.

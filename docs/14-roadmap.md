@@ -28,6 +28,19 @@ vez ([resultados e backlog Q+F](s51-b-c1-c1v2-f4-diagnosis-results-v1.md)). Uma 
 versionada para A06/A08 (C1-v3) depende de decisão própria, com o E23 como conjunto de
 desenvolvimento e documentos independentes para generalização.
 
+**C1-v3, 14/11/2026.** Planejamento encerrado:
+
+- [pré-registro E1](s51-c1v3-preregistration-e1-v1.md) congelado (SHA-256 `dcd3087d2a3b…`);
+- [ADR-052](15-decisions.md#adr-052--produtor-c1-v3-em-pacote-próprio-com-fases-a06a08-e-variantes-de-validação) aceita;
+- [discussão E0](s51-c1v3-design-proposal-v1.md) preservada.
+
+O E23 é o conjunto principal de desenvolvimento; documentos independentes são
+complementares e opcionais.
+
+Próximo: E2, implementação offline do produtor e da análise, com autorização própria.
+Depois virão o protocolo Q-v2 com o estágio A (E4) e as fases LIVE P·r1 e A08-iso (E5),
+cada uma com orçamento e autorização próprios.
+
 ### Registro anterior: rank 16 pendente, 12/11/2026
 
 Pacote `r8-r15-v1` concluído (ranks 8–15), sem reconciliação; lote `RESUMABLE` no

@@ -1665,3 +1665,138 @@ Alternativas rejeitadas:
   revisão.
 
 [Contrato](s51-b-c1-c1v2-f1-diagnostic-executor-v1.md).
+
+## ADR-052 — Produtor C1-v3 em pacote próprio com fases A06/A08 e variantes de validação
+
+**Status: ACCEPTED pelo responsável em 14/11/2026 (UTC); E2 não iniciada; nada
+executado.** Deriva do [pré-registro E1](s51-c1v3-preregistration-e1-v1.md), congelado
+em 2026-11-14T00:21Z com SHA-256 `dcd3087d2a3bd0852deac481b288f52e29006d55d96235e39ee5fd6ff80e6254`. A discussão E0 está na
+[proposta de desenho](s51-c1v3-design-proposal-v1.md). A aceitação é documental: não
+autoriza inferência, operação GCP nem despesa.
+
+**Contexto.**
+
+A C1-v3 é uma condição experimental nova sobre o E23, voltada aos agentes A06 e A08.
+Ela precisa:
+
+- de prompts novos (H1, H3) e de variantes de validação (V1, V2) aplicadas às mesmas
+  respostas;
+- de chamadas A08 que dependem da saída A06 de cada variante;
+- de retenção das respostas para auditoria e reaplicação offline.
+
+A C1-v2 está encerrada. Seu produtor (`runner_implementation`, `3e823d85…`) e a
+assinatura das sessões C1 (`s51_b_c1_operational.driver.implementation`) calculam o
+hash de pacotes inteiros, como já registrado na ADR-051. Por isso nenhum arquivo novo
+pode entrar nesses pacotes.
+
+A infraestrutura operacional está comprovada em LIVE:
+
+- S41 (supervisão);
+- S42/S43 (controle de sessão, scheduling, watchdog, STOP, limpeza);
+- S49 (`LiveExecutor`, preflight exato);
+- pacotes ADR-050;
+- padrões do F, ADR-051: claims por item, campanha de até 3 itens independentes por
+  sessão, entrypoint versionado, retenção privada.
+
+**Decisão.**
+
+1. **Pacote próprio**, `extensions/s51_b_c1v3/`, com assinatura de software própria que
+   inclui o produtor C1-v2 importado, sem mudanças, onde reaproveitado. Nada é
+   acrescentado a `s51_b_c1`, `s51_b_c1_operational` ou `s51_b_c1_diagnostic`. Testes
+   verificam que as três assinaturas existentes continuam iguais. O hash do E1
+   congelado é gravado na decisão C1-v3 e conferido pelo produtor.
+2. **Reaproveitamento sem redesenho:**
+   - S41 `workflow.run`;
+   - controle de sessão da C1 (`DocumentControl`, só com o `load_plan` restringido,
+     como no F);
+   - `session_evidence`, `cleanup_scheduling`, `wait_operations_settled`,
+     `failure_code`;
+   - S49 `LiveExecutor` com preflight exato;
+   - `verify_gcp_runtime`;
+   - validação e montagem de parâmetros dos pacotes ADR-050;
+   - parser e validadores originais da C1-v2, usados como variante P.
+
+   O que for genérico no F (claims exclusivos, estados de item, campanha) é reutilizado
+   por importação quando a interface servir. Caso contrário, é reproduzido no mínimo
+   necessário, sem mudar o F.
+
+   **Análise e Q-v2** ficam num script novo (`scripts/s51_c1v3_analysis.py`), que
+   importa os auxiliares existentes. Assim, os bytes de
+   `scripts/s51_c1v2_offline_analysis.py` e os hashes registrados na proveniência do
+   F4 (`5fc2d799…`) e da revelação Q ficam inalterados. O protocolo e as instruções
+   Q v1 continuam selados.
+3. **Prompts versionados** H1 (A06) e H3 (A08) no pacote novo, com exemplos só
+   sintéticos, sem texto do E23. Os prompts S49 e C1-v2 não mudam.
+4. **Duas fases.**
+   - Fase A06: itens independentes, com o A05 selado da C1-v2 como upstream.
+   - Passo offline: desfechos por variante e upstreams A08.
+   - Fase A08: um item por par distinto (documento, `request_sha256`).
+   - Até 3 chamadas por sessão, com os limites S41/S49 e o encerramento supervisionado
+     intactos.
+5. **Deduplicação por hash exato da requisição A08.**
+   - Todas as variantes emitem o resultado A06 com a **mesma identidade de produtor**,
+     e a variante fica só no registro de auditoria.
+   - Sem isso, extrações idênticas teriam hashes diferentes, porque a requisição A08
+     embute o resultado A06 completo.
+   - A verificação conceitual com o código real (E1, seção 8) confirmou o seguinte:
+     - cópia idêntica dá o mesmo hash;
+     - `version`, `mention_id`, ordem das menções ou uma marca `PARTIAL` no resultado
+       mudam o hash;
+     - `created_at` é removido da requisição.
+   - Por isso a E2 deve garantir e testar quatro condições:
+     - identidade comum de produtor;
+     - ordem original preservada por V1;
+     - nenhum metadado de variante dentro do resultado;
+     - auditoria V2 fora de `normalized`.
+   - O teto de 52 chamadas da P·r1 fica **condicionado** a essa verificação (máximo
+     absoluto de 65 sem deduplicação).
+   - Se o passo offline contar mais de 39 pares A08, ou mais de 3 num documento, a
+     campanha para antes da fase A08, para revisão.
+   - Diferenças legítimas de conteúdo nunca são suprimidas.
+6. **Variantes de validação como funções puras**, aplicadas às respostas retidas:
+   - **P:** o validador original da C1-v2.
+   - **V1:** descarte em cascata com registro. Um evento cuja menção ligada foi
+     descartada é descartado inteiro, e o vínculo nunca é removido sozinho. Se todos os
+     elementos propostos forem descartados, o resultado é `REJECTED_ALL_DISCARDED`.
+   - **V2:** só U+2010/U+2011 → U+002D, de um caractere para outro; só após
+     `EVIDENCE_NOT_FOUND`; só com ocorrência única; texto da fonte, citação do modelo,
+     posição, transformação e vereditos antes e depois registrados; marcação
+     `MATCH_AFTER_TYPOGRAPHIC_NORMALIZATION`.
+   - JSON ambíguo nunca é reparado.
+7. **Retenção e rastreabilidade.**
+   - Resposta bruta, usage e duração retidas localmente, de forma privada (0600, escrita
+     única, fora do Git), com o SHA-256 no desfecho.
+   - Proveniência por resultado: produtor, variante, requisição, resposta, vereditos,
+     descartes.
+8. **Limites operacionais.**
+   - Claim exclusivo antes do transporte.
+   - **Zero retry** de item reivindicado.
+   - Repetição só de sessão abortada antes do primeiro claim, uma vez por campanha.
+   - Teto de chamadas fixado por uma decisão C1-v3 própria, no molde da decisão
+     diagnóstica F, com variantes inelegíveis se o orçamento cortar pares.
+   - Os limites S41/S49 não mudam.
+9. **C1-v2 preservada.** Nenhuma reexecução nem escrita em artefatos C1-v2, E23, Q ou
+   F; reabertura só pelos validadores canônicos.
+
+**Consequências.**
+
+- A comparação C0 × C1-v2 × C1-v3 fica possível no E23 sem tocar nos resultados
+  selados.
+- Os efeitos do prompt e do validador podem ser separados sobre as mesmas respostas.
+- O código novo fica restrito a: prompts, variantes de validação, fases e
+  deduplicação, decisão C1-v3, e um script de análise próprio para o Q-v2 e as
+  classes.
+- A montagem por vaga repete o padrão do F.
+- Custo operacional: até 85 chamadas e 36 sessões no teto (pré-registro, seção 18),
+  com orçamento aprovado à parte.
+
+**Alternativas rejeitadas.**
+
+| Alternativa | Motivo da rejeição |
+| --- | --- |
+| Estender `s51_b_c1` ou `s51_b_c1_operational` | Mudaria as assinaturas seladas da C1 |
+| Uma sessão por documento com A06 e A08 juntos | Várias entradas A08 por documento excederiam 3 chamadas por sessão |
+| Validar as variantes ao vivo, com chamadas separadas por variante | Custo maior e respostas diferentes impediriam atribuir o efeito ao validador |
+| Uma chamada A08 por variante, sem deduplicação | Chamadas redundantes para upstreams idênticos |
+| Remover só o vínculo de evento inválido em V1 | Mudaria a semântica da relação |
+| Normalização tipográfica ampla ou correspondência aproximada | Quebraria a exatidão da evidência |
