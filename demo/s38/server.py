@@ -10,6 +10,8 @@ from demo.s36 import server as legacy
 from demo.s38.presentation import KINDS, Presentation
 from demo.s50.presentation import KINDS as S50_KINDS
 from demo.s50.presentation import Presentation as S50Presentation
+from demo.s51.c1v2 import C1V2Presentation
+from demo.s51.comparison import Comparison
 from demo.s51.presentation import KNOWN_CONDITIONS as S51_CONDITIONS
 from demo.s51.presentation import C0Presentation
 
@@ -57,7 +59,7 @@ class DemoServer(legacy.DemoServer):
         port: int = 8766,
         *,
         s50_sources: dict[str, Path] | None = None,
-        s51_conditions: dict[str, C0Presentation] | None = None,
+        s51_conditions: dict[str, C0Presentation | C1V2Presentation] | None = None,
     ) -> None:
         self.adapters = {kind: Presentation(kind, path) for kind, path in bundles.items()}
         self.s50_adapters = {
@@ -116,6 +118,24 @@ class Handler(legacy.Handler):
                 self.fail(400, "INVALID_ID", "Identidade inválida.")
                 return
             self.json(200, adapter.document(identity))
+            return
+        if url.path == "/api/s51/comparison":
+            if (
+                set(params) != {"baseline", "condition"}
+                or any(len(v) != 1 for v in params.values())
+                or params["baseline"][0] != "C0"
+                or params["condition"][0] != "C1-v2"
+            ):
+                self.fail(400, "INVALID_REQUEST", "Parâmetros inválidos.")
+                return
+            adapters = getattr(self.server, "s51_adapters", {})
+            baseline, condition = adapters.get("C0"), adapters.get("C1-v2")
+            if not isinstance(baseline, C0Presentation) or not isinstance(
+                condition, C1V2Presentation
+            ):
+                self.fail(503, "S51_CONDITION_UNAVAILABLE", "Condição experimental não disponível.")
+                return
+            self.json(200, Comparison(baseline, condition).compare())
             return
         if url.path in {"/api/s51/overview", "/api/s51/document"}:
             expected = {"condition"} if url.path.endswith("overview") else {"condition", "id"}
@@ -184,18 +204,28 @@ def main() -> int:
     parser.add_argument("--s51-c0-results", type=Path)
     parser.add_argument("--s51-corpus", type=Path)
     parser.add_argument("--s51-corpus-sha256")
+    parser.add_argument("--s51-c1v2-batch", type=Path)
+    parser.add_argument("--s51-c1v2-ledger", type=Path)
+    parser.add_argument("--s51-c1v2-manifest-sha256")
     parser.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8766)
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("porta inválida")
-    s51_args = (args.s51_c0_results, args.s51_corpus, args.s51_corpus_sha256)
-    if any(value is not None for value in s51_args) and None in s51_args:
-        parser.error("S51 exige --s51-c0-results, --s51-corpus e --s51-corpus-sha256")
+    corpus = (args.s51_corpus, args.s51_corpus_sha256)
+    c1v2 = (args.s51_c1v2_batch, args.s51_c1v2_ledger, args.s51_c1v2_manifest_sha256)
+    if any(v is not None for v in c1v2) and None in c1v2:
+        parser.error("C1-v2 exige --s51-c1v2-batch, --s51-c1v2-ledger e --s51-c1v2-manifest-sha256")
+    if (args.s51_c0_results is not None or c1v2[0] is not None) and None in corpus:
+        parser.error("S51 exige --s51-corpus e --s51-corpus-sha256")
+    s51_conditions: dict[str, C0Presentation | C1V2Presentation] = {}
     try:
-        s51_conditions = (
-            {"C0": C0Presentation(*s51_args)} if args.s51_c0_results is not None else {}
-        )
+        if args.s51_c0_results is not None:
+            s51_conditions["C0"] = C0Presentation(args.s51_c0_results, *corpus)
+        if c1v2[0] is not None:
+            s51_conditions["C1-v2"] = C1V2Presentation(
+                c1v2[0], c1v2[1], corpus[0], corpus[1], c1v2[2]
+            )
     except ContractError:
         parser.error("configuração S51 inválida")
     try:

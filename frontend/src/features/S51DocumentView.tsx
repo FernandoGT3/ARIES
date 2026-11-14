@@ -3,12 +3,12 @@ import { ArrowLeft, EyeOff, Quote, ShieldCheck } from "lucide-react";
 import { Panel, StatusPill } from "../components/ui";
 import {
   codePointSlice,
-  type S51Document,
+  type S51AnyDocument,
   type S51Evidence,
+  type S51Operations,
   type S51StageName,
 } from "../services/s51-contracts";
 import {
-  describeAgentStatus,
   describeCategory,
   describeClassification,
   describeQualifier,
@@ -16,11 +16,16 @@ import {
 } from "../services/s50-presentation";
 import {
   categoryNames,
+  conditionInfo,
   describeDisplayReason,
+  describeOutcome,
   describeStageReason,
+  detailOutcome,
+  formatDuration,
 } from "../services/s51-presentation";
 
-type Doc = S51Document["document"];
+type Doc = S51AnyDocument["document"];
+type Stage = Doc["stages"][S51StageName];
 const stageTitles: Record<S51StageName, string> = {
   A05: "A05 · Classificação",
   A06: "A06 · Extração",
@@ -84,25 +89,59 @@ function PreparedText({
   );
 }
 
-function StageHeader({
-  name,
-  stage,
-}: {
-  name: S51StageName;
-  stage: Doc["stages"][S51StageName];
-}) {
+/** Indicadores da tentativa (C1-v2): envio, tokens e tempo; nunca payload. */
+function Operations({ value }: { value: S51Operations }) {
+  if (!value.attempted)
+    return (
+      <p className="metadata">Nenhuma tentativa registrada nesta etapa.</p>
+    );
+  return (
+    <dl className="s51-operation-facts">
+      <div>
+        <dt>Resposta do modelo</dt>
+        <dd>{value.model_response ? "Recebida" : "Não houve (sem envio)"}</dd>
+      </div>
+      <div>
+        <dt>Tokens de entrada</dt>
+        <dd>{value.prompt_tokens?.toLocaleString("pt-BR") ?? "—"}</dd>
+      </div>
+      <div>
+        <dt>Tokens de saída</dt>
+        <dd>
+          {value.usage_recorded
+            ? (value.completion_tokens?.toLocaleString("pt-BR") ?? "—")
+            : "Não registrados"}
+        </dd>
+      </div>
+      <div>
+        <dt>Inferência</dt>
+        <dd>
+          {value.inference_seconds === null
+            ? "—"
+            : formatDuration(value.inference_seconds)}
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+function StageHeader({ name, stage }: { name: S51StageName; stage: Stage }) {
   const reason = describeStageReason(stage.reason);
+  const outcome = describeOutcome(detailOutcome(name, stage));
   return (
     <>
       <div className="pill-row">
-        <StatusPill value={describeAgentStatus(stage.status)} showCode />
+        <StatusPill value={outcome} />
+        <code className="inline-code">{stage.status}</code>
       </div>
+      <p className="metadata">{outcome.description}</p>
       {reason && (
         <p className="metadata">
           {reason} <code className="inline-code">{stage.reason}</code>
         </p>
       )}
-      {stage.result === null && !reason && (
+      {"operations" in stage && <Operations value={stage.operations} />}
+      {stage.result === null && !reason && outcome.code === "VALID" && (
         <p className="stage-empty">
           Nenhum resultado exibível para {stageTitles[name]}.
         </p>
@@ -135,7 +174,7 @@ export function S51DocumentView({
   value,
   close,
 }: {
-  value: S51Document;
+  value: S51AnyDocument;
   close: () => void;
 }) {
   const doc = value.document;
@@ -290,7 +329,7 @@ export function S51DocumentView({
         <div className="detail-columns">
           <Panel
             title="Texto preparado"
-            description="Campo congelado no corpus E23, exatamente como consumido pela condição C0."
+            description={`Campo congelado no corpus E23, exatamente como consumido pela condição ${value.condition}.`}
           >
             <PreparedText
               content={doc.content}
@@ -479,8 +518,9 @@ export function S51DocumentView({
       <Panel title="Proveniência e limitações" className="s51-limitations">
         <p className="inline-icon">
           <ShieldCheck size={16} aria-hidden="true" /> Resultado reaberto e
-          validado pelo contrato canônico C0 a cada consulta; nenhuma etapa foi
-          executada pela interface.
+          validado pelo contrato canônico de{" "}
+          {conditionInfo[value.condition].name} a cada consulta; nenhuma etapa
+          foi executada pela interface.
         </p>
         <ul className="plain-list">
           {doc.limitations.map((item) => (
@@ -500,7 +540,9 @@ export function S51DocumentView({
               ["prepared_sha256", identity.prepared_sha256],
               ["content_sha256", identity.content_sha256],
               ["corpus_sha256", value.corpus_sha256],
-              ["plan_sha256", value.plan_sha256],
+              value.condition === "C0"
+                ? (["plan_sha256", value.plan_sha256] as const)
+                : (["manifest_sha256", value.manifest_sha256] as const),
               ...(["A05", "A06", "A08"] as const).flatMap((name) => {
                 const result = stages[name].result;
                 return result

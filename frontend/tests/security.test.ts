@@ -167,6 +167,24 @@ describe("S51 endpoints: read-only allowlist", () => {
       ),
     ).toBe(true);
   });
+  it("allows GET /api/s51/comparison", () => {
+    expect(
+      allowedRequest(
+        { ...valid, url: "/api/s51/comparison?baseline=C0&condition=C1-v2" },
+        5173,
+      ),
+    ).toBe(true);
+    expect(
+      allowedRequest(
+        {
+          ...valid,
+          method: "POST",
+          url: "/api/s51/comparison?baseline=C0&condition=C1-v2",
+        },
+        5173,
+      ),
+    ).toBe(false);
+  });
   it("rejects unsafe methods and unlisted S51 routes", () => {
     expect(
       allowedRequest(

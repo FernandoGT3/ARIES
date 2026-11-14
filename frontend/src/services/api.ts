@@ -12,8 +12,13 @@ import {
   type S50Source,
 } from "./s50-contracts";
 import {
+  s51C1v2DocumentSchema,
+  s51C1v2OverviewSchema,
+  s51ComparisonSchema,
   s51DocumentSchema,
   s51OverviewSchema,
+  type S51AnyDocument,
+  type S51AnyOverview,
   type S51Condition,
 } from "./s51-contracts";
 
@@ -148,32 +153,74 @@ export const s50Api = {
   document: (source: S50Source, id: string, signal?: AbortSignal) =>
     request("s50/document", { source, id }, s50DocumentSchema, signal),
 };
+/**
+ * Identidade de execução que vincula detalhe e panorama: plano C0 ou manifesto
+ * C1-v2, sempre junto do corpus.
+ */
+export function s51Binding(value: S51AnyOverview | S51AnyDocument) {
+  return {
+    corpus_sha256: value.corpus_sha256,
+    execution_sha256:
+      value.condition === "C0" ? value.plan_sha256 : value.manifest_sha256,
+  };
+}
+export type S51Binding = ReturnType<typeof s51Binding>;
+
 export const s51Api = {
-  overview: (condition: S51Condition, signal?: AbortSignal) =>
-    request("s51/overview", { condition }, s51OverviewSchema, signal),
+  overview: (
+    condition: S51Condition,
+    signal?: AbortSignal,
+  ): Promise<S51AnyOverview> =>
+    condition === "C0"
+      ? request("s51/overview", { condition }, s51OverviewSchema, signal)
+      : request("s51/overview", { condition }, s51C1v2OverviewSchema, signal),
   /**
    * Detalhe vinculado ao corpus e à execução do panorama consultado: uma
-   * resposta de outro corpus ou plano é descartada, nunca combinada.
+   * resposta de outro corpus, plano ou manifesto é descartada, nunca combinada.
    */
   document: async (
     condition: S51Condition,
     id: string,
-    expected: { corpus_sha256: string; plan_sha256: string },
+    expected: S51Binding,
     signal?: AbortSignal,
-  ) => {
-    const value = await request(
-      "s51/document",
-      { condition, id },
-      s51DocumentSchema,
-      signal,
-    );
+  ): Promise<S51AnyDocument> => {
+    const value: S51AnyDocument =
+      condition === "C0"
+        ? await request(
+            "s51/document",
+            { condition, id },
+            s51DocumentSchema,
+            signal,
+          )
+        : await request(
+            "s51/document",
+            { condition, id },
+            s51C1v2DocumentSchema,
+            signal,
+          );
+    const binding = s51Binding(value);
     if (
-      value.corpus_sha256 !== expected.corpus_sha256 ||
-      value.plan_sha256 !== expected.plan_sha256
+      binding.corpus_sha256 !== expected.corpus_sha256 ||
+      binding.execution_sha256 !== expected.execution_sha256
     )
       throw new QueryError(
         "IDENTITY_MISMATCH",
         "A resposta não corresponde ao corpus e à execução consultados.",
+      );
+    return value;
+  },
+  /** Comparação descritiva C0 × C1-v2; a resposta precisa nomear o mesmo par. */
+  comparison: async (signal?: AbortSignal) => {
+    const value = await request(
+      "s51/comparison",
+      { baseline: "C0", condition: "C1-v2" },
+      s51ComparisonSchema,
+      signal,
+    );
+    if (value.baseline !== "C0")
+      throw new QueryError(
+        "IDENTITY_MISMATCH",
+        "A resposta não corresponde à comparação solicitada.",
       );
     return value;
   },

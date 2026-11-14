@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Activity,
+  AlertOctagon,
   BellOff,
+  Coins,
   Eye,
   EyeOff,
   FileSearch,
@@ -10,7 +13,7 @@ import {
   Quote,
   ScanSearch,
   Search,
-  ShieldAlert,
+  Timer,
 } from "lucide-react";
 import { CountDistribution } from "../components/CountDistribution";
 import {
@@ -22,64 +25,91 @@ import {
   StatCard,
   StatusPill,
 } from "../components/ui";
-import { QueryError, s51Api } from "../services/api";
+import { s51Api, s51Binding } from "../services/api";
 import type {
+  S51AnyOverview,
+  S51C1v2Overview,
   S51Condition,
   S51Item,
+  S51Outcome,
   S51Overview,
+  S51StageName,
 } from "../services/s51-contracts";
+import { s51OutcomeSchema } from "../services/s51-contracts";
 import {
   classificationOptions,
-  describeAgentStatus,
   type ClassificationKind,
 } from "../services/s50-presentation";
 import {
   categoryNames,
   categoryOrder,
   classificationOf,
+  conditionInfo,
+  describeOutcome,
   emptyS51Filters,
+  formatDuration,
+  itemOutcome,
   matchesS51,
   type S51Filters,
 } from "../services/s51-presentation";
+import { S51Comparison } from "./S51Comparison";
+import { S51Failure } from "./S51Failure";
 import { S51DocumentView } from "./S51DocumentView";
 
-const conditions = [
+type View = S51Condition | "COMPARE";
+const views: { value: View; name: string; description: string }[] = [
   {
-    value: "C0" as const,
-    name: "C0 · Baseline determinística",
-    description: "RULE_BASELINE: regras A05/A06/A08 sem modelo generativo.",
+    value: "C0",
+    name: conditionInfo.C0.name,
+    description: conditionInfo.C0.method,
+  },
+  {
+    value: "C1-v2",
+    name: conditionInfo["C1-v2"].name,
+    description: conditionInfo["C1-v2"].method,
+  },
+  {
+    value: "COMPARE",
+    name: "Comparação C0 × C1-v2",
+    description: "Concordâncias pareadas por documento, sem gold",
   },
 ];
 
-function ConditionPicker({ value }: { value: S51Condition }) {
+function ViewPicker({
+  value,
+  onChange,
+}: {
+  value: View;
+  onChange: (next: View) => void;
+}) {
   return (
-    <fieldset className="source-picker">
+    <fieldset className="source-picker s51-view-picker">
       <legend>Condição experimental</legend>
       <div className="source-options">
-        {conditions.map((condition) => (
+        {views.map((view) => (
           <label
-            key={condition.value}
-            className={`source-option ${value === condition.value ? "is-selected" : ""}`}
+            key={view.value}
+            className={`source-option ${value === view.value ? "is-selected" : ""}`}
           >
             <input
               type="radio"
-              name="s51-condition"
-              value={condition.value}
-              checked={value === condition.value}
-              readOnly
+              name="s51-view"
+              value={view.value}
+              checked={value === view.value}
+              onChange={() => onChange(view.value)}
             />
             <span>
-              <strong>{condition.name}</strong>
-              <small>{condition.description}</small>
+              <strong>{view.name}</strong>
+              <small>{view.description}</small>
             </span>
           </label>
         ))}
         <label className="source-option is-disabled">
-          <input type="radio" name="s51-condition" value="C1" disabled />
+          <input type="radio" name="s51-view" value="C1-v3" disabled />
           <span>
-            <strong>C1 · gpt-oss-20b</strong>
+            <strong>C1-v3</strong>
             <small>
-              Indisponível: não há resultados C1 persistidos nem autorização de
+              Em desenvolvimento: sem resultados persistidos nem autorização de
               exibição.
             </small>
           </span>
@@ -89,70 +119,11 @@ function ConditionPicker({ value }: { value: S51Condition }) {
   );
 }
 
-/** Indisponibilidade distinta de falha: não configurado, bloqueado ou erro. */
-function OverviewFailure({
-  error,
-  retry,
-}: {
-  error: Error;
-  retry: () => void;
-}) {
-  const code = error instanceof QueryError ? error.code : null;
-  if (code === "HTTP_503")
-    return (
-      <Panel title="Condição não configurada">
-        <EmptyState title="Resultados C0 indisponíveis neste servidor">
-          O servidor local não recebeu os pacotes privados do corpus E23 e da
-          condição C0. Nenhum resultado é exibido e nada é processado pela
-          interface. O operador configura os pacotes ao iniciar o servidor.
-        </EmptyState>
-      </Panel>
-    );
-  if (code === "HTTP_409")
-    return (
-      <div className="error-state" role="alert">
-        <ShieldAlert aria-hidden="true" />
-        <h2>Consulta bloqueada pelo contrato</h2>
-        <p>
-          A reabertura canônica do corpus ou da condição C0 falhou (direitos,
-          integridade, identidade ou software). Nenhum conteúdo foi liberado.
-        </p>
-        <button className="button" onClick={retry}>
-          Consultar novamente
-        </button>
-      </div>
-    );
-  return <ErrorState error={error} retry={retry} />;
-}
-
 export function S51Experiments() {
-  const condition: S51Condition = "C0";
+  const [view, setView] = useState<View>("C0");
   const [selected, setSelected] = useState<string | null>(null);
   const restore = useRef<string | null>(null);
   const client = useQueryClient();
-  const overview = useQuery({
-    queryKey: ["s51", condition, "overview"],
-    queryFn: ({ signal }) => s51Api.overview(condition, signal),
-  });
-  const binding = overview.data
-    ? {
-        corpus_sha256: overview.data.corpus_sha256,
-        plan_sha256: overview.data.plan_sha256,
-      }
-    : null;
-  const detail = useQuery({
-    queryKey: [
-      "s51",
-      condition,
-      binding?.corpus_sha256,
-      binding?.plan_sha256,
-      "document",
-      selected,
-    ],
-    queryFn: ({ signal }) =>
-      s51Api.document(condition, selected!, binding!, signal),
-    enabled: selected !== null && binding !== null,
-  });
   useEffect(
     () => () => void client.cancelQueries({ queryKey: ["s51"] }),
     [client],
@@ -163,6 +134,15 @@ export function S51Experiments() {
     document.getElementById(`s51-open-${restore.current}`)?.focus();
     restore.current = null;
   }, [selected]);
+  function change(next: View, open: string | null = null) {
+    if (next === view && open === selected) return;
+    // Trocar de condição descarta consultas e dados S51 em memória.
+    void client.cancelQueries({ queryKey: ["s51"] });
+    client.removeQueries({ queryKey: ["s51"] });
+    restore.current = null;
+    setSelected(open);
+    setView(next);
+  }
   function close() {
     restore.current = selected;
     setSelected(null);
@@ -171,86 +151,173 @@ export function S51Experiments() {
     <div className="s50-page s51-page">
       <PageHeader eyebrow="EXPERIMENTOS · S51" title="Experimentos">
         Consulte o corpus E23 e os resultados persistidos de cada condição
-        experimental. A página apenas reabre e valida resultados existentes;
-        nenhum documento é processado novamente.
+        experimental, e compare as condições documento a documento. A página
+        apenas reabre e valida resultados existentes; nada é processado de novo.
       </PageHeader>
-      <ConditionPicker value={condition} />
-      {overview.isPending ? (
-        <LoadingState />
-      ) : overview.isError ? (
-        <OverviewFailure
-          error={overview.error}
-          retry={() => void overview.refetch()}
-        />
+      <ViewPicker value={view} onChange={(next) => change(next)} />
+      {view === "COMPARE" ? (
+        <S51Comparison open={(condition, id) => change(condition, id)} />
       ) : (
-        <>
-          <ExperimentContext value={overview.data} />
-          <ExperimentComposition value={overview.data} />
-          {overview.data.items.length === 0 ? (
-            <Panel title="Documentos do corpus">
-              <EmptyState title="A condição não retornou documentos">
-                O pacote foi reaberto, mas não contém documentos.
-              </EmptyState>
-            </Panel>
-          ) : (
-            <DocumentList
-              items={overview.data.items}
-              selected={selected}
-              open={setSelected}
-            />
-          )}
-          {selected &&
-            (detail.isPending ? (
-              <section
-                className="s50-detail-loading"
-                aria-label="Abrindo documento"
-              >
-                <LoadingState />
-              </section>
-            ) : detail.isError ? (
-              <ErrorState
-                error={detail.error}
-                retry={() => void detail.refetch()}
-              />
-            ) : (
-              <S51DocumentView
-                key={detail.data.query_identity}
-                value={detail.data}
-                close={close}
-              />
-            ))}
-        </>
+        <ConditionView
+          key={view}
+          condition={view}
+          selected={selected}
+          open={setSelected}
+          close={close}
+        />
       )}
     </div>
   );
 }
 
-function ExperimentContext({ value }: { value: S51Overview }) {
+function ConditionView({
+  condition,
+  selected,
+  open,
+  close,
+}: {
+  condition: S51Condition;
+  selected: string | null;
+  open: (id: string) => void;
+  close: () => void;
+}) {
+  const overview = useQuery({
+    queryKey: ["s51", condition, "overview"],
+    queryFn: ({ signal }) => s51Api.overview(condition, signal),
+  });
+  const binding = overview.data ? s51Binding(overview.data) : null;
+  const detail = useQuery({
+    queryKey: [
+      "s51",
+      condition,
+      binding?.corpus_sha256,
+      binding?.execution_sha256,
+      "document",
+      selected,
+    ],
+    queryFn: ({ signal }) =>
+      s51Api.document(condition, selected!, binding!, signal),
+    enabled: selected !== null && binding !== null,
+  });
+  if (overview.isPending) return <LoadingState />;
+  if (overview.isError)
+    return (
+      <S51Failure
+        error={overview.error}
+        retry={() => void overview.refetch()}
+        subject={`Resultados ${conditionInfo[condition].short}`}
+      />
+    );
+  const value = overview.data;
+  return (
+    <>
+      {value.condition === "C0" ? (
+        <C0Context value={value} />
+      ) : (
+        <C1v2Context value={value} />
+      )}
+      {value.condition === "C0" ? (
+        <C0Composition value={value} />
+      ) : (
+        <C1v2Composition value={value} />
+      )}
+      {value.items.length === 0 ? (
+        <Panel title="Documentos do corpus">
+          <EmptyState title="A condição não retornou documentos">
+            O pacote foi reaberto, mas não contém documentos.
+          </EmptyState>
+        </Panel>
+      ) : (
+        <DocumentList
+          condition={value.condition}
+          items={value.items}
+          selected={selected}
+          open={open}
+        />
+      )}
+      {selected &&
+        (detail.isPending ? (
+          <section
+            className="s50-detail-loading"
+            aria-label="Abrindo documento"
+          >
+            <LoadingState />
+          </section>
+        ) : detail.isError ? (
+          <ErrorState
+            error={detail.error}
+            retry={() => void detail.refetch()}
+          />
+        ) : (
+          <S51DocumentView
+            key={detail.data.query_identity}
+            value={detail.data}
+            close={close}
+          />
+        ))}
+    </>
+  );
+}
+
+function TechnicalList({
+  rows,
+}: {
+  rows: readonly (readonly [string, string])[];
+}) {
+  return (
+    <dl className="code-list">
+      {rows.map(([name, code]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>
+            <code>{code}</code>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function ContextPills({ value }: { value: S51AnyOverview }) {
+  return (
+    <div className="pill-row">
+      <StatusPill
+        value={
+          value.condition === "C0"
+            ? {
+                label: "Regras determinísticas",
+                tone: "info",
+                code: value.execution.provenance,
+              }
+            : {
+                label: "Lote LLM selado e reaberto",
+                tone: "info",
+                code: value.execution.provenance,
+              }
+        }
+      />
+      <StatusPill
+        value={{
+          label: "Avaliação científica não realizada",
+          tone: "attention",
+          code: value.validity.scientific_evaluation,
+        }}
+      />
+      <StatusPill
+        value={{ label: "RAG não executado", tone: "neutral", code: null }}
+      />
+    </div>
+  );
+}
+
+function C0Context({ value }: { value: S51Overview }) {
   const { corpus, execution } = value;
   return (
     <section className="batch-context" aria-labelledby="s51-context-title">
       <div className="batch-context-main">
         <p className="eyebrow">CORPUS E23 · CONDIÇÃO {value.condition}</p>
         <h2 id="s51-context-title">Baseline determinística por regras</h2>
-        <div className="pill-row">
-          <StatusPill
-            value={{
-              label: "Regras determinísticas",
-              tone: "info",
-              code: execution.provenance,
-            }}
-          />
-          <StatusPill
-            value={{
-              label: "Avaliação científica não realizada",
-              tone: "attention",
-              code: value.validity.scientific_evaluation,
-            }}
-          />
-          <StatusPill
-            value={{ label: "RAG não executado", tone: "neutral", code: null }}
-          />
-        </div>
+        <ContextPills value={value} />
         <p className="batch-explain">
           {corpus.documents.toLocaleString("pt-BR")} documentos reais
           selecionados deterministicamente e congelados antes de qualquer
@@ -281,54 +348,115 @@ function ExperimentContext({ value }: { value: S51Overview }) {
       </dl>
       <details className="technical-details batch-technical">
         <summary>Identificação técnica do corpus e da execução</summary>
-        <dl className="code-list">
-          {(
+        <TechnicalList
+          rows={[
+            ["corpus_sha256", value.corpus_sha256],
+            ["corpus.schema", corpus.schema],
+            ["selection_policy", corpus.selection_policy],
+            ["frozen_at", corpus.frozen_at],
+            ["plan_sha256", value.plan_sha256],
+            ["results_sha256", execution.results_sha256],
+            ["results_schema", execution.results_schema],
+            ["observed_at_utc", execution.observed_at_utc],
+            ["producer_sha256", execution.producer_sha256],
+            ...Object.entries(execution.methods).map(
+              ([stage, method]) =>
+                [`method.${stage}`, method.join(" · ")] as const,
+            ),
             [
-              ["corpus_sha256", value.corpus_sha256],
-              ["corpus.schema", corpus.schema],
-              ["selection_policy", corpus.selection_policy],
-              ["frozen_at", corpus.frozen_at],
-              ["plan_sha256", value.plan_sha256],
-              ["results_sha256", execution.results_sha256],
-              ["results_schema", execution.results_schema],
-              ["observed_at_utc", execution.observed_at_utc],
-              ["producer_sha256", execution.producer_sha256],
-              ...Object.entries(execution.methods).map(
-                ([stage, method]) =>
-                  [`method.${stage}`, method.join(" · ")] as const,
-              ),
-              [
-                "presentation",
-                `${value.presentation_version} · ${value.presentation_sha256}`,
-              ],
-            ] as const
-          ).map(([name, code]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>
-                <code>{code}</code>
-              </dd>
-            </div>
-          ))}
-        </dl>
+              "presentation",
+              `${value.presentation_version} · ${value.presentation_sha256}`,
+            ],
+          ]}
+        />
       </details>
     </section>
   );
 }
 
-const stageTitles = {
+function C1v2Context({ value }: { value: S51C1v2Overview }) {
+  const { corpus, execution } = value;
+  return (
+    <section className="batch-context" aria-labelledby="s51-context-title">
+      <div className="batch-context-main">
+        <p className="eyebrow">CORPUS E23 · CONDIÇÃO {value.condition}</p>
+        <h2 id="s51-context-title">
+          Modelo {execution.model} em sessões supervisionadas
+        </h2>
+        <ContextPills value={value} />
+        <p className="batch-explain">
+          Os mesmos {corpus.documents.toLocaleString("pt-BR")} documentos do
+          E23, uma sessão privada por documento, temperatura 0 e sem retry ou
+          fallback. “Válido” significa estruturalmente válido pelo contrato, não
+          correto; rejeições e erros operacionais são resultados da condição,
+          não respostas negativas.
+        </p>
+      </div>
+      <dl className="batch-facts">
+        <div>
+          <dt>Lote</dt>
+          <dd>
+            {execution.batch_status === "COMPLETE"
+              ? "Completo"
+              : execution.batch_status}
+          </dd>
+        </div>
+        <div>
+          <dt>Sessões encerradas</dt>
+          <dd>
+            {execution.sessions_terminated} de {execution.sessions}
+          </dd>
+        </div>
+        <div>
+          <dt>Retentativas</dt>
+          <dd>{execution.retry}</dd>
+        </div>
+        <div>
+          <dt>Alertas</dt>
+          <dd className="inline-icon">
+            <BellOff size={15} aria-hidden="true" /> Desabilitados
+          </dd>
+        </div>
+      </dl>
+      <details className="technical-details batch-technical">
+        <summary>Identificação técnica do corpus e do lote</summary>
+        <TechnicalList
+          rows={[
+            ["corpus_sha256", value.corpus_sha256],
+            ["selection_policy", corpus.selection_policy],
+            ["manifest_sha256", value.manifest_sha256],
+            ["producer_sha256", execution.producer_sha256],
+            ["model_identity_sha256", execution.model_identity_sha256],
+            ["execution_environment", execution.execution_environment],
+            ["first_observed_at_utc", execution.first_observed_at_utc],
+            ["last_observed_at_utc", execution.last_observed_at_utc],
+            ...Object.entries(execution.methods).map(
+              ([stage, method]) =>
+                [`method.${stage}`, (method ?? []).join(" · ")] as const,
+            ),
+            [
+              "presentation",
+              `${value.presentation_version} · ${value.presentation_sha256}`,
+            ],
+          ]}
+        />
+      </details>
+    </section>
+  );
+}
+
+const stageTitles: Record<S51StageName, string> = {
   A05: "A05 · Classificação",
   A06: "A06 · Extração",
   A08: "A08 · Sumarização",
-} as const;
+};
 
-function ExperimentComposition({ value }: { value: S51Overview }) {
+function C0Composition({ value }: { value: S51Overview }) {
   const summary = value.summary;
   const total = value.corpus.documents;
-  const labels = summary.classification_labels;
   // O resumo persistido é uma contagem completa sobre todos os resultados:
   // rótulo ausente significa nenhuma ocorrência, não dado desconhecido.
-  const label = (key: string) => labels[key] ?? 0;
+  const label = (key: string) => summary.classification_labels[key] ?? 0;
   return (
     <>
       <div className="stats-grid s50-stats">
@@ -368,15 +496,7 @@ function ExperimentComposition({ value }: { value: S51Overview }) {
         description="Denominadores do pacote C0 reaberto. Não são accuracy, precision, recall, F1 nem validação epidemiológica."
       >
         <div className="composition-grid">
-          <CountDistribution
-            label="Categoria documental"
-            total={total}
-            rows={categoryOrder.map((category) => ({
-              label: categoryNames[category],
-              code: category,
-              count: value.corpus.categories[category] ?? 0,
-            }))}
-          />
+          <CategoryDistribution value={value} />
           <CountDistribution
             label="Classificação A05"
             total={total}
@@ -398,24 +518,18 @@ function ExperimentComposition({ value }: { value: S51Overview }) {
               },
             ]}
           />
-          {(["A05", "A06", "A08"] as const).map((stage) => (
-            <CountDistribution
+          {(["A06", "A08"] as const).map((stage) => (
+            <OutcomeDistribution
               key={stage}
-              label={stageTitles[stage]}
+              stage={stage}
               total={total}
-              rows={Object.entries(summary.stage_denominators[stage]).map(
-                ([code, count]) => ({
-                  label: describeAgentStatus(code).label,
-                  code,
-                  count,
-                }),
-              )}
+              counts={countOutcomes(value.items, stage)}
             />
           ))}
         </div>
         <p className="panel-footnote">
           Abstenção não é irrelevância. A06 e A08 só executam quando A05
-          encaminha o documento como relevante; “não executada” não é falha.
+          encaminha o documento como relevante; “não executado” não é falha.
           Zero eventos candidatos não comprova ausência epidemiológica de
           eventos.
         </p>
@@ -424,27 +538,229 @@ function ExperimentComposition({ value }: { value: S51Overview }) {
   );
 }
 
-function StageCell({ item }: { item: S51Item }) {
-  if (item.display_state === "REDACTED")
-    return <span className="metadata">Protegido</span>;
-  const a06 = item.stages.A06;
-  const a08 = item.stages.A08;
+function countOutcomes(items: readonly S51Item[], stage: S51StageName) {
+  const counts: Partial<Record<S51Outcome, number>> = {};
+  for (const item of items) {
+    const outcome = itemOutcome(item, stage);
+    counts[outcome] = (counts[outcome] ?? 0) + 1;
+  }
+  return counts;
+}
+
+function CategoryDistribution({ value }: { value: S51AnyOverview }) {
   return (
-    <span className="s51-stage-cell">
-      <span>
-        A06:{" "}
-        {a06.mentions !== undefined
-          ? `${a06.mentions} ${a06.mentions === 1 ? "menção" : "menções"}`
-          : describeAgentStatus(a06.status).label.toLowerCase()}
-      </span>
-      <span>
-        A08:{" "}
-        {a08.summary_spans !== undefined
-          ? `${a08.summary_spans} ${a08.summary_spans === 1 ? "trecho" : "trechos"}`
-          : describeAgentStatus(a08.status).label.toLowerCase()}
-      </span>
-    </span>
+    <CountDistribution
+      label="Categoria documental"
+      total={value.corpus.documents}
+      rows={categoryOrder.map((category) => ({
+        label: categoryNames[category],
+        code: category,
+        count: value.corpus.categories[category] ?? 0,
+      }))}
+    />
   );
+}
+
+function OutcomeDistribution({
+  stage,
+  total,
+  counts,
+}: {
+  stage: S51StageName;
+  total: number;
+  counts: Partial<Record<S51Outcome, number>>;
+}) {
+  return (
+    <CountDistribution
+      label={`Desfecho ${stageTitles[stage]}`}
+      total={total}
+      rows={s51OutcomeSchema.options
+        .filter((code) => (counts[code] ?? 0) > 0)
+        .map((code) => ({
+          label: describeOutcome(code).label,
+          code,
+          count: counts[code] ?? 0,
+        }))}
+    />
+  );
+}
+
+function C1v2Composition({ value }: { value: S51C1v2Overview }) {
+  const summary = value.summary;
+  const total = value.corpus.documents;
+  const label = (key: string) => summary.classification_labels[key] ?? 0;
+  const outcomes = summary.outcomes;
+  const valid = (stage: "A06" | "A08") =>
+    (outcomes[stage].VALID ?? 0) + (outcomes[stage].VALID_EMPTY ?? 0);
+  const executed = (stage: "A06" | "A08") =>
+    valid(stage) +
+    (outcomes[stage].REJECTED ?? 0) +
+    (outcomes[stage].OPERATIONAL_ERROR ?? 0);
+  const tokens = summary.tokens;
+  return (
+    <>
+      <div className="stats-grid s50-stats">
+        <StatCard
+          label="Classificados como relevantes"
+          value={label("relevant")}
+          note={`de ${total} · ${label("irrelevant")} irrelevantes · ${outcomes.A05.OPERATIONAL_ERROR ?? 0} sem observação`}
+          icon={<ScanSearch aria-hidden="true" />}
+        />
+        <StatCard
+          label="A06 estruturalmente válidas"
+          value={valid("A06")}
+          note={`de ${executed("A06")} executadas · ${outcomes.A06.VALID_EMPTY ?? 0} vazias`}
+          icon={<FlaskConical aria-hidden="true" />}
+        />
+        <StatCard
+          label="A08 estruturalmente válidas"
+          value={valid("A08")}
+          note={`de ${executed("A08")} executadas · ${summary.summary_evidence_spans} trechos`}
+          icon={<Quote aria-hidden="true" />}
+        />
+        <StatCard
+          label="Respostas rejeitadas"
+          value={summary.attempts.rejected}
+          note={`de ${summary.attempts.total} tentativas · validade de contrato`}
+          icon={<AlertOctagon aria-hidden="true" />}
+        />
+        <StatCard
+          label="Conteúdo redigido"
+          value={value.availability.redacted}
+          note="protegidos pelos direitos de exibição"
+          icon={<EyeOff aria-hidden="true" />}
+        />
+      </div>
+      <Panel
+        title="Desfechos por etapa"
+        description="Contagens dos checkpoints selados. “Válido” é validade estrutural, não correção; não são métricas científicas."
+      >
+        <div className="composition-grid">
+          <CategoryDistribution value={value} />
+          <CountDistribution
+            label="Classificação A05"
+            total={total}
+            rows={[
+              {
+                label: "Relevante",
+                code: "relevant",
+                count: label("relevant"),
+              },
+              {
+                label: "Irrelevante",
+                code: "irrelevant",
+                count: label("irrelevant"),
+              },
+              {
+                label: "Sem observação (erro operacional)",
+                code: "OPERATIONAL_ERROR",
+                count: outcomes.A05.OPERATIONAL_ERROR ?? 0,
+              },
+            ]}
+          />
+          {(["A06", "A08"] as const).map((stage) => (
+            <OutcomeDistribution
+              key={stage}
+              stage={stage}
+              total={total}
+              counts={outcomes[stage]}
+            />
+          ))}
+        </div>
+        <p className="panel-footnote">
+          A06 e A08 só executam depois de uma etapa anterior válida. Rejeição
+          significa que o modelo respondeu fora do contrato; não diz nada sobre
+          o conteúdo do documento. Zero eventos candidatos não comprova ausência
+          epidemiológica.
+        </p>
+      </Panel>
+      <Panel
+        title="Indicadores operacionais"
+        description="Custos e tentativas do lote selado. Não indicam qualidade."
+        className="s51-operations"
+      >
+        <dl className="s51-metric-grid">
+          <div>
+            <dt>
+              <Activity size={15} aria-hidden="true" /> Tentativas
+            </dt>
+            <dd>{summary.attempts.total.toLocaleString("pt-BR")}</dd>
+            <p>
+              {summary.attempts.accepted} aceitas · {summary.attempts.rejected}{" "}
+              rejeitadas · {summary.attempts.operational_error} com erro
+              operacional sem envio
+            </p>
+          </div>
+          <div>
+            <dt>
+              <Coins size={15} aria-hidden="true" /> Tokens de entrada enviados
+            </dt>
+            <dd>{tokens.prompt_sent.toLocaleString("pt-BR")}</dd>
+            <p>
+              {tokens.prompt_accepted.toLocaleString("pt-BR")} em respostas
+              aceitas · {tokens.prompt_rejected.toLocaleString("pt-BR")} em
+              rejeitadas · contagem exata do preflight
+            </p>
+          </div>
+          <div>
+            <dt>
+              <Coins size={15} aria-hidden="true" /> Tokens de saída registrados
+            </dt>
+            <dd>{tokens.completion_recorded.toLocaleString("pt-BR")}</dd>
+            <p>
+              {tokens.output_usage_complete
+                ? "Completo."
+                : "Parcial: respostas rejeitadas não registraram usage."}{" "}
+              Total registrado {tokens.total_recorded.toLocaleString("pt-BR")}.
+            </p>
+          </div>
+          <div>
+            <dt>
+              <Timer size={15} aria-hidden="true" /> Inferência
+            </dt>
+            <dd>{formatDuration(summary.inference_seconds)}</dd>
+            <p>
+              Da partida do transporte ao desfecho, somado nas tentativas. Não
+              inclui preparação nem o envelope das sessões.
+            </p>
+          </div>
+        </dl>
+      </Panel>
+    </>
+  );
+}
+
+function OutcomePill({ item, stage }: { item: S51Item; stage: S51StageName }) {
+  const outcome = itemOutcome(item, stage);
+  const value = item.stages[stage] as {
+    mentions?: number;
+    summary_spans?: number;
+  };
+  const count =
+    outcome === "VALID" && stage === "A06" && value.mentions !== undefined
+      ? ` · ${value.mentions} ${value.mentions === 1 ? "menção" : "menções"}`
+      : outcome === "VALID" &&
+          stage === "A08" &&
+          value.summary_spans !== undefined
+        ? ` · ${value.summary_spans} ${value.summary_spans === 1 ? "trecho" : "trechos"}`
+        : "";
+  const semantic = describeOutcome(outcome);
+  return (
+    <StatusPill
+      value={{
+        ...semantic,
+        short: `${semantic.short ?? semantic.label}${count}`,
+      }}
+      compact
+    />
+  );
+}
+
+function A05Cell({ item }: { item: S51Item }) {
+  const outcome = itemOutcome(item, "A05");
+  if (item.display_state === "REDACTED" || outcome === "OPERATIONAL_ERROR")
+    return <StatusPill value={describeOutcome(outcome)} compact />;
+  return <StatusPill value={classificationOf(item)} />;
 }
 
 function DocumentRow({
@@ -468,7 +784,7 @@ function DocumentRow({
         </strong>
         <small>
           <span className="identifier">{item.candidate_id}</span> ·{" "}
-          {categoryNames[item.category]} · fonte {item.source_id}
+          {categoryNames[item.category]} · posição {item.rank}
         </small>
         <span className="inline-icon display-tag">
           {redacted ? (
@@ -480,15 +796,14 @@ function DocumentRow({
         </span>
         {selected && <span className="reading-tag">Em leitura</span>}
       </td>
-      <td data-label="Classificação A05">
-        {redacted ? (
-          <StatusPill value={describeAgentStatus(item.stages.A05.status)} />
-        ) : (
-          <StatusPill value={classificationOf(item)} />
-        )}
+      <td data-label="A05">
+        <A05Cell item={item} />
       </td>
-      <td data-label="Extração e resumo">
-        <StageCell item={item} />
+      <td data-label="A06">
+        <OutcomePill item={item} stage="A06" />
+      </td>
+      <td data-label="A08">
+        <OutcomePill item={item} stage="A08" />
       </td>
       <td data-label="Ação" className="action-cell">
         <button
@@ -506,10 +821,12 @@ function DocumentRow({
 }
 
 function DocumentList({
+  condition,
   items,
   selected,
   open,
 }: {
+  condition: S51Condition;
   items: readonly S51Item[];
   selected: string | null;
   open: (id: string) => void;
@@ -519,15 +836,27 @@ function DocumentList({
     () => items.filter((item) => matchesS51(item, filters)),
     [items, filters],
   );
+  const outcomes = useMemo(
+    () =>
+      s51OutcomeSchema.options.filter((code) =>
+        items.some((item) =>
+          (["A06", "A08"] as const).some(
+            (stage) => itemOutcome(item, stage) === code,
+          ),
+        ),
+      ),
+    [items],
+  );
   const active =
     filters.query.trim() !== "" ||
     filters.category !== "" ||
     filters.classification !== "" ||
+    filters.outcome !== "" ||
     filters.display !== "";
   return (
     <Panel
       title="Documentos do corpus"
-      description="Na ordem determinística da execução C0. Abra um documento para ler resultados e evidências."
+      description={`Na ordem da execução ${conditionInfo[condition].short}. Abra um documento para ler resultados, evidências e indicadores.`}
       className="documents-panel"
     >
       <div
@@ -586,6 +915,25 @@ function DocumentList({
           </select>
         </label>
         <label>
+          Desfecho A06/A08
+          <select
+            value={filters.outcome}
+            onChange={(event) =>
+              setFilters({
+                ...filters,
+                outcome: event.target.value as S51Filters["outcome"],
+              })
+            }
+          >
+            <option value="">Todos</option>
+            {outcomes.map((code) => (
+              <option key={code} value={code}>
+                {describeOutcome(code).label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
           Exibição
           <select
             value={filters.display}
@@ -630,14 +978,15 @@ function DocumentList({
         >
           <table className="data-table s50-table s51-table">
             <caption className="sr-only">
-              Documentos do corpus E23 com categoria, classificação A05 e
-              resultados A06/A08 da condição C0
+              Documentos do corpus E23 com o desfecho de A05, A06 e A08 na
+              condição {conditionInfo[condition].short}
             </caption>
             <thead>
               <tr>
                 <th scope="col">Documento</th>
-                <th scope="col">Classificação A05</th>
-                <th scope="col">Extração e resumo</th>
+                <th scope="col">A05</th>
+                <th scope="col">A06</th>
+                <th scope="col">A08</th>
                 <th scope="col">
                   <span className="sr-only">Ação</span>
                 </th>

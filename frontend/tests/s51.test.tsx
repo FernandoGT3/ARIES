@@ -99,7 +99,7 @@ describe("S51 API client", () => {
     await expect(
       s51Api.document("C0", s51Ids.relevant, {
         corpus_sha256: "9".repeat(64),
-        plan_sha256: "d".repeat(64),
+        execution_sha256: "d".repeat(64),
       }),
     ).rejects.toMatchObject({ code: "IDENTITY_MISMATCH" });
   });
@@ -108,7 +108,7 @@ describe("S51 API client", () => {
     await expect(
       s51Api.document("C0", s51Ids.relevant, {
         corpus_sha256: "c".repeat(64),
-        plan_sha256: "d".repeat(64),
+        execution_sha256: "d".repeat(64),
       }),
     ).rejects.toMatchObject({ code: "IDENTITY_MISMATCH" });
   });
@@ -143,9 +143,11 @@ describe("Experiments page", () => {
       within(table).getByText("Título protegido pelos direitos de exibição"),
     ).toBeTruthy();
     expect(screen.queryByText(/accuracy de/i)).toBeNull();
-    // C1 aparece como indisponível, nunca como resultado.
-    const c1 = screen.getByRole("radio", { name: /C1 · gpt-oss-20b/ });
-    expect((c1 as HTMLInputElement).disabled).toBe(true);
+    // C1-v3 aparece como indisponível, nunca como resultado.
+    const c1v3 = screen.getByRole("radio", { name: /C1-v3/ });
+    expect((c1v3 as HTMLInputElement).disabled).toBe(true);
+    const c1v2 = screen.getByRole("radio", { name: /C1-v2 · gpt-oss-20b/ });
+    expect((c1v2 as HTMLInputElement).disabled).toBe(false);
   });
   it("filters by category, classification and display state", async () => {
     serveFixtures();
@@ -239,7 +241,7 @@ describe("Experiments page", () => {
     serve(() => json({ state: "S51_CONDITION_UNAVAILABLE" }, 503));
     mount();
     expect(
-      await screen.findByText("Resultados C0 indisponíveis neste servidor"),
+      await screen.findByText("Indisponível neste servidor: Resultados C0"),
     ).toBeTruthy();
     expect(screen.queryByRole("table")).toBeNull();
   });

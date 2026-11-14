@@ -24,9 +24,10 @@ from aries.contracts import ContractError
 from aries.preprocessing.contracts import fingerprint
 
 PRESENTATION_VERSION = "s51-experiment-presentation-v1"
-#: Condições reconhecidas pelo contrato. Somente as servidas têm adaptador.
-KNOWN_CONDITIONS = ("C0", "C1")
-SERVED_CONDITIONS = ("C0",)
+#: Condições reconhecidas pelo portal. C1-v3 está em desenvolvimento e não tem
+#: resultados nem adaptador; a C1-v1 encerrada no rank 1 não é servida.
+KNOWN_CONDITIONS = ("C0", "C1-v2", "C1-v3")
+SERVED_CONDITIONS = ("C0", "C1-v2")
 C0_METHOD = "RULE_BASELINE"
 C0_PROVENANCE = "DETERMINISTIC_RULE_BASELINE"
 CORPUS_SCHEMA = "s51-prospective-corpus-v2"

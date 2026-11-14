@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased — S51-PORTAL C1-v2, consulta read-only e comparação C0 × C1-v2
+
+- `demo/s51/c1v2.py` (`s51-experiment-presentation-v2`): reabre o lote C1-v2 por
+  `reopen_gcp_live_resumable()` a cada consulta, exige ledger byte a byte
+  inalterado, manifesto configurado, lote `COMPLETE`, sessões `TERMINATED`,
+  autorização ativa e ausência de RAG; aplica os direitos por documento e projeta
+  desfechos (válido, válido vazio, rejeitado, erro operacional, não executado) e
+  indicadores operacionais sem payload.
+- `demo/s51/comparison.py` (`s51-condition-comparison-v1`): pareamento exato
+  pelo E23, tabela cruzada A05, κ descritivo, estratos e contagens A06/A08 só dos
+  resultados primários selados; concordância não é acurácia.
+- Servidor S38: `GET /api/s51/comparison` e opções `--s51-c1v2-batch`,
+  `--s51-c1v2-ledger`, `--s51-c1v2-manifest-sha256`; C1-v3 reconhecida e
+  indisponível; contrato C0 inalterado.
+- Portal: `/experiments` com vistas C0, C1-v2 e Comparação; contratos Zod
+  discriminados por condição; filtros por desfecho; detalhe com indicadores por
+  etapa; lista pareada com abertura em qualquer condição.
+- Testes: `tests/test_s51_portal_c1v2.py` (13, lote autoral do produtor
+  canônico com rejeições e erro operacional), `frontend/tests/s51-c1v2.test.tsx`
+  (15), layout Chrome em 180 combinações. Homologação real somente leitura com os
+  pacotes privados: contagens iguais aos documentos selados, zero rede, pacotes
+  inalterados. [Documento](docs/s51-portal-c1v2-integration-v1.md).
+
 ## Unreleased — S51-B C1-v3, E4 Q-v2 implementado e congelado
 
 - [Protocolo Q-v2](docs/s51-c1v3-q-v2-protocol-v1.md) congelado em 14/11/2026, SHA-256
@@ -21,6 +44,7 @@
 
 - `f68586e`: 30 → 45 min só no job Quality; o run `43605879905` (`0c148aa`) foi
   cancelado aos 30 min no pytest (95%), sem falha. Nenhum teste ou verificação removido.
+
 
 ## Unreleased — S51-B C1-v3, E2 operacional offline
 
