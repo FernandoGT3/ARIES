@@ -10,6 +10,9 @@
 - 12 testes offline em `tests/test_s51_c1v3_operational.py`; assinaturas C1-v2, C1 e
   F inalteradas. [Contrato](docs/s51-c1v3-e2-operational-executor-v1.md).
 - Nenhuma decisão real, inferência, operação GCP, Q-v2 ou campanha executada.
+- Publicado em `a97d0c8`; Quality `43603656183` success (quality 14:12–14:37Z, cerca de
+  24 min, abaixo do timeout de 30 min). E2 implementada e testada offline; isso não
+  autoriza nenhuma campanha.
 
 ## Unreleased — S51-B C1-v3, E3 (regressão V-F offline)
 

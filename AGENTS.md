@@ -63,8 +63,8 @@ nunca alterar `scripts/s51_c1v2_offline_analysis.py`, que está na proveniência
 O E23 é conjunto de desenvolvimento; não afirmar generalização. **E2 — núcleo
 científico e infraestrutura offline** verificado em 14/11: prompts H1/H3, V1/V2 sobre o
 parser C1-v2 intacto, fases e deduplicação (no máximo 2 pares A08 por documento);
-assinaturas C1-v2/C1/F inalteradas; CI do `e160fbb` verde na tentativa 2. Núcleo E2 em `00f88f5`. **E2 operacional implementada e verificada offline em 14/11
-(local, não publicada):** [decisão, executor, campanhas e entrypoint](docs/s51-c1v3-e2-operational-executor-v1.md)
+assinaturas C1-v2/C1/F inalteradas; CI do `e160fbb` verde na tentativa 2. Núcleo E2 em `00f88f5`. **E2 implementada e testada offline, publicada em `a97d0c8` (Quality
+`43603656183` success):** [decisão, executor, campanhas e entrypoint](docs/s51-c1v3-e2-operational-executor-v1.md)
 `python -m s51_b_c1v3.driver`, reaproveitando F/C1 sem modificá-los; A08 acima de
 4.096 tokens ou 16.000 caracteres bloqueado antes do claim. Nenhuma decisão real,
 sessão LIVE ou Q-v2. [E3](docs/s51-c1v3-e3-vf-regression-v1.md)

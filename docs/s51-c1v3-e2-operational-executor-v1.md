@@ -1,7 +1,7 @@
 # S51-B C1-v3 — E2 operacional: decisão, executor de sessão e campanhas (v1)
 
-**Status: IMPLEMENTADO E VERIFICADO OFFLINE em 14/11/2026; não publicado; nenhuma
-sessão LIVE.**
+**Status: IMPLEMENTADO E TESTADO OFFLINE; publicado em `a97d0c8` (Quality
+`43603656183` success, 14/11/2026); nenhuma sessão LIVE.**
 
 Esta entrega completa a parte operacional da E2. Ela continua sem autorizar
 inferência, operação GCP, despesa, Q-v2, P·r1 ou A08-iso.
@@ -179,17 +179,16 @@ e nenhuma decisão real foi emitida.
 
 **O que falta, antes de qualquer LIVE, cada item com autorização própria:**
 
-1. Publicação desta entrega e CI verde.
-2. Decisão C1-v3 real (fase A06), com escopo, tetos, retenção e validade (E1, seção
+1. Decisão C1-v3 real (fase A06), com escopo, tetos, retenção e validade (E1, seção
    18, item 4).
-3. Orçamento.
-4. Por fase:
+2. Orçamento.
+3. Por fase:
    - leitura administrativa;
    - montagem;
    - prontidão;
    - decisão de execução;
    - autorização S43 e limpeza.
-5. O Q-v2 estágio A selado antes da fase A06 (E1, seção 7.1). Isso é o E4.
+4. O Q-v2 estágio A selado antes da fase A06 (E1, seção 7.1). Isso é o E4.
 
 ## 8. Limitações
 
