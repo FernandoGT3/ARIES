@@ -65,7 +65,10 @@ científico e infraestrutura offline** verificado em 14/11: prompts H1/H3, V1/V2
 parser C1-v2 intacto, fases e deduplicação (no máximo 2 pares A08 por documento);
 assinaturas C1-v2/C1/F inalteradas; CI do `e160fbb` verde na tentativa 2. **E2 não
 concluída:** executor LIVE, controles de campanha e entrypoint versionado da C1-v3 não
-foram implementados; Q-v2 e E3 formal não começaram. Inferência, GCP e despesa exigem
+foram implementados; Q-v2 não começou. Núcleo E2 em `00f88f5`. [E3](docs/s51-c1v3-e3-vf-regression-v1.md)
+executada offline em 14/11 sobre as 11 respostas F3 (saída privada `s51-c1v3-e3-v1`):
+V1 aceita parcialmente 5/6 A06 (21 menções, 1 evento), V2 torna 1/5 A08 aceito; 5 pares
+A08 sem bloqueio de tamanho; aceitação estrutural não é correção científica. Inferência, GCP e despesa exigem
 autorizações próprias.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de

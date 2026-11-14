@@ -32,6 +32,9 @@ from s51_b_c1_diagnostic import binding as f_binding  # noqa: E402
 from s51_b_c1_diagnostic.registry import Registry  # noqa: E402
 from s51_b_c1_operational import driver  # noqa: E402
 from s51_b_c1v3 import binding, phases, prompts, validation  # noqa: E402
+from test_s51_a import request_data as request_data  # noqa: E402
+from test_s51_a_v2 import v2 as v2  # noqa: E402
+from test_s51_b_c1 import authored_corpus as authored_corpus  # noqa: E402
 
 from aries.classification.contracts import PreparedReference  # noqa: E402
 from aries.contracts import ContractError  # noqa: E402
@@ -822,3 +825,45 @@ def test_h0_invariants_catch_leaks_inexact_spans_and_wide_normalization():
 def test_the_c1v2_analysis_script_bound_by_f4_and_q_is_untouched():
     script = _script()
     assert script.file_sha256(ROOT / script.C1V2_SCRIPT) == script.C1V2_SCRIPT_SHA256
+
+
+# --- E3 ----------------------------------------------------------------------------
+
+
+def test_e3_is_write_once_deterministic_and_bound_to_its_evidence(authored_corpus):
+    from test_s51_c1v2_offline_analysis import _f4_fixture
+
+    script = _script()
+    f = _f4_fixture(authored_corpus, {1: "INVALID"})
+    inputs = script.c1v2.f4_integrity(f.frozen, f.c1, *f.paths, None, None)
+    preflight = Counted(1800)
+    provenance = script.e3_provenance(f.frozen, f.c1, inputs, preflight, None, "HEAD")
+    assert provenance["producer_equal_to_reference_commit"]
+    result = script.e3_regression(f.frozen, f.c1, inputs, preflight, f.root / "e3", provenance)
+    summary = result["summary"]
+    assert summary["responses"] == {"A06": 2, "A08": 3}
+    assert summary["p_reproduces_f3"] == 5 and summary["failed_checks"] == []
+    assert summary["envelope_rejections"] == [f.keys[1]]
+    assert [h["agent"] for h in summary["historical"]] == ["A05"]
+    # The accepted A06 answer is identical in every variant: one A08 pair, never sent.
+    assert summary["a08_upstreams"]["pairs_total"] == 1
+    assert summary["a08_upstreams"]["official_plan"]["status"] == "READY"
+    upstreams = json.loads((f.root / "e3" / "a08-upstreams.json").read_text())
+    assert upstreams["executed"] is False and len(upstreams["requests"]) == 4
+    manifest = json.loads((f.root / "e3" / "manifest.json").read_text())
+    assert manifest["files"] == result["files"]
+    for name in [*result["files"], "manifest.json"]:
+        assert stat.S_IMODE((f.root / "e3" / name).stat().st_mode) == 0o600
+    again = script.e3_regression(f.frozen, f.c1, inputs, preflight, f.root / "e3-2", provenance)
+    assert again["files"] == result["files"]
+    with pytest.raises(script.AnalysisError, match="E3_OUTPUT_EXISTS"):
+        script.e3_regression(f.frozen, f.c1, inputs, preflight, f.root / "e3", provenance)
+    f4 = f.root / "f4"
+    f4.mkdir()
+    (f4 / "compiled.json").write_text("{}")
+    digest = script.file_sha256(f4 / "compiled.json")
+    (f4 / "f4-manifest.json").write_text(json.dumps({"files": {"compiled.json": digest}}))
+    assert script.e3_provenance(f.frozen, f.c1, inputs, preflight, f4, None)["f4_outputs"]
+    (f4 / "compiled.json").write_text("{ }")
+    with pytest.raises(script.AnalysisError, match="E3_F4_OUTPUT_CHANGED"):
+        script.e3_provenance(f.frozen, f.c1, inputs, preflight, f4, None)

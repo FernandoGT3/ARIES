@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — S51-B C1-v3, E3 (regressão V-F offline)
+
+- `scripts/s51_c1v3_analysis.py e3`: reabre o F3 pelo `f4_integrity`, confere E1,
+  produtor C1-v2, produtor C1-v3 igual ao `00f88f5`, F4 v2 e registry; aplica P, V2, V1
+  e V1+V2 (A06) e original/V2 (A08) por elemento; checa a interação V1/V2; monta e
+  conta (sem enviar) as requisições A08; escreve uma vez saída privada com manifesto.
+- [Resultados](docs/s51-c1v3-e3-vf-regression-v1.md): P reproduz 11/11; A06 P+V1 e
+  P+V1+V2 com 5 PARC/1 REJ (21 menções e 1 evento); A08 V2 com 1 INT/4 REJ; 0
+  checagens falhas; 5 pares A08, 1.897–3.239 tokens, nenhum bloqueio; teto de 52 do E1
+  mantido, 39 como propriedade derivada.
+- Teste offline E3 de ponta a ponta com fixture sintética (escrita única, determinismo,
+  F4 alterado recusado).
+
 ## Unreleased — S51-B C1-v3, E2 — núcleo científico e infraestrutura offline
 
 - `extensions/s51_b_c1v3/`: vínculo ao E1 por hash e conferência das assinaturas
