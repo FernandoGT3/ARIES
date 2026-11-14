@@ -239,6 +239,22 @@ def test_both_phases_run_once_per_item_with_private_retention(c1v3):
     iso, iso_path = _decide(t, "A08_ISO", "iso")
     assert [i["rank"] for i in iso["items"]] == list(phases.P7)
     assert _run(t, _campaign(t, iso_path, "isox"))["status"] == "C1V3_CAMPAIGN_COMPLETED"
+    # Q-v2 condition rows from the retained responses, with the H0 gates (E4).
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import s51_c1v3_analysis as analysis
+
+    rows, gates = analysis.c1v3_conditions(t.ctx.frozen, t.c1, a06, a08, iso)
+    assert gates == {v: True for v in ("P", "P+V2", "P+V1", "P+V1+V2")}
+    p = rows["P·r1:P"]
+    rejected = a06["items"][0]["rank"]
+    assert p[rejected]["a06_status"] == "REJECTED"
+    assert p[rejected]["a08_status"] == phases.NOT_APPLICABLE
+    accepted = [r for r in phases.P13 if r != rejected]
+    assert all(
+        p[r]["a06_status"] == "ACCEPTED" and p[r]["a08_status"] == "ACCEPTED" for r in accepted
+    )
+    assert set(rows["A08-iso"]) == set(phases.P7)
+    assert all(r["a08_status"] == "ACCEPTED" for r in rows["A08-iso"].values())
     assert _c1_files(*t.files) == before  # the sealed C1-v2 batch is read only
 
 

@@ -10,6 +10,9 @@ Subcommands (every private path is an argument; nothing private lives in Git):
   regression-f3  E2 regression over the responses retained by F3: H0 invariants of every
                  variant (P reproduces each sealed verdict). It reports invariant checks
                  only; the V-F results belong to the formal offline regression (E3)
+  qv2-*          E4 Q-v2: a|b1|b2 x prepare|check|seal, and reveal (engine in
+                 s51_c1v3_qv2.py); prepares packages and checks/seals outputs that
+                 evaluator sessions write; never starts a session or judges anything
   e3             E3 V-F regression: every variant over the 6 A06 and 5 A08 F3 responses,
                  per element, V1/V2 interaction checks and the A08 requests the accepted
                  A06 outcomes would produce (exact tokens, never sent); write-once output
@@ -986,6 +989,255 @@ def e3(args: argparse.Namespace) -> dict[str, Any]:
     return {"output": str(args.output), "files": result["files"], "manifest": result["manifest"]}
 
 
+# --- E4: Q-v2 subcommands (engine in scripts/s51_c1v3_qv2.py) ----------------------
+
+QV2_COMMANDS = tuple(
+    f"qv2-{stage}-{action}"
+    for stage in ("a", "b1", "b2")
+    for action in ("prepare", "check", "seal")
+) + ("qv2-reveal",)
+QV2_PROTOCOL = "docs/s51-c1v3-q-v2-protocol-v1.md"
+QV2_INSTRUCTIONS = "docs/s51-c1v3-q-v2-instructions-v1.md"
+A06_STATUS = {
+    "SUCCEEDED": "ACCEPTED",
+    "INVALID_RESPONSE": "REJECTED",
+    "OPERATIONAL_ERROR": "FALHA_OPERACIONAL",
+    "SKIPPED": "NOT_ROUTED",
+}
+A08_STATUS = {
+    "SUCCEEDED": "ACCEPTED",
+    "INVALID_RESPONSE": "REJECTED",
+    "OPERATIONAL_ERROR": "FALHA_OPERACIONAL",
+    "SKIPPED": "A08_NOT_APPLICABLE",
+}
+
+
+def p13_documents(corpus: dict[str, Any], c1: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The fixed P13 documents, reopened through the sealed C1-v2 binding."""
+    found = {}
+    for rank in phases.P13:
+        document, _, candidate = phases.sealed_document(corpus, c1, rank, ("A05",))
+        found[candidate] = {"rank": rank, "document": document}
+    return found
+
+
+def sealed_conditions(
+    c1: dict[str, Any], c0: dict[str, Any] | None
+) -> dict[str, dict[int, dict[str, Any]]]:
+    """C0 and C1-v2 as the Q-v2 condition rows (P13 only), from the sealed results."""
+
+    def row(stages: dict[str, Any]) -> dict[str, Any]:
+        a06, a08 = stages["A06"], stages["A08"]
+        return {
+            "a06_status": A06_STATUS.get(a06["status"], "FALHA_OPERACIONAL"),
+            "extraction": a06["result"] if a06["status"] == "SUCCEEDED" else None,
+            "a08_status": A08_STATUS.get(a08["status"], "FALHA_OPERACIONAL"),
+            "summary": a08["result"] if a08["status"] == "SUCCEEDED" else None,
+        }
+
+    found = {"C1-v2": {r: row(c1["checkpoints"][r - 1]["result"]["stages"]) for r in phases.P13}}
+    if c0 is not None:
+        rows = c0["results"]["rows"]
+        found["C0"] = {r: row(rows[r - 1]["stages"]) for r in phases.P10}
+    return found
+
+
+def c1v3_conditions(
+    corpus: dict[str, Any],
+    c1: dict[str, Any],
+    a06: dict[str, Any],
+    a08: dict[str, Any] | None,
+    iso: dict[str, Any] | None,
+) -> tuple[dict[str, dict[int, dict[str, Any]]], dict[str, bool]]:
+    """The P*r1 variants and A08-iso as condition rows, plus the H0 gate per variant."""
+    from s51_b_c1_diagnostic.registry import Registry
+    from s51_b_c1v3 import decision
+
+    entries = decision.a08_entries(corpus, c1, a06)
+    gates = {v: True for v in validation.VARIANTS}
+    for entry in entries:
+        for variant, outcome in entry["variants"].items():
+            if outcome["audit"] is not None and invariant_violations(
+                entry["document"], outcome["result"], outcome["audit"]
+            ):
+                gates[variant] = False
+    outcomes: dict[tuple[int, str], dict[str, Any]] = {}
+    if a08 is not None:
+        plan = phases.plan_a08(entries)
+        registry = Registry(a08)
+        responses = {}
+        for item in a08["items"]:
+            state = registry.state(item["key"])
+            folder = registry.root / "items" / item["key"]
+            observed = state in phases.OBSERVED
+            responses[item["key"]] = {
+                "state": state,
+                "final": unseal(folder / "response.json")["final"] if observed else None,
+                "instant": c1v2._instant(unseal(folder / "outcome.json")["started_at"])
+                if observed
+                else None,
+            }
+        executed = {i["key"] for i in a08["items"]}
+        outcomes = phases.a08_variants(plan, entries, responses, executed)
+        blocked = {b["key"] for b in a08["blocked"]}
+        for key, value in outcomes.items():
+            if value.get("pair") in blocked:
+                value["status"] = "A08_BLOCKED_INPUT_LIMIT"
+            audit = value.get("audit")
+            entry = next(e for e in entries if e["rank"] == key[0])
+            if audit is not None and invariant_violations(
+                entry["document"], value["result"], audit
+            ):
+                gates[key[1]] = False
+    found: dict[str, dict[int, dict[str, Any]]] = {}
+    for variant in validation.VARIANTS:
+        rows = {}
+        for entry in entries:
+            a06_outcome = entry["variants"][variant]
+            a08_outcome = outcomes.get((entry["rank"], variant), {})
+            rows[entry["rank"]] = {
+                "a06_status": a06_outcome["status"],
+                "extraction": a06_outcome["result"],
+                "a08_status": a08_outcome.get("status"),
+                "summary": a08_outcome.get("result"),
+            }
+        found[f"P·r1:{variant}"] = rows
+    if iso is not None:
+        registry = Registry(iso)
+        for name, validator in (("A08-iso", "original"), ("A08-iso+V2", "V2")):
+            rows = {}
+            for item in iso["items"]:
+                state = registry.state(item["key"])
+                row: dict[str, Any] = {"a06_status": "NOT_ROUTED", "extraction": None}
+                if state in phases.OBSERVED:
+                    folder = registry.root / "items" / item["key"]
+                    document, upstream, _ = phases.sealed_document(
+                        corpus, c1, item["rank"], ("A05", "A06")
+                    )
+                    result, audit = validation.evaluate_a08(
+                        unseal(folder / "response.json")["final"],
+                        document,
+                        upstream,
+                        c1v2._instant(unseal(folder / "outcome.json")["started_at"]),
+                        validator,
+                    )
+                    row.update(a08_status=audit["status"], summary=result)
+                else:
+                    row.update(a08_status=phases.OPERATIONAL_FAILURE, summary=None)
+                rows[item["rank"]] = row
+            found[name] = rows
+    return found, gates
+
+
+def _qv2_inputs(args: argparse.Namespace) -> tuple[dict[str, Any], dict[str, Any], Any]:
+    binding.verify_preregistration()
+    corpus, c1, c0 = _reopen(args)
+    phases.verify_populations(c1, c0) if c0 is not None else None
+    return corpus, c1, c0
+
+
+def _qv2_frozen(args: argparse.Namespace) -> tuple[str, dict[str, str]]:
+    """Packages are generated only from the committed, unchanged protocol and
+    instructions, at the hashes the operator states."""
+    import s51_c1v3_qv2 as engine
+
+    _require(
+        (args.protocol_sha256, args.instructions_sha256)
+        == (engine.PROTOCOL_SHA256, engine.INSTRUCTIONS_SHA256),
+        "QV2_NOT_THE_FROZEN_PROTOCOL",
+    )
+    hashes = {}
+    for path, digest, name in (
+        (QV2_PROTOCOL, args.protocol_sha256, "PROTOCOL"),
+        (QV2_INSTRUCTIONS, args.instructions_sha256, "INSTRUCTIONS"),
+    ):
+        _require(file_sha256(ROOT / path) == digest, f"QV2_{name}_HASH_MISMATCH")
+        _require(c1v2._committed(ROOT / path), f"QV2_{name}_NOT_COMMITTED_UNCHANGED")
+        hashes[path] = digest
+    return (ROOT / QV2_INSTRUCTIONS).read_text(encoding="utf-8"), hashes
+
+
+def _qv2_provenance(
+    corpus: dict[str, Any], c1: dict[str, Any], hashes: dict[str, str]
+) -> dict[str, Any]:
+    return {
+        "e1_sha256": binding.E1_SHA256,
+        "corpus_sha256": fingerprint(corpus),
+        "c1_batch": f_authorization.batch_binding(c1),
+        "c1v3_software_sha256": fingerprint(binding.implementation()),
+        "protocol_and_instructions": hashes,
+        "analysis_script_sha256": file_sha256(Path(__file__)),
+    }
+
+
+def _qv2_conditions(
+    args: argparse.Namespace, corpus: dict[str, Any], c1: dict[str, Any], c0: Any
+) -> tuple[dict[str, dict[int, dict[str, Any]]], dict[str, bool], list[str]]:
+    conditions = sealed_conditions(c1, c0)
+    gates: dict[str, bool] = {}
+    ineligible: list[str] = []
+    if args.a06_decision is not None:
+        a06 = unseal(args.a06_decision)
+        a08 = unseal(args.a08_decision) if args.a08_decision else None
+        iso = unseal(args.iso_decision) if args.iso_decision else None
+        found, gates = c1v3_conditions(corpus, c1, a06, a08, iso)
+        conditions.update(found)
+        ineligible = list(a08["ineligible_variants"]) if a08 else list(validation.VARIANTS)
+    return conditions, gates, ineligible
+
+
+def qv2(args: argparse.Namespace) -> dict[str, Any]:
+    import s51_c1v3_qv2 as engine
+
+    corpus, c1, c0 = _qv2_inputs(args)
+    documents = p13_documents(corpus, c1)
+    plain = {c: d["document"] for c, d in documents.items()}
+    stage, action = args.command.split("-")[1], args.command.split("-")[-1]
+    root = args.root
+    if (stage, action) == ("a", "prepare"):
+        if args.a06_decision is not None and args.a06_decision.exists():
+            from s51_b_c1_diagnostic.registry import Registry
+
+            registry = Registry(unseal(args.a06_decision))
+            _require(
+                not any(registry.claimed(i["key"]) for i in unseal(args.a06_decision)["items"]),
+                "QV2_STAGE_A_AFTER_C1V3_CLAIMS",
+            )
+        instructions, hashes = _qv2_frozen(args)
+        docs = [{"candidate_id": c, **d} for c, d in documents.items()]
+        manifest = engine.prepare_a(root, docs, instructions, _qv2_provenance(corpus, c1, hashes))
+        return {"stage": "A", "batches": manifest["batches"], "judgments_run": False}
+    if action == "check":
+        name = {"a": "A", "b1": "B1", "b2": "B2"}[stage]
+        manifest = engine.read_manifest(root, name)
+        errors = (
+            engine.a_errors(manifest, plain)
+            if name == "A"
+            else engine.b1_errors(manifest)
+            if name == "B1"
+            else engine.b2_errors(manifest)
+        )
+        status = engine.stage_status(root, name, errors)
+        if name == "B1":
+            status["collisions"] = manifest["collisions"]
+        return status
+    if action == "seal":
+        if stage == "a":
+            return engine.seal_a(root, plain)
+        return engine.seal_b1(root) if stage == "b1" else engine.seal_b2(root)
+    if action == "prepare":
+        instructions, hashes = _qv2_frozen(args)
+        provenance = _qv2_provenance(corpus, c1, hashes)
+        if stage == "b1":
+            conditions, _, _ = _qv2_conditions(args, corpus, c1, c0)
+            return engine.prepare_b1(root, documents, conditions, instructions, provenance)
+        return engine.prepare_b2(root, documents, instructions, provenance)
+    conditions, gates, ineligible = _qv2_conditions(args, corpus, c1, c0)
+    iso = ("A08-iso", "C1-v2") if "A08-iso" in conditions else None
+    value = engine.reveal(root, documents, conditions, gates=gates, ineligible=ineligible, iso=iso)
+    return engine.write_reveal(root, value)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1019,12 +1271,22 @@ def _parser() -> argparse.ArgumentParser:
     four.add_argument("--tokenizer-runtime", type=Path, required=True)
     four.add_argument("--model", type=Path, required=True)
     four.add_argument("--output", type=Path, required=True)
+    for command in QV2_COMMANDS:
+        q = sub.add_parser(command)
+        common(q, command in ("qv2-a-prepare", "qv2-b1-prepare", "qv2-reveal"))
+        q.add_argument("--root", type=Path, required=True, help="private Q-v2 directory")
+        if command.endswith("prepare"):
+            q.add_argument("--protocol-sha256", required=True)
+            q.add_argument("--instructions-sha256", required=True)
+        for name in ("a06", "a08", "iso"):
+            q.add_argument(f"--{name}-decision", type=Path, default=None)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    command = {"check": check, "plan": plan, "regression-f3": regression_f3, "e3": e3}[args.command]
+    commands = {"check": check, "plan": plan, "regression-f3": regression_f3, "e3": e3}
+    command = commands.get(args.command, qv2)
     print(json.dumps(command(args), ensure_ascii=False, indent=1, sort_keys=True))
     return 0
 

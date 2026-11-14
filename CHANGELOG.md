@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased — S51-B C1-v3, E4 Q-v2 implementado e congelado
+
+- [Protocolo Q-v2](docs/s51-c1v3-q-v2-protocol-v1.md) congelado em 14/11/2026, SHA-256
+  `5527d212f31b89c490877235f505f22d1dbf87b48cf23d9314edc1a96885c14a`;
+  [instruções](docs/s51-c1v3-q-v2-instructions-v1.md) SHA-256
+  `4189acf09d65857ba8bbf4604b9b3abd118f54ad6b59be20fde88b2d2e0e90a8`. Os hashes ficam
+  fora dos documentos (aqui, no `AGENTS.md` e nas constantes do motor).
+- Operacionaliza o E1, seção 9, sem mudá-lo: estágio A (inventário), B1 (vereditos cegos
+  sobre a união deduplicada, rubrica A08), B2 (pareamento), revelação (conjuntos,
+  classes, cobertura literal das evidências do A08, C1–C3, seleção).
+- Identidade de evento do E1 preservada; negação e incerteza vão como representações
+  mostradas ao avaliador; colisão de representações bloqueia o B1 antes do selo, para
+  decisão humana.
+- Motor `scripts/s51_c1v3_qv2.py` e subcomandos `qv2-*` em
+  `scripts/s51_c1v3_analysis.py`; 17 testes sintéticos em `tests/test_s51_c1v3_qv2.py`.
+- Nenhum julgamento, sessão de avaliação, inferência ou operação GCP.
+
+## Unreleased — CI: timeout do job Quality em 45 min
+
+- `f68586e`: 30 → 45 min só no job Quality; o run `43605879905` (`0c148aa`) foi
+  cancelado aos 30 min no pytest (95%), sem falha. Nenhum teste ou verificação removido.
+
 ## Unreleased — S51-B C1-v3, E2 operacional offline
 
 - `extensions/s51_b_c1v3/`: `decision` (decisão por fase A06/A08/A08_ISO, derivada

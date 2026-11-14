@@ -66,8 +66,16 @@ parser C1-v2 intacto, fases e deduplicação (no máximo 2 pares A08 por documen
 assinaturas C1-v2/C1/F inalteradas; CI do `e160fbb` verde na tentativa 2. Núcleo E2 em `00f88f5`. **E2 implementada e testada offline, publicada em `a97d0c8` (Quality
 `43603656183` success):** [decisão, executor, campanhas e entrypoint](docs/s51-c1v3-e2-operational-executor-v1.md)
 `python -m s51_b_c1v3.driver`, reaproveitando F/C1 sem modificá-los; A08 acima de
-4.096 tokens ou 16.000 caracteres bloqueado antes do claim. Nenhuma decisão real,
-sessão LIVE ou Q-v2. [E3](docs/s51-c1v3-e3-vf-regression-v1.md)
+4.096 tokens ou 16.000 caracteres bloqueado antes do claim. Nenhuma decisão real
+ou sessão LIVE. **E4 — Q-v2 implementado e congelado em 14/11** (offline, nenhum
+julgamento): [protocolo](docs/s51-c1v3-q-v2-protocol-v1.md) SHA-256
+`5527d212f31b89c490877235f505f22d1dbf87b48cf23d9314edc1a96885c14a` e
+[instruções](docs/s51-c1v3-q-v2-instructions-v1.md) SHA-256
+`4189acf09d65857ba8bbf4604b9b3abd118f54ad6b59be20fde88b2d2e0e90a8`; motor
+`scripts/s51_c1v3_qv2.py` e subcomandos `qv2-*`. Identidade de evento do E1 preservada;
+colisão de qualificadores bloqueia o B1. Estágio A, B1, B2 e revelação exigem
+autorizações próprias; E3 continua reproduzível em `b5ade8c`. Timeout do job Quality
+em 45 min (`f68586e`). [E3](docs/s51-c1v3-e3-vf-regression-v1.md)
 executada offline em 14/11 sobre as 11 respostas F3 (saída privada `s51-c1v3-e3-v1`):
 V1 aceita parcialmente 5/6 A06 (21 menções, 1 evento), V2 torna 1/5 A08 aceito; 5 pares
 A08 sem bloqueio de tamanho; aceitação estrutural não é correção científica. Inferência, GCP e despesa exigem
