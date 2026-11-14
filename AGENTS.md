@@ -60,8 +60,13 @@ congelado em 14/11/2026 (SHA-256 `dcd3087d2a3bd0852deac481b288f52e29006d55d96235
 aceita. O E1 v1 é imutável: mudança material exige versão nova antes da execução
 afetada. Produtor em `extensions/s51_b_c1v3/`, análise em `scripts/s51_c1v3_analysis.py`;
 nunca alterar `scripts/s51_c1v2_offline_analysis.py`, que está na proveniência F4 e Q.
-O E23 é conjunto de desenvolvimento; não afirmar generalização. O E2 (implementação
-offline) ainda não começou; inferência, GCP e despesa exigem autorizações próprias.
+O E23 é conjunto de desenvolvimento; não afirmar generalização. **E2 — núcleo
+científico e infraestrutura offline** verificado em 14/11: prompts H1/H3, V1/V2 sobre o
+parser C1-v2 intacto, fases e deduplicação (no máximo 2 pares A08 por documento);
+assinaturas C1-v2/C1/F inalteradas; CI do `e160fbb` verde na tentativa 2. **E2 não
+concluída:** executor LIVE, controles de campanha e entrypoint versionado da C1-v3 não
+foram implementados; Q-v2 e E3 formal não começaram. Inferência, GCP e despesa exigem
+autorizações próprias.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.

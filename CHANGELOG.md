@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased — S51-B C1-v3, E2 — núcleo científico e infraestrutura offline
+
+- `extensions/s51_b_c1v3/`: vínculo ao E1 por hash e conferência das assinaturas
+  (`binding`); prompts H1/H3 acrescentados à requisição C1-v2 inalterada (`prompts`);
+  P, V1 (cascata, ordem original, `REJECTED_ALL_DISCARDED`) e V2 (só U+2010/U+2011,
+  ocorrência única, auditoria fora do resultado) como funções puras sobre o parser
+  C1-v2 (`validation`); populações, itens A06/A08-iso, passo offline, pares A08
+  deduplicados por `request_sha256`, teto e orçamento (`phases`), com o `Registry` do
+  F reutilizado por importação.
+- `scripts/s51_c1v3_analysis.py` (`check`, `plan`, `regression-f3`), importando o
+  script C1-v2 sem alterá-lo.
+- 36 testes offline em `tests/test_s51_c1v3.py`. Regressão F3: 11 respostas,
+  34 avaliações de variante, 63 checagens H0, 0 violações (resultados V-F ficam para
+  a E3). Tokens exatos: A06 2.078–2.478 e A08-iso 1.650–1.962 (teto 4.096).
+- CI Quality `43533785467` do `e160fbb`: tentativa 1 cancelada pelo timeout de 30 min,
+  tentativa 2 `success` (job quality 00:54:32–01:23:19Z).
+- **E2 não concluída:** executor LIVE da C1-v3, controles de campanha e entrypoint
+  versionado ainda não implementados.
+- Nenhuma inferência, operação GCP, sessão LIVE, Q-v2 ou E3 formal.
+
 ## Unreleased — S51-B C1-v3, pré-registro E1 congelado e ADR-052 aceita
 
 - [Pré-registro E1](docs/s51-c1v3-preregistration-e1-v1.md) congelado em
