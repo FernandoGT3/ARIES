@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import shutil
 import stat
+import subprocess
 import sys
 from copy import deepcopy
 from dataclasses import replace
@@ -837,8 +838,21 @@ def test_e3_is_write_once_deterministic_and_bound_to_its_evidence(authored_corpu
     f = _f4_fixture(authored_corpus, {1: "INVALID"})
     inputs = script.c1v2.f4_integrity(f.frozen, f.c1, *f.paths, None, None)
     preflight = Counted(1800)
-    provenance = script.e3_provenance(f.frozen, f.c1, inputs, preflight, None, "HEAD")
-    assert provenance["producer_equal_to_reference_commit"]
+    # The producer must equal the reference commit byte for byte: with uncommitted
+    # producer files the check refuses, as it must.
+    dirty = subprocess.run(
+        ["git", "-C", str(ROOT), "status", "--porcelain", "--", "extensions/s51_b_c1v3"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    if dirty:
+        with pytest.raises(script.AnalysisError, match="E3_PRODUCER_DIFFERS_FROM_REFERENCE"):
+            script.e3_provenance(f.frozen, f.c1, inputs, preflight, None, "HEAD")
+    else:
+        checked = script.e3_provenance(f.frozen, f.c1, inputs, preflight, None, "HEAD")
+        assert checked["producer_equal_to_reference_commit"]
+    provenance = script.e3_provenance(f.frozen, f.c1, inputs, preflight, None, None)
     result = script.e3_regression(f.frozen, f.c1, inputs, preflight, f.root / "e3", provenance)
     summary = result["summary"]
     assert summary["responses"] == {"A06": 2, "A08": 3}

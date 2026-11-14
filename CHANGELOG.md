@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — S51-B C1-v3, E2 operacional offline
+
+- `extensions/s51_b_c1v3/`: `decision` (decisão por fase A06/A08/A08_ISO, derivada
+  e vinculada ao E1 e ao produtor; pares A08 do passo offline; bloqueio
+  `A08_BLOCKED_INPUT_LIMIT` antes do claim; corte por orçamento; variantes
+  inelegíveis; teto derivado), `session` (executor sobre F/C1 importados),
+  `campaign` (montagem ADR-050 e prontidão) e `driver` (entrypoint versionado).
+- 12 testes offline em `tests/test_s51_c1v3_operational.py`; assinaturas C1-v2, C1 e
+  F inalteradas. [Contrato](docs/s51-c1v3-e2-operational-executor-v1.md).
+- Nenhuma decisão real, inferência, operação GCP, Q-v2 ou campanha executada.
+
 ## Unreleased — S51-B C1-v3, E3 (regressão V-F offline)
 
 - `scripts/s51_c1v3_analysis.py e3`: reabre o F3 pelo `f4_integrity`, confere E1,
