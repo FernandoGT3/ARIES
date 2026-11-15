@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — S50-B, corrida do journal SQLite em `connect()`
+
+- `demo/s50_b/core.py`: um arquivo auxiliar do SQLite (`-journal`, `-wal`,
+  `-shm`) apagado por outra transação entre a verificação de existência e o
+  `stat` passa a ser tratado como ausente, em vez de levantar
+  `FileNotFoundError`. Quando o arquivo existe, todas as regras de `private()`
+  (dono, modo, tipo, symlink, hardlink) continuam valendo. Corrige a falha
+  intermitente de `tests/test_s50_b.py::test_concurrency_and_conflict` no CI.
+- Teste determinístico novo simula o desaparecimento entre as duas chamadas e
+  confirma que um auxiliar presente com modo inseguro segue rejeitado. Contrato,
+  schema, idempotência e append-only do S50-B inalterados.
+
 ## Unreleased — S51-PORTAL C1-v2, consulta read-only e comparação C0 × C1-v2
 
 - `demo/s51/c1v2.py` (`s51-experiment-presentation-v2`): reabre o lote C1-v2 por
