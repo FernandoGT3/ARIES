@@ -119,6 +119,21 @@ def _plan_shape(plan: dict[str, Any]) -> None:
     )
 
 
+def pending_selection(registry: Registry, groups: list[list[str]]) -> tuple[int, list[str]] | None:
+    """The first decision group that still has never-claimed items, and only those items.
+
+    Groups and their order come from the decision and never change. A claimed item, in any
+    state, is never selected again (zero retry), and a group whose items are all claimed is
+    never reopened. A group interrupted after some claims therefore continues with its
+    never-claimed items only (E1 section 14), in decision order: deterministic and auditable.
+    """
+    for index, group in enumerate(groups):
+        keys = [key for key in group if not registry.claimed(key)]
+        if keys:
+            return index, keys
+    return None
+
+
 class C1v3Inputs(DiagnosticInputs):
     """Reopen one hash-bound C1-v3 slot; this does not grant permission."""
 
@@ -241,18 +256,20 @@ class C1v3Inputs(DiagnosticInputs):
         validate_cleanup_authorization(cleanup, self.shutdown, utc())
         self.cleanup_authorization = cleanup
         if self.group_index is None:
-            self.group_index = self.registry.pending_group()
-        require(self.group_index is not None, "C1V3_NO_PENDING_GROUP")
-        assert self.group_index is not None
+            selection = pending_selection(self.registry, self.diagnostic["groups"])
+            require(selection is not None, "C1V3_NO_PENDING_GROUP")
+            assert selection is not None
+            self.group_index, self.group_keys = selection
         by_key = {item["key"]: item for item in self.items}
-        self.group = [by_key[key] for key in self.diagnostic["groups"][self.group_index]]
+        self.group = [by_key[key] for key in self.group_keys]
 
     def rebuild(self, item: dict[str, Any]) -> tuple[Any, ...]:
         return c1v3_decision.rebuild(self.diagnostic, self.corpus, self.c1, item, self.a06)
 
     def admit(self) -> None:
         """Before any mutation and again before the S41 claim: sealed batch unchanged,
-        group never claimed, every request rebuilt to its hash and exact token count."""
+        selected items never claimed, every request rebuilt to its hash and exact token
+        count."""
         current = reopen_c1(self.path("batch"), self.path("ledger"), self.corpus)
         require(batch_binding(current) == self.diagnostic["c1_batch"], "C1V3_C1_BATCH_CHANGED")
         require(

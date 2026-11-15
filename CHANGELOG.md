@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — S51-B C1-v3, continuação de grupo interrompido
+
+- `session.pending_selection`: a sessão C1-v3 seleciona o primeiro grupo da decisão com
+  itens nunca reivindicados e envia só esses itens; itens reivindicados nunca voltam e
+  grupos consumidos nunca são reabertos. Campanha e prontidão usam a mesma seleção.
+  Corrige o bloqueio do r22 (`C1V3_GROUP_NOT_PENDING`) depois do erro do r21.
+- Nova assinatura do produtor C1-v3 `9eabc416…`; `b7f6c0c1…` continua a referência das
+  campanhas `a06-v1`/`a06-v2`/`a06-v3`. `Registry` do F, E1, prompts, validadores e
+  limites inalterados.
+- `tests/test_s51_c1v3_selection.py` (6 testes) e teste operacional atualizado: a nova
+  campanha continua o grupo interrompido só com o item nunca reivindicado.
+
 ## Unreleased — S51-B C1-v3, auditoria do envio remoto, vagas autorizadas e emissão do escopo
 
 - `reconcile` acrescenta `remote_execution` (`NOT_SENT`, `UNKNOWN`, `RESPONSE_RETAINED`):

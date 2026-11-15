@@ -126,6 +126,25 @@ controle C1 faz com A05/A06/A08 de um documento.
   máximo uma vez por grupo, se aprovada);
 - até 3 itens por sessão.
 
+**Continuação de grupo interrompido** (`session.pending_selection`, a partir do produtor
+`9eabc416…`). A sessão seleciona o primeiro grupo da decisão que ainda tem itens nunca
+reivindicados e envia **somente** esses itens, na ordem da decisão. Assim, uma campanha
+nova continua um grupo interrompido depois de algum claim, como permite o E1 (seção 14).
+Regras:
+
+- grupos, ordem e requisições vêm da decisão e não mudam;
+- item reivindicado, em qualquer estado, nunca é selecionado de novo (zero retry); o
+  registry e o ledger também recusam o segundo claim e o segundo débito;
+- grupo com todos os itens reivindicados nunca é reaberto;
+- dentro de uma campanha o comportamento é o anterior: uma sessão que termina com
+  claims parciais para a campanha para revisão;
+- o `Registry` do F não foi alterado; a seleção fica só no pacote C1-v3.
+
+Antes dessa correção (produtor `b7f6c0c1…`, campanhas `a06-v1`, `a06-v2` e `a06-v3`), um
+grupo com qualquer claim era pulado por inteiro (`C1V3_GROUP_NOT_PENDING`); por isso o
+r22 ficou sem execução depois do erro operacional do r21. As decisões e campanhas
+históricas continuam vinculadas à assinatura antiga e reproduzíveis em `18da076`.
+
 **Prontidão:** `assemble_campaign` termina com a prontidão (dry-run), que reabre cada
 vaga como o driver. `python -m s51_b_c1v3.driver` sem `--execute-live` repete essa
 prontidão de forma independente, sem nuvem.
@@ -160,7 +179,8 @@ Funcionamento:
 | Arquivo | Testes |
 | --- | --- |
 | `tests/test_s51_c1v3_operational.py` | 13 |
-| `tests/test_s51_c1v3_scope.py` | 8 |
+| `tests/test_s51_c1v3_scope.py` | 10 |
+| `tests/test_s51_c1v3_selection.py` | 6 |
 | `tests/test_s51_c1v3.py` | 37 |
 
 Todos aprovados.
@@ -172,6 +192,9 @@ Cobertura:
 
 - as duas fases e o A08-iso de ponta a ponta, com um envio por item, na ordem dos
   grupos;
+- continuação de grupo interrompido: grupo inteiro pendente, grupo parcial (só o item
+  nunca reivindicado), grupo consumido nunca reaberto, recusa de novo claim/débito,
+  interrupção antes e depois do claim e concorrência (um único vencedor);
 - grupo curto (3 + 1): o preenchimento dos slots S42 não gera envio, claim, resposta,
   token ou item a mais; as sessões registram 3 e 1 chamadas;
 - retenção 0600 e hash do desfecho;

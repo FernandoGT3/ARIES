@@ -465,9 +465,20 @@ def test_preclaim_abort_repeats_only_if_approved_and_transport_failure_is_final(
     assert result["items"][second] == "OPERATIONAL_ERROR"
     assert result["stop_reason"] == "SLOT_REQUIRES_REVIEW"
     assert result["status"] == "C1V3_CAMPAIGN_STOPPED"
-    # Never retried: a new campaign skips the consumed group entirely.
-    later = _campaign(t, a06_path, "a06y")
-    assert later["pending_groups"] == list(range(1, len(a06["groups"])))
+    # Never retried: a new campaign continues the interrupted group with its never-claimed
+    # item only (E1 section 14); the sent and the failed items are never selected again.
+    third = a06["groups"][0][2]
+    later = _campaign(t, a06_path, "a06y", repeat=0)
+    assert later["pending_groups"] == list(range(len(a06["groups"])))
+    assert later["readiness"]["next_group"] == [third]
+    t.behaviour.pop(second)
+    finished = _run(t, later)
+    assert t.sent.count(first) == t.sent.count(second) == 1
+    assert t.sent[2] == third and len(t.sent) == len(set(t.sent)) == len(a06["items"])
+    assert finished["items"][second] == "OPERATIONAL_ERROR"
+    assert finished["stop_reason"] == "CAMPAIGN_ITEMS_EXHAUSTED"
+    with pytest.raises(ContractError, match="C1V3_NO_PENDING_GROUP"):
+        _campaign(t, a06_path, "a06z", repeat=0)
 
 
 def test_changed_token_count_is_refused_before_any_mutation(c1v3, monkeypatch):

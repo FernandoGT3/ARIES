@@ -74,6 +74,7 @@ from .session import (
     DOSSIER_SCHEMA,
     C1v3Inputs,
     execute_slot,
+    pending_selection,
     preclaim_abort,
     require_versioned_live_entrypoint,
 )
@@ -144,10 +145,12 @@ def assemble_campaign(
     token_preflight = diagnostic["token_preflight"]
     phase = diagnostic["phase"]
     registry = Registry(diagnostic)
+    # Groups that still have never-claimed items (a partially claimed group continues
+    # with those items only; see session.pending_selection).
     pending = [
         index
         for index, group in enumerate(diagnostic["groups"])
-        if not any(registry.claimed(key) for key in group)
+        if any(not registry.claimed(key) for key in group)
     ]
     require(bool(pending), "C1V3_NO_PENDING_GROUP")
     slots = len(pending) + repeat_preclaim_abort
@@ -523,7 +526,7 @@ def campaign_readiness(directory: Path, expected: str, preflight: Preflight) -> 
         "not_evaluated": [n["key"] for n in first.diagnostic["not_evaluated"]],
         "ineligible_variants": first.diagnostic["ineligible_variants"],
         "slots": len(slots),
-        "next_group": first.diagnostic["groups"][first.group_index],
+        "next_group": [item["key"] for item in first.group],
         "items": item_states(first.registry),
         "generation_authorized_by_this_command": False,
     }
@@ -542,13 +545,14 @@ def run_campaign(
     slots = validate_campaign(directory, expected, preflight)
     campaign = reopen_campaign(directory, expected, utc())
     registry = slots[0].registry
+    groups = slots[0].diagnostic["groups"]
     output = storage.create(directory.with_name(f"{directory.name}-result"), (directory,))
     outcomes: list[dict[str, Any]] = []
     repeats: dict[int, int] = {}
     stop = "CAMPAIGN_SLOTS_EXHAUSTED"
     for index, entry in enumerate(campaign["slots"], 1):
         try:
-            if registry.pending_group() is None:
+            if pending_selection(registry, groups) is None:
                 stop = "CAMPAIGN_ITEMS_EXHAUSTED"
                 break
             c1.wait_until(instant_from_json(entry["start_not_before_utc"]), sleep)
@@ -582,7 +586,7 @@ def run_campaign(
         stop = "SLOT_REQUIRES_REVIEW"
         break
     else:
-        if registry.pending_group() is None:
+        if pending_selection(registry, groups) is None:
             stop = "CAMPAIGN_ITEMS_EXHAUSTED"
     states = item_states(registry)
     summary = {
