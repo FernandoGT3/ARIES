@@ -163,6 +163,7 @@ def _scope(ctx: Any, name: str = "scope", **changes: Any) -> tuple[dict[str, Any
         received_at=now - timedelta(seconds=1),
         expires_at=driver.instant_from_json(ctx.authorization["expires_at"]),
         authorized_phases=["A06", "A08", "A08_ISO"],
+        authorized_slots=36,
         budget_usd=8.0,
     )
     value.update(changes)
@@ -543,7 +544,14 @@ def test_interrupted_states_count_as_operational_failures_downstream(c1v3, monke
         "RESPONSE_RETAINED_NO_OUTCOME",
     ]
     assert report["inferences_with_retained_response"] == 1  # charges are not inferences
-    assert report["states"]["OPERATIONAL_ERROR_NO_RESPONSE"] == len(items) - 3
+    # Finished as OPERATIONAL_ERROR before any transport mark: never sent.
+    assert report["states"]["OPERATIONAL_ERROR_NOT_SENT"] == len(items) - 3
+    assert [r["remote_execution"] for r in report["items"][:3]] == [
+        "NOT_SENT",
+        "UNKNOWN",
+        "RESPONSE_RETAINED",
+    ]
+    assert report["remote_outcome_unknown"] == 1 and report["not_sent"] == len(items) - 2
     assert report["refunds"] == 0
     with pytest.raises(ContractError, match="C1V3_SCOPE_ITEM_ALREADY_CHARGED"):
         ledger.charge(
@@ -637,6 +645,8 @@ def test_the_execution_scope_is_bound_valid_and_unchanged(c1v3, monkeypatch):
 
     refused("C1V3_SCOPE_INVALID", revoked=True)
     refused("C1V3_SCOPE_INVALID", authorized_phases=[])
+    refused("C1V3_SCOPE_INVALID", authorized_slots=37)
+    refused("C1V3_SCOPE_INVALID", authorized_slots=0)
     refused("C1V3_SCOPE_INVALID", budget={**t.scope["budget"], "billing_cutoff": True})
     refused(
         "C1V3_SCOPE_INVALID",

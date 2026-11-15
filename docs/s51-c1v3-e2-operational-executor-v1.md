@@ -141,16 +141,19 @@ um escopo único da condição, com estes tetos (E1):
 - 85 chamadas no total: A06 13, A08 39, A08-iso 7, r2 26;
 - 36 vagas;
 - 435.200 tokens;
-- fases autorizadas explícitas.
+- fases autorizadas explícitas e vagas autorizadas (`authorized_slots` ≤ 36).
 
 Funcionamento:
 
 - **Decisões:** cada decisão de fase guarda o hash do escopo.
 - **Sessão:** antes de cada claim, a sessão debita o item no ledger agregado, sob
   `flock` exclusivo. O débito nunca é estornado e não pode ser repetido.
-- **Campanha:** a campanha reserva todas as suas vagas no escopo.
+- **Campanha:** a campanha reserva todas as suas vagas no escopo, até `authorized_slots`.
 - **Auditoria:** `reconcile` separa débito, claim, transporte, resposta retida e
-  desfecho, sem tratar débito como inferência.
+  desfecho, sem tratar débito como inferência. Transporte iniciado sem resposta retida
+  é `remote_execution` = `UNKNOWN`, nunca "não executado".
+- **Emissão:** `python -m s51_b_c1v3.scope` (com `--dry-run` só pré-visualiza) deriva as
+  contagens anteriores dos registros selados.
 
 ## 6. Testes offline
 

@@ -19,7 +19,7 @@ from __future__ import annotations
 import fcntl
 import os
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -85,6 +85,7 @@ KEYS = {
     "predecessor_scope",
     "gcp_relation",
     "authorized_phases",
+    "authorized_slots",
     "budget",
     "limits",
     "retention",
@@ -121,6 +122,7 @@ def build(
     received_at: datetime,
     expires_at: datetime,
     authorized_phases: list[str],
+    authorized_slots: int,
     budget_usd: float,
 ) -> dict[str, Any]:
     value = {
@@ -149,6 +151,7 @@ def build(
             "additional_calls_approved": LIMITS["total_calls"],
         },
         "authorized_phases": [p for p in PHASE_ORDER if p in authorized_phases],
+        "authorized_slots": authorized_slots,
         "budget": {
             "declared_usd_ceiling": budget_usd,
             "rate_reference": RATE_REFERENCE,
@@ -207,6 +210,8 @@ def validate(
         and bool(value["authorized_phases"])
         and value["authorized_phases"]
         == [p for p in PHASE_ORDER if p in value["authorized_phases"]]
+        and type(value["authorized_slots"]) is int
+        and 1 <= value["authorized_slots"] <= LIMITS["session_slots"]
         and isinstance(value["budget"], dict)
         and set(value["budget"]) == {"declared_usd_ceiling", "rate_reference", "billing_cutoff"}
         and isinstance(value["budget"]["declared_usd_ceiling"], (int, float))
@@ -332,8 +337,9 @@ class ScopeLedger:
         path = self.root / "slots" / f"{campaign_id}.json"
         with self._locked():
             require(not path.exists(), "C1V3_SCOPE_CAMPAIGN_ALREADY_RESERVED")
+            ceiling = min(self.limits["session_slots"], self.scope["authorized_slots"])
             require(
-                self.usage()["session_slots"] + slots <= self.limits["session_slots"],
+                self.usage()["session_slots"] + slots <= ceiling,
                 "C1V3_SCOPE_SLOTS_EXHAUSTED",
             )
             storage.save(
@@ -352,8 +358,11 @@ class ScopeLedger:
 def reconcile(scope: dict[str, Any], decisions: list[dict[str, Any]]) -> dict[str, Any]:
     """Charge -> claim -> transport -> retained response -> outcome, per charged item.
 
-    A charge without a send is never reported as an executed inference; nothing is
-    refunded and nothing becomes retryable. Claims without a charge are anomalies."""
+    `remote_execution` separates NOT_SENT (no transport mark), UNKNOWN (transport
+    started, no retained response: the model may or may not have run) and
+    RESPONSE_RETAINED. A charge is never counted as an inference, an UNKNOWN is never
+    counted as not executed; nothing is refunded and nothing becomes retryable. Claims
+    without a charge are anomalies."""
     from s51_b_c1_diagnostic.registry import Registry
 
     ledger = ScopeLedger(scope)
@@ -372,15 +381,22 @@ def reconcile(scope: dict[str, Any], decisions: list[dict[str, Any]]) -> dict[st
                 present = {p.name for p in folder.iterdir()}
             if "outcome.json" in present:
                 outcome = storage.unseal(folder / "outcome.json")
-        # A recorded outcome is authoritative; then the furthest mark reached.
+        # Whether the request may have reached the model: without a transport mark it was
+        # never sent; with one and no retained response the remote outcome is UNKNOWN (a
+        # timeout or lost connection may still have run the inference).
+        transport, retained = "transport.json" in present, "response.json" in present
+        remote = "RESPONSE_RETAINED" if retained else "UNKNOWN" if transport else "NOT_SENT"
         if "claim.json" not in present:
             state = "CHARGED_NOT_CLAIMED"
+        elif outcome is not None and retained:
+            state = f"SENT_{outcome['status']}"
         elif outcome is not None:
-            sent = "response.json" in present
-            state = f"SENT_{outcome['status']}" if sent else "OPERATIONAL_ERROR_NO_RESPONSE"
-        elif "response.json" in present:
+            state = (
+                "OPERATIONAL_ERROR_REMOTE_UNKNOWN" if transport else "OPERATIONAL_ERROR_NOT_SENT"
+            )
+        elif retained:
             state = "RESPONSE_RETAINED_NO_OUTCOME"
-        elif "transport.json" in present:
+        elif transport:
             state = "UNCERTAIN"
         else:
             state = "CLAIMED_NO_TRANSPORT"
@@ -391,7 +407,8 @@ def reconcile(scope: dict[str, Any], decisions: list[dict[str, Any]]) -> dict[st
                 "charged": True,
                 "claimed": "claim.json" in present,
                 "transport_started": "transport.json" in present,
-                "response_retained": "response.json" in present,
+                "response_retained": retained,
+                "remote_execution": remote,
                 "outcome": outcome["status"] if outcome else None,
                 "state": state,
             }
@@ -410,12 +427,100 @@ def reconcile(scope: dict[str, Any], decisions: list[dict[str, Any]]) -> dict[st
         "claimed": sum(r["claimed"] for r in rows),
         "transport_started": sum(r["transport_started"] for r in rows),
         "inferences_with_retained_response": sum(r["response_retained"] for r in rows),
-        "failed_or_uncertain": sum(
-            r["state"] in ("UNCERTAIN", "OPERATIONAL_ERROR_NO_RESPONSE", "CLAIMED_NO_TRANSPORT")
-            for r in rows
-        ),
+        # Charged and consumed, but the request never left this machine.
+        "not_sent": sum(r["remote_execution"] == "NOT_SENT" for r in rows),
+        # Transport started without a retained response: executed or not is unknown.
+        "remote_outcome_unknown": sum(r["remote_execution"] == "UNKNOWN" for r in rows),
+        "outcome_not_recorded": sum(r["claimed"] and r["outcome"] is None for r in rows),
         "states": dict(sorted(states.items())),
         "items": rows,
         "anomalies": anomalies,
         "refunds": 0,
     }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Issue (or, with --dry-run, only preview) the scope; never contacts the cloud.
+
+    The predecessor counts are derived from the sealed records, never typed."""
+    import argparse
+    import json
+
+    from s51_a.corpus import reopen as reopen_corpus
+    from s51_b_c1_diagnostic.registry import Registry
+    from s51_b_c1_diagnostic.session import reopen_c1
+    from s51_b_c1_operational.driver import failure_code
+
+    from aries.contracts import ContractError
+
+    parser = argparse.ArgumentParser(description="C1-v3 execution scope (no cloud)")
+    for name in ("corpus", "c1-batch", "c1-ledger", "gcp-authorization", "f-authorization"):
+        parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--corpus-sha256", required=True)
+    parser.add_argument("--stage-a", type=Path, required=True)
+    parser.add_argument("--ledger", type=Path, required=True)
+    parser.add_argument("--authorized-phases", required=True, help="comma separated")
+    parser.add_argument("--authorized-slots", type=int, required=True)
+    parser.add_argument("--budget-usd", type=float, required=True)
+    parser.add_argument("--expires-at", required=True)
+    parser.add_argument("--approved-by", required=True)
+    parser.add_argument("--reference", required=True)
+    parser.add_argument("--provenance", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--dry-run", action="store_true")
+    a = parser.parse_args(argv)
+    try:
+        output = storage.private(a.output)
+        require(not output.exists(), "OUTPUT_MUST_BE_NEW_AND_INDEPENDENT")
+        corpus = reopen_corpus(storage.private(a.corpus))
+        require(fingerprint(corpus) == a.corpus_sha256, "C1V3_CORPUS_CHANGED")
+        c1 = reopen_c1(storage.private(a.c1_batch), storage.private(a.c1_ledger), corpus)
+        gcp = storage.unseal(storage.private(a.gcp_authorization))
+        f_registry = Registry(storage.unseal(storage.private(a.f_authorization)))
+        c1_attempts = len(c1["ledger"]["attempts"])
+        f3_attempts = sum(f_registry.claimed(key) for key in f_registry.items)
+        value = build(
+            corpus,
+            gcp,
+            stage_a=a.stage_a,
+            predecessor={
+                "reference": gcp["reference"],
+                "sha256": fingerprint(gcp),
+                "c1_ledger_attempts": c1_attempts,
+                "c1_ledger_cap": gcp["max_attempts_aggregated"],
+                "f3_registry_attempts": f3_attempts,
+                "historical_attempts_total": c1_attempts + f3_attempts,
+                "status": "PRESERVED_NOT_RESET",
+            },
+            ledger=a.ledger,
+            approved_by=a.approved_by,
+            reference=a.reference,
+            provenance=a.provenance,
+            received_at=datetime.now(timezone.utc),
+            expires_at=instant_from_json(a.expires_at),
+            authorized_phases=[p.strip() for p in a.authorized_phases.split(",")],
+            authorized_slots=a.authorized_slots,
+            budget_usd=a.budget_usd,
+        )
+        if not a.dry_run:
+            storage.save(output, value)
+    except (ContractError, OSError, ValueError, KeyError) as error:
+        print(json.dumps({"status": "FAIL", "code": failure_code(error, "C1V3_SCOPE_FAILED")}))
+        return 2
+    print(
+        json.dumps(
+            {
+                "status": "C1V3_SCOPE_PREVIEW" if a.dry_run else "C1V3_SCOPE_WRITTEN",
+                "scope_sha256": fingerprint(value),
+                "scope": value,
+                "generation_authorized_by_this_command": False,
+            },
+            indent=1,
+            sort_keys=True,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

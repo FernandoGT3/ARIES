@@ -96,7 +96,9 @@ Mínimo necessário, reaproveitando o registry e o armazenamento existentes:
    transporte incerto e item interrompido continuam consumidos. A segunda cobrança do
    mesmo item é recusada (`C1V3_SCOPE_ITEM_ALREADY_CHARGED`), o que mantém o zero retry.
 6. **Vagas.** A montagem de cada campanha reserva todas as suas vagas, inclusive a
-   reserva, contra o limite de 36.
+   reserva, contra o menor valor entre `authorized_slots` do escopo e o limite de 36.
+   Com a autorização inicial só da A06, `authorized_slots` = 6 (cinco grupos e uma
+   reserva).
 7. **Auditoria** (`reconcile`). Para cada item debitado, o relatório distingue:
    - débito no escopo;
    - claim no registry;
@@ -104,12 +106,26 @@ Mínimo necessário, reaproveitando o registry e o armazenamento existentes:
    - resposta retida;
    - desfecho.
 
-   Os estados possíveis são `CHARGED_NOT_CLAIMED`, `CLAIMED_NO_TRANSPORT`, `UNCERTAIN`,
-   `RESPONSE_RETAINED_NO_OUTCOME`, `OPERATIONAL_ERROR_NO_RESPONSE` e `SENT_<desfecho>`.
+   Cada linha traz também `remote_execution`, a execução remota conhecida:
 
-   Só uma resposta retida conta como inferência executada; um débito sem envio não
-   conta. Claims sem débito aparecem como anomalia. Nada é devolvido ao saldo
-   (`refunds` = 0) e nada se torna reenviável.
+   | `remote_execution` | Evidência | Leitura |
+   | --- | --- | --- |
+   | `NOT_SENT` | sem marca de transporte | nada saiu do processo; inferência não executada |
+   | `UNKNOWN` | transporte iniciado, sem resposta retida | o modelo pode ter executado; **desfecho remoto desconhecido** |
+   | `RESPONSE_RETAINED` | resposta retida | inferência executada |
+
+   Os estados possíveis são `CHARGED_NOT_CLAIMED`, `CLAIMED_NO_TRANSPORT`, `UNCERTAIN`,
+   `RESPONSE_RETAINED_NO_OUTCOME`, `OPERATIONAL_ERROR_NOT_SENT`,
+   `OPERATIONAL_ERROR_REMOTE_UNKNOWN` e `SENT_<desfecho>`. Um erro operacional depois do
+   início do transporte (por exemplo, perda da conexão) é
+   `OPERATIONAL_ERROR_REMOTE_UNKNOWN`, nunca "não executado".
+
+   O resumo separa `charged`, `claimed`, `transport_started`,
+   `inferences_with_retained_response`, `not_sent`, `remote_outcome_unknown` e
+   `outcome_not_recorded`. Só `RESPONSE_RETAINED` conta como inferência executada
+   conhecida, só `NOT_SENT` como não executada, e `UNKNOWN` não entra em nenhuma das
+   duas. Claims sem débito aparecem como anomalia. Nada é devolvido ao saldo
+   (`refunds` = 0) e nada se torna reenviável, qualquer que seja o estado.
 8. **Fases autorizadas.** O escopo lista as fases aprovadas. Cobrar uma fase ainda não
    autorizada é recusado (`C1V3_SCOPE_PHASE_NOT_AUTHORIZED`), e a decisão dessa fase
    também.
@@ -173,7 +189,7 @@ aprovado. Campos:
 | Orçamento | Teto declarado em USD, com tarifa histórica identificada como não confirmada e `billing_cutoff` = falso |
 | Validade | `received_at` ≤ uso < `expires_at` ≤ validade da v2 (06/01/2027) |
 | Encerramento e controle | `terminationTime`/STOP do GCE, watchdog local, prazo S41, vagas finitas, preflight exato, ledger agregado, zero retry |
-| Fases | `authorized_phases`; proposta inicial **só A06**; A08, A08-iso e r2 entram por emenda própria |
+| Fases e vagas | `authorized_phases` = `["A06"]` e `authorized_slots` = 6; A08, A08-iso e r2 entram por emenda própria |
 
 **Se a v2 não puder ser reutilizada:** se a revisão humana concluir que o 69 da v2 era
 um teto administrativo global, ou que o seu propósito não cobre a C1-v3, a proposta
@@ -181,12 +197,36 @@ passa a ser uma **nova autorização GCP v2 para a C1-v3**, com os mesmos direit
 identidades. O seu campo de 69 vale só para o ledger C1, e o volume de 85 continua
 aprovado no escopo. Nesse caso, a v2 atual não é declarada suficiente.
 
+**Emendas.** Habilitar A08, A08-iso ou r2 exige um escopo novo (`reference` própria),
+emitido depois de autorização humana, com o **mesmo `ledger_directory`**. O saldo
+continua sendo a soma de todos os débitos já gravados; nunca é reiniciado. Hoje essa
+continuidade do diretório é conferida na revisão humana, não pelo código.
+
+**Emissão** (somente depois da aprovação). O comando lê os registros selados e deriva
+as contagens anteriores (43 tentativas no ledger C1, teto 69, 12 do F3, 55 no total);
+nada é digitado à mão. Com `--dry-run`, só mostra o escopo e não grava nada:
+
+```bash
+PYTHONPATH=src:extensions:experimental python -m s51_b_c1v3.scope [--dry-run] \
+  --corpus <E23 congelado> --corpus-sha256 <hash lógico do E23> \
+  --c1-batch <lote C1-v2> --c1-ledger <ledger C1-v2> \
+  --gcp-authorization <autorização GCP v2> --f-authorization <autorização F> \
+  --stage-a <estágio A selado> --ledger data/<ledger novo do escopo> \
+  --authorized-phases A06 --authorized-slots 6 --budget-usd <teto declarado> \
+  --expires-at <≤ 2027-01-06T16:15:56Z> --approved-by <responsável> \
+  --reference <referência> --provenance <origem da aprovação> --output data/<arquivo novo>
+```
+
+O arquivo de saída precisa ser novo. O comando não contata nuvem, não monta campanha e
+não autoriza geração. A pré-visualização de 15/11 sobre os registros reais reproduziu
+43/69/12/55 e não gravou arquivos.
+
 ## 6. Pendências antes de emitir a autorização efetiva
 
 1. Revisão humana do alcance administrativo do 69 (seção 1) e escolha entre reutilizar a
    v2 ou emitir uma nova (seção 5).
 2. Aprovação do instrumento: escopo C1-v3 com `authorized_phases` = `["A06"]`,
-   orçamento declarado e validade.
+   `authorized_slots` = 6, orçamento declarado e validade.
 3. Publicação desta implementação, com CI verde. A assinatura do produtor C1-v3 inclui
    `scope.py` e as alterações de decisão, sessão e campanha. Decisões futuras ficam
    vinculadas a ela.

@@ -32,6 +32,7 @@ def ledger(tmp_path, monkeypatch):
         "limits": c1v3_scope.LIMITS,
         "reference": "TEST_ONLY",
         "authorized_phases": list(c1v3_scope.PHASE_ORDER),
+        "authorized_slots": 36,
     }
     return c1v3_scope.ScopeLedger(scope)
 
@@ -166,7 +167,7 @@ def test_reconciliation_separates_charges_claims_sends_and_failures(ledger):
     from s49.executor import Generation
     from s51_b_c1_diagnostic.registry import Registry
 
-    keys = ["sent", "claimed", "charged", "unpaid"]
+    keys = ["sent", "claimed", "charged", "lost", "unpaid"]
     decision = {
         "phase": "A06",
         "registry_directory": str(ledger.root.parent / "registry-a06"),
@@ -180,12 +181,12 @@ def test_reconciliation_separates_charges_claims_sends_and_failures(ledger):
             for k in keys
         ],
         "groups": [keys[:3], keys[3:]],
-        "max_total_tokens": 4 * 3024,
+        "max_total_tokens": 5 * 3024,
     }
     registry = Registry(decision)
-    for key in keys[:3]:
+    for key in keys[:4]:
         charge(ledger, "A06", key)
-    for key in ("sent", "claimed", "unpaid"):
+    for key in ("sent", "claimed", "lost", "unpaid"):
         registry.claim(
             key,
             session_id="S",
@@ -212,17 +213,75 @@ def test_reconciliation_separates_charges_claims_sends_and_failures(ledger):
         response_sha256=digest,
         started=NOW,
     )
+    # Transport started, then the connection failed: the model may have run.
+    registry.transport_started("lost", "S")
+    registry.finish(
+        "lost",
+        session_id="S",
+        status="OPERATIONAL_ERROR",
+        reason="Timeout",
+        usage=None,
+        response_sha256=None,
+        started=NOW,
+    )
     report = c1v3_scope.reconcile(ledger.scope, [decision])
     states = {r["key"]: r["state"] for r in report["items"]}
+    remote = {r["key"]: r["remote_execution"] for r in report["items"]}
+    assert states.pop("lost") == "OPERATIONAL_ERROR_REMOTE_UNKNOWN"
+    assert remote == {
+        "sent": "RESPONSE_RETAINED",
+        "claimed": "NOT_SENT",
+        "charged": "NOT_SENT",
+        "lost": "UNKNOWN",
+    }
+    assert report["remote_outcome_unknown"] == 1 and report["not_sent"] == 2
     assert states == {
         "sent": "SENT_SUCCEEDED",
         "claimed": "CLAIMED_NO_TRANSPORT",
         "charged": "CHARGED_NOT_CLAIMED",
     }
-    assert report["charged"] == 3 and report["claimed"] == 2
-    assert report["transport_started"] == 1 and report["inferences_with_retained_response"] == 1
+    assert report["charged"] == 4 and report["claimed"] == 3
+    assert report["transport_started"] == 2 and report["inferences_with_retained_response"] == 1
     assert report["anomalies"] == [
         {"phase": "A06", "key": "unpaid", "state": "CLAIMED_NOT_CHARGED"}
     ]
     assert report["refunds"] == 0
-    assert ledger.usage()["calls"] == 3  # nothing was returned to the balance
+    assert ledger.usage()["calls"] == 4  # nothing was returned to the balance
+
+
+def test_the_initial_a06_authorization_caps_slots_below_the_scope(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data").mkdir()
+    a06_only = c1v3_scope.ScopeLedger(
+        {
+            "ledger_directory": str(tmp_path / "data" / "l"),
+            "limits": c1v3_scope.LIMITS,
+            "authorized_phases": ["A06"],
+            "authorized_slots": 6,
+        }
+    )
+    with pytest.raises(ContractError, match="C1V3_SCOPE_SLOTS_EXHAUSTED"):
+        a06_only.reserve_slots("a06-too-big", "A06", 7, NOW)
+    a06_only.reserve_slots("a06", "A06", 6, NOW)  # five groups plus one reserve
+    with pytest.raises(ContractError, match="C1V3_SCOPE_SLOTS_EXHAUSTED"):
+        a06_only.reserve_slots("a06-again", "A06", 1, NOW)
+
+
+def test_the_issuance_command_fails_closed_and_writes_nothing(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data").mkdir()
+    missing = str(tmp_path / "data" / "missing")
+    args = [
+        "--dry-run",
+        *("--corpus", missing, "--corpus-sha256", "0" * 64),
+        *("--c1-batch", missing, "--c1-ledger", missing),
+        *("--gcp-authorization", missing, "--f-authorization", missing),
+        *("--stage-a", missing, "--ledger", str(tmp_path / "data" / "ledger")),
+        *("--authorized-phases", "A06", "--authorized-slots", "6", "--budget-usd", "1.34"),
+        *("--expires-at", "2027-01-06T12:00:00+00:00", "--approved-by", "TEST_ONLY"),
+        *("--reference", "TEST_ONLY", "--provenance", "TEST_ONLY"),
+        *("--output", str(tmp_path / "data" / "scope.json")),
+    ]
+    assert c1v3_scope.main(args) == 2
+    assert '"status": "FAIL"' in capsys.readouterr().out
+    assert sorted(p.name for p in (tmp_path / "data").iterdir()) == []

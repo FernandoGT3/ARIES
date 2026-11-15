@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — S51-B C1-v3, auditoria do envio remoto, vagas autorizadas e emissão do escopo
+
+- `reconcile` acrescenta `remote_execution` (`NOT_SENT`, `UNKNOWN`, `RESPONSE_RETAINED`):
+  transporte iniciado sem resposta retida passa a ser desfecho remoto desconhecido
+  (`OPERATIONAL_ERROR_REMOTE_UNKNOWN` ou `UNCERTAIN`), nunca inferência não executada.
+  Resumo com `not_sent`, `remote_outcome_unknown` e `outcome_not_recorded`; débito
+  conservador e zero retry inalterados.
+- Escopo com `authorized_slots` (≤ 36), aplicado na reserva das vagas; a autorização
+  inicial só da A06 usa 6.
+- CLI `python -m s51_b_c1v3.scope` (`--dry-run` só pré-visualiza) deriva 43/69/12/55 dos
+  registros selados. Nada emitido: nenhum escopo, decisão A06, operação GCP ou inferência.
+
 ## Unreleased — S51-B C1-v3, escopo de execução e ledger agregado
 
 - `extensions/s51_b_c1v3/scope.py`: escopo único da C1-v3 vinculado ao E1, à ADR-052, aos
