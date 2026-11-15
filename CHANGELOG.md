@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — S51-B C1-v3, Q-v2 estágio A selado
+
+- [Registro do estágio A](docs/s51-c1v3-q-v2-stage-a-results-v1.md): 13 documentos de P13,
+  3 lotes válidos na 1ª tentativa (A-1 Sonnet; A-2 e A-3 Opus), selo `442e8678…`,
+  inventário `d136c7ff…`; 205 itens (95 centrais), C\* = 58, I_nr = 37 (30 fora do
+  contrato, 7 sem ocorrência única), 69 unidades essenciais. Referência exploratória,
+  não gold; interrupções registradas sem causa atribuída. Inventário, pacotes e
+  respostas permanecem privados.
+
 ## Unreleased — S51-B C1-v3, E4 Q-v2 implementado e congelado
 
 - [Protocolo Q-v2](docs/s51-c1v3-q-v2-protocol-v1.md) congelado em 14/11/2026, SHA-256
