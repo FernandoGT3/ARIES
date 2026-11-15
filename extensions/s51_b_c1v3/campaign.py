@@ -11,7 +11,8 @@ parameter validation; it never contacts the cloud and never runs a session. Usag
 from the repository root with `PYTHONPATH=src:extensions:experimental`:
 
     python -m s51_b_c1v3.campaign <environment.json> --readback <describe.json> \
-        --decision <json> [--a06-decision <json>] --campaign-id <id> --t0 <UTC> \
+        --decision <json> [--a06-decision <json>] --scope <json> --campaign-id <id> \
+        --t0 <UTC> \
         --spacing-minutes 12 --stop-minutes 45 --termination-minutes 50 \
         --finish-minutes 54 --incident-minutes 59 --budget-usd 1.00 --margin-usd 0.25 \
         --cost-bound-usd 0.25 --repeat-preclaim-abort 1 --approved-by "<name>" \
@@ -67,6 +68,7 @@ from aries.preprocessing.contracts import fingerprint
 
 from . import binding
 from . import decision as c1v3_decision
+from . import scope as c1v3_scope
 from .session import (
     COMPLETED,
     DOSSIER_SCHEMA,
@@ -102,6 +104,7 @@ def assemble_campaign(
     readback: dict[str, Any],
     decision: Path,
     a06_decision: Path | None,
+    scope: Path,
     campaign_id: str,
     approved_by: str,
     provenance: str,
@@ -126,6 +129,8 @@ def assemble_campaign(
     diagnostic = storage.unseal(diagnostic_path)
     a06_path = storage.private(a06_decision) if a06_decision is not None else None
     a06 = storage.unseal(a06_path) if a06_path is not None else None
+    scope_path = storage.private(scope)
+    scope_value = storage.unseal(scope_path)
     c1v3_decision.validate(
         diagnostic,
         corpus,
@@ -133,6 +138,7 @@ def assemble_campaign(
         authorization,
         now,
         preflight,
+        scope=scope_value,
         a06_decision=a06,
     )
     token_preflight = diagnostic["token_preflight"]
@@ -345,6 +351,7 @@ def assemble_campaign(
             "batch": str(batch),
             "ledger": str(ledger),
             "decision": str(diagnostic_path),
+            "scope": str(scope_path),
             "registry": str(registry.root),
             "audit": str(Path(f"{directory}-audit")),
             "output": str(Path(f"{directory}-output")),
@@ -384,6 +391,8 @@ def assemble_campaign(
                 "watchdog_lease_sha256": fingerprint(lease),
             }
         )
+    # Every assembled slot, reserve included, is charged to the scope before writing.
+    c1v3_scope.ScopeLedger(scope_value).reserve_slots(campaign_id, phase, slots, now)
     for directory, execution_path, files, execution in staged:
         storage.save(execution_path, execution)
         storage.create(directory)
@@ -605,6 +614,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--readback", type=Path, required=True)
     parser.add_argument("--decision", type=Path, required=True)
     parser.add_argument("--a06-decision", type=Path, default=None)
+    parser.add_argument("--scope", type=Path, required=True)
     parser.add_argument("--campaign-id", required=True)
     parser.add_argument("--t0", required=True)
     parser.add_argument("--spacing-minutes", type=int, required=True)
@@ -629,6 +639,7 @@ def main(argv: list[str] | None = None) -> int:
             readback=json.loads(a.readback.read_text(encoding="utf-8")),
             decision=a.decision,
             a06_decision=a.a06_decision,
+            scope=a.scope,
             campaign_id=a.campaign_id,
             approved_by=a.approved_by,
             provenance=a.provenance,

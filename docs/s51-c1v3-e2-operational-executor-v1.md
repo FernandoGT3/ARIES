@@ -133,11 +133,31 @@ prontidão de forma independente, sem nuvem.
 **Ordem das fases:** A06 → passo offline → decisão A08 → campanha A08. A08-iso tem
 decisão e campanha próprias.
 
+## 5a. Escopo de execução e ledger agregado
+
+A [proposta de escopo](s51-c1v3-execution-scope-proposal-v1.md) e `scope.py` acrescentam
+um escopo único da condição, com estes tetos (E1):
+
+- 85 chamadas no total: A06 13, A08 39, A08-iso 7, r2 26;
+- 36 vagas;
+- 435.200 tokens;
+- fases autorizadas explícitas.
+
+Funcionamento:
+
+- **Decisões:** cada decisão de fase guarda o hash do escopo.
+- **Sessão:** antes de cada claim, a sessão debita o item no ledger agregado, sob
+  `flock` exclusivo. O débito nunca é estornado e não pode ser repetido.
+- **Campanha:** a campanha reserva todas as suas vagas no escopo.
+- **Auditoria:** `reconcile` separa débito, claim, transporte, resposta retida e
+  desfecho, sem tratar débito como inferência.
+
 ## 6. Testes offline
 
 | Arquivo | Testes |
 | --- | --- |
-| `tests/test_s51_c1v3_operational.py` | 12 |
+| `tests/test_s51_c1v3_operational.py` | 13 |
+| `tests/test_s51_c1v3_scope.py` | 8 |
 | `tests/test_s51_c1v3.py` | 37 |
 
 Todos aprovados.

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — S51-B C1-v3, escopo de execução e ledger agregado
+
+- `extensions/s51_b_c1v3/scope.py`: escopo único da C1-v3 vinculado ao E1, à ADR-052, aos
+  produtores, ao E23/P13/P7, ao estágio A selado e à autorização GCP v2 por hash; tetos
+  85 (A06 13, A08 39, A08-iso 7, r2 26), 36 vagas e 435.200 tokens; fases autorizadas
+  explícitas; débito exclusivo (`flock`) antes de cada claim, sem estorno; `reconcile`
+  separa débito, claim, transporte, resposta e desfecho.
+- Decisão, sessão e campanha vinculadas ao escopo; 8 testes do ledger (incluindo
+  concorrência com `spawn`) e testes operacionais atualizados.
+- [Proposta de escopo](docs/s51-c1v3-execution-scope-proposal-v1.md) com a reconciliação
+  histórica (C1-v2 43 no `BatchAttemptLedger`, teto 69; F3 12 fora dele; 55 no total) e
+  o instrumento de autorização adicional; [proposta A06](docs/s51-c1v3-e5-a06-decision-proposal-v1.md)
+  publicada como planejamento não autorizado.
+- Nada emitido: nenhum escopo, decisão, autorização GCP, operação na nuvem ou inferência.
 ## Unreleased — S50-B, corrida do journal SQLite em `connect()`
 
 - `demo/s50_b/core.py`: um arquivo auxiliar do SQLite (`-journal`, `-wal`,

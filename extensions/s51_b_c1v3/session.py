@@ -53,6 +53,7 @@ from aries.preprocessing.contracts import fingerprint
 
 from . import binding
 from . import decision as c1v3_decision
+from . import scope as c1v3_scope
 
 VERSIONED_LIVE_ENTRYPOINT = "s51_b_c1v3.driver"
 DOSSIER_SCHEMA = "s51-c1v3-session-dossier-v1"
@@ -81,6 +82,7 @@ PATH_KEYS = {
     "batch",
     "ledger",
     "decision",
+    "scope",
     "registry",
     "audit",
     "output",
@@ -165,6 +167,10 @@ class C1v3Inputs(DiagnosticInputs):
         if self.diagnostic["phase"] == "A08":
             require(isinstance(d.get("a06_decision"), str), "C1V3_DOSSIER_INVALID")
             self.a06 = storage.unseal(storage.private(Path(d["a06_decision"])))
+        self.scope = storage.unseal(self.path("scope"))
+        require(fingerprint(self.scope) == self.diagnostic["scope_sha256"], "C1V3_SCOPE_CHANGED")
+        c1v3_scope.validate(self.scope, self.corpus, self.authorization, now)
+        self.scope_ledger = c1v3_scope.ScopeLedger(self.scope)
         if not getattr(self, "items", None):
             # Derivation reparses the A06 responses for A08: validated once per session;
             # `admit` rebuilds every request of the group before each mutation and claim.
@@ -175,6 +181,7 @@ class C1v3Inputs(DiagnosticInputs):
                 self.authorization,
                 now,
                 self.preflight,
+                scope=self.scope,
                 a06_decision=self.a06,
             )
         self.registry = Registry(self.diagnostic)
@@ -368,6 +375,16 @@ class C1v3Workload(DiagnosticWorkload):
                     require(
                         current["process_identity"] == runtime["process_identity"],
                         "C1V3_RUNTIME_CHANGED_BEFORE_TRANSPORT",
+                    )
+                    # Aggregate scope first (exclusive, never released), then the claim.
+                    inputs.scope_ledger.charge(
+                        inputs.diagnostic["phase"],
+                        key,
+                        request_sha256=fingerprint(payload),
+                        prompt_tokens=prompt,
+                        output_reserve_tokens=reserve,
+                        session_id=session_id,
+                        at=utc(),
                     )
                     inputs.registry.claim(
                         key,

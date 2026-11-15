@@ -33,6 +33,7 @@ from s51_b_c1v3 import binding, phases, prompts  # noqa: E402
 from s51_b_c1v3 import campaign as c1v3_campaign  # noqa: E402
 from s51_b_c1v3 import decision as c1v3_decision  # noqa: E402
 from s51_b_c1v3 import driver as c1v3_driver  # noqa: E402
+from s51_b_c1v3 import scope as c1v3_scope  # noqa: E402
 from s51_b_c1v3 import session as c1v3_session  # noqa: E402
 from test_s51_a import request_data as request_data  # noqa: E402
 from test_s51_a_v2 import v2 as v2  # noqa: E402
@@ -79,7 +80,8 @@ def c1v3(assembly, monkeypatch):
         for r, s in enumerate(stages, 1)
         if s["A05"]["status"] == "SUCCEEDED" and s["A05"]["result"]["label"] == "relevant"
     )
-    p7 = tuple(r for r in p13 if stages[r - 1]["A06"]["status"] == "SUCCEEDED")
+    p13 = p13[:13]  # E1 fixes 13 documents; the authored batch may route more
+    p7 = tuple(r for r in p13 if stages[r - 1]["A06"]["status"] == "SUCCEEDED")[:7]
     # The authored batch has its own routing; the real P13/P7 are pinned in phases.
     monkeypatch.setattr(phases, "P13", p13)
     monkeypatch.setattr(phases, "P7", p7)
@@ -113,11 +115,14 @@ def c1v3(assembly, monkeypatch):
 
     monkeypatch.setattr(c1v3_session, "LiveExecutor", SyntheticExecutor)
     environment = replace(_environment(ctx, "c1v3"), batch=str(batch), ledger=str(ledger))
+    scope, scope_path = _scope(ctx)
     return SimpleNamespace(
         assembly=assembly,
         ctx=ctx,
         c1=c1,
         exact=exact,
+        scope=scope,
+        scope_path=scope_path,
         environment=environment,
         sent=sent,
         behaviour=behaviour,
@@ -126,8 +131,50 @@ def c1v3(assembly, monkeypatch):
     )
 
 
+def _stage_a(root: Path) -> Path:
+    """An authored stand-in for the sealed Q-v2 stage A (only its two files are bound)."""
+    directory = root / "qv2-private" / "A"
+    if not directory.exists():
+        directory.mkdir(parents=True)
+        (directory / "seal.json").write_text('{"stage": "A", "test": true}')
+        (directory / "inventory.json").write_text('{"documents": {}}')
+    return directory
+
+
+def _scope(ctx: Any, name: str = "scope", **changes: Any) -> tuple[dict[str, Any], Path]:
+    now = driver.utc()
+    value = c1v3_scope.build(
+        ctx.frozen,
+        ctx.authorization,
+        stage_a=_stage_a(ctx.root),
+        predecessor={
+            "reference": ctx.authorization["reference"],
+            "sha256": fingerprint(ctx.authorization),
+            "c1_ledger_attempts": 43,
+            "c1_ledger_cap": 69,
+            "f3_registry_attempts": 12,
+            "historical_attempts_total": 55,
+            "status": "PRESERVED_NOT_RESET",
+        },
+        ledger=ctx.root / f"c1v3-{name}-ledger",
+        approved_by="TEST_ONLY",
+        reference="S51-C1V3-SCOPE-TEST-ONLY",
+        provenance="TEST_ONLY_C1V3_SCOPE",
+        received_at=now - timedelta(seconds=1),
+        expires_at=driver.instant_from_json(ctx.authorization["expires_at"]),
+        authorized_phases=["A06", "A08", "A08_ISO"],
+        budget_usd=8.0,
+    )
+    value.update(changes)
+    path = ctx.root / "c1v3-scope" / f"{name}.json"
+    path.parent.mkdir(exist_ok=True)
+    storage.save(path, value)
+    return value, path
+
+
 def _decide(t: Any, phase: str, name: str, **kwargs: Any) -> tuple[dict[str, Any], Path]:
     preflight = kwargs.pop("preflight", t.exact)
+    kwargs.setdefault("scope", t.scope)
     value = c1v3_decision.build(
         phase,
         t.ctx.frozen,
@@ -154,6 +201,7 @@ def _campaign(t: Any, path: Path, campaign_id: str, a06: Path | None = None, rep
         readback=t.assembly.fake.describe(1),
         decision=path,
         a06_decision=a06,
+        scope=t.scope_path,
         campaign_id=campaign_id,
         approved_by="TEST_ONLY",
         provenance="TEST_ONLY_C1V3_CAMPAIGN",
@@ -256,6 +304,23 @@ def test_both_phases_run_once_per_item_with_private_retention(c1v3):
     assert set(rows["A08-iso"]) == set(phases.P7)
     assert all(r["a08_status"] == "ACCEPTED" for r in rows["A08-iso"].values())
     assert _c1_files(*t.files) == before  # the sealed C1-v2 batch is read only
+    # One aggregate scope across the phases: every send charged once, before its claim.
+    usage = c1v3_scope.ScopeLedger(t.scope).usage()
+    assert usage["calls"] == len(t.sent)
+    assert usage["phase_calls"] == {
+        "A06": len(a06["items"]),
+        "A08": len(a08["items"]),
+        "A08_ISO": len(iso["items"]),
+        "R2": 0,
+    }
+    assert usage["reserved_tokens"] == len(t.sent) * (2000 + 1024)
+    slots = [len(a06["groups"]) + 1, len(a08["groups"]) + 1, len(iso["groups"]) + 1]
+    assert usage["session_slots"] == sum(slots)  # reserves included
+    report = c1v3_scope.reconcile(t.scope, [a06, a08, iso])
+    assert report["charged"] == report["claimed"] == report["transport_started"] == len(t.sent)
+    assert report["inferences_with_retained_response"] == len(t.sent)
+    assert report["anomalies"] == [] and report["refunds"] == 0
+    assert set(report["states"]) <= {"SENT_SUCCEEDED", "SENT_INVALID_RESPONSE"}
 
 
 def test_oversized_a08_pairs_are_blocked_before_any_claim(c1v3):
@@ -341,7 +406,13 @@ def test_invalid_expired_or_tampered_decisions_are_refused(c1v3, monkeypatch):
     def refused(code: str, **changes: Any) -> None:
         with pytest.raises(ContractError, match=code):
             c1v3_decision.validate(
-                {**value, **changes}, t.ctx.frozen, t.c1, t.ctx.authorization, now, t.exact
+                {**value, **changes},
+                t.ctx.frozen,
+                t.c1,
+                t.ctx.authorization,
+                now,
+                t.exact,
+                scope=t.scope,
             )
 
     items = value["items"]
@@ -349,6 +420,7 @@ def test_invalid_expired_or_tampered_decisions_are_refused(c1v3, monkeypatch):
     refused("C1V3_ITEMS_MISMATCH", items=[{**items[0], "request_sha256": "0" * 64}, *items[1:]])
     refused("C1V3_ITEMS_MISMATCH", items=[{**items[0], "prompt_tokens": 1}, *items[1:]])
     refused("C1V3_GROUPS_INVALID", groups=list(reversed(value["groups"])))
+    refused("C1V3_DECISION_OUTSIDE_SCOPE", scope_sha256="0" * 64)
     refused("C1V3_DECISION_INVALID", retry=1)
     refused("C1V3_DECISION_INVALID", revoked=True)
     refused("C1V3_DECISION_INVALID", population=[1])
@@ -360,7 +432,9 @@ def test_invalid_expired_or_tampered_decisions_are_refused(c1v3, monkeypatch):
     refused("C1V3_DECISION_BINDING_MISMATCH", c1_batch={**value["c1_batch"], "documents": 22})
     monkeypatch.setattr(binding, "E1_SHA256", "0" * 64)
     with pytest.raises(ContractError, match="C1V3_PREREGISTRATION_CHANGED"):
-        c1v3_decision.validate(value, t.ctx.frozen, t.c1, t.ctx.authorization, now, t.exact)
+        c1v3_decision.validate(
+            value, t.ctx.frozen, t.c1, t.ctx.authorization, now, t.exact, scope=t.scope
+        )
 
 
 def test_preclaim_abort_repeats_only_if_approved_and_transport_failure_is_final(c1v3, monkeypatch):
@@ -415,6 +489,17 @@ def test_interrupted_states_count_as_operational_failures_downstream(c1v3, monke
     registry = Registry(a06)
     items = a06["items"]
     states = ["CLAIMED", "UNCERTAIN", "RESPONSE_RETAINED"]
+    ledger = c1v3_scope.ScopeLedger(t.scope)
+    for item in items:  # conservative: every item charged before its claim
+        ledger.charge(
+            "A06",
+            item["key"],
+            request_sha256=item["request_sha256"],
+            prompt_tokens=2000,
+            output_reserve_tokens=1024,
+            session_id="TEST_ONLY",
+            at=driver.utc(),
+        )
     for item, state in zip(items, states, strict=False):
         registry.claim(
             item["key"],
@@ -451,6 +536,25 @@ def test_interrupted_states_count_as_operational_failures_downstream(c1v3, monke
             started=driver.utc(),
         )
     assert [registry.state(i["key"]) for i in items[:3]] == states
+    report = c1v3_scope.reconcile(t.scope, [a06])
+    assert [r["state"] for r in report["items"][:3]] == [
+        "CLAIMED_NO_TRANSPORT",
+        "UNCERTAIN",
+        "RESPONSE_RETAINED_NO_OUTCOME",
+    ]
+    assert report["inferences_with_retained_response"] == 1  # charges are not inferences
+    assert report["states"]["OPERATIONAL_ERROR_NO_RESPONSE"] == len(items) - 3
+    assert report["refunds"] == 0
+    with pytest.raises(ContractError, match="C1V3_SCOPE_ITEM_ALREADY_CHARGED"):
+        ledger.charge(
+            "A06",
+            items[0]["key"],
+            request_sha256=items[0]["request_sha256"],
+            prompt_tokens=2000,
+            output_reserve_tokens=1024,
+            session_id="RETRY",
+            at=driver.utc(),
+        )
     entries = c1v3_decision.a08_entries(t.ctx.frozen, t.c1, a06)
     assert {e["variants"]["P"]["status"] for e in entries} == {phases.OPERATIONAL_FAILURE}
     assert phases.incomplete({e["rank"]: e["variants"] for e in entries}, 0)
@@ -497,6 +601,7 @@ def test_short_groups_pad_only_the_s42_slots_never_the_items(c1v3, monkeypatch):
     """A group of one item: S42 sees three slots, the model sees exactly one request."""
     t = c1v3
     monkeypatch.setattr(phases, "P13", phases.P13[:4])
+    t.scope, t.scope_path = _scope(t.ctx, "scope-short")
     a06, a06_path = _decide(t, "A06", "a06")
     assert [len(g) for g in a06["groups"]] == [3, 1]
     summary = _campaign(t, a06_path, "a06x")
@@ -512,3 +617,44 @@ def test_short_groups_pad_only_the_s42_slots_never_the_items(c1v3, monkeypatch):
     for key in keys:
         files = {p.name for p in (registry.root / "items" / key).iterdir()}
         assert files == {"claim.json", "transport.json", "response.json", "outcome.json"}
+
+
+def test_the_execution_scope_is_bound_valid_and_unchanged(c1v3, monkeypatch):
+    t = c1v3
+    now = driver.utc()
+    assert c1v3_scope.validate(t.scope, t.ctx.frozen, t.ctx.authorization, now)
+    assert t.scope["limits"] == {
+        "total_calls": 85,
+        "phase_calls": {"A06": 13, "A08": 39, "A08_ISO": 7, "R2": 26},
+        "session_slots": 36,
+        "reserved_tokens": 435_200,
+    }
+    assert t.scope["predecessor_scope"]["status"] == "PRESERVED_NOT_RESET"
+
+    def refused(code: str, **changes: Any) -> None:
+        with pytest.raises(ContractError, match=code):
+            c1v3_scope.validate({**t.scope, **changes}, t.ctx.frozen, t.ctx.authorization, now)
+
+    refused("C1V3_SCOPE_INVALID", revoked=True)
+    refused("C1V3_SCOPE_INVALID", authorized_phases=[])
+    refused("C1V3_SCOPE_INVALID", budget={**t.scope["budget"], "billing_cutoff": True})
+    refused(
+        "C1V3_SCOPE_INVALID",
+        predecessor_scope={**t.scope["predecessor_scope"], "historical_attempts_total": 0},
+    )
+    refused(
+        "C1V3_SCOPE_INVALID",
+        gcp_relation={**t.scope["gcp_relation"], "not_reused": []},
+    )
+    refused("C1V3_SCOPE_INVALID", expires_at=(now - timedelta(seconds=1)).isoformat())
+    refused("C1V3_SCOPE_INVALID", limits={**t.scope["limits"], "total_calls": 86})
+    refused(
+        "C1V3_SCOPE_INVALID", predecessor_scope={**t.scope["predecessor_scope"], "status": "RESET"}
+    )
+    refused("C1V3_PRODUCER_CHANGED", producer_sha256="0" * 64)
+    refused("C1V3_SCOPE_BINDING_MISMATCH", corpus_sha256="0" * 64)
+    seal = Path(t.scope["stage_a"]["directory"]) / "seal.json"
+    seal.chmod(0o600)
+    seal.write_text(seal.read_text() + " ")
+    with pytest.raises(ContractError, match="C1V3_SCOPE_STAGE_A_CHANGED"):
+        c1v3_scope.validate(t.scope, t.ctx.frozen, t.ctx.authorization, now)

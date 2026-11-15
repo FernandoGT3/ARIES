@@ -19,7 +19,7 @@ Usage, from the repository root with `PYTHONPATH=src:extensions:experimental`:
 
     python -m s51_b_c1v3.decision --phase A06|A08|A08_ISO --corpus <dir> \
         --corpus-sha256 <sha> --c1-batch <dir> --c1-ledger <db> --c0 <dir> \
-        --gcp-authorization <json> --registry <dir> --expires-at <UTC> \
+        --gcp-authorization <json> --scope <json> --registry <dir> --expires-at <UTC> \
         [--a06-decision <json>] [--max-pairs N] --approved-by "<name>" \
         --reference <ref> --provenance "<text>" --output <json> \
         --tokenizer-runtime <dir> --model <gguf>
@@ -49,6 +49,7 @@ from aries.contracts import ContractError
 from aries.preprocessing.contracts import fingerprint
 
 from . import binding, phases, prompts
+from . import scope as c1v3_scope
 from .validation import VARIANTS
 
 SCHEMA = "s51-c1v3-decision-v1"
@@ -79,6 +80,7 @@ KEYS = {
     "gcp_authorization_sha256",
     "token_preflight",
     "population",
+    "scope_sha256",
     "a06_phase",
     "items",
     "blocked",
@@ -311,6 +313,7 @@ def build(
     reference: str,
     provenance: str,
     expires_at: datetime,
+    scope: dict[str, Any],
     a06_decision: dict[str, Any] | None = None,
     max_pairs: int | None = None,
     now: datetime | None = None,
@@ -338,6 +341,7 @@ def build(
         "gcp_authorization_sha256": fingerprint(gcp_authorization),
         "token_preflight": preflight.specification,
         "population": population(phase),
+        "scope_sha256": fingerprint(scope),
         "a06_phase": derived["a06_phase"],
         "items": items,
         "blocked": derived["blocked"],
@@ -352,7 +356,9 @@ def build(
         "retry": 0,
         "fallback": False,
     }
-    validate(value, corpus, c1, gcp_authorization, now, preflight, a06_decision=a06_decision)
+    validate(
+        value, corpus, c1, gcp_authorization, now, preflight, scope=scope, a06_decision=a06_decision
+    )
     return value
 
 
@@ -364,9 +370,11 @@ def validate(
     now: datetime,
     preflight: Any,
     *,
+    scope: dict[str, Any],
     a06_decision: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Admit the decision only if it is exactly what the evidence derives; returns items."""
+    """Admit the decision only if it is exactly what the evidence derives, inside its
+    C1-v3 execution scope; returns items."""
     require(isinstance(value, dict) and set(value) == KEYS, "C1V3_DECISION_INVALID")
     received = instant_from_json(value["received_at"])
     expires = instant_from_json(value["expires_at"])
@@ -402,6 +410,14 @@ def validate(
         and value["gcp_authorization_sha256"] == fingerprint(gcp_authorization)
         and value["token_preflight"] == preflight.specification,
         "C1V3_DECISION_BINDING_MISMATCH",
+    )
+    c1v3_scope.validate(scope, corpus, gcp_authorization, now)
+    require(
+        value["scope_sha256"] == fingerprint(scope)
+        and expires <= instant_from_json(scope["expires_at"])
+        and value["phase"] in scope["authorized_phases"]
+        and len(value["items"]) <= scope["limits"]["phase_calls"][value["phase"]],
+        "C1V3_DECISION_OUTSIDE_SCOPE",
     )
     if value["phase"] == "A08":
         require(
@@ -479,6 +495,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--registry", type=Path, required=True)
     parser.add_argument("--expires-at", required=True)
     parser.add_argument("--a06-decision", type=Path, default=None)
+    parser.add_argument("--scope", type=Path, required=True)
     parser.add_argument("--max-pairs", type=int, default=None)
     parser.add_argument("--approved-by", required=True)
     parser.add_argument("--reference", required=True)
@@ -514,6 +531,7 @@ def main(argv: list[str] | None = None) -> int:
             reference=a.reference,
             provenance=a.provenance,
             expires_at=instant_from_json(a.expires_at),
+            scope=storage.unseal(storage.private(a.scope)),
             a06_decision=a06,
             max_pairs=a.max_pairs,
         )

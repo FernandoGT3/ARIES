@@ -75,7 +75,11 @@ julgamento): [protocolo](docs/s51-c1v3-q-v2-protocol-v1.md) SHA-256
 `scripts/s51_c1v3_qv2.py` e subcomandos `qv2-*`. Identidade de evento do E1 preservada;
 colisão de qualificadores bloqueia o B1. Estágio A, B1, B2 e revelação exigem
 autorizações próprias; E3 continua reproduzível em `b5ade8c`. Timeout do job Quality
-em 45 min (`f68586e`). [E3](docs/s51-c1v3-e3-vf-regression-v1.md)
+em 45 min (`f68586e`). Q-v2 estágio A selado (`9b575ef`, [registro](docs/s51-c1v3-q-v2-stage-a-results-v1.md)).
+[Escopo C1-v3](docs/s51-c1v3-execution-scope-proposal-v1.md) com ledger agregado implementado
+offline (85 chamadas, 36 vagas, 435.200 tokens, débito antes do claim, sem estorno);
+escopo e decisão A06 ainda não emitidos. O 69 da autorização GCP v2 é teto do ledger
+C1 (43 usadas); F3 (12) ficou fora dele; não reinterpretar nem reiniciar. [E3](docs/s51-c1v3-e3-vf-regression-v1.md)
 executada offline em 14/11 sobre as 11 respostas F3 (saída privada `s51-c1v3-e3-v1`):
 V1 aceita parcialmente 5/6 A06 (21 menções, 1 evento), V2 torna 1/5 A08 aceito; 5 pares
 A08 sem bloqueio de tamanho; aceitação estrutural não é correção científica. Inferência, GCP e despesa exigem
