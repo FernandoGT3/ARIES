@@ -207,10 +207,11 @@ def test_server_endpoints_parameters_and_headers(package):
         ("/api/s51/overview?condition=C0&extra=1", 400),
         ("/api/s51/overview?condition=C0&condition=C0", 400),
         ("/api/s51/overview?condition=RULE_BASELINE", 400),
-        ("/api/s51/overview?condition=C1", 503),
+        ("/api/s51/overview?condition=C1", 400),
+        ("/api/s51/overview?condition=C1-v3", 503),
         ("/api/s51/document?condition=C0&id=../etc", 400),
         ("/api/s51/document?condition=C0&id=" + "0" * 64, 404),
-        (f"/api/s51/document?condition=C1&id={identity}", 503),
+        (f"/api/s51/document?condition=C1-v2&id={identity}", 503),
         (f"/api/s51/evidence?condition=C0&id={identity}", 404),
         ("/api/s51/overview?condition=C0&path=/tmp", 400),
     ):

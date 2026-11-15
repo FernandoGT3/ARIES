@@ -115,6 +115,11 @@ nunca resolve outra condição.
 
 ## 10. Endpoints
 
+> Atualização de 14/11/2026: a C1-v2 foi integrada com contratos próprios e a
+> comparação C0 × C1-v2 ([integração C1-v2](s51-portal-c1v2-integration-v1.md)).
+> Desde então, `condition=C1` genérica é desconhecida (400) e `C1-v3` responde
+> 503. O contrato C0 abaixo permanece inalterado.
+
 Acrescentados ao servidor S38, sem alterar rotas S35/S37/S50:
 
 - `GET /api/s51/overview?condition=C0`
@@ -204,6 +209,8 @@ confirmação epidemiológica ou comparação C0/C1. Abstenção não é irrelev
 zero eventos não comprova ausência epidemiológica.
 
 ## 18. Compatibilidade futura C1
+
+> Concluída para a C1-v2 em 14/11/2026: [integração C1-v2](s51-portal-c1v2-integration-v1.md).
 
 `KNOWN_CONDITIONS` já reconhece C1, que responde 503 até existir um adaptador
 próprio. Uma integração C1 exigirá pacote persistido com reabertura canônica,

@@ -172,6 +172,8 @@ interface Check {
   openS50?: boolean;
   /** Abre o primeiro documento do corpus S51 (fixture autoral). */
   openS51?: boolean;
+  /** Seleciona uma vista S51 antes de medir ("C1-v2" ou "COMPARE"). */
+  s51View?: string;
 }
 const checks: Check[] = [
   { route: "/", label: "Visão geral" },
@@ -184,6 +186,14 @@ const checks: Check[] = [
   { route: "/s50", label: "Detalhe S50", openS50: true },
   { route: "/experiments", label: "Experimentos" },
   { route: "/experiments", label: "Detalhe S51", openS51: true },
+  { route: "/experiments", label: "S51 C1-v2", s51View: "C1-v2" },
+  {
+    route: "/experiments",
+    label: "Detalhe S51 C1-v2",
+    s51View: "C1-v2",
+    openS51: true,
+  },
+  { route: "/experiments", label: "Comparação S51", s51View: "COMPARE" },
   { route: "/settings", label: "Configurações" },
   { route: "/rota-inexistente", label: "404" },
 ];
@@ -294,6 +304,17 @@ async function main() {
             await waitFor(
               `!!document.querySelector(".section-index")`,
               "detalhe S50",
+            );
+          }
+          if (check.s51View) {
+            const radio = `document.querySelector('input[name="s51-view"][value="${check.s51View}"]')`;
+            await waitFor(`!!${radio}`, "seletor S51");
+            await evaluate(`${radio}.click()`);
+            await waitFor(
+              check.s51View === "COMPARE"
+                ? `!!document.querySelector(".s51-pairs")`
+                : `!!document.querySelector(".s51-operations")`,
+              `vista ${check.s51View}`,
             );
           }
           if (check.openS51) {

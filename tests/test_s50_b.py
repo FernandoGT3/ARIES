@@ -9,6 +9,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from http.client import HTTPResponse
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -239,6 +240,33 @@ def test_concurrency_and_conflict(setup):
     request["request_id"] = "another_request_0002"
     with pytest.raises(ContractError, match="REVISION_CONFLICT"):
         service.submit(bearer, request)
+
+
+def test_sidecar_vanishing_between_check_and_stat_is_absent(setup, monkeypatch):
+    """Journal apagado por outra transação entre exists() e stat() não é erro."""
+    service, bearer, _ = setup
+    service.submit(bearer, payload(service, bearer))
+    journal = Path(str(service.store.path) + "-journal")
+    journal.write_bytes(b"")
+    journal.chmod(0o600)
+    original = core.private
+
+    def vanishing(path, **kwargs):
+        if str(path).endswith("-journal"):
+            journal.unlink()  # outra transação termina exatamente aqui
+        return original(path, **kwargs)
+
+    monkeypatch.setattr(core, "private", vanishing)
+    with service.store.connect(readonly=True) as db:
+        assert db.execute("SELECT count(*) FROM events").fetchone()[0] == 1
+    monkeypatch.setattr(core, "private", original)
+    # Um auxiliar presente continua sujeito a todas as regras de privacidade.
+    journal.write_bytes(b"")
+    journal.chmod(0o644)
+    with pytest.raises(ContractError, match="S50B_MODE"):
+        with service.store.connect(readonly=True):
+            pass
+    journal.unlink()
 
 
 def test_rollback_append_only_and_tamper(setup):

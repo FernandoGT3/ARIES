@@ -317,8 +317,13 @@ class Store:
         path = private(self.path)
         for suffix in ("-journal", "-wal", "-shm"):
             side = Path(str(path) + suffix)
-            if side.exists() or side.is_symlink():
-                private(side)
+            try:
+                if side.exists() or side.is_symlink():
+                    private(side)
+            except FileNotFoundError:
+                # Arquivo transitório apagado por outra transação entre a verificação
+                # e o stat: está ausente. Quando existe, todas as regras valem.
+                continue
         db = sqlite3.connect(
             path.as_uri() + ("?mode=ro" if readonly else "?mode=rw"), uri=True, timeout=5
         )
