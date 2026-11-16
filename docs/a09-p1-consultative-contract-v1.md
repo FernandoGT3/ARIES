@@ -311,6 +311,8 @@ Testes aprovados não são validação científica.
 
 ## 10. Pendências para A09-P2
 
+Atendidas pela [A09-P2](a09-p2-derived-assessments-v1.md); lista preservada como registro.
+
 **Decisão proposta para A09-P2 (registrada em 16/11/2026, ainda não executada):**
 gerar assessments S34 novos e independentes sobre os resultados C0 elegíveis
 (extração `rule-extractor/limited-en-v1`) e autorizados, reutilizando o

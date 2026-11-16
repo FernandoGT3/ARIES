@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased — A09-P2, avaliações consultivas derivadas de C0/C1-v2
+
+- `extensions/a09_consultative/sources.py`, `derived.py` e `__main__.py`: reabertura
+  read-only de E23/C0/C1-v2 pelas projeções S51 existentes (ledger C1-v2 em `mode=ro` e
+  cópia), pareamento pelas chaves S51, desfechos por `outcome()`, evidências por
+  identidade exata (mesmos `evidence_id` do portal) e uma avaliação
+  `a09-consultative-assessment-v1` por documento e condição. Assessments S34 novos só
+  para C0 elegível, com `ConservativePrioritizer` inalterado, após
+  `validate_processing_authorization` no instante da derivação; C1-v2 sempre com
+  `score=null`.
+- Saída privada nova sob `data/` (`s39_p.storage`): S34 derivados, registros por
+  condição, índice em ordem condição/posição (não prioridade), manifesto e recibo;
+  `reopen`, `verify` (rederivação) e `availability` (direitos correntes).
+- `tests/test_a09_p2.py` (15 testes autorais) e regressões seguras: 211 aprovados,
+  `pytest_exit=0`. Isolamento P1 restrito ao núcleo P1. Assinaturas C1-v2/C1/F/C1-v3/S51
+  idênticas.
+- Execução real offline no E23: 46 avaliações (C0 11 `S34_COMPATIBLE` score 1, 7
+  `NOT_RELEVANT`, 5 `ABSTAINED`; C1-v2 9 `NOT_RELEVANT`, 7 `PROCESSING_ERROR`, 6
+  `INCOMPLETE`, 1 `NEEDS_HUMAN_REVIEW`), 11 assessments S34, `manifest_sha256`
+  `1bdbe092…`, 203 arquivos de origem inalterados. Suíte completa ainda pendente
+  (porta 8080). [Documento](docs/a09-p2-derived-assessments-v1.md).
+
 ## Unreleased — A09-P1, contrato e política consultiva
 
 - `extensions/a09_consultative/`: contrato `a09-consultative-assessment-v1` e política

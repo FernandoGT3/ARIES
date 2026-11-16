@@ -1,5 +1,13 @@
 # Roadmap
 
+## A09-P2 — avaliações consultivas derivadas de C0/C1-v2, 16/11/2026
+
+[Documento](a09-p2-derived-assessments-v1.md): C0 e C1-v2 selados reabertos só por
+leitura viram 46 avaliações consultivas independentes com persistência privada,
+reabertura, rederivação e índice. Onze assessments S34 novos para C0 elegível; C1-v2
+sem score. Execução real offline no E23 concluída; regressão integral ainda pendente
+(porta 8080). Próximo: A09-P3, fila e portal sobre o índice, com direitos correntes.
+
 ## A09-P1 — contrato e política consultiva, 16/11/2026
 
 Frente independente da C1-v3, na branch `feat/a09-consultative-e23`.

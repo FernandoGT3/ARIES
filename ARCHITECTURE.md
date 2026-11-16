@@ -6,7 +6,10 @@
 recebe resultados canônicos A05/A06/A08 já reabertos e um assessment S34 opcional, e
 produz `a09-consultative-assessment-v1`. Não executa agentes, não chama o priorizador
 S34, não lê nem escreve artefatos e não entra em `src/aries` nem nos pacotes assinados
-da C1/F/C1-v3. Integração com C0/C1-v2 (A09-P2) e portal (A09-P3) pendentes.
+da C1/F/C1-v3. A [A09-P2](docs/a09-p2-derived-assessments-v1.md) acrescenta `sources.py`/
+`derived.py`: reabre C0/C1-v2 pelas projeções S51 read-only, deriva S34 só para C0
+elegível e persiste avaliações, índice e recibo em diretório privado próprio sob
+`data/`. Portal (A09-P3) pendente.
 
 ## S50-B — revisão operacional local, prospectiva
 

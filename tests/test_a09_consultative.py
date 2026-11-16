@@ -718,8 +718,12 @@ def test_s34_policy_constants_unchanged():
 
 def test_package_is_isolated_from_scientific_producers():
     package = ROOT / "extensions" / "a09_consultative"
-    for path in package.glob("*.py"):
-        source = path.read_text(encoding="utf-8")
+    # Núcleo P1 (contrato e política) permanece independente dos produtores. Os módulos
+    # P2 (sources/derived/__main__) leem S51 por interfaces read-only e têm teste próprio
+    # em test_a09_p2.py.
+    for name in ("__init__.py", "contracts.py", "policy.py"):
+        source = (package / name).read_text(encoding="utf-8")
+        path = package / name
         for forbidden in ("s51_", "demo.", "scripts", "urllib", "socket", "subprocess"):
             assert forbidden not in source, (path.name, forbidden)
     # Assinaturas C1/F/C1-v3 enumeram pacotes nomeados; o pacote A09 não é um deles.
