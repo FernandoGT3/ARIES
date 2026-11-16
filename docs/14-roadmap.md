@@ -1,5 +1,12 @@
 # Roadmap
 
+## A09 — marco funcional P1/P2/P3 consolidado, 16/11/2026
+
+[Consolidação](a09-consolidation-v1.md): contrato, avaliações derivadas e fila consultiva
+verificados como evidência técnica, não validação científica. A ordem de revisão não foi
+demonstrada superior (C0 com 11 scores iguais a 1; C1-v2 sem score). Pendências separadas:
+Orca, S50-B, rótulo "S34" e teste S49 de porta fixa. A09-P4 aguarda a C1-v3 selada.
+
 ## A09-P3 — fila consultiva no portal, 16/11/2026
 
 [Documento](a09-p3-consultative-queue-v1.md): visão "Priorização consultiva · A09" em
