@@ -1,5 +1,13 @@
 # Roadmap
 
+## A09-P3 — fila consultiva no portal, 16/11/2026
+
+[Documento](a09-p3-consultative-queue-v1.md): visão "Priorização consultiva · A09" em
+Experimentos, consumindo a saída A09-P2 sem rederivação, com direitos correntes a cada
+consulta, áreas de revisão, pendência técnica e sem indicação, e navegação para o detalhe
+S51. Verificada offline sobre a saída real. Pendências: ligação com S50-B, suíte integral
+(porta 8080) e A09-P4 (C1-v3 após artefatos selados).
+
 ## A09-P2 — avaliações consultivas derivadas de C0/C1-v2, 16/11/2026
 
 [Documento](a09-p2-derived-assessments-v1.md): C0 e C1-v2 selados reabertos só por

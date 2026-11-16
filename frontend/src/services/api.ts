@@ -1,5 +1,12 @@
 import type { z } from "zod";
 import {
+  a09DocumentSchema,
+  a09OverviewSchema,
+  a09QueueSchema,
+  type A09Condition,
+  type A09Overview,
+} from "./a09-contracts";
+import {
   documentSchema,
   evidenceSchema,
   overviewSchema,
@@ -165,6 +172,52 @@ export function s51Binding(value: S51AnyOverview | S51AnyDocument) {
   };
 }
 export type S51Binding = ReturnType<typeof s51Binding>;
+
+/** Identidade da saída A09-P2 consultada: manifesto derivado e corpus E23. */
+export type A09Binding = Pick<A09Overview, "manifest_sha256" | "corpus_sha256">;
+function a09Bound<T extends A09Binding>(value: T, expected: A09Binding): T {
+  if (
+    value.manifest_sha256 !== expected.manifest_sha256 ||
+    value.corpus_sha256 !== expected.corpus_sha256
+  )
+    throw new QueryError(
+      "IDENTITY_MISMATCH",
+      "A resposta não corresponde à saída A09 consultada.",
+    );
+  return value;
+}
+/**
+ * Fila consultiva A09-P3: somente leitura da saída A09-P2. Fila e detalhe
+ * precisam nomear o mesmo manifesto e corpus do panorama; outro é descartado.
+ */
+export const a09Api = {
+  overview: (signal?: AbortSignal) =>
+    request("a09/overview", {}, a09OverviewSchema, signal),
+  queue: async (
+    condition: A09Condition,
+    expected: A09Binding,
+    signal?: AbortSignal,
+  ) =>
+    a09Bound(
+      await request("a09/queue", { condition }, a09QueueSchema, signal),
+      expected,
+    ),
+  document: async (
+    condition: A09Condition,
+    id: string,
+    expected: A09Binding,
+    signal?: AbortSignal,
+  ) =>
+    a09Bound(
+      await request(
+        "a09/document",
+        { condition, id },
+        a09DocumentSchema,
+        signal,
+      ),
+      expected,
+    ),
+};
 
 export const s51Api = {
   overview: (

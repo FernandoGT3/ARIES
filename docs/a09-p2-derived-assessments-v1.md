@@ -260,6 +260,8 @@ está correto. Não há referência gold.
 
 ## 13. Pendências para a A09-P3
 
+Itens 1–3 atendidos pela [A09-P3](a09-p3-consultative-queue-v1.md); 4–6 continuam pendentes.
+
 1. Fila e visualização no portal reutilizando S50/S51, consumindo `index.json` e os
    registros por `reopen_derived` e `availability`, nunca recalculando.
 2. Manter a P3 fora de `extensions/a09_consultative/` (por exemplo, junto da projeção

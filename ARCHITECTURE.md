@@ -9,7 +9,9 @@ S34, não lê nem escreve artefatos e não entra em `src/aries` nem nos pacotes 
 da C1/F/C1-v3. A [A09-P2](docs/a09-p2-derived-assessments-v1.md) acrescenta `sources.py`/
 `derived.py`: reabre C0/C1-v2 pelas projeções S51 read-only, deriva S34 só para C0
 elegível e persiste avaliações, índice e recibo em diretório privado próprio sob
-`data/`. Portal (A09-P3) pendente.
+`data/`. A [A09-P3](docs/a09-p3-consultative-queue-v1.md) projeta essa saída no
+portal (`demo/a09/`, rotas `/api/a09/*` no S38 e visão em Experimentos), com direitos
+correntes a cada consulta e sem rederivação.
 
 ## S50-B — revisão operacional local, prospectiva
 

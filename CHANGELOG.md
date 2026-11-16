@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — A09-P3, fila consultiva no portal
+
+- `demo/a09/presentation.py`: projeção read-only da saída A09-P2 (`reopen_derived`, manifesto
+  fixado, `availability` a cada consulta) por allowlist; áreas revisão indicada, pendência
+  técnica e sem indicação; S34 por score e `prepared_id`, sem score pela posição E23.
+- `demo/s38/server.py`: `/api/a09/overview`, `/api/a09/queue`, `/api/a09/document`, com
+  parâmetros estritos e `--a09-output`/`--a09-manifest-sha256` (importação tardia).
+- Frontend: visão "Priorização consultiva · A09" em Experimentos (`A09Queue.tsx`, contratos
+  Zod, vocabulário próprio), abrindo o detalhe S51 existente; `S51DocumentView` ganha
+  `initialEvidence`. P2, S51, S34 e C1-v3 intocados.
+- Testes: backend 6 novos, 283 regressões, `pytest_exit=0`; frontend 8 novos, 339 no
+  total, `vitest_exit=0`. Verificação offline real: C0 11/7/5 e C1-v2 9/7/6/1; 34 links
+  de evidência resolvidos no S51; saída P2 e fontes inalteradas. Suíte integral ainda
+  pendente. [Documento](docs/a09-p3-consultative-queue-v1.md).
+
 ## Unreleased — A09-P2, avaliações consultivas derivadas de C0/C1-v2
 
 - `extensions/a09_consultative/sources.py`, `derived.py` e `__main__.py`: reabertura

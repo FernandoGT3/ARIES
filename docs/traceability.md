@@ -1,5 +1,12 @@
 # Matriz de rastreabilidade
 
+## A09-P3 — fila consultiva
+
+| Vínculo | Evidência | Limite |
+| --- | --- | --- |
+| FR-007/FR-009 (apresentação); P8-01 | [`demo/a09/presentation.py`](../demo/a09/presentation.py), [`A09Queue.tsx`](../frontend/src/features/A09Queue.tsx), [documento](a09-p3-consultative-queue-v1.md) | Encaminhamento consultivo; sem risco, alerta ou revisão registrada |
+| NFR-001/002/004/008 | [`tests/test_a09_p3.py`](../tests/test_a09_p3.py), [`a09-queue.test.tsx`](../frontend/tests/a09-queue.test.tsx); verificação offline real | Leitor de tela, contraste e visual móvel não verificados |
+
 ## A09-P2 — avaliações derivadas
 
 | Vínculo | Evidência | Limite |
