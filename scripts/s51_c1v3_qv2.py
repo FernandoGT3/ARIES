@@ -756,6 +756,9 @@ def prepare_b1(
                     },
                 )
                 found["conditions"].append(name)
+    # Protocol section 5: a document with no accepted element in any condition is not
+    # judged (it stays in the E1 classes through the conditions, not through B1).
+    docs = {cid: slot for cid, slot in docs.items() if slot["elements"]}
     a06_codes: dict[str, str] = {}
     items: dict[str, Any] = {}
     for n, cid in enumerate(_order("B1-A06", list(docs)), 1):
