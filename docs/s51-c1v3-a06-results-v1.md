@@ -7,6 +7,10 @@ generalização. Registro canônico privado: `data/s51-c1v3-a06-closure-v1/closu
 (SHA-256 `42b3dda95ca4d75b0da39de25331e468f56e66199252315c426f22e3816970a1`). Respostas
 brutas continuam privadas (0600) e não entram no Git.
 
+**Atualização (16/11/2026):** a avaliação Q-v2 da r1 foi concluída e revelada; o
+resultado e o encerramento da C1-v3 estão em [resultados r1](s51-c1v3-r1-results-v1.md).
+Este registro permanece como estava na data da fase.
+
 ## 1. Desfechos A06
 
 | Doc. | Campanha | Desfecho | Execução remota | Tokens (in/out) |

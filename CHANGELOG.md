@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — S51-B C1-v3, encerramento da r1 sob o E1 v1
+
+- `docs/s51-c1v3-r1-results-v1.md`: relatório da primeira rodada (P·r1, A08-iso, Q-v2 A,
+  B1-r1, B2-r1 e revelação). Resultado pré-registrado `NONE_ELIGIBLE_AND_SATISFACTORY`,
+  `selected = null`; C1-v3 relatada como não bem-sucedida no E23; sem congelamento de
+  configuração e r2 não executável sob o E1 v1. Registro canônico privado
+  `data/s51-c1v3-r1-closure-v1/closure.json` (`e0c6dc5c…`), fora do Git.
+- Notas de atualização nos registros A06, P·r1 e A08-iso apontando a avaliação concluída;
+  AGENTS.md sincronizado. Nenhum código, protocolo, julgamento ou critério alterado.
+
 ## Unreleased — S51-B C1-v3, Q-v2 B1 sem itens A06 vazios
 
 - `scripts/s51_c1v3_qv2.py` (`prepare_b1`): documento sem nenhum elemento A06 aceito em

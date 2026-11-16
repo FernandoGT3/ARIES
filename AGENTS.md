@@ -84,6 +84,13 @@ executada offline em 14/11 sobre as 11 respostas F3 (saída privada `s51-c1v3-e3
 V1 aceita parcialmente 5/6 A06 (21 menções, 1 evento), V2 torna 1/5 A08 aceito; 5 pares
 A08 sem bloqueio de tamanho; aceitação estrutural não é correção científica. Inferência, GCP e despesa exigem
 autorizações próprias.
+**C1-v3 encerrada em 16/11 sob o E1 v1:** P·r1 (A06 13, A08 11) e A08-iso (7) executadas;
+Q-v2 A, B1-r1 e B2-r1 selados e revelados uma vez: `NONE_ELIGIBLE_AND_SATISFACTORY`,
+`selected = null` (P/P+V2 reprovam C2 e C3; P+V1/P+V1+V2, C1 e C3)
+([resultados r1](docs/s51-c1v3-r1-results-v1.md); fechamento privado
+`data/s51-c1v3-r1-closure-v1/`). Sem congelamento; r2 não executável sob o E1 v1; as 54
+chamadas e 10 vagas restantes não são realocadas. Não reabrir selos, revelação nem
+critérios; novo experimento exige pré-registro próprio.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.

@@ -7,6 +7,10 @@ executado). Conjunto de desenvolvimento E23, sem generalização. Registro canô
 `7d8297966d38c2b2a82ab842e4594daaff7958b2d2d23c76fd0f2386fc5a0f24`); A06 em
 [resultados A06](s51-c1v3-a06-results-v1.md). Respostas brutas e citações não entram no Git.
 
+**Atualização (16/11/2026):** a avaliação Q-v2 da r1 foi concluída e revelada; o
+resultado e o encerramento da C1-v3 estão em [resultados r1](s51-c1v3-r1-results-v1.md).
+Este registro permanece como estava na data da fase.
+
 ## 1. Fase A08 (campanha `a08-v2`)
 
 - Escopo v6 `cd10c7c7…`, decisão A08 v2 `0a8b6909…` (11 pares idênticos aos da v1

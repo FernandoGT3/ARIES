@@ -7,6 +7,10 @@ privado: `data/s51-c1v3-a08iso-closure-v1/closure.json` (SHA-256
 `9884201919cbc997a2491831eb15931841844544461ae6ad7ced8dc400c0f924`). Relacionado:
 [resultados A06](s51-c1v3-a06-results-v1.md) e [resultados P·r1](s51-c1v3-p-r1-results-v1.md).
 
+**Atualização (16/11/2026):** a avaliação Q-v2 da r1 foi concluída e revelada; o
+resultado e o encerramento da C1-v3 estão em [resultados r1](s51-c1v3-r1-results-v1.md).
+Este registro permanece como estava na data da fase.
+
 ## 1. Execução
 
 - **Upstream:** A05 e A06 **selados da C1-v2** (lote `5a56e871…`/`4f265ecf…`,
