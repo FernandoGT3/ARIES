@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — S51-B C1-v3, Q-v2 B1 sem itens A06 vazios
+
+- `scripts/s51_c1v3_qv2.py` (`prepare_b1`): documento sem nenhum elemento A06 aceito em
+  nenhuma condição deixa de virar item de julgamento B1, como manda a seção 5 do
+  protocolo Q-v2 congelado. O documento continua nas condições (denominadores e classes
+  do E1); A08, identidades, deduplicação, cegamento, validadores e selagem inalterados.
+  Assinatura do motor: `bc318ee7…` → `436376bb…`; protocolo, instruções, script de
+  análise e estágio A selado inalterados.
+- Teste novo em `tests/test_s51_c1v3_qv2.py`: exclusão do documento vazio, elementos e
+  resumos idênticos, denominadores preservados, pacotes cegos, preparação determinística
+  e check/selo compatíveis.
+
 ## Unreleased — S51-B C1-v3, continuação de grupo interrompido
 
 - `session.pending_selection`: a sessão C1-v3 seleciona o primeiro grupo da decisão com

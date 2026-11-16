@@ -807,3 +807,54 @@ def test_identity_collisions_are_recorded_and_block_the_stage_before_the_seal(wo
     assert not (world["root"] / "B1" / "seal.json").exists()
     with pytest.raises(qv2.QError, match="QV2_EVENT_IDENTITY_COLLISION"):
         qv2.verdicts(world["root"])  # no shared verdict for incompatible representations
+
+
+def test_documents_without_accepted_elements_are_not_judged_in_b1(world, tmp_path):
+    """Protocol section 5: zero accepted elements in every condition -> no B1-A06 item;
+    the document stays in the conditions (denominators) and A08 is unaffected."""
+    stage_a(world)
+    qv2.seal_a(world["root"], plain(world))
+    base = conditions(world)
+    empty = extraction(world, 2, [], [])
+    assert not empty["mentions"] and not empty["events"]
+    conds = {
+        name: {**rows, 2: {**rows[2], "a06_status": "ACCEPTED", "extraction": empty}}
+        for name, rows in base.items()
+    }
+    manifest = qv2.prepare_b1(world["root"], world["documents"], conds, "instr", {})
+    a06 = [i for i in manifest["items"].values() if i["kind"] == "A06"]
+    assert [i["rank"] for i in a06] == [1]  # rank 2 has no element anywhere: excluded
+    assert all(i["elements"] for i in a06)  # no empty A06 item is ever produced
+    # Rank 1 keeps exactly the same deduplicated elements as with the original conditions.
+    reference_root = tmp_path / "reference"
+    reference = qv2.prepare_b1(
+        _sealed_copy(world, reference_root), world["documents"], base, "instr", {}
+    )
+    rank1 = next(i for i in reference["items"].values() if i["kind"] == "A06" and i["rank"] == 1)
+    assert a06[0]["elements"] == rank1["elements"]
+    summaries = sorted(
+        json.dumps(i["spans"]) for i in manifest["items"].values() if i["kind"] == "A08"
+    )
+    assert summaries == sorted(
+        json.dumps(i["spans"]) for i in reference["items"].values() if i["kind"] == "A08"
+    )
+    assert all(2 in rows for rows in conds.values())  # denominators keep rank 2
+    for batch in manifest["batches"]:
+        package = (world["root"] / "B1" / "batches" / batch["batch_id"] / "PACKAGE.md").read_text()
+        assert not any(name in package for name in conds) and "cand-0" not in package
+    # Deterministic and blind: an independent preparation gives the same items and codes.
+    again = qv2.prepare_b1(
+        _sealed_copy(world, tmp_path / "again"), world["documents"], conds, "instr", {}
+    )
+    assert again["items"] == manifest["items"] and again["batches"] == manifest["batches"]
+    # Check and seal still work on the reduced manifest.
+    judge_b1(world, manifest, lambda element: "CORRETA")
+    assert qv2.seal_b1(world["root"])["stage"] == "B1"
+
+
+def _sealed_copy(world: dict[str, Any], root: Path) -> Path:
+    """A second private root with the same sealed stage A (reproduces the inventory)."""
+    import shutil
+
+    shutil.copytree(world["root"] / "A", root / "A")
+    return root
