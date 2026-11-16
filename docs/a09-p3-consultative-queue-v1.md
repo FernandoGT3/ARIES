@@ -222,3 +222,71 @@ derivação P2 versionada que reconheça a condição, um novo manifesto fixado 
 operador e a inclusão da condição em `A09_CONDITIONS` do servidor e no
 contrato do frontend. `VALID_PARTIAL` já é suportado pela P1. Nada desta P3 consulta
 ou executa a C1-v3.
+
+## 13. Adendo de homologação — 16/11/2026
+
+Checkpoint sem ampliação de escopo. Nenhum defeito funcional comprovado; nenhuma
+alteração de código de produção. Acrescentados somente três testes frontend.
+
+**Integridade.** A saída A09-P2 reabre com o manifesto
+`1bdbe09258d5e686be0da25bd68a61bfb7b7036a8756207ca55770f3283e3341`. Os 209 arquivos da
+saída P2 e das fontes E23/C0/C1-v2 ficaram byte a byte iguais antes e depois de todas
+as verificações. Identidades inalteradas: C1-v2 `3e823d85…`, C1 `4ace3c45…`, F
+`db2b775a…`, C1-v3 `9eabc416…`, S51 `4155383f…` e software P2 `69bc994d…`, igual ao
+registrado no manifesto. Contratos P1, produtores e condições científicas não foram
+tocados.
+
+**Suíte Python integral.** Executada em 16/11/2026, das 19:19:43 às 19:47:47, com a porta 8080 livre e sem processo C1-v3 ativo, sem `-x` e com o código de saída do pytest registrado diretamente: `python -m pytest -q -p no:cacheprovider -rfE > log 2>&1; echo $?`. Resultado: **3.267 aprovados, 5 ignorados, 0 falhas, 82 subtestes aprovados, `pytest_exit=0`, 1.682,53 s**. Os ignorados são opt-in ou dependem de artefatos privados ausentes no worktree; os motivos individuais não constam do relatório `-rfE`. Isso encerra a pendência de regressão integral aberta na A09-P1. A dívida técnica do teste S49 de porta fixa continua: ele passou porque a porta estava livre, não porque a dependência foi removida.
+
+**Frontend.** Vitest com todo o frontend: 24 arquivos, **342 testes aprovados,
+`vitest_exit=0`**; `tsc`, ESLint e Prettier sem pendências. Os três testes novos de
+direitos e cache, em `a09-queue.test.tsx`, usam fixtures autorais. Depois de uma
+consulta bem-sucedida, o servidor passa a responder 409 e:
+
+- a fila e a justificativa somem na revalidação seguinte;
+- a fila de uma condição já vista não volta do cache: há nova consulta, recusada;
+- o trecho S51 aberto pela fila é removido.
+
+Isso comprova a remoção dos dados quando uma **nova consulta** recebe 409. A garantia
+vem de `gcTime: 0`, `staleTime: 0`, revalidação ao focar a janela e da limpeza por
+família de consulta no `QueryCache`. **Não** comprova revogação instantânea entre
+consultas: conteúdo já exibido permanece na tela até a próxima consulta, troca de
+condição ou retorno de foco à janela.
+
+**UI/UX real** (navegador interno, saída P2 real, servidor em `127.0.0.1:18766`, Vite
+em `127.0.0.1:5173`, porta 8080 não usada):
+
+| Verificação | Resultado observado |
+| --- | --- |
+| Cobertura | 23 posições, uma vez cada, em C0 e em C1-v2 (desktop e mobile) |
+| Teclado | Espaço seleciona a visão; ordem de Tab lógica (distribuição, condição, três filtros, regiões e botões por linha). Enter abre a justificativa (foco no título) e expande a rastreabilidade. Enter em "Ver trecho no documento" abre o detalhe S51 com a menção marcada e foco no texto. "Voltar à lista" devolve o foco ao acionador da evidência e "Fechar justificativa" ao botão da linha. Filtro operado por setas: "Mostrando 7 de 23" |
+| Foco visível | Contorno sólido de 2,86 px em todas as paradas (`:focus-visible`); opções de condição com contorno de 3 px no rótulo (`:focus-within`). Contraste do contorno com o painel: 4,19:1 |
+| Contraste medido | Fórmula WCAG sobre cores computadas, 18 tipos de texto da visão: todos ≥ 4,5:1. Mínimo 5,54:1 (textos secundários de 10,6–11,5 px); texto de tabela 12,32:1; pílulas 6,11:1 e 6,82:1 |
+| Desktop 1366×900 | Sem rolagem horizontal da página; nenhuma das 4 tabelas precisa de rolagem |
+| Mobile 375×812 | Sem rolagem horizontal; tabelas viram cartões com rótulos por campo; justificativa e detalhe S51 sem transbordamento; C1-v2 com áreas 7/7/9 e scores "não aplicável" |
+| Linguagem e console | Nenhuma expressão de risco calibrado, surto confirmado ou alerta; nenhum erro no console |
+
+**Interpretabilidade.** Confirmado na interface real e nos testes:
+
+- 23 documentos distintos de 46 avaliações;
+- filas separadas por condição, sem ranking entre C0 e C1-v2;
+- C1-v2 sem score;
+- `review.performed=NOT_OBSERVED` em todas as avaliações;
+- integração S50-B continua pendente.
+
+Observação não corrigida: o rótulo compacto "S34" na coluna de encaminhamento é
+curto; a coluna Motivo o explica por extenso.
+
+**Leitor de tela: `NOT_PERFORMED`.** O Orca está instalado, mas não foi executado,
+porque assume fala e teclado de toda a sessão de desktop do usuário. Isso não é
+falha funcional. Não se declara conformidade WCAG integral: as medições acima
+cobrem contraste, foco, teclado e reorganização, não a experiência com tecnologia
+assistiva.
+
+**Pendências.**
+
+- Avaliação com leitor de tela, supervisionada pelo usuário.
+- Ligação autenticada com o S50-B.
+- Dívida técnica do teste S49 de porta fixa (passa só com a porta 8080 livre).
+- A09-P4, que depende de resultados C1-v3 encerrados, selados, canonicamente
+  reabríveis e autorizados para nova derivação consultiva versionada.

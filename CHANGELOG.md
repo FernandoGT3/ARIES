@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — A09-P3, homologação
+
+- Suíte Python integral: 3.267 aprovados, 5 ignorados, 0 falhas, `pytest_exit=0`
+  (1.682,53 s, porta 8080 livre). Frontend: 342 testes, `vitest_exit=0`, com três testes
+  novos de direitos e cache (remoção após nova consulta 409, não revogação instantânea).
+- UI/UX real em 1366×900 e 375×812: teclado, foco visível, contraste medido (mínimo
+  5,54:1) e reorganização em cartões. Leitor de tela `NOT_PERFORMED`, sem declarar WCAG
+  integral. Nenhuma alteração de código de produção; P2, P1, S51 e C1-v3 preservados.
+  [Adendo](docs/a09-p3-consultative-queue-v1.md#13-adendo-de-homologação--16112026).
+
 ## Unreleased — A09-P3, fila consultiva no portal
 
 - `demo/a09/presentation.py`: projeção read-only da saída A09-P2 (`reopen_derived`, manifesto

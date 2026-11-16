@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "../src/app/App";
 import { createQueryClient } from "../src/app/context";
 import {
@@ -250,5 +250,114 @@ describe("A09 consultative queue", () => {
       "risco calibrado",
     ])
       expect(text).not.toContain(phrase);
+  });
+});
+
+describe("A09 rights revoked after a successful query", () => {
+  /** Servidor autoral cujo bloqueio (409) começa depois das primeiras respostas. */
+  function revocable() {
+    const state = { blocked: false };
+    const blocked = () => json({ state: "VALIDATION_BLOCKED" }, 409);
+    const fetcher = serve();
+    fetcher.mockImplementation((url: string) => {
+      if (state.blocked && (url.includes("/a09/") || url.includes("/s51/")))
+        return Promise.resolve(blocked());
+      if (url.includes("/a09/overview"))
+        return Promise.resolve(json(a09Overview()));
+      if (url.includes("/a09/queue"))
+        return Promise.resolve(
+          json(a09Queue(url.includes("C1-v2") ? "C1-v2" : "C0")),
+        );
+      if (url.includes("/a09/document"))
+        return Promise.resolve(json(a09Document()));
+      return Promise.resolve(
+        json(url.includes("/s51/document") ? s51Document() : s51Overview()),
+      );
+    });
+    return { state, fetcher };
+  }
+  function refocus() {
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+  }
+
+  it("clears the queue and justification when a refetch is blocked", async () => {
+    const { state } = revocable();
+    const user = await openQueue();
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Ver justificativa da posição 2 na condição C0",
+      }),
+    );
+    expect(
+      await screen.findByText(/a pontuação não foi recalculada/),
+    ).toBeTruthy();
+    state.blocked = true;
+    refocus();
+    expect(
+      await screen.findByText("Consulta bloqueada pelo contrato"),
+    ).toBeTruthy();
+    expect(screen.queryByText(/a pontuação não foi recalculada/)).toBeNull();
+    expect(screen.queryByText("Posição 2")).toBeNull();
+    expect(screen.queryByText("Posição 1")).toBeNull();
+  });
+
+  it("does not reuse a previously loaded condition after revocation", async () => {
+    const { state, fetcher } = revocable();
+    const user = await openQueue();
+    await screen.findByText("Posição 2");
+    const picker = await screen.findByRole("group", {
+      name: "Condição da fila",
+    });
+    await user.click(
+      within(picker).getByRole("radio", { name: /C1-v2 · gpt-oss-20b/ }),
+    );
+    await screen.findByRole("heading", { name: /Pendências técnicas \(1\)/ });
+    state.blocked = true;
+    const before = fetcher.mock.calls.length;
+    await user.click(
+      within(screen.getByRole("group", { name: "Condição da fila" })).getByRole(
+        "radio",
+        { name: /C0 · Baseline/ },
+      ),
+    );
+    expect(
+      await screen.findByText("Consulta bloqueada pelo contrato"),
+    ).toBeTruthy();
+    // A fila C0 já vista não volta do cache: houve nova consulta, recusada.
+    expect(
+      urls(fetcher)
+        .slice(before)
+        .some((url) => url.includes("/a09/queue?condition=C0")),
+    ).toBe(true);
+    expect(screen.queryByText("Posição 2")).toBeNull();
+  });
+
+  it("removes the S51 excerpt opened from the queue when rights are revoked", async () => {
+    const { state } = revocable();
+    const user = await openQueue();
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Ver justificativa da posição 2 na condição C0",
+      }),
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Ver trecho no documento" }),
+    );
+    expect(
+      await screen.findByText("carbapenem resistance", { selector: "mark" }),
+    ).toBeTruthy();
+    state.blocked = true;
+    refocus();
+    await waitFor(() =>
+      expect(
+        screen.queryByText("carbapenem resistance", { selector: "mark" }),
+      ).toBeNull(),
+    );
+    expect(
+      screen.getAllByText(/Consulta bloqueada|bloqueada pelo contrato/).length,
+    ).toBeGreaterThan(0);
   });
 });
