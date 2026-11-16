@@ -550,6 +550,11 @@ PARTIALLY IMPLEMENTED em S34-P: Prioritizer/PriorityAssessment, baseline ordinal
 fila privada e CLI offline. Oito documentos demonstrados, sem envio/liberação de
 alertas, sem avaliação científica e sem concluir a política operacional A09.
 
+A09-P1 acrescenta o [contrato consultivo](a09-p1-consultative-contract-v1.md)
+`a09-consultative-assessment-v1`: score S34 preservado sem recálculo, encaminhamento
+sem score para extrações generativas, estados de falha/incompletude distintos e
+revisão indicada separada de revisão registrada. Verificado offline com fixtures.
+
 ### Future Improvements
 
 Modelo multidimensional e política adaptativa somente após dados e avaliação.

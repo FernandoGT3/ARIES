@@ -1,5 +1,13 @@
 # ARIES Architecture
 
+## A09-P1 — contrato consultivo em extensão própria
+
+[Contrato](docs/a09-p1-consultative-contract-v1.md): `extensions/a09_consultative/`
+recebe resultados canônicos A05/A06/A08 já reabertos e um assessment S34 opcional, e
+produz `a09-consultative-assessment-v1`. Não executa agentes, não chama o priorizador
+S34, não lê nem escreve artefatos e não entra em `src/aries` nem nos pacotes assinados
+da C1/F/C1-v3. Integração com C0/C1-v2 (A09-P2) e portal (A09-P3) pendentes.
+
 ## S50-B — revisão operacional local, prospectiva
 
 [Contrato](docs/s50-b-human-feedback-v1.md): `demo/s50_b` autentica posse de

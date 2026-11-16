@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — A09-P1, contrato e política consultiva
+
+- `extensions/a09_consultative/`: contrato `a09-consultative-assessment-v1` e política
+  determinística `a09-consultative-routing/a09-p1-v1`. Preserva score S34 0/1/2 somente
+  de assessment canônico, sem `decide()`/`assess()`; extrações sem política numérica
+  validada recebem `score=null`. Estados `S34_COMPATIBLE`, `NEEDS_HUMAN_REVIEW`,
+  `ABSTAINED`, `NOT_RELEVANT`, `INCOMPLETE`, `PROCESSING_ERROR`, `NOT_OBSERVED`, com
+  motivo, critérios, limitações, referências por identidade exata, revisão indicada ×
+  registrada e `alert_authorized=false` invariável.
+- `VALID_EMPTY` é evidência insuficiente (`INCOMPLETE/GENERATIVE_EXTRACTION_EMPTY`,
+  hash preservado), nunca `PROCESSING_ERROR`. `ReviewRecordRef` é referência opaca
+  não autenticada, com limitação `REVIEW_RECORD_NOT_SCIENTIFIC_VALIDATION`.
+- `tests/test_a09_consultative.py` (38 testes, fixtures autorais), ruff e mypy aprovados;
+  162 regressões S34/S47/S50/extração/sumarização aprovadas. Assinaturas C1-v2, C1, F,
+  C1-v3 e S51 idênticas à base `4dca253`. S34, S47, S50, S51, C1-v2/C1-v3 e E1
+  inalterados; nenhuma rede, GCP, inferência ou artefato E23.
+- Suíte completa **não aprovada / pendente**: execução com `-x` parou com 1 falha,
+  2.551 aprovados e 4 ignorados; `test_s49.py` não abriu `127.0.0.1:8080`
+  (`EADDRINUSE`), ocupada pelo túnel IAP de uma sessão C1-v3 LIVE independente. O
+  `0` observado era do `tail`. Repetir sem `-x`, com `pipefail`, após a campanha.
+  Porta fixa do teste S49 registrada como dívida técnica separada.
+- [Contrato](docs/a09-p1-consultative-contract-v1.md) com a decisão proposta para a
+  A09-P2 (assessments S34 independentes para C0 elegível; generativos sem score).
+
 ## Unreleased — S51-B C1-v3, continuação de grupo interrompido
 
 - `session.pending_selection`: a sessão C1-v3 seleciona o primeiro grupo da decisão com

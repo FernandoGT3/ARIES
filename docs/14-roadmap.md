@@ -1,5 +1,19 @@
 # Roadmap
 
+## A09-P1 — contrato e política consultiva, 16/11/2026
+
+Frente independente da C1-v3, na branch `feat/a09-consultative-e23`.
+[Contrato](a09-p1-consultative-contract-v1.md): avaliação consultiva versionada que
+preserva o score S34 legítimo, encaminha extrações generativas sem score e distingue
+abstenção, irrelevância, incompletude, falha e não observação. Implementada e
+verificada offline com fixtures autorais; P8-01 continua parcial e OQ-009 aberta.
+Decisão proposta para A09-P2: assessments S34 novos e independentes sobre resultados
+C0 elegíveis e autorizados, com o priorizador existente; P1 segue só consumindo
+assessments canônicos e resultados generativos seguem sem score S34.
+Próximos incrementos: A09-P2 (avaliações derivadas de C0/C1-v2 persistidos),
+A09-P3 (fila e portal) e A09-P4 (C1-v3 após artefatos selados). Avaliação científica
+`NOT_PERFORMED`; nenhum alerta.
+
 ## S51-B C1-v2 encerrada nos 23 documentos, 13/11/2026
 
 Pacote `r16-r23-v2` concluído (ranks 16–23), sem reconciliação; o rank 23 foi

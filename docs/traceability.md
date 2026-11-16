@@ -1,5 +1,13 @@
 # Matriz de rastreabilidade
 
+## A09-P1 — contrato consultivo
+
+| Vínculo | Evidência | Limite |
+| --- | --- | --- |
+| FR-007; P8-01; AO-05 | [`extensions/a09_consultative`](../extensions/a09_consultative/policy.py), [contrato](a09-p1-consultative-contract-v1.md) | Encaminhamento consultivo; sem risco calibrado nem score generativo |
+| NFR-002/004/008 | [`tests/test_a09_consultative.py`](../tests/test_a09_consultative.py): estados, referências, integridade, determinismo, alerta | Fixtures autorais; não é validação científica |
+| S34/S47/S50 | Regressões `test_prioritization`, `test_s47`, `test_s50_priority`, `test_s50_a` | Contratos e políticas anteriores inalterados |
+
 P0-B1-D, estado corrente de preparação: as decisões PREPARE específicas de N2 e
 C1R produziram e reabriram dois PreparedDocuments privados. Somados a
 A1/A2/N1R/C2, há seis consultas preparadas; R1 continua sendo o único contexto
