@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — CI: timeout do job Quality em 60 min
+
+- Job `quality`: `timeout-minutes` 45 → 60. O run `44102433636` (`1026bd0`, merge da PR #12)
+  teve o `quality` cancelado duas vezes aos 45 min com o pytest em cerca de 97%, sem falha;
+  o mesmo código passou duas vezes no `71dc202` (35 e 38 min). Job `frontend` inalterado.
+- `pytest --durations=20`: só acrescenta o relatório dos 20 testes mais lentos; nenhum
+  teste, verificação ou critério de aprovação foi alterado ou removido.
+
 ## Unreleased — S51-PORTAL C1-v3, consulta read-only da r1 encerrada
 
 - `demo/s51/c1v3.py` (`s51-c1v3-presentation-v1`): reabre o fechamento r1 (`e0c6dc5c…`),
