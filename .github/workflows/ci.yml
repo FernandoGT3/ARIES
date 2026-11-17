@@ -1,5 +1,37 @@
 name: Quality
-on: [push, pull_request]
+# push só na main: numa branch com PR aberta, o pull_request já cobre cada push.
+# Mudanças só em Markdown ficam com o workflow Docs, exceto as listadas abaixo.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**"
+      - "!**.md"
+      # Markdown formatado pelo prettier do frontend.
+      - "frontend/**.md"
+      # Documentos congelados cujo hash o código e os testes conferem.
+      - "docs/classification-task-v1.md"
+      - "docs/classification-annotation-protocol-v1.md"
+      - "docs/s51-a-protocol-a-v1.md"
+      - "docs/s51-a-protocol-a-v2.md"
+      - "docs/s51-c1v3-preregistration-e1-v1.md"
+      - "docs/s51-c1v3-q-v2-protocol-v1.md"
+      - "docs/s51-c1v3-q-v2-instructions-v1.md"
+  pull_request:
+    paths:
+      - "**"
+      - "!**.md"
+      # Markdown formatado pelo prettier do frontend.
+      - "frontend/**.md"
+      # Documentos congelados cujo hash o código e os testes conferem.
+      - "docs/classification-task-v1.md"
+      - "docs/classification-annotation-protocol-v1.md"
+      - "docs/s51-a-protocol-a-v1.md"
+      - "docs/s51-a-protocol-a-v2.md"
+      - "docs/s51-c1v3-preregistration-e1-v1.md"
+      - "docs/s51-c1v3-q-v2-protocol-v1.md"
+      - "docs/s51-c1v3-q-v2-instructions-v1.md"
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
