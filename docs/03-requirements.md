@@ -1,5 +1,18 @@
 # Requisitos
 
+## Estado após o encerramento da C1-v3 — 17/11/2026
+
+O Protocolo A foi executado sobre o corpus real E23 nas condições C0, C1-v2 e C1-v3
+([síntese](s51-protocol-a-results-synthesis-v1.md)); a C1-v3 terminou
+`NONE_ELIGIBLE_AND_SATISFACTORY` ([resultados](s51-c1v3-r1-results-v1.md)). A
+[A09-P1/P2/P3](a09-consolidation-v1.md) derivou, depois e fora das condições
+científicas, avaliações consultivas sobre C0 e C1-v2 selados e as levou ao portal. As
+linhas FR-001/003/004/006/007/008/009/012 e RR-003/004/005/006 foram atualizadas para
+esse estado. Decisões de 17/11/2026 para o TCC II: sem revisão humana especializada
+(H2, limitação declarada) e demonstração mínima de ciclo agendável local (FR-012).
+Nada disso valida cientificamente a A09, autoriza alertas ou constitui monitoramento
+contínuo.
+
 ## Checkpoint S50-B local
 
 FR-008 recebe implementação local de feedback operacional autenticado,
@@ -141,18 +154,18 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 
 | ID | Descrição | Justificativa | Prioridade | Status | Origem |
 |---|---|---|---|---|---|
-| FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Parcialmente Implemented: PubMed em P2-01 e RSS 2.0 em P2-02; demais integrações Planned | S1 pp.4–7; S9/S10; AO-03 |
+| FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Parcialmente Implemented: PubMed em P2-01 e RSS 2.0 em P2-02, sob demanda; o corpus real E23 foi selecionado por referência (S51-A), sem evidência de aquisição pelos coletores; demais integrações Planned | S1 pp.4–7; S9/S10; AO-03 |
 | FR-002 | Limpar, deduplicar, padronizar e tratar tradução dos textos quando necessário. | Reduzir ruído e heterogeneidade preservando o original. | P0 | Parcialmente Implemented em P3-01; limpeza conservadora, replay e metadata de idioma; tradução/detecção futuras | S1 pp.7,10; S11; AO-03/AO-04 |
-| FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Parcialmente Implemented: baseline/contratos S12, S41 LIVE isolado e A05 no LangGraph S49 v18 sobre entrada autoral; validação científica pendente | S1 pp.5,7; S12/S41/S49; AO-04 |
-| FR-004 | Extrair entidades e eventos candidatos com evidência textual. | Representar patógeno, doença, lugar, data e evento sem inventar fatos. | P0 | Parcialmente Implemented: regras S32 e A06 no LangGraph S49 v18 sobre entrada autoral; cobertura e avaliação científica pendentes | S1 pp.5,7; S32-P/S49/ADR-039; AO-04 |
+| FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Implemented em engenharia: baseline S12 e A05 LLM (S41, S49 v18); executado sobre os 23 documentos reais do E23 nas condições C0 e C1-v2 (S51); concordância descritiva, sem gold; validação científica pendente | S1 pp.5,7; S12/S41/S49; AO-04 |
+| FR-004 | Extrair entidades e eventos candidatos com evidência textual. | Representar patógeno, doença, lugar, data e evento sem inventar fatos. | P0 | Implemented em engenharia: regras S32 e A06 LLM (S49); executado no E23 (C0, C1-v2, C1-v3); qualidade LLM baixa segundo avaliação automatizada exploratória (C1-v3 `NONE_ELIGIBLE_AND_SATISFACTORY`); sem gold nem avaliação humana | S1 pp.5,7; S32-P/S49/ADR-039; AO-04 |
 | FR-005 | Normalizar entidades preservando a menção original e ambiguidades. | Associar variantes sem apagar evidência. | P1 | Parcialmente Implemented em S47: vocabulário lexical local, referências preservadas; cobertura biomédica e validação científica pendentes | S1 p.7; S47; AO-04 |
-| FR-006 | Gerar resumos rastreáveis e qualificados. | Apoiar leitura e avaliação dos documentos. | P1 | Parcialmente Implemented: baseline S33 e A08 extrativo no LangGraph S49 v18; utilidade científica não avaliada | S1 pp.5,7; S33-P/S49; AO-04/AO-05 |
-| FR-007 | Propor prioridade usando fonte, localização, patógeno e impacto One Health. | Organizar candidatos à atenção de pesquisadores. | P1 | Parcialmente Implemented: baseline S34 e encaminhamento consultivo S47; calibração e política operacional Open | S1 p.5; S34-P/S47; AO-05 |
-| FR-008 | Validar/revisar resultados e permitir feedback humano. | Reduzir erros, sobretudo em alertas relevantes para saúde. | P0 | Parcialmente Implemented: contratos/pacotes privados de anotação; feedback autenticado no portal Planned | S1 pp.7,10; S2/S17–S25; AO-05 |
-| FR-009 | Apresentar resultados e notificar itens elegíveis com histórico. | Disponibilizar informação útil aos públicos previstos. | P1 | Parcialmente Implemented: portal read-only sobre projeções experimentais; feedback/notificação real Planned e alertas bloqueados | S1 Figura 1, p.11; S39-UI–S41-UI; AO-05 |
+| FR-006 | Gerar resumos rastreáveis e qualificados. | Apoiar leitura e avaliação dos documentos. | P1 | Implemented em engenharia: baseline S33 e A08 extrativo LLM (S49); executado no E23 (C0, C1-v2, C1-v3); utilidade julgada só por avaliador automatizado exploratório; sem avaliação humana | S1 pp.5,7; S33-P/S49; AO-04/AO-05 |
+| FR-007 | Propor prioridade usando fonte, localização, patógeno e impacto One Health. | Organizar candidatos à atenção de pesquisadores. | P1 | Parcialmente Implemented: baseline S34, encaminhamento S47 e A09-P1/P2/P3 (contrato consultivo, derivação offline sobre C0 e C1-v2 selados do E23, 46 avaliações, 11 scores C0 iguais a 1, nenhum score generativo, fila no portal, bloqueada no `main` de 17/11 por regressão de reabertura); evidência funcional, sem validação científica; calibração e política operacional Open | S1 p.5; S34-P/S47; AO-05 |
+| FR-008 | Validar/revisar resultados e permitir feedback humano. | Reduzir erros, sobretudo em alertas relevantes para saúde. | P0 | Parcialmente Implemented: contratos/pacotes privados de anotação e feedback autenticado append-only S50-B (TEST_ONLY); sem participação humana real; no TCC II, ausência de revisão humana declarada como limitação (decisão H2, 17/11/2026) | S1 pp.7,10; S2/S17–S25; AO-05 |
+| FR-009 | Apresentar resultados e notificar itens elegíveis com histórico. | Disponibilizar informação útil aos públicos previstos. | P1 | Parcialmente Implemented: portal read-only local (S38, S50-A, S51 com C0, C1-v2 e C1-v3 do E23 e fila consultiva A09-P3, bloqueada no `main` de 17/11 por regressão de reabertura); notificação Planned e alertas bloqueados (`alert_authorized=false`) | S1 Figura 1, p.11; S39-UI–S41-UI; AO-05 |
 | FR-010 | Persistir documentos/metadados, resultados, evidências e histórico de processamento. | Permitir auditoria e reprocessamento. | P0 | Parcialmente Implemented: documentos brutos/preparados e resultados/execuções JSON experimentais S31-P; persistência analítica de produção Planned | S1 pp.8,11; S2; S31-P; AO-02/AO-05 |
 | FR-011 | Permitir recuperação semântica de contexto para tarefas de análise. | Fundamentar resultados quando RAG trouxer benefício verificável. | P1 | Parcialmente Implemented: embeddings/FAISS S48 e contexto consumido no S49 v18; benefício causal não avaliado | S1 pp.7–9; S48/S49; AO-04 |
-| FR-012 | Agendar tarefas e controlar reprocessamentos. | Coordenar coletas e dependências de execução. | P0 | Established concept / Planned | S1 pp.7–8; AO-02/AO-03 |
+| FR-012 | Agendar tarefas e controlar reprocessamentos. | Coordenar coletas e dependências de execução. | P0 | Planned: orquestração por execução Implemented (LangGraph S42-M); sem coleta agendada nem processamento periódico; demonstração mínima de ciclo agendável local aprovada para o TCC II (17/11/2026); monitoramento contínuo fora do escopo | S1 pp.7–8; AO-02/AO-03 |
 | FR-013 | Representar atualizações, correções e vínculos entre relatos do mesmo evento. | Evitar duplicação e preservar evolução da evidência. | P2 | Proposed / Planned | Detalhamento desta consolidação; S4 parcial; AO-04/AO-05 |
 
 ## Non-Functional Requirements
@@ -176,10 +189,10 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 |---|---|---|---|---|---|
 | RR-001 | Manter revisão bibliográfica verificável e limites da evidência. | Fundamentar o problema sem inventar referências. | P0 | Established concept; documentação disponível | S1 pp.2–4,13; AO-01 |
 | RR-002 | Distinguir resultados conceituais de implementação e avaliação empírica. | Representar corretamente TCC I e continuidade no TCC II. | P0 | Required; satisfeito nesta base documental | S1 pp.6,11; S2/S3; AO-02 |
-| RR-003 | Avaliar classificação com conjunto de referência explicitado. | Medir qualidade de triagem. | P0 | Protocolo/evaluator Prepared; corpus humano adjudicado e avaliação NOT PERFORMED | S1 p.5; S13/S15/S44; AO-05 |
-| RR-004 | Avaliar clareza e qualidade/factualidade dos resumos. | Verificar utilidade sem perda de suporte. | P1 | Rubrica prospectiva Prepared; avaliação NOT PERFORMED | S1 p.5; S44; AO-05 |
-| RR-005 | Avaliar pertinência dos alertas e obter feedback de especialistas quando possível. | Aproximar o protótipo das necessidades do ARIES. | P1 | Rubrica prospectiva Prepared; participação/avaliação NOT PERFORMED | S1 p.5; S44; AO-05 |
-| RR-006 | Comparar baseline, LLM e RAG quando aplicável, com controle de versões e dados. | Medir contribuição de cada técnica sem presumir benefício. | P1 | Protocolo prospectivo Prepared; comparação científica NOT PERFORMED | Esta consolidação a partir de S2; S44; AO-04/AO-05 |
+| RR-003 | Avaliar classificação com conjunto de referência explicitado. | Medir qualidade de triagem. | P0 | Protocolo/evaluator Prepared; corpus humano adjudicado NOT PERFORMED; Protocolo A exploratório no E23 executado sem gold ([síntese](s51-protocol-a-results-synthesis-v1.md)) | S1 p.5; S13/S15/S44; AO-05 |
+| RR-004 | Avaliar clareza e qualidade/factualidade dos resumos. | Verificar utilidade sem perda de suporte. | P1 | Rubrica automatizada aplicada no Q-v2 (exploratória, `EXPLORATORY_AUTOMATED_JUDGE_NOT_GOLD`); avaliação humana NOT PERFORMED | S1 p.5; S44; AO-05 |
+| RR-005 | Avaliar pertinência dos alertas e obter feedback de especialistas quando possível. | Aproximar o protótipo das necessidades do ARIES. | P1 | Participação de especialistas NOT PERFORMED; declarada como limitação do TCC II (decisão H2, 17/11/2026); alertas bloqueados | S1 p.5; S44; AO-05 |
+| RR-006 | Comparar baseline, LLM e RAG quando aplicável, com controle de versões e dados. | Medir contribuição de cada técnica sem presumir benefício. | P1 | Baseline × LLM comparados de forma exploratória no E23 (C0, C1-v2, C1-v3), sem gold; RAG não comparado | Esta consolidação a partir de S2; S44; AO-04/AO-05 |
 | RR-007 | Definir corpus, rotulagem, partições e prevenção de vazamento. | Tornar avaliação interpretável e reproduzível. | P0 | Desenho DECIDED S15/S20; seleção S21 IMPLEMENTED; corpus anotado/partições Planned | S2; S15/S20/S21; AO-05 |
 
 ## Open Requirements

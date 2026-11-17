@@ -1,5 +1,31 @@
 # Roadmap
 
+## TCC II — plano de conclusão após a C1-v3, 17/11/2026
+
+A C1-v3 foi encerrada sob o E1 v1 com `NONE_ELIGIBLE_AND_SATISFACTORY`
+([resultados](s51-c1v3-r1-results-v1.md)); não há r2 nem novo experimento LLM
+planejado. O responsável aprovou a sequência abaixo, com foco em demonstrar o ARIES
+como protótipo de monitoramento coerente com o TCC I. Cada etapa de implementação,
+execução e publicação mantém autorização própria. A priorização consultiva e a fila
+no portal já foram entregues pela [A09-P1/P2/P3](a09-consolidation-v1.md) (PR #11), e a
+vista da C1-v3 no portal pelo PR #12.
+
+| Ordem | Atividade | Requisitos | Estado |
+| --- | --- | --- | --- |
+| 1 | A2 — requisitos e rastreabilidade atualizados | RR-002 | Preparado localmente |
+| 1 | A1 — [síntese do Protocolo A](s51-protocol-a-results-synthesis-v1.md) | RR-003/004/006; AO-04/05 | Preparado localmente |
+| — | D1 — A09 consultiva offline sobre resultados selados | FR-007 | Realizado pela A09-P1/P2: C0 e C1-v2 do E23, 46 avaliações, registro `1bdbe092…` |
+| 2 | D2 — portal | FR-009 | Fila A09 (P3) e vista C1-v3 realizadas; resta a URL original no detalhe (fonte e data já exibidas). No `main` de 17/11 o registro A09-P2 só reabre com o produtor `fb4c603` (o PR #12 alterou `demo/s51/presentation.py`, que integra a assinatura A09-P2); correção pendente de decisão, sem rederivar |
+| 3 | D3 — roteiro reprodutível de demonstração e verificações visuais e de acessibilidade pendentes (Orca, detalhe redigido, troca de origem) | FR-009; NFR-002 | Planejado |
+| 4 | D4 — ciclo agendável mínimo local: coleta só-referência, grafo LangGraph determinístico só para itens admitidos ou fixtures, sem GCP nem notificação | FR-012; AO-03 | Aprovado; desenho pendente |
+| — | A09-P4 — derivação consultiva sobre a C1-v3 | FR-007 | Frente distinta, não autorizada |
+| 5 | A4 — redação final | — | Planejado |
+
+**Decisão H2:** sem revisão humana especializada no TCC II; a ausência é limitação
+metodológica declarada e o avaliador automatizado não substitui especialistas.
+**Fora do escopo:** monitoramento contínuo, notificações, C1-v4, benefício do RAG,
+deploy, PostgreSQL e Protocolo B; ficam como trabalhos futuros.
+
 ## A09 — marco funcional P1/P2/P3 consolidado, 16/11/2026
 
 [Consolidação](a09-consolidation-v1.md): contrato, avaliações derivadas e fila consultiva

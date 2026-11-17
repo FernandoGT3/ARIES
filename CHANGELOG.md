@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — TCC II, consolidação documental após a C1-v3
+
+- `docs/s51-protocol-a-results-synthesis-v1.md`: síntese do Protocolo A no E23
+  (C0, C1-v2, C1-v3), só por leitura dos registros publicados; conclusões separadas
+  em sustentadas, exploratórias e dependentes de evidência adicional. Registra a
+  derivação consultiva A09-P1/P2/P3 como evidência funcional posterior às condições.
+- `docs/03-requirements.md`: status de FR-001/003/004/006/007/008/009/012 e
+  RR-003/004/005/006 atualizados ao estado real, inclusive A09-P2 executada offline
+  sobre C0 e C1-v2 e fila P3 no portal; decisões H2 (sem revisão humana, limitação
+  declarada) e D4 (ciclo agendável mínimo) registradas.
+- `docs/traceability.md`, `docs/14-roadmap.md` e `AGENTS.md`: linhas da C1-v3 e da
+  síntese; plano de conclusão do TCC II reconciliado com a A09-P1/P2/P3 (PR #11) e a
+  vista C1-v3 do portal (PR #12). Nenhum código, execução A09 ou resultado selado
+  alterado.
+
 ## Unreleased — S51-PORTAL C1-v3, consulta read-only da r1 encerrada
 
 - `demo/s51/c1v3.py` (`s51-c1v3-presentation-v1`): reabre o fechamento r1 (`e0c6dc5c…`),
