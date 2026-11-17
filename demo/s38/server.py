@@ -17,6 +17,7 @@ from demo.s51.c1v3 import C1V3Presentation
 from demo.s51.comparison import Comparison
 from demo.s51.presentation import KNOWN_CONDITIONS as S51_CONDITIONS
 from demo.s51.presentation import C0Presentation
+from demo.s51.source_link import SourceLinks
 
 from aries.contracts import ContractError
 
@@ -71,6 +72,7 @@ class DemoServer(legacy.DemoServer):
         s51_conditions: dict[str, C0Presentation | C1V2Presentation | C1V3Presentation]
         | None = None,
         a09: "A09Presentation | None" = None,
+        source_links: SourceLinks | None = None,
     ) -> None:
         self.adapters = {kind: Presentation(kind, path) for kind, path in bundles.items()}
         self.s50_adapters = {
@@ -80,6 +82,8 @@ class DemoServer(legacy.DemoServer):
         self.s51_adapters = dict(s51_conditions or {})
         # A09-P3: fila consultiva derivada (A09-P2), configurada pelo operador.
         self.a09_adapter = a09
+        # D3-F1: URL original no detalhe S51, fora das projeções assinadas pela A09-P2.
+        self.source_links = source_links
         ThreadingHTTPServer.__init__(self, ("127.0.0.1", port), Handler)
 
 
@@ -209,7 +213,8 @@ class Handler(legacy.Handler):
             if detail is None:
                 self.fail(404, "NOT_FOUND", "Documento não pertence a esta condição.")
                 return
-            self.json(200, detail)
+            links = getattr(self.server, "source_links", None)
+            self.json(200, links.enrich(detail) if links is not None else detail)
             return
         allowed = {
             "/api/overview": {"kind"},
@@ -296,6 +301,7 @@ def main() -> int:
             s51_conditions["C1-v3"] = C1V3Presentation(
                 s51_conditions["C1-v2"], c1v3[0], c1v3[1], tuple(c1v3[2]), c1v3[3]
             )
+        source_links = SourceLinks(*corpus) if s51_conditions else None
     except ContractError:
         parser.error("configuração S51 inválida")
     a09_adapter = None
@@ -330,6 +336,7 @@ def main() -> int:
             s50_sources=s50_sources,
             s51_conditions=s51_conditions,
             a09=a09_adapter,
+            source_links=source_links,
         ) as server:
             print(
                 f"ARIES S38 — http://127.0.0.1:{server.server_port} — Ctrl+C para encerrar",

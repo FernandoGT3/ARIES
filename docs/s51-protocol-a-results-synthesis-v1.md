@@ -159,6 +159,6 @@ das condições do Protocolo A.
 
 Registro privado `1bdbe092…`, `alert_authorized=false`. Como o C0 não tem eventos
 candidatos, os 11 documentos pontuáveis têm o mesmo score 1, e a fila não os
-diferencia. A fila está no portal (A09-P3), mas em 17/11/2026 está bloqueada no `main`: o
-registro só reabre com o produtor `fb4c603` (ver [roadmap](14-roadmap.md)). A derivação sobre a C1-v3 (A09-P4) é uma
+diferencia. A fila está no portal (A09-P3); a reabertura do registro foi restaurada por
+uma ponte de compatibilidade estrita depois do PR #12 (ver [roadmap](14-roadmap.md)). A derivação sobre a C1-v3 (A09-P4) é uma
 frente distinta, não autorizada. Não há avaliação humana nem agendamento periódico.

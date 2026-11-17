@@ -234,11 +234,13 @@ function QueueContext({ value }: { value: A09Overview }) {
               return (
                 <tr key={condition}>
                   <th scope="row">{conditionInfo[condition].name}</th>
-                  <td>{summary.assessments}</td>
+                  <td data-label="Avaliações">{summary.assessments}</td>
                   {areaOrder.map((area) => (
-                    <td key={area}>{summary.areas[area]}</td>
+                    <td key={area} data-label={areaInfo[area].title}>
+                      {summary.areas[area]}
+                    </td>
                   ))}
-                  <td>
+                  <td data-label="Com score S34">
                     {condition === "C0" ? summary.s34_scored : "não aplicável"}
                   </td>
                 </tr>

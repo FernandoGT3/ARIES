@@ -96,9 +96,12 @@ Plano de conclusão do TCC II em 17/11 ([roadmap](docs/14-roadmap.md#tcc-ii--pla
 entregue pela [A09-P1/P2/P3](docs/a09-consolidation-v1.md) (PR #11; registro offline
 `1bdbe092…` sobre C0 e C1-v2, fila no portal); vista C1-v3 no portal (PR #12); roteiro
 de demonstração, ciclo agendável mínimo (D4) e decisão H2: sem revisão humana,
-limitação declarada. A09-P4 (C1-v3) não autorizada. Em 17/11 o registro A09-P2 só
-reabre com o produtor `fb4c603`: o PR #12 alterou `demo/s51/presentation.py`, que integra
-a assinatura A09-P2; correção pendente de decisão, sem rederivar.
+limitação declarada. A09-P4 (C1-v3) não autorizada. O PR #12 alterou
+`demo/s51/presentation.py`, que integra a assinatura A09-P2; a ponte estrita
+`a09_consultative_compat` (commit local `321e00e`) restaura a reabertura do registro
+`1bdbe092…` sem rederivar. [D3](docs/tcc2-d3-demonstration-v1.md): demonstração verificada
+no navegador, com URL original no detalhe S51 por enriquecimento fora da assinatura
+A09-P2 (`demo/s51/source_link.py`). Não alterar arquivos assinados sem nova entrada aprovada.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.

@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, EyeOff, Quote, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  EyeOff,
+  Quote,
+  ShieldCheck,
+} from "lucide-react";
 import { Panel, StatusPill } from "../components/ui";
+import { safeUrl } from "../services/contracts";
 import {
   codePointSlice,
   type S51AnyDocument,
@@ -219,6 +226,7 @@ export function S51DocumentView({
   }, [value.query_identity, initialEvidence, evidence]);
   const redacted = doc.display.state === "REDACTED";
   const { identity, display, stages } = doc;
+  const originalUrl = redacted ? null : safeUrl(identity.original_url ?? null);
   const a05 = stages.A05.result;
   const a06 = stages.A06.result;
   const a08 = stages.A08.result;
@@ -292,6 +300,23 @@ export function S51DocumentView({
                 <dd>{field}</dd>
               </div>
             ))}
+          {originalUrl && (
+            <div>
+              <dt>Fonte original</dt>
+              <dd>
+                <a
+                  className="text-link"
+                  href={originalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Abrir publicação original{" "}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                  <span className="sr-only"> (abre em nova aba)</span>
+                </a>
+              </dd>
+            </div>
+          )}
         </dl>
         {redacted && (
           <p className="notice redaction-notice" role="note">

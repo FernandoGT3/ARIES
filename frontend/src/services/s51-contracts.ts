@@ -487,6 +487,8 @@ const identitySchema = z
     source_name: text.optional(),
     published_at_raw: text.nullable().optional(),
     collected_at: text.optional(),
+    // D3-F1: URL gravada no corpus, só em detalhe exibível; validada de novo na UI.
+    original_url: text.optional(),
   })
   .strict();
 const displaySchema = z
@@ -506,6 +508,7 @@ const displaySchema = z
 
 interface Linkable {
   document: {
+    identity: { original_url?: string };
     display: { state: string };
     content: unknown;
     evidence: { evidence_id: string }[];
@@ -539,6 +542,7 @@ function consistentLinks(value: Linkable, ctx: z.RefinementCtx) {
     referenced.some((id) => !ids.has(id)) ||
     (redacted &&
       (doc.content !== null ||
+        doc.identity.original_url !== undefined ||
         doc.evidence.length > 0 ||
         s51StageNames.some(
           (name) =>
@@ -897,7 +901,9 @@ export const s51C1v3DocumentSchema = z
     }
     if (
       (redacted &&
-        (doc.content !== null || Object.keys(doc.c1v2.qv2).length > 0)) ||
+        (doc.content !== null ||
+          doc.identity.original_url !== undefined ||
+          Object.keys(doc.c1v2.qv2).length > 0)) ||
       (!redacted && doc.content === null)
     )
       ctx.addIssue({

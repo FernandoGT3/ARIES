@@ -15,8 +15,8 @@ vista da C1-v3 no portal pelo PR #12.
 | 1 | A2 — requisitos e rastreabilidade atualizados | RR-002 | Preparado localmente |
 | 1 | A1 — [síntese do Protocolo A](s51-protocol-a-results-synthesis-v1.md) | RR-003/004/006; AO-04/05 | Preparado localmente |
 | — | D1 — A09 consultiva offline sobre resultados selados | FR-007 | Realizado pela A09-P1/P2: C0 e C1-v2 do E23, 46 avaliações, registro `1bdbe092…` |
-| 2 | D2 — portal | FR-009 | Fila A09 (P3) e vista C1-v3 realizadas; resta a URL original no detalhe (fonte e data já exibidas). No `main` de 17/11 o registro A09-P2 só reabre com o produtor `fb4c603` (o PR #12 alterou `demo/s51/presentation.py`, que integra a assinatura A09-P2); correção pendente de decisão, sem rederivar |
-| 3 | D3 — roteiro reprodutível de demonstração e verificações visuais e de acessibilidade pendentes (Orca, detalhe redigido, troca de origem) | FR-009; NFR-002 | Planejado |
+| 2 | D2 — portal | FR-009 | Fila A09 (P3), vista C1-v3 e URL original no detalhe (D3-F1) realizadas. A regressão de reabertura A09-P2 causada pelo PR #12 foi corrigida pela ponte estrita (`321e00e`, local) |
+| 3 | D3 — [demonstração reprodutível](tcc2-d3-demonstration-v1.md) e verificações visuais | FR-009; NFR-002 | Verificada no navegador (desktop e mobile); Orca `NOT_PERFORMED`; detalhe redigido coberto só por testes |
 | 4 | D4 — ciclo agendável mínimo local: coleta só-referência, grafo LangGraph determinístico só para itens admitidos ou fixtures, sem GCP nem notificação | FR-012; AO-03 | Aprovado; desenho pendente |
 | — | A09-P4 — derivação consultiva sobre a C1-v3 | FR-007 | Frente distinta, não autorizada |
 | 5 | A4 — redação final | — | Planejado |

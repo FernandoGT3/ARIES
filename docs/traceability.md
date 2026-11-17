@@ -15,6 +15,7 @@
 | NFR-002/004/005/007/008 | [`tests/test_a09_p2.py`](../tests/test_a09_p2.py); execução real E23 `1bdbe092…` com `reopen`/`verify` | Fixtures autorais nos testes; execução real somente leitura |
 | S51/S34 | Regressões `test_s51_portal`, `test_s51_portal_c1v2`, `test_s51_b`, `test_prioritization` | Projeções S51 e S34 reutilizadas sem modificação |
 | NFR-002/004 (reabertura histórica) | [`a09_consultative_compat`](../extensions/a09_consultative_compat/__init__.py), [`tests/test_a09_p2_compat.py`](../tests/test_a09_p2_compat.py), [seção 11a](a09-p2-derived-assessments-v1.md#11a-compatibilidade-histórica-estrita-de-leitura-17112026) | Trocas exatas aprovadas por manifesto; `verify` histórico exige o produtor `fb4c603` |
+| FR-009 (D3); NFR-002/006 | [`source_link.py`](../demo/s51/source_link.py), [`server.py`](../demo/s38/server.py), [`S51DocumentView.tsx`](../frontend/src/features/S51DocumentView.tsx), [`A09Queue.tsx`](../frontend/src/features/A09Queue.tsx), [`test_s51_source_link.py`](../tests/test_s51_source_link.py), [D3](tcc2-d3-demonstration-v1.md) | URL original só em detalhe exibível; demonstração verificada em navegador; Orca não realizado |
 
 ## A09-P1 — contrato consultivo
 

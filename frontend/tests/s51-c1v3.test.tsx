@@ -200,3 +200,34 @@ describe("Experiments page with C1-v3", () => {
     expect(screen.queryByRole("table")).toBeNull();
   });
 });
+
+describe("C1-v3 original source link (D3-F1)", () => {
+  async function openDetail(doc: ReturnType<typeof c1v3Document>) {
+    serve({ "condition=C1-v3&id": () => json(doc) });
+    mount();
+    await openC1v3();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Abrir fixture-c1v3-23 na C1-v3" }),
+    );
+  }
+  it("links the recorded original publication when the detail is displayable", async () => {
+    const doc = c1v3Document();
+    doc.document.identity.original_url = "https://example.org/c1v3";
+    await openDetail(doc);
+    const link = await screen.findByRole("link", {
+      name: /Abrir publicação original/,
+    });
+    expect(link.getAttribute("href")).toBe("https://example.org/c1v3");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+  it("omits unsafe or absent URLs", async () => {
+    const doc = c1v3Document();
+    doc.document.identity.original_url = "javascript:alert(1)";
+    await openDetail(doc);
+    await screen.findByText(/DOCUMENTO ABERTO · C1-V3 R1/);
+    expect(
+      screen.queryByRole("link", { name: /publicação original/ }),
+    ).toBeNull();
+  });
+});

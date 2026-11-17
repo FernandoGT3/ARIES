@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Ban,
   CircleCheck,
   CircleX,
@@ -20,6 +21,7 @@ import {
   StatusPill,
 } from "../components/ui";
 import { s51Api } from "../services/api";
+import { safeUrl } from "../services/contracts";
 import {
   s51C1v3Conditions,
   s51C1v3Variants,
@@ -720,6 +722,9 @@ function C1v3DocumentView({
   const evidence = new Map(current.evidence.map((e) => [e.evidence_id, e]));
   const highlighted = selected ? (evidence.get(selected) ?? null) : null;
   const redacted = doc.display.state === "REDACTED";
+  const originalUrl = redacted
+    ? null
+    : safeUrl(doc.identity.original_url ?? null);
   function inspect(id: string) {
     setSelected(id);
     setTick((t) => t + 1);
@@ -754,11 +759,28 @@ function C1v3DocumentView({
             </span>
           </p>
         ) : (
-          <p className="metadata">
-            Atribuição: {doc.display.attribution ?? "não registrada"} ·{" "}
-            {doc.display.license_id ?? "termos da fonte"} · exibição interna até{" "}
-            {doc.display.valid_until}; redistribuição não autorizada.
-          </p>
+          <>
+            <p className="metadata">
+              Atribuição: {doc.display.attribution ?? "não registrada"} ·{" "}
+              {doc.display.license_id ?? "termos da fonte"} · exibição interna
+              até {doc.display.valid_until}; redistribuição não autorizada.
+            </p>
+            {originalUrl && (
+              <p className="metadata">
+                Fonte original:{" "}
+                <a
+                  className="text-link"
+                  href={originalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Abrir publicação original{" "}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                  <span className="sr-only"> (abre em nova aba)</span>
+                </a>
+              </p>
+            )}
+          </>
         )}
       </header>
       <fieldset className="source-picker s51-condition-picker">

@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — TCC II D3, demonstração funcional reproduzível
+
+- D3-F1: `demo/s51/source_link.py` acrescenta `identity.original_url` ao detalhe S51
+  (C0, C1-v2 e C1-v3) só quando o detalhe é exibível, depois de reabrir o corpus,
+  conferir hash, identidade preparada e direito corrente; aceita só URL http(s) absoluta
+  sem credenciais, devolvida como gravada. Fica fora das projeções assinadas pela A09-P2
+  (`presentation.py`, `c1v2.py`, `comparison.py` inalterados). `demo/s38/server.py` aplica o
+  enriquecimento na rota de documento; o frontend mostra "Abrir publicação original"
+  (`safeUrl`, nova aba, `noopener noreferrer`) e o contrato rejeita URL em detalhe redigido.
+- D3-F2: `data-label` na tabela-resumo da fila A09 (rótulos nos cartões do mobile).
+- Testes: `tests/test_s51_source_link.py` (8); frontend em `s51.test.tsx`,
+  `s51-c1v3.test.tsx` e `a09-queue.test.tsx`.
+- `docs/tcc2-d3-demonstration-v1.md`: roteiro, comandos com variáveis de ambiente,
+  verificações em navegador e limitações. Roadmap, requisitos, síntese e AGENTS
+  atualizados: a regressão A09-P2 está corrigida pela ponte estrita (`321e00e`).
+
 ## Unreleased — A09-P2, compatibilidade histórica estrita de leitura
 
 - Regressão: o PR #12 alterou `demo/s51/presentation.py`, parte da assinatura A09-P2,

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -327,5 +333,80 @@ describe("Experiments page", () => {
       screen.queryByRole("region", { name: "Texto preparado do documento" }),
     ).toBeNull();
     expect(screen.queryByText("Direitos e atribuição")).toBeNull();
+  });
+});
+
+describe("S51 original source link (D3-F1)", () => {
+  async function openRelevant(doc: ReturnType<typeof s51Document>) {
+    serveFixtures(s51Overview(), doc);
+    mount();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Abrir fixture-sci-001" }),
+    );
+    await screen.findByRole("heading", {
+      name: "Authored resistance fixture",
+      level: 2,
+    });
+  }
+  it("links the recorded original publication in a new tab when allowed", async () => {
+    const doc = s51Document();
+    doc.document.identity.original_url = "https://example.org/article/1";
+    await openRelevant(doc);
+    const link = screen.getByRole("link", {
+      name: /Abrir publicação original/,
+    });
+    expect(link.getAttribute("href")).toBe("https://example.org/article/1");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(screen.getByText("Fonte original")).toBeTruthy();
+  });
+  it("omits the link when the URL is absent or not a safe http(s) URL", async () => {
+    for (const unsafe of [
+      undefined,
+      "javascript:alert(1)",
+      "data:text/html,x",
+      "https://user:pw@example.org/",
+      "/relative/path",
+    ]) {
+      const doc = s51Document();
+      if (unsafe !== undefined) doc.document.identity.original_url = unsafe;
+      await openRelevant(doc);
+      expect(
+        screen.queryByRole("link", { name: /publicação original/ }),
+      ).toBeNull();
+      expect(screen.queryByText("Fonte original")).toBeNull();
+      cleanup();
+      vi.unstubAllGlobals();
+    }
+  });
+  it("rejects a redacted detail that carries an original URL", () => {
+    const doc = s51Document();
+    doc.document.display = {
+      state: "REDACTED",
+      reason: "RIGHTS_EXPIRED",
+      purpose: doc.document.display.purpose,
+      fields: [],
+      valid_until: doc.document.display.valid_until,
+      may_redistribute: false,
+    };
+    doc.document.content = null;
+    doc.document.evidence = [];
+    doc.document.stages = {
+      A05: { status: "SUCCEEDED", reason: null, result: null },
+      A06: {
+        status: "SKIPPED",
+        reason: "A05_DID_NOT_FORWARD_RELEVANT",
+        result: null,
+      },
+      A08: {
+        status: "SKIPPED",
+        reason: "A05_DID_NOT_FORWARD_RELEVANT",
+        result: null,
+      },
+    };
+    delete doc.document.identity.source_name;
+    expect(s51DocumentSchema.safeParse(doc).success).toBe(true);
+    doc.document.identity.original_url = "https://example.org/article/1";
+    expect(s51DocumentSchema.safeParse(doc).success).toBe(false);
   });
 });

@@ -118,6 +118,27 @@ describe("A09 consultative queue", () => {
     expect(urls(fetcher).every((url) => !url.includes("data/"))).toBe(true);
   });
 
+  it("labels every summary cell for the responsive card layout (D3-F2)", async () => {
+    serve();
+    await openQueue();
+    const region = await screen.findByRole("region", {
+      name: "Distribuição por condição",
+    });
+    const table = within(region).getByRole("table");
+    const headers = within(table)
+      .getAllByRole("columnheader")
+      .map((th) => th.textContent?.trim());
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      const cells = [...row.querySelectorAll("td")];
+      expect(cells.length).toBe(headers.length - 1);
+      cells.forEach((cell, index) =>
+        expect(cell.getAttribute("data-label")).toBe(headers[index + 1]),
+      );
+    }
+  });
+
   it("keeps C1-v2 without score and filters locally", async () => {
     serve();
     const user = await openQueue();
