@@ -143,9 +143,9 @@ describe("Experiments page", () => {
       within(table).getByText("Título protegido pelos direitos de exibição"),
     ).toBeTruthy();
     expect(screen.queryByText(/accuracy de/i)).toBeNull();
-    // C1-v3 aparece como indisponível, nunca como resultado.
-    const c1v3 = screen.getByRole("radio", { name: /C1-v3/ });
-    expect((c1v3 as HTMLInputElement).disabled).toBe(true);
+    // C1-v3 encerrada é consultável como vista própria, não como condição dos 23.
+    const c1v3 = screen.getByRole("radio", { name: /C1-v3 · r1 encerrada/ });
+    expect((c1v3 as HTMLInputElement).disabled).toBe(false);
     const c1v2 = screen.getByRole("radio", { name: /C1-v2 · gpt-oss-20b/ });
     expect((c1v2 as HTMLInputElement).disabled).toBe(false);
   });

@@ -9,6 +9,8 @@ import {
 } from "../src/services/s50-contracts";
 import {
   s51C1v2DocumentSchema,
+  s51C1v3DocumentSchema,
+  s51C1v3OverviewSchema,
   s51C1v2OverviewSchema,
   s51ComparisonSchema,
   s51DocumentSchema,
@@ -29,6 +31,8 @@ const schemas: [string, ZodType][] = [
   ["/api/s50/overview?", s50OverviewSchema],
   ["/api/s50/document?", s50DocumentSchema],
   ["/api/s51/overview?condition=C1-v2", s51C1v2OverviewSchema],
+  ["/api/s51/overview?condition=C1-v3", s51C1v3OverviewSchema],
+  ["/api/s51/document?condition=C1-v3", s51C1v3DocumentSchema],
   ["/api/s51/document?condition=C1-v2", s51C1v2DocumentSchema],
   ["/api/s51/overview?", s51OverviewSchema],
   ["/api/s51/document?", s51DocumentSchema],
@@ -36,7 +40,7 @@ const schemas: [string, ZodType][] = [
 ];
 
 describe("UX-05 layout fixtures", () => {
-  it("cover the nine consulted endpoints", () => {
+  it("cover the eleven consulted endpoints", () => {
     for (const [prefix] of schemas)
       expect(Object.keys(recorded).some((key) => key.startsWith(prefix))).toBe(
         true,

@@ -99,7 +99,8 @@ mapeado vira `UNMAPPED_REASON` e nunca é exposto.
 - `GET /api/s51/document?condition=C1-v2&id=<sha256>`
 - `GET /api/s51/comparison?baseline=C0&condition=C1-v2`
 
-Condições reconhecidas: `C0`, `C1-v2` e `C1-v3` (esta sem adaptador → 503).
+Condições reconhecidas: `C0`, `C1-v2` e `C1-v3` (esta servida desde a
+[integração C1-v3](s51-portal-c1v3-integration-v1.md); sem configuração → 503).
 `C1` genérica e `C1-v1` são desconhecidas (400). Parâmetros estritos; comparação
 exige exatamente o par C0/C1-v2 e as duas condições configuradas (senão 503).
 Identidades de consulta incluem condição, corpus e manifesto: uma identidade C1-v2

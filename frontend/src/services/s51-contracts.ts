@@ -609,6 +609,305 @@ export type S51C1v2Document = z.infer<typeof s51C1v2DocumentSchema>;
 export type S51AnyDocument = S51Document | S51C1v2Document;
 
 // ---------------------------------------------------------------------------
+// C1-v3 r1 encerrada (`s51-c1v3-presentation-v1`): não é execução sobre os 23
+// documentos; populações P13/P10/P7, quatro variantes e A08-iso, sem seleção.
+
+export const s51C1v3Variants = ["P", "P+V2", "P+V1", "P+V1+V2"] as const;
+export type S51C1v3Variant = (typeof s51C1v3Variants)[number];
+export const s51C1v3Conditions = [
+  "P·r1:P",
+  "P·r1:P+V2",
+  "P·r1:P+V1",
+  "P·r1:P+V1+V2",
+  "A08-iso",
+  "A08-iso+V2",
+] as const;
+export type S51C1v3Condition = (typeof s51C1v3Conditions)[number];
+export const s51QvConditions = ["C0", "C1-v2", ...s51C1v3Conditions] as const;
+export type S51QvCondition = (typeof s51QvConditions)[number];
+const populationSchema = z.enum(["P13", "P10", "P7"]);
+const c1v3Envelope = {
+  presentation_version: z.literal("s51-c1v3-presentation-v1"),
+  presentation_sha256: sha,
+  condition: z.literal("C1-v3"),
+  condition_method: z.literal("LLM_GPT_OSS_20B_C1V3_R1"),
+  corpus_sha256: sha,
+  closure_sha256: sha,
+};
+const structuralShape = {
+  a06_status: text.optional(),
+  a06_reason: text.nullable().optional(),
+  a08_status: text,
+  a08_reason: text.nullable(),
+  upstream_kind: text.nullable().optional(),
+  summary_status: text.nullable().optional(),
+  summary_spans: count.nullable().optional(),
+  v2_typographic_matches: count.nullable().optional(),
+};
+const contentKeys = [
+  "upstream_kind",
+  "summary_status",
+  "summary_spans",
+  "v2_typographic_matches",
+] as const;
+const qvDocument = z
+  .object({
+    a06_class: text.nullable(),
+    mentions: count.nullable(),
+    verdicts: z.record(text, count),
+    event_verdicts: z.record(text, count),
+    central_items: count.nullable(),
+    central_items_recovered: count,
+    contractual_coverage: z.number().min(0).max(1).nullable(),
+    a08: z
+      .object({
+        usable: z.boolean().nullable(),
+        unsupported_claims: count.nullable(),
+        scores: z.record(text, count),
+        essential_literal_coverage: count.nullable(),
+        essential_units: count.nullable(),
+      })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+export type S51QvDocument = z.infer<typeof qvDocument>;
+const outcomeOnly = z
+  .object({ A06: s51OutcomeSchema, A08: s51OutcomeSchema })
+  .strict();
+const c1v3Item = z
+  .object({
+    query_identity: sha,
+    rank: count,
+    candidate_id: text,
+    category: s51CategorySchema,
+    populations: z.array(populationSchema),
+    display_state: displayState,
+    display_reason: displayReason,
+    title: text.nullable(),
+    conditions: z.partialRecord(
+      z.enum(s51C1v3Conditions),
+      z.object(structuralShape).strict(),
+    ),
+    c1v2: outcomeOnly,
+    qv2: z.partialRecord(z.enum(s51QvConditions), qvDocument),
+    content_verified: count,
+    conditions_total: count,
+  })
+  .strict()
+  .superRefine((item, ctx) => {
+    const redacted = item.display_state === "REDACTED";
+    const leaks =
+      item.title !== null ||
+      Object.keys(item.qv2).length > 0 ||
+      Object.values(item.conditions).some((c) =>
+        contentKeys.some((key) => c !== undefined && key in c),
+      ) ||
+      item.c1v2.A06 === "VALID_EMPTY";
+    if (
+      (redacted && leaks) ||
+      redacted !== (item.display_reason !== null) ||
+      !item.populations.includes("P13") ||
+      Object.keys(item.conditions).length !== item.conditions_total ||
+      item.content_verified > item.conditions_total
+    )
+      ctx.addIssue({ code: "custom", message: "Item C1-v3 inconsistente." });
+  });
+export type S51C1v3Item = z.infer<typeof c1v3Item>;
+const criteriaSchema = z
+  .object({
+    C1: z.boolean(),
+    C2: z.boolean(),
+    C3: z.boolean(),
+    eligible: z.boolean(),
+    evaluable: z.boolean(),
+    gates_h0: z.boolean(),
+    informative_documents: count.optional(),
+    usable_summaries: count.optional(),
+    n_mentions: count.optional(),
+    unsupported_claims: count.optional(),
+  })
+  .strict();
+export type S51C1v3Criteria = z.infer<typeof criteriaSchema>;
+export const s51C1v3OverviewSchema = z
+  .object({
+    ...c1v3Envelope,
+    query_identity: z.null(),
+    conclusion: z
+      .object({
+        outcome: z.literal("NONE_ELIGIBLE_AND_SATISFACTORY"),
+        selected: z.null(),
+        selection_order: z.array(z.enum(s51C1v3Variants)),
+        a08_iso_no_paired_worsening: z.boolean(),
+        r2_status: text,
+        unused_calls: count,
+        unused_slots: count,
+        scientific_evaluation: z.literal("NOT_PERFORMED"),
+        evaluation_classification: z.literal(
+          "EXPLORATORY_AUTOMATED_JUDGE_NOT_GOLD",
+        ),
+      })
+      .strict(),
+    criteria: z.record(z.enum(s51C1v3Variants), criteriaSchema),
+    reference: z
+      .object({ informative_documents: count, usable_summaries: count })
+      .strict()
+      .nullable(),
+    design: z
+      .object({
+        populations: z
+          .object({
+            P13: z.array(count),
+            P10: z.array(count),
+            P7: z.array(count),
+          })
+          .strict(),
+        variants: z.array(z.enum(s51C1v3Variants)),
+        a06_calls: count,
+        a08_pairs: count,
+        a08_iso_calls: count,
+        model: text,
+        prompts: z.array(text),
+        producer_sha256: sha,
+        calls: count,
+        reserved_tokens: count,
+        session_slots: count,
+      })
+      .strict(),
+    evaluator: z
+      .object({
+        classification: z.literal("EXPLORATORY_AUTOMATED_JUDGE_NOT_GOLD"),
+        model: text,
+        surface: text,
+        batches: z.record(text, count),
+      })
+      .strict(),
+    incidents: z.array(
+      z.object({ reason: text.nullable(), scope: text.nullable() }).strict(),
+    ),
+    verification: z
+      .object({
+        closure: z.literal(true),
+        qv2_reveal: z.literal(true),
+        software: z.boolean(),
+        reconstruction_reason: text.nullable(),
+        content_verified: count,
+        content_total: count,
+      })
+      .strict(),
+    availability: z
+      .object({ documents: count, displayable: count, redacted: count })
+      .strict(),
+    items: z.array(c1v3Item),
+    limitations: z.array(text),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    const total = value.items.length;
+    const redacted = value.items.filter(
+      (item) => item.display_state === "REDACTED",
+    ).length;
+    if (
+      value.availability.documents !== total ||
+      value.availability.redacted !== redacted ||
+      value.availability.displayable !== total - redacted ||
+      value.design.populations.P13.length !== total ||
+      new Set(value.items.map((item) => item.query_identity)).size !== total ||
+      value.verification.content_verified > value.verification.content_total ||
+      // Contagens oficiais só sem redação: nada se deduz por subtração.
+      (redacted > 0 &&
+        (value.reference !== null ||
+          Object.values(value.criteria).some(
+            (c) => c?.n_mentions !== undefined,
+          )))
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Panorama C1-v3 inconsistente.",
+      });
+  });
+export type S51C1v3Overview = z.infer<typeof s51C1v3OverviewSchema>;
+
+const c1v3ConditionDetail = z
+  .object({
+    ...structuralShape,
+    content_verified: z.boolean(),
+    A06: a06Result.nullable(),
+    A08: a08Result.nullable(),
+    evidence: z.array(evidenceSchema),
+    qv2: qvDocument.nullable(),
+  })
+  .strict();
+export type S51C1v3ConditionDetail = z.infer<typeof c1v3ConditionDetail>;
+export const s51C1v3DocumentSchema = z
+  .object({
+    ...c1v3Envelope,
+    query_identity: sha,
+    document: z
+      .object({
+        identity: identitySchema.extend({
+          populations: z.array(populationSchema),
+        }),
+        display: displaySchema,
+        content: z.partialRecord(fieldSchema, text).nullable(),
+        conditions: z.partialRecord(
+          z.enum(s51C1v3Conditions),
+          c1v3ConditionDetail,
+        ),
+        c1v2: outcomeOnly
+          .extend({ qv2: z.partialRecord(z.enum(["C0", "C1-v2"]), qvDocument) })
+          .strict(),
+        verification: z
+          .object({
+            software: z.boolean(),
+            reconstruction_reason: text.nullable(),
+          })
+          .strict(),
+        limitations: z.array(text),
+      })
+      .strict(),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    const doc = value.document;
+    const redacted = doc.display.state === "REDACTED";
+    for (const condition of Object.values(doc.conditions)) {
+      if (!condition) continue;
+      const ids = new Set(condition.evidence.map((e) => e.evidence_id));
+      const referenced = [
+        ...(condition.A06?.mentions.map((m) => m.evidence_id) ?? []),
+        ...(condition.A06?.events.map((e) => e.evidence_id) ?? []),
+        ...(condition.A08?.evidence_ids ?? []),
+      ];
+      const content = condition.A06 !== null || condition.A08 !== null;
+      if (
+        ids.size !== condition.evidence.length ||
+        referenced.some((id) => !ids.has(id)) ||
+        (content && !condition.content_verified) ||
+        (redacted &&
+          (content ||
+            condition.evidence.length > 0 ||
+            condition.qv2 !== null ||
+            condition.content_verified))
+      )
+        ctx.addIssue({
+          code: "custom",
+          message: "Detalhe C1-v3 incompatível com verificação ou direitos.",
+        });
+    }
+    if (
+      (redacted &&
+        (doc.content !== null || Object.keys(doc.c1v2.qv2).length > 0)) ||
+      (!redacted && doc.content === null)
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Direitos C1-v3 inconsistentes.",
+      });
+  });
+export type S51C1v3Document = z.infer<typeof s51C1v3DocumentSchema>;
+
+// ---------------------------------------------------------------------------
 // Comparação descritiva C0 × C1-v2
 
 export const s51A05LabelSchema = z.enum([
