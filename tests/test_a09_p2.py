@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+# Raiz do repositório: `demo.*` também sob `pytest` direto (CI), não só `python -m`.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
 
