@@ -42,7 +42,7 @@ function reducedMotion() {
 }
 
 /** Texto preparado exibível com destaque do intervalo selecionado. */
-function PreparedText({
+export function PreparedText({
   content,
   evidence,
   regionRef,
@@ -150,7 +150,7 @@ function StageHeader({ name, stage }: { name: S51StageName; stage: Stage }) {
   );
 }
 
-function EvidenceButton({
+export function EvidenceButton({
   id,
   inspect,
   label = "Ver no texto",

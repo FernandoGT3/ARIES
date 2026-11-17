@@ -13,6 +13,7 @@ from demo.s38.presentation import KINDS, Presentation
 from demo.s50.presentation import KINDS as S50_KINDS
 from demo.s50.presentation import Presentation as S50Presentation
 from demo.s51.c1v2 import C1V2Presentation
+from demo.s51.c1v3 import C1V3Presentation
 from demo.s51.comparison import Comparison
 from demo.s51.presentation import KNOWN_CONDITIONS as S51_CONDITIONS
 from demo.s51.presentation import C0Presentation
@@ -67,7 +68,8 @@ class DemoServer(legacy.DemoServer):
         port: int = 8766,
         *,
         s50_sources: dict[str, Path] | None = None,
-        s51_conditions: dict[str, C0Presentation | C1V2Presentation] | None = None,
+        s51_conditions: dict[str, C0Presentation | C1V2Presentation | C1V3Presentation]
+        | None = None,
         a09: "A09Presentation | None" = None,
     ) -> None:
         self.adapters = {kind: Presentation(kind, path) for kind, path in bundles.items()}
@@ -255,6 +257,10 @@ def main() -> int:
     parser.add_argument("--s51-c1v2-manifest-sha256")
     parser.add_argument("--a09-output", type=Path)
     parser.add_argument("--a09-manifest-sha256")
+    parser.add_argument("--s51-c1v3-closure", type=Path)
+    parser.add_argument("--s51-c1v3-closure-sha256")
+    parser.add_argument("--s51-c1v3-decisions", type=Path, nargs=3, metavar=("A06", "A08", "ISO"))
+    parser.add_argument("--s51-c1v3-qv2-reveal", type=Path)
     parser.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8766)
     args = parser.parse_args()
@@ -264,15 +270,31 @@ def main() -> int:
     c1v2 = (args.s51_c1v2_batch, args.s51_c1v2_ledger, args.s51_c1v2_manifest_sha256)
     if any(v is not None for v in c1v2) and None in c1v2:
         parser.error("C1-v2 exige --s51-c1v2-batch, --s51-c1v2-ledger e --s51-c1v2-manifest-sha256")
+    c1v3 = (
+        args.s51_c1v3_closure,
+        args.s51_c1v3_closure_sha256,
+        args.s51_c1v3_decisions,
+        args.s51_c1v3_qv2_reveal,
+    )
+    if any(v is not None for v in c1v3) and (None in c1v3 or c1v2[0] is None):
+        parser.error(
+            "C1-v3 exige a C1-v2 configurada e --s51-c1v3-closure, "
+            "--s51-c1v3-closure-sha256, --s51-c1v3-decisions e --s51-c1v3-qv2-reveal"
+        )
     if (args.s51_c0_results is not None or c1v2[0] is not None) and None in corpus:
         parser.error("S51 exige --s51-corpus e --s51-corpus-sha256")
-    s51_conditions: dict[str, C0Presentation | C1V2Presentation] = {}
+    s51_conditions: dict[str, C0Presentation | C1V2Presentation | C1V3Presentation] = {}
     try:
         if args.s51_c0_results is not None:
             s51_conditions["C0"] = C0Presentation(args.s51_c0_results, *corpus)
         if c1v2[0] is not None:
             s51_conditions["C1-v2"] = C1V2Presentation(
                 c1v2[0], c1v2[1], corpus[0], corpus[1], c1v2[2]
+            )
+        if c1v3[0] is not None:
+            assert isinstance(s51_conditions["C1-v2"], C1V2Presentation)
+            s51_conditions["C1-v3"] = C1V3Presentation(
+                s51_conditions["C1-v2"], c1v3[0], c1v3[1], tuple(c1v3[2]), c1v3[3]
             )
     except ContractError:
         parser.error("configuração S51 inválida")

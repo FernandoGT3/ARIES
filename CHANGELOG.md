@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — S51-PORTAL C1-v3, consulta read-only da r1 encerrada
+
+- `demo/s51/c1v3.py` (`s51-c1v3-presentation-v1`): reabre o fechamento r1 (`e0c6dc5c…`),
+  os fechamentos P·r1/A08-iso, as decisões e a revelação Q-v2 por hash. Reconstrói o
+  conteúdo com `scripts/s51_c1v3_analysis.py::c1v3_conditions` sobre as respostas
+  retidas e só mostra menções, eventos e trechos quando status e `result_sha256`
+  coincidem com o selado; caso contrário, mostra só a estrutura. Sem inferência, GCP ou
+  escrita nos pacotes privados.
+- `demo/s38/server.py`: opções `--s51-c1v3-*` e condição `C1-v3` nos endpoints S51.
+- Portal: vista "C1-v3 · r1 encerrada" em `/experiments`, com conclusão
+  `NONE_ELIGIBLE_AND_SATISFACTORY`/`selected = null`, critérios, desenho P13/P10/P7,
+  Q-v2 marcado como exploratório e não gold, e detalhe por documento e variante.
+- Testes: `tests/test_s51_portal_c1v3.py` (6) e `frontend/tests/s51-c1v3.test.tsx` (9);
+  layout em 204 combinações. Contrato em `docs/s51-portal-c1v3-integration-v1.md`.
+
 ## Unreleased — S51-B C1-v3, encerramento da r1 sob o E1 v1
 
 - `docs/s51-c1v3-r1-results-v1.md`: relatório da primeira rodada (P·r1, A08-iso, Q-v2 A,

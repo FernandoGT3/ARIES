@@ -22,6 +22,8 @@ import {
   s51C1v2DocumentSchema,
   s51C1v2OverviewSchema,
   s51ComparisonSchema,
+  s51C1v3DocumentSchema,
+  s51C1v3OverviewSchema,
   s51DocumentSchema,
   s51OverviewSchema,
   type S51AnyDocument,
@@ -259,6 +261,35 @@ export const s51Api = {
       throw new QueryError(
         "IDENTITY_MISMATCH",
         "A resposta não corresponde ao corpus e à execução consultados.",
+      );
+    return value;
+  },
+  /** C1-v3 r1 encerrada: panorama do fechamento e detalhe por documento. */
+  c1v3Overview: (signal?: AbortSignal) =>
+    request(
+      "s51/overview",
+      { condition: "C1-v3" },
+      s51C1v3OverviewSchema,
+      signal,
+    ),
+  c1v3Document: async (
+    id: string,
+    expected: { corpus_sha256: string; closure_sha256: string },
+    signal?: AbortSignal,
+  ) => {
+    const value = await request(
+      "s51/document",
+      { condition: "C1-v3", id },
+      s51C1v3DocumentSchema,
+      signal,
+    );
+    if (
+      value.corpus_sha256 !== expected.corpus_sha256 ||
+      value.closure_sha256 !== expected.closure_sha256
+    )
+      throw new QueryError(
+        "IDENTITY_MISMATCH",
+        "A resposta não corresponde ao corpus e ao fechamento consultados.",
       );
     return value;
   },

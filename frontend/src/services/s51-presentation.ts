@@ -11,6 +11,7 @@ import {
   describeClassification,
   type ClassificationKind,
   type Semantic,
+  type Tone,
 } from "./s50-presentation";
 
 /** Traduções S51; o código original segue disponível nos detalhes técnicos. */
@@ -321,3 +322,203 @@ export function formatDuration(value: number) {
   const minutes = Math.round(value / 60);
   return `${minutes.toLocaleString("pt-BR")} min (${seconds.format(value)} s)`;
 }
+
+// ---------------------------------------------------------------------------
+// C1-v3: rótulos dos desfechos selados, das condições e da avaliação Q-v2.
+
+export const c1v3ConditionNames: Record<string, string> = {
+  "P·r1:P": "P",
+  "P·r1:P+V2": "P+V2",
+  "P·r1:P+V1": "P+V1",
+  "P·r1:P+V1+V2": "P+V1+V2",
+  "A08-iso": "A08-iso",
+  "A08-iso+V2": "A08-iso+V2",
+  C0: "C0",
+  "C1-v2": "C1-v2",
+};
+
+const c1v3A06: Record<string, Entry> = {
+  ACCEPTED: {
+    label: "Aceito",
+    description: "Resposta aceita pelo validador da variante.",
+    tone: "info",
+  },
+  PARTIAL: {
+    label: "Aceito parcialmente (V1)",
+    short: "Parcial (V1)",
+    description:
+      "A V1 descartou elementos inválidos e manteve os válidos; os descartados não aparecem.",
+    tone: "info",
+  },
+  REJECTED: {
+    label: "Rejeitado pelo validador",
+    short: "Rejeitado",
+    description: "A resposta violou o contrato e foi descartada.",
+    tone: "error",
+  },
+  REJECTED_ALL_DISCARDED: {
+    label: "Rejeitado (V1 descartou tudo)",
+    short: "Tudo descartado",
+    description: "A V1 descartou todos os elementos propostos.",
+    tone: "error",
+  },
+  FALHA_OPERACIONAL: {
+    label: "Falha operacional",
+    description:
+      "Sem resposta observada (resultado remoto desconhecido). Não é resultado negativo.",
+    tone: "error",
+  },
+  NOT_ROUTED: {
+    label: "Não se aplica",
+    description: "A A08-iso usa o A06 selado da C1-v2.",
+    tone: "neutral",
+  },
+};
+const c1v3A08: Record<string, Entry> = {
+  ACCEPTED: {
+    label: "Aceito",
+    description: "Resumo aceito pelo validador da variante.",
+    tone: "info",
+  },
+  REJECTED: {
+    label: "Rejeitado pelo validador",
+    short: "Rejeitado",
+    description: "O resumo violou o contrato e foi descartado.",
+    tone: "error",
+  },
+  A08_NOT_APPLICABLE_A06_NOT_ACCEPTED: {
+    label: "Não executado: A06 não aceito",
+    short: "Não aplicável",
+    description: "Sem A06 aceito nesta variante, não há par A08.",
+    tone: "neutral",
+  },
+  A08_NOT_EVALUATED_BUDGET: {
+    label: "Não avaliado (orçamento)",
+    description: "Par fora do orçamento aprovado.",
+    tone: "neutral",
+  },
+  A08_BLOCKED_INPUT_LIMIT: {
+    label: "Bloqueado pelo limite de entrada",
+    description: "Par acima do limite de tokens, bloqueado antes do envio.",
+    tone: "neutral",
+  },
+  FALHA_OPERACIONAL: {
+    label: "Falha operacional",
+    description: "Sem resposta observada.",
+    tone: "error",
+  },
+};
+function c1v3Lookup(table: Record<string, Entry>, code: string | undefined) {
+  const entry =
+    code !== undefined && Object.hasOwn(table, code) ? table[code] : undefined;
+  return {
+    ...(entry ?? {
+      label: "Estado não traduzido",
+      description: "Código selado sem tradução nesta interface.",
+      tone: "neutral" as Tone,
+    }),
+    code: code ?? null,
+    known: entry !== undefined,
+  };
+}
+/** A06 da C1-v3; "aceito vazio" quando a extração aceita não tem elementos. */
+export function describeC1v3A06(
+  status: string | undefined,
+  upstream?: string | null,
+): Semantic {
+  if (status === "ACCEPTED" && upstream === "EMPTY")
+    return {
+      label: "Aceito, vazio",
+      short: "Vazio",
+      description:
+        "Extração aceita sem menções nem eventos. Vazio não comprova ausência no texto.",
+      tone: "neutral",
+      code: status,
+      known: true,
+    };
+  return c1v3Lookup(c1v3A06, status);
+}
+/** A08 da C1-v3; aceito sem frase adequada é aceito, mas sem conteúdo. */
+export function describeC1v3A08(
+  status: string,
+  summaryStatus?: string | null,
+): Semantic {
+  if (status === "ACCEPTED" && summaryStatus === "NO_SUITABLE_SENTENCE")
+    return {
+      label: "Aceito sem frase adequada",
+      short: "Sem frase",
+      description:
+        "O resumo passou no contrato, mas não contém nenhuma frase (NO_SUITABLE_SENTENCE).",
+      tone: "attention",
+      code: status,
+      known: true,
+    };
+  return c1v3Lookup(c1v3A08, status);
+}
+
+const qvClasses: Record<string, Entry> = {
+  INFORMATIVA: {
+    label: "Informativa",
+    description: "Extração informativa segundo o avaliador automatizado.",
+    tone: "positive",
+  },
+  PARCIALMENTE_INFORMATIVA: {
+    label: "Parcialmente informativa",
+    short: "Parcial",
+    description: "Cobre parte dos itens centrais segundo o avaliador.",
+    tone: "info",
+  },
+  NAO_INFORMATIVA: {
+    label: "Não informativa",
+    description: "Menções corretas, mas sem itens centrais.",
+    tone: "neutral",
+  },
+  VAZIA_INJUSTIFICADA: {
+    label: "Vazia injustificada",
+    short: "Vazia injust.",
+    description:
+      "Extração vazia em documento com itens centrais no inventário.",
+    tone: "attention",
+  },
+  VAZIA_JUSTIFICADA: {
+    label: "Vazia justificada",
+    description: "Extração vazia em documento sem itens centrais.",
+    tone: "neutral",
+  },
+  MENCOES_SEM_REFERENCIA_CENTRAL: {
+    label: "Menções sem referência central",
+    description: "Menções sem itens centrais correspondentes.",
+    tone: "neutral",
+  },
+  REJEITADA: {
+    label: "Rejeitada",
+    description: "A extração foi rejeitada pelo validador.",
+    tone: "error",
+  },
+  FALHA_OPERACIONAL: {
+    label: "Falha operacional",
+    description: "Sem resposta observada.",
+    tone: "error",
+  },
+};
+/** Classe Q-v2 do A06: julgamento automatizado exploratório, nunca gold. */
+export const describeQvClass = (code: string | null) =>
+  code === null
+    ? null
+    : ({
+        ...(qvClasses[code] ?? {
+          label: "Classe não traduzida",
+          description: "Classe Q-v2 sem tradução.",
+          tone: "neutral" as Tone,
+        }),
+        code,
+        known: Object.hasOwn(qvClasses, code),
+      } satisfies Semantic);
+
+export const criterionText: Record<string, string> = {
+  gates_h0: "H0 · invariantes de integridade",
+  C1: "C1 · zero sem fundamento e tolerâncias",
+  C2: "C2 · mais documentos informativos que a C1-v2",
+  C3: "C3 · resumos sem piora frente à C1-v2",
+  eligible: "Elegível (apto a participar)",
+};

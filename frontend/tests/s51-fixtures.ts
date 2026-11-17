@@ -1,4 +1,6 @@
 import type {
+  S51C1v3Document,
+  S51C1v3Overview,
   S51C1v2Document,
   S51C1v2Overview,
   S51Comparison,
@@ -720,4 +722,216 @@ export function s51ComparisonFixture(): S51Comparison {
     ],
     limitations: ["Concordância entre condições não é acurácia."],
   };
+}
+
+// ---------------------------------------------------------------------------
+// C1-v3 r1: fixtures autorais (P13 com 13 documentos sintéticos, sem E23 real).
+
+export const c1v3Ranks = [1, 3, 4, 6, 8, 10, 11, 12, 15, 20, 21, 22, 23];
+const c1v3P10 = [3, 4, 6, 10, 11, 12, 15, 20, 21, 23];
+const c1v3P7 = [1, 3, 6, 8, 11, 12, 15];
+export const c1v3Id = (rank: number) => rank.toString(16).padStart(64, "7");
+const c1v3Envelope = {
+  presentation_version: "s51-c1v3-presentation-v1",
+  presentation_sha256: sha("a"),
+  condition: "C1-v3",
+  condition_method: "LLM_GPT_OSS_20B_C1V3_R1",
+  corpus_sha256: sha("c"),
+  closure_sha256: sha("8"),
+} as const;
+const qvDoc = (klass: string | null, usable: boolean | null) => ({
+  a06_class: klass,
+  mentions: 4,
+  verdicts: { CORRETA: 4 },
+  event_verdicts: { SUSTENTADO: 0, SEM_FUNDAMENTO: 1 },
+  central_items: 2,
+  central_items_recovered: 1,
+  contractual_coverage: 0.5,
+  a08:
+    usable === null
+      ? null
+      : {
+          usable,
+          unsupported_claims: 0,
+          scores: { fidelity_qualifiers: 2 },
+          essential_literal_coverage: 1,
+          essential_units: 4,
+        },
+});
+const variantCell = (rank: number) =>
+  rank === 23
+    ? {
+        a06_status: "PARTIAL",
+        a06_reason: null,
+        a08_status: "REJECTED",
+        a08_reason: "INVALID_LITERAL_EVIDENCE",
+        upstream_kind: "PARTIAL",
+        summary_status: null,
+        summary_spans: null,
+        v2_typographic_matches: 0,
+      }
+    : {
+        a06_status: "ACCEPTED",
+        a06_reason: null,
+        a08_status: "ACCEPTED",
+        a08_reason: null,
+        upstream_kind: "EMPTY",
+        summary_status: "NO_SUITABLE_SENTENCE",
+        summary_spans: 0,
+        v2_typographic_matches: 0,
+      };
+const isoCell = {
+  a08_status: "ACCEPTED",
+  a08_reason: null,
+  summary_status: "SUMMARIZED",
+  summary_spans: 1,
+};
+
+export function c1v3Overview(): S51C1v3Overview {
+  const criteria = (c1: boolean, c2: boolean) => ({
+    C1: c1,
+    C2: c2,
+    C3: false,
+    eligible: true,
+    evaluable: true,
+    gates_h0: true,
+    informative_documents: c2 ? 4 : 0,
+    usable_summaries: 3,
+    n_mentions: c2 ? 20 : 0,
+    unsupported_claims: 0,
+  });
+  return {
+    ...c1v3Envelope,
+    query_identity: null,
+    conclusion: {
+      outcome: "NONE_ELIGIBLE_AND_SATISFACTORY",
+      selected: null,
+      selection_order: ["P", "P+V2", "P+V1", "P+V1+V2"],
+      a08_iso_no_paired_worsening: false,
+      r2_status: "NOT_EXECUTABLE_UNDER_E1_V1",
+      unused_calls: 54,
+      unused_slots: 10,
+      scientific_evaluation: "NOT_PERFORMED",
+      evaluation_classification: "EXPLORATORY_AUTOMATED_JUDGE_NOT_GOLD",
+    },
+    criteria: {
+      P: criteria(true, false),
+      "P+V2": criteria(true, false),
+      "P+V1": criteria(false, true),
+      "P+V1+V2": criteria(false, true),
+    },
+    reference: { informative_documents: 1, usable_summaries: 2 },
+    design: {
+      populations: { P13: c1v3Ranks, P10: c1v3P10, P7: c1v3P7 },
+      variants: ["P", "P+V2", "P+V1", "P+V1+V2"],
+      a06_calls: 13,
+      a08_pairs: 11,
+      a08_iso_calls: 7,
+      model: "gpt-oss-20b",
+      prompts: ["fixture-h1", "fixture-h3"],
+      producer_sha256: sha("9"),
+      calls: 31,
+      reserved_tokens: 1000,
+      session_slots: 26,
+    },
+    evaluator: {
+      classification: "EXPLORATORY_AUTOMATED_JUDGE_NOT_GOLD",
+      model: "fixture-judge",
+      surface: "fixture",
+      batches: { A: 3, B1: 8 },
+    },
+    incidents: [{ reason: "READ_TIMEOUT", scope: "fixture-campaign" }],
+    verification: {
+      closure: true,
+      qv2_reveal: true,
+      software: true,
+      reconstruction_reason: null,
+      content_verified: 66,
+      content_total: 66,
+    },
+    availability: { documents: 13, displayable: 13, redacted: 0 },
+    items: c1v3Ranks.map((rank) => {
+      const conditions: Record<string, unknown> = {};
+      for (const v of ["P", "P+V2", "P+V1", "P+V1+V2"])
+        conditions[`P·r1:${v}`] = variantCell(rank);
+      if (c1v3P7.includes(rank)) {
+        conditions["A08-iso"] = isoCell;
+        conditions["A08-iso+V2"] = isoCell;
+      }
+      return {
+        query_identity: c1v3Id(rank),
+        rank,
+        candidate_id: `fixture-c1v3-${rank}`,
+        category: "SCIENTIFIC_ARTICLE",
+        populations: [
+          "P13",
+          ...(c1v3P10.includes(rank) ? ["P10"] : []),
+          ...(c1v3P7.includes(rank) ? ["P7"] : []),
+        ],
+        display_state: "DISPLAYABLE",
+        display_reason: null,
+        title:
+          rank === 23 ? "Authored partial fixture" : `Authored fixture ${rank}`,
+        conditions,
+        c1v2: { A06: "REJECTED", A08: "SKIPPED_UPSTREAM_FAILURE" },
+        qv2: { "C1-v2": qvDoc("REJEITADA", null) },
+        content_verified: Object.keys(conditions).length,
+        conditions_total: Object.keys(conditions).length,
+      };
+    }) as S51C1v3Overview["items"],
+    limitations: ["C1-v3 encerrada sem configuração selecionada."],
+  };
+}
+
+export function c1v3Document(): S51C1v3Document {
+  const base = s51Document();
+  const doc = base.document;
+  const mention = doc.evidence.find((e) => e.kind === "mention")!;
+  const accepted = {
+    ...variantCell(23),
+    content_verified: true,
+    A06: doc.stages.A06.result!,
+    A08: null,
+    evidence: [mention],
+    qv2: qvDoc("PARCIALMENTE_INFORMATIVA", null),
+  };
+  const rejected = {
+    ...variantCell(23),
+    a06_status: "REJECTED",
+    a08_status: "A08_NOT_APPLICABLE_A06_NOT_ACCEPTED",
+    a08_reason: null,
+    upstream_kind: null,
+    content_verified: false,
+    A06: null,
+    A08: null,
+    evidence: [],
+    qv2: qvDoc("REJEITADA", null),
+  };
+  return {
+    ...c1v3Envelope,
+    query_identity: c1v3Id(23),
+    document: {
+      identity: {
+        ...doc.identity,
+        rank: 23,
+        candidate_id: "fixture-c1v3-23",
+        populations: ["P13", "P10"],
+      },
+      display: doc.display,
+      content: doc.content,
+      conditions: {
+        "P·r1:P": rejected,
+        "P·r1:P+V2": rejected,
+        "P·r1:P+V1": accepted,
+        "P·r1:P+V1+V2": accepted,
+      },
+      c1v2: {
+        A06: "REJECTED",
+        A08: "SKIPPED_UPSTREAM_FAILURE",
+        qv2: { C0: qvDoc("PARCIALMENTE_INFORMATIVA", true) },
+      },
+      verification: { software: true, reconstruction_reason: null },
+      limitations: ["C1-v3 encerrada sem configuração selecionada."],
+    },
+  } as S51C1v3Document;
 }

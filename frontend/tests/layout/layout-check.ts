@@ -194,6 +194,13 @@ const checks: Check[] = [
     openS51: true,
   },
   { route: "/experiments", label: "Comparação S51", s51View: "COMPARE" },
+  { route: "/experiments", label: "S51 C1-v3", s51View: "C1-v3" },
+  {
+    route: "/experiments",
+    label: "Detalhe S51 C1-v3",
+    s51View: "C1-v3",
+    openS51: true,
+  },
   { route: "/settings", label: "Configurações" },
   { route: "/rota-inexistente", label: "404" },
 ];
@@ -313,7 +320,9 @@ async function main() {
             await waitFor(
               check.s51View === "COMPARE"
                 ? `!!document.querySelector(".s51-pairs")`
-                : `!!document.querySelector(".s51-operations")`,
+                : check.s51View === "C1-v3"
+                  ? `!!document.querySelector(".s51-c1v3-table")`
+                  : `!!document.querySelector(".s51-operations")`,
               `vista ${check.s51View}`,
             );
           }

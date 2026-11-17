@@ -43,9 +43,12 @@ A rota `/experiments` consulta o corpus E23 e a condição C0 do S51 quando o
 servidor recebe também `--s51-c0-results`, `--s51-corpus` e
 `--s51-corpus-sha256` (executar na raiz que contém `data/`); a C1-v2 e a
 comparação C0 × C1-v2 exigem também `--s51-c1v2-batch`, `--s51-c1v2-ledger` e
-`--s51-c1v2-manifest-sha256`. Sem eles, a página informa que a condição não está
-configurada. Contratos e limites em [S51-PORTAL](../docs/s51-portal-integration-v1.md)
-e [S51-PORTAL C1-v2](../docs/s51-portal-c1v2-integration-v1.md).
+`--s51-c1v2-manifest-sha256`; a C1-v3 (r1 encerrada) exige ainda
+`--s51-c1v3-closure`, `--s51-c1v3-closure-sha256`, `--s51-c1v3-decisions` e
+`--s51-c1v3-qv2-reveal`. Sem eles, a página informa que a condição não está
+configurada. Contratos e limites em [S51-PORTAL](../docs/s51-portal-integration-v1.md),
+[S51-PORTAL C1-v2](../docs/s51-portal-c1v2-integration-v1.md) e
+[S51-PORTAL C1-v3](../docs/s51-portal-c1v3-integration-v1.md).
 
 Variáveis não secretas:
 

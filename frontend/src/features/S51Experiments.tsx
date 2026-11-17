@@ -53,11 +53,12 @@ import {
   type S51Filters,
 } from "../services/s51-presentation";
 import { A09Queue } from "./A09Queue";
+import { S51C1v3View } from "./S51C1v3";
 import { S51Comparison } from "./S51Comparison";
 import { S51Failure } from "./S51Failure";
 import { S51DocumentView } from "./S51DocumentView";
 
-type View = S51Condition | "COMPARE" | "A09";
+type View = S51Condition | "C1-v3" | "COMPARE" | "A09";
 const views: { value: View; name: string; description: string }[] = [
   {
     value: "C0",
@@ -68,6 +69,11 @@ const views: { value: View; name: string; description: string }[] = [
     value: "C1-v2",
     name: conditionInfo["C1-v2"].name,
     description: conditionInfo["C1-v2"].method,
+  },
+  {
+    value: "C1-v3",
+    name: "C1-v3 · r1 encerrada",
+    description: "Variantes A06/A08 em P13/P7, sem configuração selecionada",
   },
   {
     value: "COMPARE",
@@ -111,16 +117,6 @@ function ViewPicker({
             </span>
           </label>
         ))}
-        <label className="source-option is-disabled">
-          <input type="radio" name="s51-view" value="C1-v3" disabled />
-          <span>
-            <strong>C1-v3</strong>
-            <small>
-              Em desenvolvimento: sem resultados persistidos nem autorização de
-              exibição.
-            </small>
-          </span>
-        </label>
       </div>
     </fieldset>
   );
@@ -168,6 +164,8 @@ export function S51Experiments() {
         <A09Queue />
       ) : view === "COMPARE" ? (
         <S51Comparison open={(condition, id) => change(condition, id)} />
+      ) : view === "C1-v3" ? (
+        <S51C1v3View />
       ) : (
         <ConditionView
           key={view}
