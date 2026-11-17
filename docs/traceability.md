@@ -14,6 +14,7 @@
 | FR-007; P8-01; AO-05 | [`sources.py`](../extensions/a09_consultative/sources.py), [`derived.py`](../extensions/a09_consultative/derived.py), [documento](a09-p2-derived-assessments-v1.md) | Avaliações consultivas derivadas; sem métrica científica, risco ou alerta |
 | NFR-002/004/005/007/008 | [`tests/test_a09_p2.py`](../tests/test_a09_p2.py); execução real E23 `1bdbe092…` com `reopen`/`verify` | Fixtures autorais nos testes; execução real somente leitura |
 | S51/S34 | Regressões `test_s51_portal`, `test_s51_portal_c1v2`, `test_s51_b`, `test_prioritization` | Projeções S51 e S34 reutilizadas sem modificação |
+| NFR-002/004 (reabertura histórica) | [`a09_consultative_compat`](../extensions/a09_consultative_compat/__init__.py), [`tests/test_a09_p2_compat.py`](../tests/test_a09_p2_compat.py), [seção 11a](a09-p2-derived-assessments-v1.md#11a-compatibilidade-histórica-estrita-de-leitura-17112026) | Trocas exatas aprovadas por manifesto; `verify` histórico exige o produtor `fb4c603` |
 
 ## A09-P1 — contrato consultivo
 

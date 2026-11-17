@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
+from a09_consultative_compat import software_compatible
 from s39_p.storage import create, hashes, private, save, unseal
 
 from aries.classification.contracts import object_fields
@@ -438,7 +439,7 @@ def reopen_derived(output: Path) -> dict[str, Any]:
             "a09": {"method": METHOD, "version": VERSION, "schema": SCHEMA},
             "s34": {"method": S34_METHOD, "version": S34_VERSION},
         }
-        and manifest["software"] == implementation()
+        and software_compatible(receipt["manifest_sha256"], manifest["software"], implementation())
         and manifest["software_sha256"] == fingerprint(manifest["software"])
         and manifest["alert_authorized"] is False
         and manifest["scientific_evaluation"] == "NOT_PERFORMED"

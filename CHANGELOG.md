@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — A09-P2, compatibilidade histórica estrita de leitura
+
+- Regressão: o PR #12 alterou `demo/s51/presentation.py`, parte da assinatura A09-P2,
+  e o registro real `1bdbe092…` deixou de reabrir no `main` (fila A09-P3 bloqueada).
+- `extensions/a09_consultative_compat/`: tabela `HISTORICAL_SOFTWARE` de trocas exatas
+  aprovadas por manifesto; `derived.reopen_derived` aceita igualdade exata ou só essas
+  trocas. Única entrada: `1bdbe092…` (arquivo do PR #12 e `derived.py`). Sem curinga;
+  novas derivações inalteradas; registro e selos intactos.
+- `tests/test_a09_p2_compat.py` (9 testes): regra pura, fixação da tabela, inércia de
+  `SERVED_CONDITIONS`, deriva bloqueada sem aprovação, hash/manifesto/produtor errados,
+  adulteração, direitos correntes e fila, novas derivações e registro real somente
+  leitura (ignorado sem `data/`).
+
 ## Unreleased — TCC II, consolidação documental após a C1-v3
 
 - `docs/s51-protocol-a-results-synthesis-v1.md`: síntese do Protocolo A no E23

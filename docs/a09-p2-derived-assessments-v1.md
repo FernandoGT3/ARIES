@@ -241,6 +241,36 @@ está correto. Não há referência gold.
 - **Posição 1.** C0 `ABSTAINED`, revisão `REQUIRED`. C1-v2
   `INCOMPLETE/GENERATIVE_EXTRACTION_EMPTY`.
 
+## 11a. Compatibilidade histórica estrita de leitura (17/11/2026)
+
+**Regressão.** O manifesto A09-P2 grava a identidade de software da derivação
+(`implementation()`), e `reopen_derived` exigia igualdade exata com o código corrente.
+O PR #12 (`71dc202`) alterou `demo/s51/presentation.py`, que integra essa identidade
+(hash `aac0da42…` → `ba6f5582…`). Com isso, o registro real `1bdbe092…` passou a ser
+recusado no `main` (`A09P2_MANIFEST_INVALID`) e a fila A09-P3 deixou de abrir. Os outros
+14 arquivos assinados estão idênticos. A mudança é inerte para a A09: a AST difere só na
+atribuição de `SERVED_CONDITIONS` (passou a incluir `C1-v3`), constante que nenhum
+módulo lê; o resto é comentário.
+
+**Correção.** `a09_consultative_compat` (fora do pacote assinado, para poder conter o
+hash de `derived.py`) define `HISTORICAL_SOFTWARE`: para cada manifesto, só trocas
+exatas (hash gravado → hash corrente) aprovadas. `reopen_derived` aceita o software
+corrente se for idêntico ao gravado ou se cada diferença for uma troca aprovada para
+**aquele** manifesto. A única entrada é `1bdbe092…`, com duas trocas: o arquivo do
+PR #12 e o próprio `derived.py` (cuja única mudança é consultar a tabela). Não há
+curinga, nem aceitação de produtor desconhecido, nem efeito sobre novas derivações,
+que continuam exigindo igualdade exata. Recibo, manifesto, conjunto exato de arquivos,
+registros, S34, índice, contagens, pareamento, `alert_authorized=false` e direitos
+correntes por consulta (`availability`) continuam verificados. Os bytes do registro não
+mudam.
+
+**Limites.** `verify` (rederivação em memória) continua exigindo o software exato e não
+é usado pela fila; para o registro histórico, a equivalência por rederivação é feita com
+o produtor `fb4c603`. Qualquer mudança futura num arquivo assinado volta a bloquear a
+reabertura até nova entrada aprovada e testada (o teste de fixação falha). A tabela fica
+em código versionado fora da assinatura: alterá-la exige revisão no Git.
+Testes: [`tests/test_a09_p2_compat.py`](../tests/test_a09_p2_compat.py).
+
 ## 12. Limitações
 
 - Prioridade S34 é ordinal, lexical e experimental; não é risco nem probabilidade.
