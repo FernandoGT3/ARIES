@@ -22,6 +22,77 @@
   resumos idênticos, denominadores preservados, pacotes cegos, preparação determinística
   e check/selo compatíveis.
 
+## Unreleased — A09-P3, homologação
+
+- Suíte Python integral: 3.267 aprovados, 5 ignorados, 0 falhas, `pytest_exit=0`
+  (1.682,53 s, porta 8080 livre). Frontend: 342 testes, `vitest_exit=0`, com três testes
+  novos de direitos e cache (remoção após nova consulta 409, não revogação instantânea).
+- UI/UX real em 1366×900 e 375×812: teclado, foco visível, contraste medido (mínimo
+  5,54:1) e reorganização em cartões. Leitor de tela `NOT_PERFORMED`, sem declarar WCAG
+  integral. Nenhuma alteração de código de produção; P2, P1, S51 e C1-v3 preservados.
+  [Adendo](docs/a09-p3-consultative-queue-v1.md#13-adendo-de-homologação--16112026).
+
+## Unreleased — A09-P3, fila consultiva no portal
+
+- `demo/a09/presentation.py`: projeção read-only da saída A09-P2 (`reopen_derived`, manifesto
+  fixado, `availability` a cada consulta) por allowlist; áreas revisão indicada, pendência
+  técnica e sem indicação; S34 por score e `prepared_id`, sem score pela posição E23.
+- `demo/s38/server.py`: `/api/a09/overview`, `/api/a09/queue`, `/api/a09/document`, com
+  parâmetros estritos e `--a09-output`/`--a09-manifest-sha256` (importação tardia).
+- Frontend: visão "Priorização consultiva · A09" em Experimentos (`A09Queue.tsx`, contratos
+  Zod, vocabulário próprio), abrindo o detalhe S51 existente; `S51DocumentView` ganha
+  `initialEvidence`. P2, S51, S34 e C1-v3 intocados.
+- Testes: backend 6 novos, 283 regressões, `pytest_exit=0`; frontend 8 novos, 339 no
+  total, `vitest_exit=0`. Verificação offline real: C0 11/7/5 e C1-v2 9/7/6/1; 34 links
+  de evidência resolvidos no S51; saída P2 e fontes inalteradas. Suíte integral ainda
+  pendente. [Documento](docs/a09-p3-consultative-queue-v1.md).
+
+## Unreleased — A09-P2, avaliações consultivas derivadas de C0/C1-v2
+
+- `extensions/a09_consultative/sources.py`, `derived.py` e `__main__.py`: reabertura
+  read-only de E23/C0/C1-v2 pelas projeções S51 existentes (ledger C1-v2 em `mode=ro` e
+  cópia), pareamento pelas chaves S51, desfechos por `outcome()`, evidências por
+  identidade exata (mesmos `evidence_id` do portal) e uma avaliação
+  `a09-consultative-assessment-v1` por documento e condição. Assessments S34 novos só
+  para C0 elegível, com `ConservativePrioritizer` inalterado, após
+  `validate_processing_authorization` no instante da derivação; C1-v2 sempre com
+  `score=null`.
+- Saída privada nova sob `data/` (`s39_p.storage`): S34 derivados, registros por
+  condição, índice em ordem condição/posição (não prioridade), manifesto e recibo;
+  `reopen`, `verify` (rederivação) e `availability` (direitos correntes).
+- `tests/test_a09_p2.py` (15 testes autorais) e regressões seguras: 211 aprovados,
+  `pytest_exit=0`. Isolamento P1 restrito ao núcleo P1. Assinaturas C1-v2/C1/F/C1-v3/S51
+  idênticas.
+- Execução real offline no E23: 46 avaliações (C0 11 `S34_COMPATIBLE` score 1, 7
+  `NOT_RELEVANT`, 5 `ABSTAINED`; C1-v2 9 `NOT_RELEVANT`, 7 `PROCESSING_ERROR`, 6
+  `INCOMPLETE`, 1 `NEEDS_HUMAN_REVIEW`), 11 assessments S34, `manifest_sha256`
+  `1bdbe092…`, 203 arquivos de origem inalterados. Suíte completa ainda pendente
+  (porta 8080). [Documento](docs/a09-p2-derived-assessments-v1.md).
+
+## Unreleased — A09-P1, contrato e política consultiva
+
+- `extensions/a09_consultative/`: contrato `a09-consultative-assessment-v1` e política
+  determinística `a09-consultative-routing/a09-p1-v1`. Preserva score S34 0/1/2 somente
+  de assessment canônico, sem `decide()`/`assess()`; extrações sem política numérica
+  validada recebem `score=null`. Estados `S34_COMPATIBLE`, `NEEDS_HUMAN_REVIEW`,
+  `ABSTAINED`, `NOT_RELEVANT`, `INCOMPLETE`, `PROCESSING_ERROR`, `NOT_OBSERVED`, com
+  motivo, critérios, limitações, referências por identidade exata, revisão indicada ×
+  registrada e `alert_authorized=false` invariável.
+- `VALID_EMPTY` é evidência insuficiente (`INCOMPLETE/GENERATIVE_EXTRACTION_EMPTY`,
+  hash preservado), nunca `PROCESSING_ERROR`. `ReviewRecordRef` é referência opaca
+  não autenticada, com limitação `REVIEW_RECORD_NOT_SCIENTIFIC_VALIDATION`.
+- `tests/test_a09_consultative.py` (38 testes, fixtures autorais), ruff e mypy aprovados;
+  162 regressões S34/S47/S50/extração/sumarização aprovadas. Assinaturas C1-v2, C1, F,
+  C1-v3 e S51 idênticas à base `4dca253`. S34, S47, S50, S51, C1-v2/C1-v3 e E1
+  inalterados; nenhuma rede, GCP, inferência ou artefato E23.
+- Suíte completa **não aprovada / pendente**: execução com `-x` parou com 1 falha,
+  2.551 aprovados e 4 ignorados; `test_s49.py` não abriu `127.0.0.1:8080`
+  (`EADDRINUSE`), ocupada pelo túnel IAP de uma sessão C1-v3 LIVE independente. O
+  `0` observado era do `tail`. Repetir sem `-x`, com `pipefail`, após a campanha.
+  Porta fixa do teste S49 registrada como dívida técnica separada.
+- [Contrato](docs/a09-p1-consultative-contract-v1.md) com a decisão proposta para a
+  A09-P2 (assessments S34 independentes para C0 elegível; generativos sem score).
+
 ## Unreleased — S51-B C1-v3, continuação de grupo interrompido
 
 - `session.pending_selection`: a sessão C1-v3 seleciona o primeiro grupo da decisão com

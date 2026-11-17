@@ -1,5 +1,42 @@
 # Roadmap
 
+## A09 — marco funcional P1/P2/P3 consolidado, 16/11/2026
+
+[Consolidação](a09-consolidation-v1.md): contrato, avaliações derivadas e fila consultiva
+verificados como evidência técnica, não validação científica. A ordem de revisão não foi
+demonstrada superior (C0 com 11 scores iguais a 1; C1-v2 sem score). Pendências separadas:
+Orca, S50-B, rótulo "S34" e teste S49 de porta fixa. A09-P4 aguarda a C1-v3 selada.
+
+## A09-P3 — fila consultiva no portal, 16/11/2026
+
+[Documento](a09-p3-consultative-queue-v1.md): visão "Priorização consultiva · A09" em
+Experimentos, consumindo a saída A09-P2 sem rederivação, com direitos correntes a cada
+consulta, áreas de revisão, pendência técnica e sem indicação, e navegação para o detalhe
+S51. Verificada offline sobre a saída real. Pendências: ligação com S50-B, suíte integral
+(porta 8080) e A09-P4 (C1-v3 após artefatos selados).
+
+## A09-P2 — avaliações consultivas derivadas de C0/C1-v2, 16/11/2026
+
+[Documento](a09-p2-derived-assessments-v1.md): C0 e C1-v2 selados reabertos só por
+leitura viram 46 avaliações consultivas independentes com persistência privada,
+reabertura, rederivação e índice. Onze assessments S34 novos para C0 elegível; C1-v2
+sem score. Execução real offline no E23 concluída; regressão integral ainda pendente
+(porta 8080). Próximo: A09-P3, fila e portal sobre o índice, com direitos correntes.
+
+## A09-P1 — contrato e política consultiva, 16/11/2026
+
+Frente independente da C1-v3, na branch `feat/a09-consultative-e23`.
+[Contrato](a09-p1-consultative-contract-v1.md): avaliação consultiva versionada que
+preserva o score S34 legítimo, encaminha extrações generativas sem score e distingue
+abstenção, irrelevância, incompletude, falha e não observação. Implementada e
+verificada offline com fixtures autorais; P8-01 continua parcial e OQ-009 aberta.
+Decisão proposta para A09-P2: assessments S34 novos e independentes sobre resultados
+C0 elegíveis e autorizados, com o priorizador existente; P1 segue só consumindo
+assessments canônicos e resultados generativos seguem sem score S34.
+Próximos incrementos: A09-P2 (avaliações derivadas de C0/C1-v2 persistidos),
+A09-P3 (fila e portal) e A09-P4 (C1-v3 após artefatos selados). Avaliação científica
+`NOT_PERFORMED`; nenhum alerta.
+
 ## S51-B C1-v2 encerrada nos 23 documentos, 13/11/2026
 
 Pacote `r16-r23-v2` concluído (ranks 16–23), sem reconciliação; o rank 23 foi

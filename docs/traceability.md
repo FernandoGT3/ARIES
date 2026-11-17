@@ -1,5 +1,28 @@
 # Matriz de rastreabilidade
 
+## A09-P3 — fila consultiva
+
+| Vínculo | Evidência | Limite |
+| --- | --- | --- |
+| FR-007/FR-009 (apresentação); P8-01 | [`demo/a09/presentation.py`](../demo/a09/presentation.py), [`A09Queue.tsx`](../frontend/src/features/A09Queue.tsx), [documento](a09-p3-consultative-queue-v1.md) | Encaminhamento consultivo; sem risco, alerta ou revisão registrada |
+| NFR-001/002/004/008 | [`tests/test_a09_p3.py`](../tests/test_a09_p3.py), [`a09-queue.test.tsx`](../frontend/tests/a09-queue.test.tsx); verificação offline real | Leitor de tela, contraste e visual móvel não verificados |
+
+## A09-P2 — avaliações derivadas
+
+| Vínculo | Evidência | Limite |
+| --- | --- | --- |
+| FR-007; P8-01; AO-05 | [`sources.py`](../extensions/a09_consultative/sources.py), [`derived.py`](../extensions/a09_consultative/derived.py), [documento](a09-p2-derived-assessments-v1.md) | Avaliações consultivas derivadas; sem métrica científica, risco ou alerta |
+| NFR-002/004/005/007/008 | [`tests/test_a09_p2.py`](../tests/test_a09_p2.py); execução real E23 `1bdbe092…` com `reopen`/`verify` | Fixtures autorais nos testes; execução real somente leitura |
+| S51/S34 | Regressões `test_s51_portal`, `test_s51_portal_c1v2`, `test_s51_b`, `test_prioritization` | Projeções S51 e S34 reutilizadas sem modificação |
+
+## A09-P1 — contrato consultivo
+
+| Vínculo | Evidência | Limite |
+| --- | --- | --- |
+| FR-007; P8-01; AO-05 | [`extensions/a09_consultative`](../extensions/a09_consultative/policy.py), [contrato](a09-p1-consultative-contract-v1.md) | Encaminhamento consultivo; sem risco calibrado nem score generativo |
+| NFR-002/004/008 | [`tests/test_a09_consultative.py`](../tests/test_a09_consultative.py): estados, referências, integridade, determinismo, alerta | Fixtures autorais; não é validação científica |
+| S34/S47/S50 | Regressões `test_prioritization`, `test_s47`, `test_s50_priority`, `test_s50_a` | Contratos e políticas anteriores inalterados |
+
 P0-B1-D, estado corrente de preparação: as decisões PREPARE específicas de N2 e
 C1R produziram e reabriram dois PreparedDocuments privados. Somados a
 A1/A2/N1R/C2, há seis consultas preparadas; R1 continua sendo o único contexto

@@ -173,9 +173,12 @@ function EvidenceButton({
 export function S51DocumentView({
   value,
   close,
+  initialEvidence = null,
 }: {
   value: S51AnyDocument;
   close: () => void;
+  /** Evidência a selecionar ao abrir (identidade de apresentação S51). */
+  initialEvidence?: string | null;
 }) {
   const doc = value.document;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -206,6 +209,14 @@ export function S51DocumentView({
     setSelected(id);
     setTick((current) => current + 1);
   }
+  useEffect(() => {
+    // Aberto a partir da fila A09: seleciona o trecho somente se esta resposta
+    // S51, já sujeita aos direitos correntes, contém a mesma evidência.
+    if (initialEvidence && evidence.has(initialEvidence)) {
+      setSelected(initialEvidence);
+      setTick((current) => current + 1);
+    }
+  }, [value.query_identity, initialEvidence, evidence]);
   const redacted = doc.display.state === "REDACTED";
   const { identity, display, stages } = doc;
   const a05 = stages.A05.result;

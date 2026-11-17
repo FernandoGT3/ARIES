@@ -4166,3 +4166,63 @@ h3 {
 .s51-view-picker .source-options {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
 }
+
+/* A09-P3 · fila consultiva: tons neutros e informativos; nenhuma cor de alarme. */
+.a09-limitations {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-5);
+  color: var(--color-muted);
+}
+.a09-limitations li + li {
+  margin-top: var(--space-1);
+}
+.a09-distribution th[scope="row"] {
+  font-weight: 600;
+  text-align: left;
+}
+.a09-area {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+.a09-area h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.a09-area-count {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+.a09-area-description {
+  margin: var(--space-1) 0 var(--space-3);
+  color: var(--color-muted);
+}
+.a09-group-title {
+  margin: var(--space-3) 0 var(--space-2);
+  font-weight: 600;
+}
+.a09-table td small {
+  display: block;
+  color: var(--color-muted);
+}
+.a09-table .action-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.a09-detail-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.a09-detail-actions {
+  margin: var(--space-4) 0;
+}
+.a09-trace dt {
+  margin-top: var(--space-2);
+  font-weight: 600;
+}
+.a09-trace dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

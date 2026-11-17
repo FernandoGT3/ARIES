@@ -1,9 +1,11 @@
 """Servidor consultivo S38, local e sem execução de pipeline."""
 
 import argparse
+import importlib
 import re
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlsplit
 
 from demo.s36 import server as legacy
@@ -16,6 +18,12 @@ from demo.s51.presentation import KNOWN_CONDITIONS as S51_CONDITIONS
 from demo.s51.presentation import C0Presentation
 
 from aries.contracts import ContractError
+
+if TYPE_CHECKING:
+    from demo.a09.presentation import A09Presentation
+
+#: Condições servidas pela fila A09 (a A09-P2 deriva somente C0 e C1-v2).
+A09_CONDITIONS = ("C0", "C1-v2")
 
 STATIC = Path(__file__).parent / "static"
 
@@ -60,6 +68,7 @@ class DemoServer(legacy.DemoServer):
         *,
         s50_sources: dict[str, Path] | None = None,
         s51_conditions: dict[str, C0Presentation | C1V2Presentation] | None = None,
+        a09: "A09Presentation | None" = None,
     ) -> None:
         self.adapters = {kind: Presentation(kind, path) for kind, path in bundles.items()}
         self.s50_adapters = {
@@ -67,6 +76,8 @@ class DemoServer(legacy.DemoServer):
         }
         # S51: adaptadores por condição experimental, construídos pelo operador.
         self.s51_adapters = dict(s51_conditions or {})
+        # A09-P3: fila consultiva derivada (A09-P2), configurada pelo operador.
+        self.a09_adapter = a09
         ThreadingHTTPServer.__init__(self, ("127.0.0.1", port), Handler)
 
 
@@ -118,6 +129,41 @@ class Handler(legacy.Handler):
                 self.fail(400, "INVALID_ID", "Identidade inválida.")
                 return
             self.json(200, adapter.document(identity))
+            return
+        if url.path in {"/api/a09/overview", "/api/a09/queue", "/api/a09/document"}:
+            expected = {
+                "/api/a09/overview": set(),
+                "/api/a09/queue": {"condition"},
+                "/api/a09/document": {"condition", "id"},
+            }[url.path]
+            if set(params) != expected or any(len(v) != 1 for v in params.values()):
+                self.fail(400, "INVALID_REQUEST", "Parâmetros inválidos.")
+                return
+            a09 = getattr(self.server, "a09_adapter", None)
+            condition = params.get("condition", [None])[0]
+            if condition is not None and condition not in A09_CONDITIONS:
+                self.fail(400, "INVALID_CONDITION", "Condição experimental desconhecida.")
+                return
+            identity = params.get("id", [None])[0]
+            if identity is not None and re.fullmatch(r"[0-9a-f]{64}", identity) is None:
+                self.fail(400, "INVALID_ID", "Identidade inválida.")
+                return
+            if a09 is None:
+                self.fail(503, "A09_UNAVAILABLE", "Fila consultiva A09 não configurada.")
+                return
+            if url.path.endswith("overview"):
+                self.json(200, a09.overview())
+                return
+            assert condition is not None
+            if url.path.endswith("queue"):
+                self.json(200, a09.queue(condition))
+                return
+            assert identity is not None
+            detail = a09.document(condition, identity)
+            if detail is None:
+                self.fail(404, "NOT_FOUND", "Avaliação não pertence a esta condição.")
+                return
+            self.json(200, detail)
             return
         if url.path == "/api/s51/comparison":
             if (
@@ -207,6 +253,8 @@ def main() -> int:
     parser.add_argument("--s51-c1v2-batch", type=Path)
     parser.add_argument("--s51-c1v2-ledger", type=Path)
     parser.add_argument("--s51-c1v2-manifest-sha256")
+    parser.add_argument("--a09-output", type=Path)
+    parser.add_argument("--a09-manifest-sha256")
     parser.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8766)
     args = parser.parse_args()
@@ -228,6 +276,24 @@ def main() -> int:
             )
     except ContractError:
         parser.error("configuração S51 inválida")
+    a09_adapter = None
+    a09 = (args.a09_output, args.a09_manifest_sha256)
+    if any(v is not None for v in a09):
+        if None in a09 or args.s51_c0_results is None or c1v2[0] is None or None in corpus:
+            parser.error("A09 exige --a09-output, --a09-manifest-sha256, C0, C1-v2 e corpus S51")
+        try:
+            # Importação tardia: o servidor sem A09 não exige o pacote A09-P2 no caminho.
+            presentation = importlib.import_module("demo.a09.presentation")
+            sources = importlib.import_module("a09_consultative.sources")
+            a09_adapter = presentation.A09Presentation(
+                args.a09_output,
+                sources.Sources(
+                    corpus[0], corpus[1], args.s51_c0_results, c1v2[0], c1v2[1], c1v2[2]
+                ),
+                args.a09_manifest_sha256,
+            )
+        except ContractError:
+            parser.error("configuração A09 inválida")
     try:
         s50_sources = {
             kind: path
@@ -241,6 +307,7 @@ def main() -> int:
             args.port,
             s50_sources=s50_sources,
             s51_conditions=s51_conditions,
+            a09=a09_adapter,
         ) as server:
             print(
                 f"ARIES S38 — http://127.0.0.1:{server.server_port} — Ctrl+C para encerrar",

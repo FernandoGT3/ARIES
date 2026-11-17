@@ -52,11 +52,12 @@ import {
   matchesS51,
   type S51Filters,
 } from "../services/s51-presentation";
+import { A09Queue } from "./A09Queue";
 import { S51Comparison } from "./S51Comparison";
 import { S51Failure } from "./S51Failure";
 import { S51DocumentView } from "./S51DocumentView";
 
-type View = S51Condition | "COMPARE";
+type View = S51Condition | "COMPARE" | "A09";
 const views: { value: View; name: string; description: string }[] = [
   {
     value: "C0",
@@ -72,6 +73,12 @@ const views: { value: View; name: string; description: string }[] = [
     value: "COMPARE",
     name: "Comparação C0 × C1-v2",
     description: "Concordâncias pareadas por documento, sem gold",
+  },
+  {
+    value: "A09",
+    name: "Priorização consultiva · A09",
+    description:
+      "Fila derivada de C0 e C1-v2; não é condição experimental nem risco",
   },
 ];
 
@@ -136,9 +143,11 @@ export function S51Experiments() {
   }, [selected]);
   function change(next: View, open: string | null = null) {
     if (next === view && open === selected) return;
-    // Trocar de condição descarta consultas e dados S51 em memória.
+    // Trocar de condição descarta consultas e dados S51/A09 em memória.
     void client.cancelQueries({ queryKey: ["s51"] });
     client.removeQueries({ queryKey: ["s51"] });
+    void client.cancelQueries({ queryKey: ["a09"] });
+    client.removeQueries({ queryKey: ["a09"] });
     restore.current = null;
     setSelected(open);
     setView(next);
@@ -155,7 +164,9 @@ export function S51Experiments() {
         apenas reabre e valida resultados existentes; nada é processado de novo.
       </PageHeader>
       <ViewPicker value={view} onChange={(next) => change(next)} />
-      {view === "COMPARE" ? (
+      {view === "A09" ? (
+        <A09Queue />
+      ) : view === "COMPARE" ? (
         <S51Comparison open={(condition, id) => change(condition, id)} />
       ) : (
         <ConditionView
