@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — CI: gatilhos do Quality e workflow Docs
+
+- `Quality`: `push` só na `main`; numa branch com PR aberta, o `pull_request` cobre cada
+  push (antes, cada push gerava dois runs). Acrescenta `workflow_dispatch` para execução
+  manual.
+- `Quality` deixa de rodar quando a mudança é só em Markdown, exceto `frontend/**.md`
+  (formatado pelo prettier) e os sete documentos congelados cujo hash o código e os
+  testes conferem (guia e protocolo de classificação, Protocolo A v1/v2, pré-registro E1,
+  protocolo e instruções Q-v2).
+- Novo workflow `Docs` (até 5 min) para mudanças em Markdown: verificador de links e
+  `git diff --check`. Jobs, testes e critérios do `Quality` inalterados.
+
+## Unreleased — CI: timeout do job Quality em 60 min
+
+- Job `quality`: `timeout-minutes` 45 → 60. O run `44102433636` (`1026bd0`, merge da PR #12)
+  teve o `quality` cancelado duas vezes aos 45 min com o pytest em cerca de 97%, sem falha;
+  o mesmo código passou duas vezes no `71dc202` (35 e 38 min). Job `frontend` inalterado.
+- `pytest --durations=20`: só acrescenta o relatório dos 20 testes mais lentos; nenhum
+  teste, verificação ou critério de aprovação foi alterado ou removido.
 ## Unreleased — TCC II D4, ciclo de monitoramento orquestrado em LangGraph
 
 - `extensions/d4_monitoring/`: grafo LangGraph de ciclos (`start_cycle → acquire → admit →
