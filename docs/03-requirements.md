@@ -9,7 +9,10 @@ O Protocolo A foi executado sobre o corpus real E23 nas condições C0, C1-v2 e 
 científicas, avaliações consultivas sobre C0 e C1-v2 selados e as levou ao portal. As
 linhas FR-001/003/004/006/007/008/009/012 e RR-003/004/005/006 foram atualizadas para
 esse estado. Decisões de 17/11/2026 para o TCC II: sem revisão humana especializada
-(H2, limitação declarada) e demonstração mínima de ciclo agendável local (FR-012).
+(H2, limitação declarada) e demonstração de recorrência local controlada (FR-012, D4).
+Frequência planejada do monitoramento (proposta original, informada pelo responsável em
+18/11/2026): segunda, quarta e sexta pela manhã, `America/Sao_Paulo`, horário configurável;
+agendamento planejado na frente D4-S, ainda não executado.
 Nada disso valida cientificamente a A09, autoriza alertas ou constitui monitoramento
 contínuo.
 
@@ -154,7 +157,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 
 | ID | Descrição | Justificativa | Prioridade | Status | Origem |
 |---|---|---|---|---|---|
-| FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Parcialmente Implemented: PubMed em P2-01 e RSS 2.0 em P2-02, sob demanda; o corpus real E23 foi selecionado por referência (S51-A), sem evidência de aquisição pelos coletores; demais integrações Planned | S1 pp.4–7; S9/S10; AO-03 |
+| FR-001 | Ingerir notícias, registros científicos e publicações oficiais com origem identificada. | Cobrir o escopo informacional sem perder procedência. | P0 | Parcialmente Implemented: PubMed em P2-01 e RSS 2.0 em P2-02, sob demanda e, para RSS, no ciclo D4 (replay); o corpus real E23 foi selecionado por referência (S51-A), sem evidência de aquisição pelos coletores; demais integrações Planned | S1 pp.4–7; S9/S10; AO-03 |
 | FR-002 | Limpar, deduplicar, padronizar e tratar tradução dos textos quando necessário. | Reduzir ruído e heterogeneidade preservando o original. | P0 | Parcialmente Implemented em P3-01; limpeza conservadora, replay e metadata de idioma; tradução/detecção futuras | S1 pp.7,10; S11; AO-03/AO-04 |
 | FR-003 | Classificar relevância para o recorte AMR/One Health. | Priorizar análise do conteúdo pertinente. | P0 | Implemented em engenharia: baseline S12 e A05 LLM (S41, S49 v18); executado sobre os 23 documentos reais do E23 nas condições C0 e C1-v2 (S51); concordância descritiva, sem gold; validação científica pendente | S1 pp.5,7; S12/S41/S49; AO-04 |
 | FR-004 | Extrair entidades e eventos candidatos com evidência textual. | Representar patógeno, doença, lugar, data e evento sem inventar fatos. | P0 | Implemented em engenharia: regras S32 e A06 LLM (S49); executado no E23 (C0, C1-v2, C1-v3); qualidade LLM baixa segundo avaliação automatizada exploratória (C1-v3 `NONE_ELIGIBLE_AND_SATISFACTORY`); sem gold nem avaliação humana | S1 pp.5,7; S32-P/S49/ADR-039; AO-04 |
@@ -165,7 +168,7 @@ Critérios detalhados de aceitação pertencem ao [roadmap](14-roadmap.md) e à 
 | FR-009 | Apresentar resultados e notificar itens elegíveis com histórico. | Disponibilizar informação útil aos públicos previstos. | P1 | Parcialmente Implemented: portal read-only local (S38, S50-A, S51 com C0, C1-v2 e C1-v3 do E23 fila consultiva A09-P3 e URL original no detalhe; demonstração D3 verificada no navegador); notificação Planned e alertas bloqueados (`alert_authorized=false`) | S1 Figura 1, p.11; S39-UI–S41-UI; AO-05 |
 | FR-010 | Persistir documentos/metadados, resultados, evidências e histórico de processamento. | Permitir auditoria e reprocessamento. | P0 | Parcialmente Implemented: documentos brutos/preparados e resultados/execuções JSON experimentais S31-P; persistência analítica de produção Planned | S1 pp.8,11; S2; S31-P; AO-02/AO-05 |
 | FR-011 | Permitir recuperação semântica de contexto para tarefas de análise. | Fundamentar resultados quando RAG trouxer benefício verificável. | P1 | Parcialmente Implemented: embeddings/FAISS S48 e contexto consumido no S49 v18; benefício causal não avaliado | S1 pp.7–9; S48/S49; AO-04 |
-| FR-012 | Agendar tarefas e controlar reprocessamentos. | Coordenar coletas e dependências de execução. | P0 | Planned: orquestração por execução Implemented (LangGraph S42-M); sem coleta agendada nem processamento periódico; demonstração mínima de ciclo agendável local aprovada para o TCC II (17/11/2026); monitoramento contínuo fora do escopo | S1 pp.7–8; AO-02/AO-03 |
+| FR-012 | Agendar tarefas e controlar reprocessamentos. | Coordenar coletas e dependências de execução. | P0 | Parcialmente Implemented: ciclo de monitoramento D4 em LangGraph (coleta RSS por replay, ingestão idempotente, análise determinística pelo grafo S42-M, livro de análises, repetição limitada por comando local; ADR-053), verificado offline e em demonstração de dois ciclos sobre fixture autoral. É **demonstração de recorrência local controlada**, não agendamento autônomo permanente: sem agendador externo, processo residente nem monitoramento contínuo; reprocessamento idempotente com semântica de ao menos uma vez após falha. **Parcialmente atendido por recorrência local supervisionada.** Frequência planejada: segunda, quarta e sexta pela manhã, `America/Sao_Paulo`, horário configurável ainda não fixado; [D4-S](tcc2-d4-monitoring-cycle-proposal-v1.md#13-d4-s--agendamento-do-monitoramento-planejado-não-implementado) especificada, **planejada e não executada**; monitoramento contínuo em produção fora do escopo | S1 pp.7–8; AO-02/AO-03 |
 | FR-013 | Representar atualizações, correções e vínculos entre relatos do mesmo evento. | Evitar duplicação e preservar evolução da evidência. | P2 | Proposed / Planned | Detalhamento desta consolidação; S4 parcial; AO-04/AO-05 |
 
 ## Non-Functional Requirements

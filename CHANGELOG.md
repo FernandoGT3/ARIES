@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — TCC II D4, ciclo de monitoramento orquestrado em LangGraph
+
+- `extensions/d4_monitoring/`: grafo LangGraph de ciclos (`start_cycle → acquire → admit →
+  analyze → persist → wait | finalize`) com repetição limitada; coleta RSS por replay com
+  hash fixado (ou coleta real opt-in), ingestão idempotente no ARIE/1, admissão por
+  direitos, análise determinística pelo grafo S42-M inalterado como subgrafo, livro de
+  análises SQLite de acréscimo, registro `d4-monitoring-cycle-v1` de escrita única,
+  reabertura e CLI `run`/`reopen`. Sem LLM, GCP, notificações ou agendador.
+- Auditoria pré-commit (18/11): ordem de persistência corrigida para resultados → recibo →
+  livro (uma queda entre recibo e livro não confirma análise; a execução seguinte
+  reanalisa — ao menos uma vez, nunca exatamente uma vez); documentados direitos (só replay
+  de fixture autoral), saída S34 × A09 consultiva e semântica de persistência; demonstração
+  repetida em diretório novo com os mesmos números, a anterior preservada.
+- Consolidação (18/11): autorização demonstrada restrita à fixture autoral; critério de
+  aceitação corrigido para o comportamento real do S42-M (irrelevante pode percorrer A06/A08
+  e receber score S34 0); requisito de monitoramento às segundas, quartas e sextas pela
+  manhã (`America/Sao_Paulo`) registrado e frente D4-S especificada (requisitos, comparação
+  `systemd timer` × cron, critérios de aceitação), sem implementar nem ativar agendador.
+- `tests/test_d4_monitoring.py` (23) e fixture autoral `tests/fixtures/d4/amr-news.xml`.
+- ADR-053 em `docs/15-decisions.md`; contrato e demonstração em
+  `docs/tcc2-d4-monitoring-cycle-proposal-v1.md`; estrutura acadêmica em
+  `docs/tcc2-academic-structure-v1.md`. Requisitos (FR-001/012), roadmap,
+  rastreabilidade e AGENTS atualizados.
+
 ## Unreleased — TCC II D3, demonstração funcional reproduzível
 
 - D3-F1: `demo/s51/source_link.py` acrescenta `identity.original_url` ao detalhe S51

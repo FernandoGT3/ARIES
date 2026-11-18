@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>D4 authored replay feed</title>
+    <link>https://example.org/d4</link>
+    <description>Authored engineering fixture for the D4 monitoring cycle; it does not describe real events.</description>
+    <language>en</language>
+    <item>
+      <guid isPermaLink="false">d4-0001</guid>
+      <link>https://example.org/d4/1</link>
+      <title>Carbapenem resistance detected in hospital wastewater</title>
+      <description>Authored example. Surveillance teams reported antimicrobial resistance: carbapenem-resistant Klebsiella pneumoniae was detected in hospital wastewater samples in Brazil.</description>
+      <pubDate>Mon, 02 Nov 2026 10:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <guid isPermaLink="false">d4-0002</guid>
+      <link>https://example.org/d4/2</link>
+      <title>Antimicrobial resistance surveillance expands to farms</title>
+      <description>Authored example. A national programme expanded antimicrobial resistance surveillance to poultry farms, with a One Health approach linking animals, humans and the environment.</description>
+      <pubDate>Tue, 03 Nov 2026 10:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <guid isPermaLink="false">d4-0003</guid>
+      <link>https://example.org/d4/3</link>
+      <title>Regional football tournament draws large crowds</title>
+      <description>Authored example. The regional football tournament attracted large crowds and new sponsors this season.</description>
+      <pubDate>Wed, 04 Nov 2026 10:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

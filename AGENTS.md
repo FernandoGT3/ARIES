@@ -102,6 +102,14 @@ limitação declarada. A09-P4 (C1-v3) não autorizada. O PR #12 alterou
 `1bdbe092…` sem rederivar. [D3](docs/tcc2-d3-demonstration-v1.md): demonstração verificada
 no navegador, com URL original no detalhe S51 por enriquecimento fora da assinatura
 A09-P2 (`demo/s51/source_link.py`). Não alterar arquivos assinados sem nova entrada aprovada.
+[D4](docs/tcc2-d4-monitoring-cycle-proposal-v1.md) (ADR-053): ciclo de monitoramento LangGraph em
+`extensions/d4_monitoring/` (replay RSS, ingestão ARIE/1, subgrafo S42-M inalterado, livro
+de análises de acréscimo, ciclos limitados por comando local); direitos das fontes já usadas
+considerados aprovados pelo responsável; a autorização demonstrada cobre só a fixture autoral
+(coleta real ECDC/PubMed exige decisão própria). Recorrência local controlada, não agendamento
+autônomo; D4-S (seg/qua/sex manhã, `America/Sao_Paulo`) especificada, não implementada nem
+ativada; prioridade S34, não A09 consultiva; ao menos uma vez após falha, nunca exatamente
+uma vez. Sem LLM, GCP, notificação, agendador ou processo permanente; não é experimento científico.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de
 revisão humana valem para os ranks 5–23; diagnóstico só após o rank 23.

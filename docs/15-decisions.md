@@ -1800,3 +1800,48 @@ A infraestrutura operacional está comprovada em LIVE:
 | Uma chamada A08 por variante, sem deduplicação | Chamadas redundantes para upstreams idênticos |
 | Remover só o vínculo de evento inválido em V1 | Mudaria a semântica da relação |
 | Normalização tipográfica ampla ou correspondência aproximada | Quebraria a exatidão da evidência |
+
+## ADR-053 — Ciclo de monitoramento D4 orquestrado em LangGraph, sem agendador
+
+**Status: ACCEPTED pelo responsável em 17/11/2026 (implementação autorizada); verificado
+offline e em demonstração local de dois ciclos.** Contrato e evidência em
+[D4](tcc2-d4-monitoring-cycle-proposal-v1.md). Complementa a
+[ADR-045](#adr-045--orquestração-funcional-langgraph-e-recuperação-local).
+
+**Contexto.** O TCC I (S1, pp.7–8) prevê um orquestrador que agenda a coleta, dispara as
+etapas e permite reprocessamento, com LangGraph como candidato. A ADR-045 adotou
+LangGraph só para o grafo analítico offline por documento (S42-M). Faltava um ciclo que
+ligasse coleta, ingestão, análise e persistência e se repetisse (FR-001, FR-012, AO-03).
+
+**Decisão.**
+
+1. Pacote próprio `extensions/d4_monitoring/`, com um `StateGraph` de controle de ciclos:
+   `start_cycle → acquire → admit → analyze → persist`, aresta condicional para `wait →
+   start_cycle` ou `finalize`. A repetição é limitada (`max_cycles ≤ 10`, intervalo ≤ 1 h).
+2. `analyze` invoca o grafo S42-M compilado como subgrafo por documento admitido, sem
+   alterar código, nós ou fingerprints S42/S43.
+3. Coleta pelos coletores existentes (`RSSCollector`), por replay com hash fixado ou, de
+   forma opt-in, por coleta real; ingestão por `ingest()` no repositório ARIE/1.
+4. Deduplicação entre ciclos e execuções pela persistência existente (ARIE/1) e por um
+   livro de análises SQLite de acréscimo (gatilhos impedem atualização e remoção). O
+   estado do grafo é transitório; não há checkpointer. Ordem por ciclo: resultados →
+   recibo → livro (corrigida na auditoria de 18/11); a semântica é de idempotência pela
+   chave do livro com **ao menos uma vez** após falha, sem garantia de exatamente uma vez.
+5. O gatilho é um comando local supervisionado: demonstração de recorrência local
+   controlada, não agendamento autônomo permanente. cron, systemd, agendadores em nuvem e
+   monitoramento contínuo ficam fora do escopo desta ADR. O agendamento planejado
+   (segunda, quarta e sexta pela manhã, `America/Sao_Paulo`) é a frente D4-S, especificada
+   na D4 e sujeita a decisão própria antes de implementar.
+6. A prioridade produzida é a do nó S34 do S42-M (`conservative-review`/`amr-evidence-v1`);
+   a camada consultiva A09-P1/P2/P3 não é executada pela D4.
+
+**Consequências.** Nenhuma dependência nova (LangGraph 1.2.16 já fixado). Sem LLM, GCP,
+notificações ou processo permanente; `alert_authorized=false`. C0, C1, E23, Q-v2,
+A09-P2 e suas assinaturas ficam intocados. A saída dos ciclos não aparece no portal sem
+uma projeção própria (não implementada). Mudanças no software do ciclo invalidam a
+reabertura de execuções antigas, como nos demais contratos.
+
+**Alternativas descartadas.** Reescrever o grafo analítico dentro do grafo de ciclos
+(duplicaria agentes e mudaria fingerprints); usar o checkpointer do LangGraph para
+deduplicação (só `MemorySaver` disponível, não durável); agendador do sistema operacional
+ou de nuvem (amplia o escopo e cria processo permanente).
