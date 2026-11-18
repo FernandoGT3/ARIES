@@ -1,0 +1,22 @@
+{
+ "schema": "d4-schedule-profile-v1",
+ "timezone": "America/Sao_Paulo",
+ "time": "08:00",
+ "state_dir": "data/d4-schedule/state",
+ "runs_dir": "data/d4-schedule/runs",
+ "d4": {
+  "schema": "d4-monitoring-config-v1",
+  "mode": "REPLAY",
+  "max_cycles": 1,
+  "interval_seconds": 0,
+  "max_records": 50,
+  "rights": {"reference": "D4_RIGHTS_APPROVED_BY_OWNER_2026-11-17", "approved_sources": ["d4_demo_news"]},
+  "sources": [{
+   "source_id": "d4_demo_news",
+   "source_name": "D4 authored replay feed",
+   "feed_url": "https://example.org/d4/feed.xml",
+   "replay": "tests/fixtures/d4/amr-news.xml",
+   "replay_sha256": "b93ef679e63aa9a9fb9e9807865a82bafc9a0a48d145432e58fdd72a6dc6be5e"
+  }]
+ }
+}

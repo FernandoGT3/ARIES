@@ -1830,8 +1830,8 @@ ligasse coleta, ingestão, análise e persistência e se repetisse (FR-001, FR-0
 5. O gatilho é um comando local supervisionado: demonstração de recorrência local
    controlada, não agendamento autônomo permanente. cron, systemd, agendadores em nuvem e
    monitoramento contínuo ficam fora do escopo desta ADR. O agendamento planejado
-   (segunda, quarta e sexta pela manhã, `America/Sao_Paulo`) é a frente D4-S, especificada
-   na D4 e sujeita a decisão própria antes de implementar.
+   (segunda, quarta e sexta pela manhã, `America/Sao_Paulo`) é a frente D4-S
+   ([ADR-054](#adr-054--agendamento-d4-s-por-timer-de-usuário-do-systemd-com-diário-próprio)).
 6. A prioridade produzida é a do nó S34 do S42-M (`conservative-review`/`amr-evidence-v1`);
    a camada consultiva A09-P1/P2/P3 não é executada pela D4.
 
@@ -1845,3 +1845,38 @@ reabertura de execuções antigas, como nos demais contratos.
 (duplicaria agentes e mudaria fingerprints); usar o checkpointer do LangGraph para
 deduplicação (só `MemorySaver` disponível, não durável); agendador do sistema operacional
 ou de nuvem (amplia o escopo e cria processo permanente).
+
+## ADR-054 — Agendamento D4-S por timer de usuário do systemd, com diário próprio
+
+**Status: ACCEPTED pelo responsável em 18/11/2026 (implementação em modo desativado
+autorizada); implementado e testado com relógio simulado; não ativado.** Detalhes, manual e
+critérios do teste real em [D4-S](tcc2-d4-monitoring-cycle-proposal-v1.md#13-d4-s--agendamento-do-monitoramento).
+
+**Contexto.** A periodicidade do monitoramento está prevista no TCC I (S1, pp.7–8); o
+responsável informou em 18/11/2026 a frequência segunda, quarta e sexta pela manhã, fuso
+`America/Sao_Paulo`. A D4 (ADR-053) só repete ciclos dentro de uma execução supervisionada.
+
+**Decisão.**
+
+1. Pacote próprio `extensions/d4_scheduling/`, fora de `d4_monitoring`, para não alterar a
+   identidade de software do núcleo D4. Cada disparo executa `d4_monitoring.cycle.run` com
+   `max_cycles = 1` sobre o mesmo ARIE/1 e o mesmo livro de análises, em diretório exclusivo.
+2. O diário da aplicação (SQLite de acréscimo) decide o slot: recupera no máximo o mais
+   recente, registra os anteriores como `MISSED`, não repete slot concluído e registra
+   `ABANDONED` para execução morta. O disparo do systemd é só um pedido de verificação.
+3. Exclusão mútua por `flock` não bloqueante sobre o estado.
+4. Gatilho recomendado: timer de **usuário** do systemd (`OnCalendar` com fuso,
+   `Persistent=true`), com modelos versionados e gerados num diretório privado. Instalação,
+   ativação e *linger* exigem autorização própria.
+5. Versão inicial só aceita `REPLAY` da fixture autoral D4; `LIVE_COLLECT` é recusado.
+6. `INVOCATION_ID` não prova disparo pelo calendário; a prova exige correlação externa
+   (journald e `LastTriggerUSec`).
+
+**Consequências.** Nenhuma dependência nova. Sem LLM, GCP, notificações ou coleta real.
+FR-012 continua parcial até um disparo real comprovado. Execuções manuais da D4 não usam a
+trava e não devem apontar para o estado agendado.
+
+**Alternativas descartadas.** cron (sem fuso na expressão, sem recuperação de disparo
+perdido, sem identidade de execução); confiar só em `Persistent=true` (não informa quais
+slots se perderam e não recupera no primeiro uso); processo residente com laço próprio
+(processo permanente, fora do escopo).

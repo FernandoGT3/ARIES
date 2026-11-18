@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — TCC II D4-S, agendamento semanal em modo desativado
+
+- `extensions/d4_scheduling/` (ADR-054): perfil `d4-schedule-profile-v1` (só replay da
+  fixture autoral D4, `LIVE_COLLECT` recusado, um ciclo por disparo), slots de segunda,
+  quarta e sexta pela manhã no fuso do perfil, diário de agendamento SQLite de acréscimo,
+  trava `flock` não bloqueante, recuperação só do slot mais recente (`MISSED` para os
+  anteriores, `ABANDONED` para execução morta), diretório exclusivo por execução e
+  `d4_monitoring.cycle.run` com `max_cycles = 1` sobre o mesmo ARIE/1 e livro. CLI `run`,
+  `status`, `next`, `check-calendar`, `render-units`.
+- Modelos `aries-d4s.service`/`aries-d4s.timer` (`systemd --user`, `OnCalendar` com fuso,
+  `Persistent=true`, `RestrictAddressFamilies=AF_UNIX`) apenas gerados em diretório privado;
+  nada instalado, habilitado ou alterado no `loginctl`. `render-units` recusa o
+  `profile.example.json`: a instalação exige perfil dedicado.
+- `tests/test_d4_scheduling.py` (39), com comparação ao `systemd-analyze calendar`.
+- Documentação: D4 seção 13 (arquitetura, `Persistent=true`, exclusão mútua, manual de
+  instalação e remoção, critérios do teste real), FR-012, roadmap, rastreabilidade, estrutura
+  acadêmica, ADR-054 e AGENTS. FR-012 segue parcial até disparo real comprovado.
+
 ## Unreleased — CI: gatilhos do Quality e workflow Docs
 
 - `Quality`: `push` só na `main`; numa branch com PR aberta, o `pull_request` cobre cada

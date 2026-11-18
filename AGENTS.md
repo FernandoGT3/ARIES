@@ -107,8 +107,10 @@ A09-P2 (`demo/s51/source_link.py`). Não alterar arquivos assinados sem nova ent
 de análises de acréscimo, ciclos limitados por comando local); direitos das fontes já usadas
 considerados aprovados pelo responsável; a autorização demonstrada cobre só a fixture autoral
 (coleta real ECDC/PubMed exige decisão própria). Recorrência local controlada, não agendamento
-autônomo; D4-S (seg/qua/sex manhã, `America/Sao_Paulo`) especificada, não implementada nem
-ativada; prioridade S34, não A09 consultiva; ao menos uma vez após falha, nunca exatamente
+autônomo. D4-S (ADR-054, `extensions/d4_scheduling/`): seg/qua/sex manhã no fuso do perfil,
+um ciclo D4 por disparo, diário e trava próprios; implementada em código, **não ativada** (não
+instalar unidades, `systemctl --user enable` nem `loginctl` sem autorização); só replay da
+fixture autoral, `LIVE_COLLECT` recusado; prioridade S34, não A09 consultiva; ao menos uma vez após falha, nunca exatamente
 uma vez. Sem LLM, GCP, notificação, agendador ou processo permanente; não é experimento científico.
 Falhas e qualidade do A06: [análise](docs/s51-b-c1-c1v2-failure-analysis-v1.md),
 [revisão](docs/s51-b-c1-c1v2-extraction-quality-review-v1.md); gatilhos R1–R5 de

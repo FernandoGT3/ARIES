@@ -1,0 +1,13 @@
+# Modelo D4-S gerado por `python -m d4_scheduling render-units`.
+# Segunda, quarta e sexta pela manhã; horário vem do perfil (não é decisão fixa).
+[Unit]
+Description=ARIES D4-S timer (Mon/Wed/Fri morning, @TIMEZONE@)
+
+[Timer]
+OnCalendar=@ON_CALENDAR@
+Persistent=true
+AccuracySec=1min
+Unit=aries-d4s.service
+
+[Install]
+WantedBy=timers.target

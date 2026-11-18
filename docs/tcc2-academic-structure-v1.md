@@ -16,7 +16,9 @@ e nenhuma é avaliação científica.
 | --- | --- |
 | D4 núcleo | Implementado e demonstrado (dois ciclos numa execução, fixture autoral) |
 | FR-012 | Parcialmente atendido por recorrência local supervisionada |
-| Agendamento segunda/quarta/sexta pela manhã (`America/Sao_Paulo`) | Planejado na [D4-S](tcc2-d4-monitoring-cycle-proposal-v1.md#13-d4-s--agendamento-do-monitoramento-planejado-não-implementado), ainda não executado |
+| Agendamento segunda/quarta/sexta pela manhã (`America/Sao_Paulo`) | [D4-S](tcc2-d4-monitoring-cycle-proposal-v1.md#13-d4-s--agendamento-do-monitoramento) implementada em código e testada com relógio simulado; não ativada nem comprovada por disparo real |
+| Coleta real automática | Não autorizada nesta entrega |
+| Origem da frequência | Periodicidade geral prevista no TCC I; segunda/quarta/sexta pela manhã informada depois pelo responsável |
 | Monitoramento contínuo em produção | Fora do escopo |
 | Resultados D4 | Funcionais, não científicos |
 
@@ -113,7 +115,7 @@ epidemiológica nem melhoria da vigilância.
 | Limites do E23 e ausência de gold | Conjunto de desenvolvimento | Síntese |
 | Ausência de especialistas (H2) | Limitação declarada | Roadmap |
 | RAG | Implementado, não medido no E23 | S48/S49 |
-| Monitoramento e notificações | D4 demonstra recorrência local supervisionada; agendamento seg/qua/sex (D4-S) planejado e não executado; coleta real de fontes, monitoramento contínuo e notificações ficam como trabalho futuro | D4, D4-S |
+| Monitoramento e notificações | D4 demonstra recorrência local supervisionada; agendamento seg/qua/sex (D4-S) implementado em código, não ativado nem comprovado por disparo real; coleta real de fontes, monitoramento contínuo e notificações ficam como trabalho futuro | D4, D4-S |
 | Evolução | Novas condições pré-registradas, avaliação humana, novas fontes | — |
 
 ## 7. Limitações, conclusões e trabalhos futuros
@@ -121,7 +123,7 @@ epidemiológica nem melhoria da vigilância.
 Limitações e ameaças: sem gold; sem especialistas (H2); juiz automatizado único, mesma
 família do desenvolvimento, cegamento instrucional; E23 pequeno e de desenvolvimento; uma
 rodada; RAG não medido; LangGraph com LLM só em fixtures; sem notificações; monitoramento só
-local, supervisionado e sobre fixture autoral (D4), sem o agendamento seg/qua/sex executado (D4-S planejada); Orca não realizado; lotes S50 de demonstração incompatíveis.
+local, supervisionado e sobre fixture autoral (D4), sem disparo real do agendamento seg/qua/sex (D4-S implementada, não ativada); Orca não realizado; lotes S50 de demonstração incompatíveis.
 
 Conclusões: responder a cada objetivo sem extrapolar. Trabalhos futuros: C1 nova com
 pré-registro próprio, A09-P4, avaliação humana, RAG comparado, agendamento real e
@@ -133,6 +135,6 @@ notificações com aprovação (A10/A11), novas fontes e idiomas.
 | --- | --- | --- | --- |
 | AO-01 | 2 | Referências do TCC I | Atualizar revisão |
 | AO-02 | 3.2, 4.1 | Requisitos, ADRs, arquitetura | Atendido |
-| AO-03 | 3.3, 4.2, 5.1 | Coletores, ingestão, ciclo D4 | Demonstrado localmente (replay, recorrência supervisionada); agendamento seg/qua/sex planejado (D4-S); sem monitoramento contínuo |
+| AO-03 | 3.3, 4.2, 5.1 | Coletores, ingestão, ciclo D4 | Demonstrado localmente (replay, recorrência supervisionada); agendamento seg/qua/sex implementado em código, não ativado (D4-S); sem monitoramento contínuo |
 | AO-04 | 3.6–3.7, 4.3, 5.2 | C0, C1-v2, C1-v3 | Executado; qualidade baixa registrada |
 | AO-05 | 3.9–3.10, 5.2, 6 | Q-v2, A09 | Exploratório; sem especialistas |

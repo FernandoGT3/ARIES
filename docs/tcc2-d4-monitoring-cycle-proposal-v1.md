@@ -4,7 +4,8 @@
 responsável; [ADR-053](15-decisions.md#adr-053--ciclo-de-monitoramento-d4-orquestrado-em-langgraph-sem-agendador)),
 com demonstração local de dois ciclos (seção 11). Nada agendado: a repetição de dois ciclos
 numa sessão **não** é o agendamento semanal planejado (segunda, quarta e sexta pela manhã,
-`America/Sao_Paulo`), que fica para a frente D4-S (seção 13), planejada e não executada. Demonstração funcional
+`America/Sao_Paulo`), que é a frente D4-S (seção 13): implementada em código em 18/11/2026,
+**não** ativada no sistema operacional e sem disparo real comprovado. Demonstração funcional
 local, **não** experimento científico nem extensão do Protocolo A. Requisitos
 FR-001 e FR-012; objetivo AO-03; arquitetura do TCC I (S1, pp.7–8: um orquestrador que
 agenda a coleta, dispara as etapas e permite reprocessamento, com LangGraph como
@@ -358,64 +359,207 @@ execução seria interrompida no registro.
 os dois deixaria análises confirmadas sem ciclo selado. A ordem foi invertida e coberta por
 teste; por isso a demonstração foi repetida em diretório novo (seção 11).
 
-## 13. D4-S — Agendamento do monitoramento (planejado, não implementado)
+## 13. D4-S — Agendamento do monitoramento
 
-**Origem do requisito:** o responsável informou em 18/11/2026 que a proposta original previa
-monitoramento às **segundas, quartas e sextas-feiras, pela manhã**. A página exata do TCC I
-não está registrada no repositório; o requisito é registrado a partir dessa informação.
+**Estado (18/11/2026): implementada em código e testada com relógio simulado; não ativada.**
+Nenhuma unidade foi copiada para `~/.config/systemd/user/`, nenhum `systemctl --user enable`
+foi executado e o `loginctl` não foi alterado. Não há disparo real pelo calendário comprovado;
+por isso o FR-012 continua **parcialmente** atendido.
 
-**Frequência planejada:** segunda, quarta e sexta, manhã, fuso `America/Sao_Paulo`. O
-horário exato é configurável e ainda não foi fixado. Estado: **planejado, não executado**;
-nenhum agendador foi instalado, ativado ou configurado.
+**Origem do requisito.** A periodicidade geral do monitoramento está prevista na arquitetura do
+TCC I (S1, pp.7–8: orquestrador que agenda a coleta). A escolha específica de **segunda, quarta
+e sexta pela manhã** foi informada pelo responsável em 18/11/2026; a página do TCC I com essa
+frequência não está registrada no repositório.
 
-**Distinção:** a D4 demonstrou recorrência supervisionada (dois ciclos numa mesma execução,
-disparada por comando). A D4-S dispara **uma execução independente da D4 por horário
-planejado**, sem sessão interativa.
+**Frequência:** segunda, quarta e sexta, pela manhã (05:00–11:59 aceitos), fuso configurável,
+`America/Sao_Paulo` no perfil de exemplo. O horário exato é configurável e **não foi fixado**: o
+`08:00` de `profile.example.json` é só exemplo.
 
-### 13.1 Requisitos da D4-S
+**Distinção:** a D4 é recorrência local supervisionada (dois ciclos numa execução disparada por
+comando). A D4-S dispara **uma execução D4 independente por horário previsto**, com
+`max_cycles = 1`. Coleta real automática não é autorizada nesta entrega; monitoramento
+permanente em produção fica fora do escopo.
 
-| # | Requisito | Especificação |
-| --- | --- | --- |
-| 1 | Disparo nos dias planejados | O agendador do sistema chama um comando versionado (p. ex. `python -m d4_monitoring scheduled --profile <arquivo>`) às segundas, quartas e sextas no horário configurado; cada disparo é uma execução com `max_cycles = 1` |
-| 2 | Estado compartilhado | `documents.sqlite3` (ARIE/1) e `analyses.sqlite3` (livro) no mesmo diretório de estado entre execuções; deduplicação e semântica de ao menos uma vez inalteradas (seção 12.3) |
-| 3 | Diretórios exclusivos | `runs/<slot>-<run_id>/`, nunca reaproveitados (mesma regra de escrita única da D4) |
-| 4 | Exclusão mútua | trava exclusiva não bloqueante sobre o diretório de estado (`fcntl.flock` num arquivo de trava); segunda execução simultânea termina sem tocar o estado e registra `SKIPPED_STATE_LOCKED` |
-| 5 | Registro de agendamento | diário de acréscimo no diretório de estado com `STARTED`, `COMPLETED`, `FAILED` (código do erro), `SKIPPED_*`, `MISSED`, o horário planejado (`slot`), o atraso, a origem do disparo e a próxima execução prevista, calculada com `zoneinfo` em `America/Sao_Paulo` |
-| 6 | Computador desligado | horários perdidos não são executados retroativamente um a um. No boot, no máximo **uma** execução de recuperação para o horário planejado mais recente ainda sem execução concluída; os anteriores ficam `MISSED`. Se o horário mais recente já tem execução concluída, o disparo registra `SKIPPED_SLOT_DONE` |
-| 7 | Direitos e limites | mesma configuração validada da D4 (portão de direitos, `max_records`, fontes limitadas, sem retry automático). Modo padrão `REPLAY`; `LIVE_COLLECT` só com decisão de direitos própria para coleta real de ECDC/PubMed, registrada antes da ativação |
-| 8 | Desabilitados por padrão | LLM, GCP e notificações externas não existem no caminho D4 e continuam desabilitados; qualquer habilitação futura exige ADR e autorização próprias |
-| 9 | Simulado × real | testes usam relógio e disparador simulados e registram origem `SIMULATED`; disparos do sistema registram `SYSTEMD` com o `INVOCATION_ID` fornecido pelo systemd; execução manual registra `MANUAL`. Só eventos `SYSTEMD` contam como evidência de agendamento real |
+### 13.1 Arquitetura implementada
 
-### 13.2 `systemd timer` × cron (Ubuntu local)
+Pacote próprio [`extensions/d4_scheduling/`](../extensions/d4_scheduling/), separado de
+`d4_monitoring` para não mudar a identidade de software do núcleo D4 (as execuções D4 já
+registradas continuam reabríveis). Nada do pipeline é duplicado: a execução chama
+`d4_monitoring.cycle.run`, que invoca o grafo de ciclos D4 e o subgrafo S42-M inalterados.
 
-| Aspecto | `systemd timer` | cron |
-| --- | --- | --- |
-| Expressão | `OnCalendar=Mon,Wed,Fri *-*-* HH:MM:00 America/Sao_Paulo` (fuso na própria expressão) | `MM HH * * 1,3,5`; usa o fuso do sistema, e `CRON_TZ` não é garantido no cron do Ubuntu |
-| Computador desligado | `Persistent=true` executa uma vez após o boot se um disparo foi perdido | disparo perdido é ignorado (anacron só tem granularidade diária) |
-| Sobreposição | o serviço não inicia duas instâncias da mesma unidade | sem proteção nativa (exigiria `flock`) |
-| Registro | journald por unidade, `INVOCATION_ID`, `systemctl list-timers` mostra a próxima execução | saída por e-mail ou syslog, sem identidade de execução |
-| Verificação | `systemd-analyze calendar` confere a expressão e o próximo disparo antes de ativar | sem validação equivalente |
-| Reprodutibilidade | arquivos `.service`/`.timer` versionáveis no repositório como modelos | uma linha de crontab, menos estruturada |
+| Módulo | Função |
+| --- | --- |
+| `slots.py` | Calendário: slot mais recente (`<= agora`), próximo slot (`> agora`), slots entre dois instantes, expressão `OnCalendar`; `zoneinfo` |
+| `profile.py` | Perfil `d4-schedule-profile-v1`: fuso, horário da manhã, diretórios de estado e de execuções (sob `data/`, sem sobreposição) e a configuração D4 |
+| `journal.py` | Diário de agendamento SQLite de acréscimo (`schedule.sqlite3`; gatilhos recusam `UPDATE`/`DELETE`) |
+| `runner.py` | Um disparo: trava, diário, diretório exclusivo, execução D4, desfecho, próximo slot |
+| `units.py` e `systemd/*.in` | Geração dos modelos `aries-d4s.service`/`aries-d4s.timer` num diretório privado novo; comparação com `systemd-analyze calendar` |
+| `__main__.py` | Comandos `run`, `status`, `next`, `check-calendar`, `render-units` (nenhum instala ou ativa) |
 
-**Recomendação:** timer de usuário do systemd (`systemctl --user`), com unidades-modelo
-versionadas e `Persistent=true`. Execução sem sessão aberta exige `loginctl enable-linger`,
-decisão operacional do responsável. A trava e o diário da aplicação continuam obrigatórios,
-porque o comportamento não pode depender só do agendador.
+**Sequência de um disparo:**
 
-### 13.3 Critérios de aceitação
+1. Valida o perfil (seção 13.4); recusa antes de criar estado.
+2. Cria o diretório de estado (0700) e abre o diário.
+3. Calcula o slot mais recente e o próximo no fuso do perfil.
+4. Tenta a trava exclusiva não bloqueante; se ocupada, registra `SKIPPED_STATE_LOCKED` e sai.
+5. Com a trava: registra `ABANDONED` para `STARTED` sem desfecho; registra `MISSED` para slots
+   entre o último slot do diário e o mais recente; se o relógio recuou, `SKIPPED_CLOCK_REGRESSION`;
+   se o slot mais recente já tem `COMPLETED`, `SKIPPED_SLOT_DONE`.
+6. Cria `runs/<slot>--<execution_id>/` (escrita única, nunca reaproveitado) e registra `STARTED`
+   (`ON_TIME` até 30 min de atraso, senão `RECOVERY`).
+7. Executa `d4_monitoring.cycle.run` com `max_cycles = 1`, reutilizando `documents.sqlite3` e
+   `analyses.sqlite3` do mesmo diretório de estado.
+8. Registra `COMPLETED` (com contagens e estado do ciclo), `FAILED` (código estável, nunca
+   mensagem livre; aquisição falha conta como `FAILED`) ou `INTERRUPTED` (SIGTERM ou Ctrl-C),
+   sempre com o próximo slot.
+9. Libera a trava no `finally`; o banco ARIE/1 é fechado pela própria D4.
 
-1. `systemd-analyze calendar` confirma a expressão e mostra o próximo disparo em
-   `America/Sao_Paulo`; o cálculo da aplicação coincide para uma tabela de datas de teste.
-2. Testes offline com relógio simulado: dias e horários corretos, cálculo da próxima execução,
-   recuperação de no máximo uma execução após período desligado, `MISSED` para os anteriores,
-   `SKIPPED_SLOT_DONE`, trava concorrente, falha registrada sem análise parcial confirmada.
-3. Execuções sucessivas reutilizam ARIE/1 e o livro: a segunda execução sobre a mesma fixture
-   produz zero processados e só duplicados.
-4. Nenhuma rede, LLM, GCP ou notificação em modo padrão (bloqueios testados).
-5. Evidência real separada: pelo menos um disparo com origem `SYSTEMD`, conferido no diário da
-   aplicação e no journald, registrado à parte dos testes simulados.
-6. Instalação e remoção documentadas, sem alterar a configuração do sistema além das unidades
-   de usuário autorizadas.
+Saída impressa: slot, evento, tipo, origem, contagens e identidades; nunca texto documental.
+Códigos de saída de `run`: 0 concluído ou ignorado, 1 falha, 130 interrompido.
 
-**Fora do escopo:** monitoramento contínuo em produção, servidor permanente, notificações,
-coleta real sem nova decisão de direitos.
+### 13.2 Recuperação e `Persistent=true`
+
+**Política (aplicação):** recupera no máximo o slot perdido **mais recente**; os anteriores são
+registrados uma única vez como `MISSED` e nunca executados depois; slot com `COMPLETED` não é
+repetido; slot com `FAILED`, `INTERRUPTED` ou `ABANDONED` continua aberto e pode ser executado por
+um disparo posterior enquanto for o mais recente (ao menos uma vez, como na D4). A primeira
+invocação de um estado novo executa o slot mais recente e não registra perdas anteriores.
+
+**Interação com o systemd:** `Persistent=true` guarda só a data do último disparo do timer. Ao
+ativar o timer (boot ou início do gerenciador de usuário), se ao menos um disparo foi perdido,
+o systemd inicia o serviço **uma vez**, sem informar quais nem quantos horários se perderam.
+Um timer recém-habilitado, sem registro anterior, não recupera nada. Com unidade de usuário sem
+*linger*, "computador desligado" inclui "usuário sem sessão": a recuperação ocorre no próximo
+login. Por isso o systemd só pede uma verificação; quem decide o slot é o diário da aplicação.
+
+| Situação | Resultado |
+| --- | --- |
+| Desligado de segunda 08:00 até segunda seguinte 10:00 | Um disparo de recuperação executa a segunda atual (`RECOVERY`); quarta e sexta `MISSED` (teste) |
+| Boot na segunda 07:00, sexta perdida | Recuperação executa a sexta; às 08:00 o calendário executa a segunda (`ON_TIME`) (teste) |
+| Recuperação e calendário no mesmo slot | O segundo encontra `COMPLETED` e registra `SKIPPED_SLOT_DONE` (teste) |
+| Processo morto (SIGKILL, queda de energia) | O núcleo libera a trava; o próximo disparo registra `ABANDONED` e reexecuta o slot se ainda for o mais recente (teste) |
+
+### 13.3 Exclusão mútua
+
+- Trava `fcntl.flock` exclusiva e não bloqueante em `<estado>/d4s.lock` (0600, `O_NOFOLLOW`),
+  liberada pelo núcleo se o processo morrer; não há trava órfã.
+- Disparo concorrente: `SKIPPED_STATE_LOCKED`, sem `STARTED`, sem diretório de execução (teste).
+- O systemd não inicia uma segunda instância de um serviço `oneshot` ainda ativo.
+- Limite: `python -m d4_monitoring run` manual **não** usa essa trava; não apontar execuções
+  manuais da D4 para o diretório de estado agendado.
+
+### 13.4 Configuração de replay e direitos
+
+O perfil agendado aceita só:
+
+- configuração D4 em `REPLAY` (`LIVE_COLLECT` → `D4S_LIVE_COLLECT_FORBIDDEN`, antes de criar
+  estado);
+- uma fonte, `replay = tests/fixtures/d4/amr-news.xml` com SHA-256
+  `b93ef679…6be5e`, conferido também no arquivo (`D4S_AUTHORED_FIXTURE_CHANGED`);
+- fonte presente em `rights.approved_sources` (`D4S_RIGHTS_NOT_APPROVED`);
+- `max_cycles = 1` e `interval_seconds = 0` (`D4S_ONE_CYCLE_PER_TRIGGER`).
+
+O portão de direitos, os limites e a reabertura da D4 seguem ativos. Sem LLM, GCP, notificações
+ou E23; `alert_authorized = false` no resumo e nos registros D4. Um teste em processo limpo
+bloqueia sockets e criação de processos e confirma zero tentativas e nenhum módulo de controle
+GCP (`s41_p`, `s42_p`, `s43_p`, `s51_b_c1`), `s49`, LLM ou e-mail carregado. `httpx` e o auxiliar
+`strict_json` de `s37_gcp.transport` aparecem por importação transitiva (`s39_p.storage`), sem
+conexão. O serviço gerado acrescenta `RestrictAddressFamilies=AF_UNIX`.
+
+### 13.5 Origem do disparo
+
+`--origin systemd` exige `INVOCATION_ID` e registra `SYSTEMD_UNIT`; sem a opção, `MANUAL`;
+testes usam `SIMULATED`. Em todos os casos `calendar_trigger = UNVERIFIED`: `INVOCATION_ID`
+existe em qualquer invocação de unidade (calendário, recuperação ou `systemctl --user start`) e
+não prova disparo pelo calendário. Nenhum caminho do código marca esse campo como verificado
+(teste). A prova exige correlação externa, na seção 13.7.
+
+### 13.6 Calendário validado
+
+`systemd-analyze calendar` (systemd 255) normalizou `Mon,Wed,Fri *-*-* 08:00:00 America/Sao_Paulo`
+e os próximos seis disparos coincidiram com o cálculo da aplicação
+(`check-calendar`: `agree: true`). O teste compara 12 disparos para 06:30, 08:00 e 11:15 a partir
+de 29/12/2026 (virada de ano), e outros testes cobrem fronteira de data UTC × local e o horário
+de verão histórico de 2018. `systemd-analyze --user verify` aceitou as unidades geradas em
+`data/d4s-units-20261118/` sem instalá-las.
+
+### 13.7 Manual (não executado nesta entrega)
+
+Na raiz do repositório, com `PYTHONPATH="$PWD/src:$PWD/extensions:$PWD/experimental:$PWD"`.
+Os arquivos `systemd/*.in` são modelos com marcadores; as unidades só existem depois de geradas.
+A instalação exige um **perfil dedicado** (cópia de `profile.example.json` fora do pacote, com o
+horário escolhido e diretórios próprios sob `data/`): `render-units` recusa o próprio
+`profile.example.json` (`D4S_UNIT_EXAMPLE_PROFILE`). As unidades geradas em
+`data/d4s-units-20261118/` apontam para o exemplo, antecedem essa regra e **não** devem ser
+instaladas. O estado agendado não pode ser compartilhado com uma D4 manual concorrente:
+`python -m d4_monitoring run` não usa a trava da D4-S.
+
+**Preparar e conferir (sem efeito no sistema):**
+
+```sh
+.venv/bin/python -m d4_scheduling check-calendar --profile "$D4S_PROFILE"
+.venv/bin/python -m d4_scheduling render-units --profile "$D4S_PROFILE" --output data/d4s-units-NOVO
+systemd-analyze --user verify data/d4s-units-NOVO/aries-d4s.service data/d4s-units-NOVO/aries-d4s.timer
+```
+
+**Instalar e ativar (exige autorização própria):**
+
+```sh
+mkdir -p ~/.config/systemd/user
+cp data/d4s-units-NOVO/aries-d4s.service data/d4s-units-NOVO/aries-d4s.timer ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now aries-d4s.timer
+```
+
+*Linger* (execução sem sessão aberta) é decisão separada: `loginctl enable-linger "$USER"`.
+
+**Verificar:**
+
+```sh
+systemctl --user list-timers aries-d4s.timer
+systemctl --user show aries-d4s.timer -p LastTriggerUSec -p NextElapseUSecRealtime
+journalctl --user -u aries-d4s.service --since today
+.venv/bin/python -m d4_scheduling status --profile "$D4S_PROFILE"
+```
+
+Evidência de disparo pelo calendário: evento `STARTED` com `origin = SYSTEMD_UNIT` cujo
+`invocation_id` coincide com o do journald, horário próximo ao `LastTriggerUSec` do timer e ao
+slot previsto, sem `systemctl --user start` manual no período.
+
+**Desativar e remover:**
+
+```sh
+systemctl --user disable --now aries-d4s.timer
+systemctl --user stop aries-d4s.service
+rm ~/.config/systemd/user/aries-d4s.service ~/.config/systemd/user/aries-d4s.timer
+systemctl --user daemon-reload
+systemctl --user reset-failed aries-d4s.service aries-d4s.timer
+rm -f ~/.local/share/systemd/timers/stamp-aries-d4s.timer
+```
+
+Se o *linger* tiver sido ativado só para isso: `loginctl disable-linger "$USER"`. O estado e as
+execuções em `data/` permanecem como registro.
+
+### 13.8 Critérios de aceitação para o teste real
+
+1. Perfil próprio com horário escolhido; `check-calendar` com `agree: true`.
+2. Instalação autorizada; `list-timers` mostra o próximo disparo no slot previsto.
+3. Ao menos um disparo pelo calendário com a evidência da seção 13.7.
+4. Segundo disparo sobre o mesmo estado: zero processados, só duplicados.
+5. Nenhuma rede, LLM, GCP ou notificação; `alert_authorized = false`.
+6. Desativação e remoção executadas e conferidas (`list-timers` vazio para `aries-d4s`).
+
+Só depois disso o agendamento seg/qua/sex conta como comprovado; o monitoramento contínuo em
+produção continua fora do escopo.
+
+### 13.9 Testes
+
+[`tests/test_d4_scheduling.py`](../tests/test_d4_scheduling.py), 39 casos: dias e horários,
+semana normal, virada de ano, fuso e fronteira de data, horário de verão histórico, horários
+fora da manhã, igualdade com `systemd-analyze`, recusas de perfil (incluindo `LIVE_COLLECT`,
+outra fixture, hash e direitos), execução e reexecução sobre o mesmo banco, slot concluído,
+computador desligado por vários slots, recuperação antes do horário, concorrência, falha D4,
+código estável, interrupção e retomada, processo morto, relógio recuado, diretório exclusivo,
+diário de acréscimo sem texto, `INVOCATION_ID`, SIGTERM, unidades só geradas, recusa do perfil de exemplo e processo limpo
+sem rede/GCP/LLM. Execução manual local (`origin = MANUAL`, `data/d4s-local-20261118/`): slot
+18/11 `COMPLETED` (3 processados, `RECOVERY`), segunda chamada `SKIPPED_SLOT_DONE`.

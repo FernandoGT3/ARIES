@@ -1,0 +1,20 @@
+# Modelo D4-S gerado por `python -m d4_scheduling render-units`; não contém credenciais.
+# Unidade de usuário (systemd --user): executa com o usuário comum, nunca como root.
+# Instalação e remoção: docs/tcc2-d4-monitoring-cycle-proposal-v1.md, seção 13.
+[Unit]
+Description=ARIES D4-S scheduled monitoring run (replay of the authored D4 fixture)
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO@
+Environment=PYTHONPATH=@REPO@/src:@REPO@/extensions:@REPO@/experimental:@REPO@
+Environment=PYTHONNOUSERSITE=1
+Environment=LANGSMITH_TRACING=false
+Environment=LANGCHAIN_TRACING_V2=false
+ExecStart=@PYTHON@ -m d4_scheduling run --profile @PROFILE@ --origin systemd
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+TimeoutStartSec=30min
+KillSignal=SIGTERM
+SyslogIdentifier=aries-d4s
