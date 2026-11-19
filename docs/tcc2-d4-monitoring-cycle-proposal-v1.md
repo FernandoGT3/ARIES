@@ -371,9 +371,11 @@ TCC I (S1, pp.7–8: orquestrador que agenda a coleta). A escolha específica de
 e sexta pela manhã** foi informada pelo responsável em 18/11/2026; a página do TCC I com essa
 frequência não está registrada no repositório.
 
-**Frequência:** segunda, quarta e sexta, pela manhã (05:00–11:59 aceitos), fuso configurável,
-`America/Sao_Paulo` no perfil de exemplo. O horário exato é configurável e **não foi fixado**: o
-`08:00` de `profile.example.json` é só exemplo.
+**Frequência:** segunda, quarta e sexta, pela manhã (05:00–11:59 aceitos), fuso configurável.
+Calendário aprovado pelo responsável em 18/11/2026: **08:00, `America/Sao_Paulo`**
+(`OnCalendar=Mon,Wed,Fri *-*-* 08:00:00 America/Sao_Paulo`). O horário continua sendo campo do
+perfil; o `08:00` de `profile.example.json` segue como exemplo, e a homologação usa perfil
+dedicado ([roteiro](tcc2-d4s-homologation-runbook-v1.md)).
 
 **Distinção:** a D4 é recorrência local supervisionada (dois ciclos numa execução disparada por
 comando). A D4-S dispara **uma execução D4 independente por horário previsto**, com
@@ -541,6 +543,12 @@ Se o *linger* tiver sido ativado só para isso: `loginctl disable-linger "$USER"
 execuções em `data/` permanecem como registro.
 
 ### 13.8 Critérios de aceitação para o teste real
+
+Roteiro operacional, preflight, análise do primeiro acionamento e critérios detalhados:
+[homologação supervisionada](tcc2-d4s-homologation-runbook-v1.md) (preparada, não executada). O primeiro
+teste real usa unidades temporárias próprias com `Persistent=false`, `RandomizedDelaySec=0` e
+`AccuracySec=1s`; ele comprova o disparo pelo calendário, **não** a recuperação de
+`Persistent=true`, que segue coberta só pelos testes simulados. O modelo definitivo não muda.
 
 1. Perfil próprio com horário escolhido; `check-calendar` com `agree: true`.
 2. Instalação autorizada; `list-timers` mostra o próximo disparo no slot previsto.

@@ -16,7 +16,7 @@ e nenhuma é avaliação científica.
 | --- | --- |
 | D4 núcleo | Implementado e demonstrado (dois ciclos numa execução, fixture autoral) |
 | FR-012 | Parcialmente atendido por recorrência local supervisionada |
-| Agendamento segunda/quarta/sexta pela manhã (`America/Sao_Paulo`) | [D4-S](tcc2-d4-monitoring-cycle-proposal-v1.md#13-d4-s--agendamento-do-monitoramento) implementada em código e testada com relógio simulado; não ativada nem comprovada por disparo real |
+| Agendamento segunda/quarta/sexta pela manhã (`America/Sao_Paulo`) | [D4-S](tcc2-d4-monitoring-cycle-proposal-v1.md#13-d4-s--agendamento-do-monitoramento) implementada em código e testada com relógio simulado; calendário 08:00 aprovado; [homologação](tcc2-d4s-homologation-runbook-v1.md) preparada; não ativada nem comprovada por disparo real |
 | Coleta real automática | Não autorizada nesta entrega |
 | Origem da frequência | Periodicidade geral prevista no TCC I; segunda/quarta/sexta pela manhã informada depois pelo responsável |
 | Monitoramento contínuo em produção | Fora do escopo |
