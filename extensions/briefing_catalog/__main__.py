@@ -5,6 +5,7 @@
     python -m briefing_catalog reopen --state data/DIR
     python -m briefing_catalog show --state data/DIR --id ENTITY_ID
     python -m briefing_catalog e23 --state data/DIR
+    python -m briefing_catalog coverage --state data/DIR
 
 A saída traz identidades, contagens, classes de proveniência e títulos; nunca o texto
 integral de reportes ou documentos.
@@ -21,6 +22,7 @@ from typing import Any
 from aries.contracts import ContractError
 
 from .catalog import Catalog, e23_documents, import_package, reopen, view
+from .metrics import report_coverage
 from .package import load
 
 
@@ -73,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--state", type=Path, required=True)
     run.add_argument("--e23", type=Path, required=True)
     run.add_argument("--zip", type=Path)
-    for name in ("reopen", "e23"):
+    for name in ("reopen", "e23", "coverage"):
         sub.add_parser(name).add_argument("--state", type=Path, required=True)
     show = sub.add_parser("show")
     show.add_argument("--state", type=Path, required=True)
@@ -102,6 +104,9 @@ def main(argv: list[str] | None = None) -> int:
                 if k not in {"original_text", "text_representation"}
             }
             result = item
+        elif args.command == "coverage":
+            catalog = Catalog(args.state / "catalog.sqlite3")
+            result = report_coverage(catalog.entities(), catalog.links())
         else:
             result = _e23_table(Catalog(args.state / "catalog.sqlite3"))
     except (ContractError, OSError, json.JSONDecodeError, KeyError) as error:

@@ -11,8 +11,14 @@
   existentes do portal (C0, C1-v2, C1-v3, A09), sem LLM e sem síntese global; rotas somente
   leitura `/api/briefing/*` em `demo/s38/server.py` e no proxy de desenvolvimento; página
   `/briefing` no frontend, reutilizando o detalhe S51. Documento: `docs/tcc2-e2-briefing-v1.md`.
-- Testes: `tests/test_briefing_catalog.py` (16), `tests/test_briefing.py` (10),
-  `frontend/tests/briefing.test.tsx` (9) e caso novo em `frontend/tests/security.test.ts`.
+- E2-F1: regra única de cobertura (`extensions/briefing_catalog/metrics.py`; 33 de 35 fontes
+  citadas em reportes sem processamento ARIES, reconciliando o 32 da primeira leitura do E1);
+  direitos de exibição do E23 revalidados a cada leitura do Briefing pela vista C0 do S51, com
+  falha fechada; referências internas fora da API; pertinência AMR do A05 e dimensões de Saúde
+  Única exibidas de forma descritiva; `SafeText` para Markdown importado sem HTML; avisos de
+  completude. Registro regenerado em diretório novo.
+- Testes: `tests/test_briefing_catalog.py` (16 + 1), `tests/test_briefing.py` (10 + 3),
+  `frontend/tests/briefing.test.tsx` (9 + 6) e caso novo em `frontend/tests/security.test.ts`.
 
 ## Unreleased — TCC II D4-S, agendamento semanal em modo desativado
 

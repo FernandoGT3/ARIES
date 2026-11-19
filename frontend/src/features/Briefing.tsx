@@ -10,6 +10,7 @@ import {
   Panel,
   StatCard,
 } from "../components/ui";
+import { SafeText } from "../components/SafeText";
 import { briefingApi } from "../services/api";
 import type {
   BriefingDocument,
@@ -273,10 +274,16 @@ function Context({ overview }: { overview: BriefingOverview }) {
         <StatCard
           label="Citadas e não processadas"
           value={stats.sources_in_reports_not_processed}
-          note="Fontes dos reportes sem análise dos agentes ARIES"
+          note={`De ${stats.report_coverage.cited_in_reports} fontes citadas nos reportes (diretamente ou por achado), só ${stats.report_coverage.processed} correspondem a documento E23 analisado`}
           icon={<ShieldAlert size={18} aria-hidden="true" />}
         />
       </div>
+      {!overview.display_revalidated && (
+        <p className="notice redaction-notice">
+          Direitos de exibição do E23 não puderam ser revalidados agora;
+          títulos, datas e resultados por documento estão ocultos.
+        </p>
+      )}
       <details className="technical-details briefing-limitations">
         <summary>Limitações do Briefing</summary>
         <ul className="plain-list">
@@ -553,6 +560,9 @@ function PeriodDetail({
           com documento analisado pelo ARIES.
         </p>
       </div>
+      {isReport && completenessNotice[value.completeness] && (
+        <p className="notice">{completenessNotice[value.completeness]}</p>
+      )}
       {isReport && value.limitations.length > 0 && (
         <Panel title="Limitações registradas na exportação">
           <ul className="plain-list">
@@ -567,7 +577,7 @@ function PeriodDetail({
           <summary>
             Texto original do reporte (síntese externa do ChatGPT)
           </summary>
-          <pre className="summary-text">{value.original_text}</pre>
+          <SafeText text={value.original_text} className="summary-text" />
         </details>
       )}
       <ul className="plain-list briefing-findings">
@@ -585,6 +595,34 @@ function PeriodDetail({
         <p className="metadata">Nenhum achado corresponde aos filtros.</p>
       )}
     </section>
+  );
+}
+
+const completenessNotice: Record<string, string | null> = {
+  FULL: null,
+  PARTIAL:
+    "Texto recuperado parcialmente: o início do reporte não foi recuperado.",
+  SUMMARY_ONLY:
+    "O texto original não foi recuperado; os achados vêm de síntese posterior.",
+  MENTION_ONLY:
+    "O reporte só é mencionado em outro registro; nenhum texto foi recuperado.",
+};
+
+/**
+ * Escopos distintos, sem novo rótulo: o A05 julga pertinência para
+ * resistência antimicrobiana; o reporte do ChatGPT acompanha Saúde Única de
+ * forma mais ampla. A diferença é descrita, não tratada como erro.
+ */
+function ScopeNote({ document }: { document: BriefingDocument }) {
+  const c0 = a05Text(document.conditions.C0?.stages);
+  const c1 = a05Text(document.conditions["C1-v2"]?.stages);
+  const outOfScope = [c0, c1].includes("Irrelevante");
+  return (
+    <p className="metadata briefing-scope">
+      Pertinência AMR atribuída pelo A05: C0 {c0} · C1-v2 {c1}.
+      {outOfScope &&
+        " O A05 avalia relação com resistência antimicrobiana; o destaque de Saúde Única no reporte tem outro escopo e não indica erro de classificação."}
+    </p>
   );
 }
 
@@ -614,11 +652,18 @@ function FindingItem({
         Publicação: {date(finding.publication_date)} · identificado em{" "}
         {date(finding.identified_at)}
       </p>
-      {finding.description && <p>{finding.description}</p>}
-      {finding.limitations_uncertainties && (
+      {finding.one_health_dimensions.length > 0 && (
         <p className="metadata">
-          Limitações: {finding.limitations_uncertainties}
+          Dimensões de Saúde Única registradas pelo ChatGPT:{" "}
+          {finding.one_health_dimensions.join(", ")}
         </p>
+      )}
+      <SafeText text={finding.description} />
+      {finding.limitations_uncertainties && (
+        <div className="metadata">
+          <strong>Limitações registradas:</strong>
+          <SafeText text={finding.limitations_uncertainties} />
+        </div>
       )}
       <ul className="plain-list briefing-sources">
         {finding.sources.map((id) => {
@@ -655,6 +700,9 @@ function FindingItem({
                 >
                   Analisado pelo ARIES · abrir documento E23
                 </button>
+              ) : null}
+              {document?.conditions.C0 ? (
+                <ScopeNote document={document} />
               ) : (
                 <span className="metadata">
                   {" "}
@@ -689,6 +737,8 @@ const a05Text = (
   const label = typeof stage.label === "string" ? stage.label : null;
   if (decision === "abstained" || label !== null)
     return labelText(decision, label);
+  // Documento redigido: a etapa concluiu, mas o rótulo não é exibível agora.
+  if (stage.status === "SUCCEEDED") return "não exibível";
   return typeof stage.status === "string" ? humanize(stage.status) : "—";
 };
 
@@ -716,7 +766,7 @@ function DocumentTable({
           <thead>
             <tr>
               <th scope="col">Documento</th>
-              <th scope="col">A05 C0 / C1-v2</th>
+              <th scope="col">Pertinência AMR (A05) C0 / C1-v2</th>
               <th scope="col">A06 menções C0</th>
               <th scope="col">A08 trechos C0</th>
               <th scope="col">A09 consultiva C0</th>
@@ -740,7 +790,7 @@ function DocumentTable({
                       · posição {doc.rank ?? "—"} · {humanize(doc.category)}
                     </span>
                   </td>
-                  <td data-label="A05 C0 / C1-v2">
+                  <td data-label="Pertinência AMR (A05) C0 / C1-v2">
                     {a05Text(c0)} / {a05Text(c1)}
                   </td>
                   <td data-label="A06 menções C0">

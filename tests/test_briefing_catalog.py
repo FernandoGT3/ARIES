@@ -126,7 +126,7 @@ def records():
         source("s-title", "https://elsewhere.example/doc", findings=["f-3"], status="ACCESS_FAILED"),
     ]  # fmt: skip
     findings = [
-        finding("f-1", ["s-doi"], ["b-auto"]),
+        finding("f-1", ["s-doi"], ["b-auto"], one_health_dimensions=["humana", "animal"]),
         finding("f-2", ["s-url", "s-conflict"], ["b-retro"], provenance_type="MANUAL_RESEARCH"),
         finding("f-3", ["s-http", "s-title"], [], finding_type="SEARCH_DISCOVERY",
                 provenance_type="DOCUMENTO_PRIMARIO"),
@@ -428,3 +428,31 @@ def test_view_and_cli_show_no_full_text(package, monkeypatch, capsys):
         "s51a-candidate:ART-1",
     }
     assert cli.main(["show", "--state", "data/c", "--id", "missing"]) == 1
+
+
+def test_report_coverage_rule_counts_only_e23_links_as_processed():
+    from briefing_catalog.metrics import report_coverage
+
+    entities = {
+        "chatgpt-briefing:b": {"report_date": "2026-10-23"},
+        "chatgpt-finding:f": {},
+        "chatgpt-finding:out": {},
+    }
+    links = [
+        {"from_id": "chatgpt-briefing:b", "to_id": "chatgpt-finding:f", "relation": "CONTAINS"},
+        # Citada pelo reporte e ligada ao E23: processada.
+        {"from_id": "chatgpt-briefing:b", "to_id": "external-source:a", "relation": "CITES"},
+        {"from_id": "external-source:a", "to_id": "e23:x", "relation": "SAME_DOCUMENT"},
+        # Citada só por achado do reporte e ligada só a candidato S51-A: não processada.
+        {"from_id": "chatgpt-finding:f", "to_id": "external-source:b", "relation": "CITES"},
+        {"from_id": "external-source:b", "to_id": "s51a-candidate:c", "relation": "SAME_DOCUMENT"},
+        # Citada por achado fora de reporte: fora do denominador.
+        {"from_id": "chatgpt-finding:out", "to_id": "external-source:c", "relation": "CITES"},
+    ]
+    coverage = report_coverage(entities, links)
+    assert {k: v for k, v in coverage.items() if k != "rule"} == {
+        "cited_in_reports": 2,
+        "processed": 1,
+        "not_processed": 1,
+        "not_processed_linked_to_s51a_candidate": 1,
+    }

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -218,5 +224,125 @@ describe("Briefing page", () => {
     );
     expect(await screen.findByText(/não corresponde ao Briefing/)).toBeTruthy();
     expect(screen.queryByText("Linked finding")).toBeNull();
+  });
+
+  it("renders imported Markdown as escaped text, never HTML or unsafe links", async () => {
+    serve();
+    const user = openBriefing();
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Abrir o reporte de 23\/10\/2026/,
+      }),
+    );
+    const detail = await screen.findByRole("region", {
+      name: /Authored weekly report 2026-10-23/,
+    });
+    expect(within(detail).getAllByText("description")[0]!.tagName).toBe(
+      "STRONG",
+    );
+    expect(detail.querySelector("script")).toBeNull();
+    expect(
+      within(detail).getAllByText(/<script>alert\(1\)<\/script>/).length,
+    ).toBeGreaterThan(0);
+    expect(within(detail).queryByRole("link", { name: "bad" })).toBeNull();
+    const good = within(detail).getAllByRole("link", { name: "good" })[0]!;
+    expect(good.getAttribute("href")).toBe("https://example.org/x");
+    expect(good.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(
+      within(detail).getAllByText(
+        /Dimensões de Saúde Única registradas pelo ChatGPT: humana, animal/,
+      ).length,
+    ).toBe(1);
+  });
+
+  it("keeps partial, summary-only and mention-only reports explicit", async () => {
+    for (const [completeness, notice] of [
+      ["PARTIAL", /Texto recuperado parcialmente/],
+      ["SUMMARY_ONLY", /texto original não foi recuperado/],
+      ["MENTION_ONLY", /só é mencionado/],
+    ] as const) {
+      const period = briefingPeriod();
+      serve({
+        "/briefing/period": () =>
+          json({ ...period, period: { ...period.period, completeness } }),
+      });
+      const user = openBriefing();
+      await user.click(
+        await screen.findByRole("button", {
+          name: /Abrir o reporte de 23\/10\/2026/,
+        }),
+      );
+      expect(await screen.findByText(notice)).toBeTruthy();
+      cleanup();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("describes AMR pertinence and One Health scope without new labels", async () => {
+    const overview = briefingOverview();
+    const doc = overview.documents[0]!;
+    doc.conditions.C0!.stages.A05 = {
+      status: "SUCCEEDED",
+      decision: "classified",
+      label: "irrelevant",
+    };
+    serve({ "/briefing/overview": () => json(overview) });
+    const user = openBriefing();
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Abrir o reporte de 23\/10\/2026/,
+      }),
+    );
+    const note = await screen.findByText(
+      /Pertinência AMR atribuída pelo A05: C0 Irrelevante/,
+    );
+    expect(note.textContent).toMatch(
+      /outro escopo e não indica erro de classificação/,
+    );
+  });
+
+  it("shows redacted E23 documents without title or labels", async () => {
+    const overview = briefingOverview();
+    const original = overview.documents[0]!;
+    overview.documents[0] = {
+      ...original,
+      display_state: "REDACTED",
+      title: null,
+      publication_date: null,
+      conditions: {
+        C0: {
+          query_identity: original.conditions.C0!.query_identity,
+          display_state: "REDACTED",
+          stages: {
+            A05: { status: "SUCCEEDED" },
+            A06: { status: "SUCCEEDED" },
+          },
+        },
+      },
+    };
+    serve({ "/briefing/overview": () => json(overview) });
+    const user = openBriefing();
+    await user.click(
+      await screen.findByRole("radio", { name: /Documentos E23/ }),
+    );
+    const table = screen.getByRole("table", { name: /Documentos E23/ });
+    expect(within(table).getByText("Título não exibível")).toBeTruthy();
+    expect(within(table).getByText(/não exibível \/ —/)).toBeTruthy();
+    expect(within(table).queryByText("Authored E23 article")).toBeNull();
+  });
+
+  it("warns when display rights could not be revalidated", async () => {
+    serve({
+      "/briefing/overview": () =>
+        json({ ...briefingOverview(), display_revalidated: false }),
+    });
+    openBriefing();
+    expect(await screen.findByText(/não puderam ser revalidados/)).toBeTruthy();
+  });
+
+  it("rejects incoherent coverage counts", () => {
+    const overview = briefingOverview();
+    overview.stats.sources_in_reports_not_processed = 5;
+    expect(briefingOverviewSchema.safeParse(overview).success).toBe(false);
   });
 });

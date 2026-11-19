@@ -81,9 +81,25 @@ Estado privado `data/aries-catalog-20261119/`, importação `e54155ea…`:
 | E23 ligado ao acervo ChatGPT | 23/23 documentos, 1 fonte cada: 10 por DOI+PMID+URL, 13 por URL |
 | Conflitos de identidade | 0 |
 | Inventário S51-A com fonte ChatGPT | 79/79 |
-| Fontes sem vínculo com E23 ou inventário | 76 (32 citadas em reportes semanais); 70 pendentes, 6 verificadas |
+| Fontes sem vínculo com E23 nem com o inventário | 76 (70 pendentes, 6 verificadas) |
+| Cobertura dos reportes (regra única, seção 3.1) | 35 fontes citadas em reportes; 2 processadas pelo ARIES; **33 não processadas** (1 delas ligada só a candidato S51-A) |
 | Reimportação | `ALREADY_IMPORTED`, nada gravado |
 | E23 congelado | byte a byte inalterado |
+
+### 3.1 Regra única de cobertura (E2-F1)
+
+[`metrics.py`](../extensions/briefing_catalog/metrics.py), usada pelo catálogo
+(`python -m briefing_catalog coverage`), pelo Briefing e pelos testes:
+
+- **citada em reporte:** citada pelo reporte ou por achado contido nele;
+- **processada pelo ARIES:** vínculo `SAME_DOCUMENT` com documento do E23. Vínculo apenas com
+  candidato do inventário S51-A não conta, porque candidatos não admitidos não foram analisados.
+
+Reconciliação: a primeira leitura do E1 (32) contava só fontes sem vínculo com o E23 **nem**
+com o inventário; a do E2 (33) contava as sem vínculo com o E23. A diferença é uma fonte
+(plano regional de ação em AMR citado em 02/10, acesso falho) ligada a candidato S51-A e não
+ao E23. Pela regra única, ela não foi processada: o denominador correto é 35 e o total, 33.
+Nenhum registro de origem foi alterado.
 
 Proveniência dos reportes: 23/10 execução automática comprovada; 30/10, 06/11 e 13/11
 reconstruções de 14/11; 02/10, 09/10 e 16/10 texto completo sem evidência de execução; 25/09

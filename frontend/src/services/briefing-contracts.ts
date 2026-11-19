@@ -49,7 +49,6 @@ export type BriefingPeriodStats = z.infer<typeof periodStats>;
 
 const periodSummary = {
   period_id: day,
-  briefing_id: z.string().min(1),
   title: z.string(),
   report_date: day,
   coverage: z.strictObject({ start: text, end: text }),
@@ -58,7 +57,6 @@ const periodSummary = {
   generated_at: text,
   generated_at_basis: z.string(),
   recovered_at: text,
-  report_reference: z.string(),
   limitations: z.array(z.string()),
   sources: z.array(z.string()),
   stats: periodStats,
@@ -77,6 +75,7 @@ export const briefingFindingSchema = z.strictObject({
   evidence_presented: text,
   limitations_uncertainties: text,
   monitoring_reason: text,
+  one_health_dimensions: z.array(z.string()),
   sources: z.array(z.string()),
   aries_documents: z.array(z.string()),
   scientific_status: z.literal("EXTERNAL_MATERIAL_NOT_EVIDENCE_NOT_GOLD"),
@@ -162,40 +161,58 @@ const envelope = {
   generated_at: z.string().min(1),
 };
 
-export const briefingOverviewSchema = z.strictObject({
-  ...envelope,
-  stats: z.strictObject({
-    periods: count,
-    findings_in_reports: count,
-    findings_outside_reports: count,
-    e23_documents: count,
-    e23_with_chatgpt_mentions: count,
-    e23_in_weekly_reports: count,
-    sources: z.strictObject({
-      sources: count,
-      verification: counts,
-      aries_processed: count,
-      not_processed: count,
+export const briefingOverviewSchema = z
+  .strictObject({
+    ...envelope,
+    stats: z.strictObject({
+      periods: count,
+      findings_in_reports: count,
+      findings_outside_reports: count,
+      e23_documents: count,
+      e23_with_chatgpt_mentions: count,
+      e23_in_weekly_reports: count,
+      sources: z.strictObject({
+        sources: count,
+        verification: counts,
+        aries_processed: count,
+        not_processed: count,
+      }),
+      sources_in_reports_not_processed: count,
+      report_coverage: z.strictObject({
+        rule: z.string().min(1),
+        cited_in_reports: count,
+        processed: count,
+        not_processed: count,
+        not_processed_linked_to_s51a_candidate: count,
+      }),
     }),
-    sources_in_reports_not_processed: count,
-  }),
-  periods: z.array(briefingPeriodSummarySchema),
-  documents: z.array(briefingDocumentSchema),
-  validity: z.strictObject({
-    alert_authorized: z.literal(false),
-    scientific_evaluation: z.literal("NOT_PERFORMED"),
-    llm_calls: z.literal(0),
-    gold_reference: z.literal(false),
-    chatgpt_material: z.literal("EXTERNAL_NOT_EVIDENCE_NOT_GOLD"),
-  }),
-  limitations: z.array(z.string()).min(1),
-  inputs: z.strictObject({
-    catalog_imports: z.array(z.string()),
-    catalog_reports: z.array(z.string()),
-    aries_views: z.record(z.string(), z.string()),
-  }),
-  archive: z.strictObject({ findings: count, stats: periodStats }),
-});
+    periods: z.array(briefingPeriodSummarySchema),
+    documents: z.array(briefingDocumentSchema),
+    validity: z.strictObject({
+      alert_authorized: z.literal(false),
+      scientific_evaluation: z.literal("NOT_PERFORMED"),
+      llm_calls: z.literal(0),
+      gold_reference: z.literal(false),
+      chatgpt_material: z.literal("EXTERNAL_NOT_EVIDENCE_NOT_GOLD"),
+    }),
+    limitations: z.array(z.string()).min(1),
+    display_revalidated: z.boolean(),
+    inputs: z.strictObject({
+      catalog_imports: z.array(z.string()),
+      catalog_reports: z.array(z.string()),
+      aries_views: z.record(z.string(), z.string()),
+    }),
+    archive: z.strictObject({ findings: count, stats: periodStats }),
+  })
+  .refine(
+    (value) =>
+      value.stats.report_coverage.not_processed ===
+        value.stats.sources_in_reports_not_processed &&
+      value.stats.report_coverage.processed +
+        value.stats.report_coverage.not_processed ===
+        value.stats.report_coverage.cited_in_reports,
+    "cobertura incoerente",
+  );
 export type BriefingOverview = z.infer<typeof briefingOverviewSchema>;
 
 const periodFull = z.strictObject({

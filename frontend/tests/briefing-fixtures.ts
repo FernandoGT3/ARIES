@@ -30,7 +30,6 @@ const summary = (
   generated: string | null,
 ) => ({
   period_id: period,
-  briefing_id: `b-${period}`,
   title: `Authored weekly report ${period}`,
   report_date: period,
   coverage: { start: null, end: period },
@@ -39,7 +38,6 @@ const summary = (
   generated_at: generated,
   generated_at_basis: generated ? "RECORDED_IN_EXPORT" : "UNKNOWN",
   recovered_at: "2026-11-19",
-  report_reference: `conv:${period}`,
   limitations: ["Authored limitation."],
   sources: ["s-verified", "s-pending"],
   stats: stats(2, 2, 1, { VERIFIED: 1, PENDING: 1 }),
@@ -62,6 +60,13 @@ export function briefingOverview(): BriefingOverview {
         not_processed: 1,
       },
       sources_in_reports_not_processed: 1,
+      report_coverage: {
+        rule: "Authored rule.",
+        cited_in_reports: 2,
+        processed: 1,
+        not_processed: 1,
+        not_processed_linked_to_s51a_candidate: 0,
+      },
     },
     periods: [
       summary(
@@ -119,6 +124,7 @@ export function briefingOverview(): BriefingOverview {
       chatgpt_material: "EXTERNAL_NOT_EVIDENCE_NOT_GOLD",
     },
     limitations: ["Material do ChatGPT não é evidência nem gold."],
+    display_revalidated: true,
     inputs: {
       catalog_imports: ["i1"],
       catalog_reports: ["r1"],
@@ -143,10 +149,11 @@ const finding = (
   provenance_class: "EXTERNAL_SYNTHESIS" as const,
   publication_date: "2026-10-01",
   identified_at: "2026-10-02",
-  description: `Authored description of ${title}.`,
+  description: `Authored **description** of ${title}. <script>alert(1)</script> [bad](javascript:alert(1)) [good](https://example.org/x)`,
   evidence_presented: null,
   limitations_uncertainties: "Authored uncertainty.",
   monitoring_reason: null,
+  one_health_dimensions: docs.length ? ["humana", "animal"] : [],
   sources,
   aries_documents: docs,
   scientific_status: "EXTERNAL_MATERIAL_NOT_EVIDENCE_NOT_GOLD" as const,

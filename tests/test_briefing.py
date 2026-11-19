@@ -241,3 +241,76 @@ def test_briefing_modules_are_outside_the_a09_p2_signature():
     from a09_consultative.derived import implementation
 
     assert not any("briefing" in path for path in implementation())
+
+
+class Display:
+    """Vista C0 viva com estado de exibição controlável (regressão de direitos)."""
+
+    def __init__(self, hidden=()):
+        self.hidden = set(hidden)
+
+    def overview(self):
+        return {
+            "items": [
+                {
+                    "candidate_id": d["example_id"],
+                    "display_state": "REDACTED"
+                    if d["example_id"] in self.hidden
+                    else "DISPLAYABLE",
+                }
+                for d in E23
+            ]
+        }
+
+
+def test_rights_revoked_after_generation_are_enforced_on_read(catalog):
+    from demo.briefing.presentation import BriefingPresentation
+
+    generate(catalog, views(), Path("data/b"))  # todos exibíveis na geração
+    sealed = reopen(Path("data/b"))["overview"]["documents"]
+    assert next(d for d in sealed if d["example_id"] == "ex-1")["title"] == "Doc"
+    live = Display()
+    briefing = BriefingPresentation(Path("data/b"), live)
+    shown = {d["example_id"]: d for d in briefing.overview()["documents"]}
+    assert shown["ex-1"]["title"] == "Doc" and shown["ex-1"]["display_state"] == "DISPLAYABLE"
+    live.hidden = {"ex-1"}  # direito revogado depois da geração
+    status, body = _get(briefing, "/api/briefing/overview")
+    assert status == 200
+    hidden = next(d for d in json.loads(body)["documents"] if d["example_id"] == "ex-1")
+    assert hidden["title"] is None and hidden["publication_date"] is None
+    assert hidden["display_state"] == "REDACTED"
+    assert hidden["conditions"]["C0"]["stages"]["A06"] == {"status": "SUCCEEDED"}
+    assert hidden["conditions"]["C1-v3"]["variants"] == {}
+    assert hidden["a09"]["C0"]["score"] is None
+    assert hidden["a09"]["C0"]["reason_code"] == "REDACTED"
+    assert hidden["chatgpt"]["findings"] == ["f-1"]
+
+
+def test_without_a_live_view_every_e23_field_is_redacted(catalog):
+    from demo.briefing.presentation import BriefingPresentation
+
+    generate(catalog, views(), Path("data/b"))
+    overview = BriefingPresentation(Path("data/b")).overview()
+    assert overview["display_revalidated"] is False
+    assert all(
+        d["title"] is None and d["display_state"] == "REDACTED" for d in overview["documents"]
+    )
+
+
+def test_api_hides_internal_references_and_uses_the_single_coverage_rule(catalog):
+    from briefing_catalog.catalog import Catalog
+    from briefing_catalog.metrics import report_coverage
+    from demo.briefing.presentation import BriefingPresentation
+
+    generate(catalog, views(), Path("data/b"))
+    briefing = BriefingPresentation(Path("data/b"), Display())
+    overview = briefing.overview()
+    period = briefing.period("2026-10-23")
+    for value in (overview["periods"][0], period["period"]):
+        assert "report_reference" not in value and "briefing_id" not in value
+    stored = Catalog(catalog / "catalog.sqlite3")
+    expected = report_coverage(stored.entities(), stored.links())
+    assert overview["stats"]["report_coverage"] == expected
+    assert overview["stats"]["sources_in_reports_not_processed"] == expected["not_processed"]
+    finding = period["period"]["findings"][0]
+    assert finding["one_health_dimensions"] == ["animal", "humana"]

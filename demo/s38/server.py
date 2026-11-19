@@ -360,7 +360,8 @@ def main() -> int:
         try:
             from demo.briefing.presentation import BriefingPresentation
 
-            briefing = BriefingPresentation(args.briefing_output)
+            # Direitos revalidados a cada consulta pela vista C0 do S51; sem ela, redige o E23.
+            briefing = BriefingPresentation(args.briefing_output, s51_conditions.get("C0"))
         except (ContractError, OSError):
             parser.error("configuração do Briefing inválida")
     try:

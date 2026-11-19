@@ -13,6 +13,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from briefing_catalog.catalog import Catalog
+from briefing_catalog.metrics import report_coverage
 from demo.s51.source_link import safe_url
 
 from . import SCHEMA, VERSION
@@ -154,6 +155,8 @@ def compose(
             "evidence_presented": record["evidence_presented"],
             "limitations_uncertainties": record["limitations_uncertainties"],
             "monitoring_reason": record["monitoring_reason"],
+            # Dimensões registradas pela exportação do ChatGPT; descritivas, não rótulo ARIES.
+            "one_health_dimensions": sorted(record["one_health_dimensions"] or []),
             "sources": cited,
             "aries_documents": sorted({sources[s]["e23"] for s in cited if sources[s]["e23"]}),
             "scientific_status": e["scientific_status"],
@@ -254,6 +257,7 @@ def compose(
     documents.sort(key=lambda d: (d["rank"] is None, d["rank"] or 0, d["example_id"]))
 
     all_sources = sorted(sources)
+    coverage = report_coverage(entities, links)
     overview = {
         "schema": SCHEMA,
         "version": VERSION,
@@ -274,9 +278,8 @@ def compose(
                 for k, v in stats([], all_sources).items()
                 if k not in {"findings", "finding_types"}
             },
-            "sources_in_reports_not_processed": sum(
-                bool(v["periods"]) and not v["aries_processed"] for v in sources.values()
-            ),
+            "sources_in_reports_not_processed": coverage["not_processed"],
+            "report_coverage": coverage,
         },
         "periods": [
             {k: v for k, v in p.items() if k not in {"findings", "original_text"}} for p in periods
