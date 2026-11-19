@@ -343,3 +343,26 @@ describe("middleware integration (no fetch mock)", () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// E2: Briefing ARIES, somente leitura
+// ---------------------------------------------------------------------------
+describe("E2: Briefing read-only routes", () => {
+  it("allows the three Briefing GET routes and nothing else under /api/briefing", () => {
+    for (const url of [
+      "/api/briefing/overview",
+      "/api/briefing/period?period=2026-10-23",
+      "/api/briefing/sources",
+    ])
+      expect(allowedRequest({ ...valid, url }, 5173)).toBe(true);
+    expect(
+      allowedRequest({ ...valid, url: "/api/briefing/generate" }, 5173),
+    ).toBe(false);
+    expect(
+      allowedRequest(
+        { ...valid, method: "POST", url: "/api/briefing/overview" },
+        5173,
+      ),
+    ).toBe(false);
+  });
+});

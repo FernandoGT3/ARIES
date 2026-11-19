@@ -51,7 +51,7 @@ import { S51Failure } from "./S51Failure";
 
 const conditions: readonly A09Condition[] = ["C0", "C1-v2"];
 /** Documento S51 aberto a partir da fila, com o acionador que recebe o foco de volta. */
-type Reading = {
+export type Reading = {
   condition: A09Condition;
   id: string;
   evidence: string | null;
@@ -858,7 +858,13 @@ function AssessmentView({
 }
 
 /** Detalhe S51 existente, aberto a partir da fila; mesmas consultas e direitos. */
-function S51Pane({ reading, close }: { reading: Reading; close: () => void }) {
+export function S51Pane({
+  reading,
+  close,
+}: {
+  reading: Reading;
+  close: () => void;
+}) {
   const overview = useQuery({
     queryKey: ["s51", reading.condition, "overview"],
     queryFn: ({ signal }) => s51Api.overview(reading.condition, signal),

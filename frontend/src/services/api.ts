@@ -7,6 +7,11 @@ import {
   type A09Overview,
 } from "./a09-contracts";
 import {
+  briefingOverviewSchema,
+  briefingPeriodSchema,
+  type BriefingPeriod,
+} from "./briefing-contracts";
+import {
   documentSchema,
   evidenceSchema,
   overviewSchema,
@@ -305,6 +310,33 @@ export const s51Api = {
       throw new QueryError(
         "IDENTITY_MISMATCH",
         "A resposta não corresponde à comparação solicitada.",
+      );
+    return value;
+  },
+};
+
+/**
+ * Briefing ARIES (E2): visão geral e períodos do mesmo registro selado. Um
+ * período de outro registro ou de outra data é descartado, nunca combinado.
+ */
+export const briefingApi = {
+  overview: (signal?: AbortSignal) =>
+    request("briefing/overview", {}, briefingOverviewSchema, signal),
+  period: async (
+    period: string,
+    expected: string,
+    signal?: AbortSignal,
+  ): Promise<BriefingPeriod> => {
+    const value = await request(
+      "briefing/period",
+      { period },
+      briefingPeriodSchema,
+      signal,
+    );
+    if (value.briefing_sha256 !== expected || value.period.period_id !== period)
+      throw new QueryError(
+        "IDENTITY_MISMATCH",
+        "A resposta não corresponde ao Briefing e ao período consultados.",
       );
     return value;
   },

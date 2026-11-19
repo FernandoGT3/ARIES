@@ -1,0 +1,243 @@
+"""E2a: registro Briefing determinístico sobre catálogo sintético e vistas ARIES falsas."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extensions"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimental"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from briefing_catalog.catalog import import_package
+from demo.briefing.record import generate, reopen
+from test_briefing_catalog import E23, records, write_package
+
+from aries.contracts import ContractError
+
+
+def stages(label):
+    return {
+        "A05": {"status": "SUCCEEDED", "decision": "classified", "label": label},
+        "A06": {"status": "SUCCEEDED", "mentions": 2, "events": 0},
+        "A08": {"status": "SUCCEEDED", "summary_spans": 1},
+    }
+
+
+class View:
+    def __init__(self, name, hidden=()):
+        self.name, self.hidden = name, set(hidden)
+
+    def overview(self):
+        items = []
+        for rank, doc in enumerate(E23, 1):
+            shown = doc["example_id"] not in self.hidden
+            items.append(
+                {
+                    "query_identity": f"{self.name}-{rank}".ljust(64, "0"),
+                    "rank": rank,
+                    "candidate_id": doc["example_id"],
+                    "category": doc["category"],
+                    "display_state": "DISPLAYABLE" if shown else "REDACTED_RIGHTS",
+                    "title": doc["title"] if shown else None,
+                    "stages": stages("relevant"),
+                    "populations": ["P13"],
+                    "conditions": {"P·r1:P": {"a06_status": "ACCEPTED", "a08_status": "ACCEPTED",
+                                              "summary_status": "OK", "summary_spans": 1}},
+                }
+            )  # fmt: skip
+        return {
+            "items": items,
+            "execution": {"results_sha256": "c0" * 32},
+            "manifest_sha256": "c1" * 32,
+            "closure_sha256": "c3" * 32,
+        }
+
+
+class A09:
+    def overview(self):
+        return {"manifest_sha256": "a9" * 32}
+
+    def queue(self, condition):
+        return {
+            "items": [
+                {"candidate_id": d["example_id"], "record_id": f"{condition}-{d['example_id']}",
+                 "area": "REVIEW", "routing": "S34_COMPATIBLE", "score": 1,
+                 "reason_code": "R", "review_indication": "REQUIRED",
+                 "review_performed": "NOT_OBSERVED", "display_state": "DISPLAYABLE"}
+                for d in E23
+            ]
+        }  # fmt: skip
+
+
+def views(hidden=()):
+    return View("c0", hidden), View("c1v2"), View("c1v3"), A09()
+
+
+@pytest.fixture
+def catalog(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data").mkdir()
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: pytest.fail("rede"))
+    write_package(tmp_path / "export", *records())
+    import_package(Path("data/catalog"), tmp_path / "export", E23)
+    return Path("data/catalog")
+
+
+def test_generation_is_deterministic_and_reopens(catalog):
+    first = generate(catalog, views(), Path("data/b1"))
+    second = generate(catalog, views(), Path("data/b2"))
+    assert first["parts"] == second["parts"]
+    opened = reopen(Path("data/b1"))
+    assert opened["receipt"]["parts"] == first["parts"]
+    validity = opened["overview"]["validity"]
+    assert validity["alert_authorized"] is False and validity["llm_calls"] == 0
+    assert validity["chatgpt_material"] == "EXTERNAL_NOT_EVIDENCE_NOT_GOLD"
+    with pytest.raises(ContractError, match="OUTPUT_MUST_BE_NEW"):
+        generate(catalog, views(), Path("data/b1"))
+
+
+def test_periods_keep_provenance_and_processing_state(catalog):
+    generate(catalog, views(), Path("data/b"))
+    opened = reopen(Path("data/b"))
+    periods = {p["period_id"]: p for p in opened["periods"]["periods"]}
+    assert list(periods) == sorted(periods)
+    auto = periods["2026-10-23"]
+    assert auto["provenance_class"] == "AUTOMATED_EXECUTION_CONFIRMED"
+    assert auto["original_text"] == "Authored synthetic weekly text."
+    assert auto["stats"]["aries_processed"] == 1 and auto["stats"]["not_processed"] == 0
+    assert auto["findings"][0]["aries_documents"] == ["ex-1"]
+    retro = periods["2026-10-30"]
+    assert retro["provenance_class"] == "RETROSPECTIVE_RECONSTRUCTION"
+    # f-2 cita uma fonte ligada (s-url) e outra em conflito de DOI (não processada).
+    assert retro["stats"]["aries_processed"] == 1 and retro["stats"]["not_processed"] == 1
+    assert periods["2026-09-09"]["original_text"] is None
+    overview_periods = opened["overview"]["periods"]
+    assert all("original_text" not in p and "findings" not in p for p in overview_periods)
+    archive = opened["archive"]["findings"]
+    assert [f["finding_id"] for f in archive] == ["f-3"]
+    assert all(
+        f["scientific_status"] == "EXTERNAL_MATERIAL_NOT_EVIDENCE_NOT_GOLD"
+        for p in periods.values()
+        for f in p["findings"]
+    )
+
+
+def test_documents_join_aries_results_and_chatgpt_mentions(catalog):
+    generate(catalog, views(hidden={"ex-2"}), Path("data/b"))
+    overview = reopen(Path("data/b"))["overview"]
+    docs = {d["example_id"]: d for d in overview["documents"]}
+    one = docs["ex-1"]
+    assert one["chatgpt"] == {
+        "sources": ["s-doi"],
+        "findings": ["f-1"],
+        "periods": ["2026-10-23"],
+    }
+    assert set(one["conditions"]) == {"C0", "C1-v2", "C1-v3"}
+    assert one["a09"]["C0"]["routing"] == "S34_COMPATIBLE"
+    assert one["s51a_candidate"] == "ART-1"
+    hidden = docs["ex-2"]
+    assert hidden["title"] is None and hidden["publication_date"] is None
+    assert docs["ex-3"]["chatgpt"] == {"sources": [], "findings": [], "periods": []}
+    stats = overview["stats"]
+    assert stats["e23_documents"] == 3 and stats["e23_in_weekly_reports"] == 2
+    assert stats["sources"]["aries_processed"] == 2 and stats["sources"]["not_processed"] == 3
+    assert overview["inputs"]["aries_views"] == {
+        "C0": "c0" * 32,
+        "C1-v2": "c1" * 32,
+        "C1-v3": "c3" * 32,
+        "A09": "a9" * 32,
+    }
+
+
+def test_sources_part_marks_verification_and_safe_urls(catalog):
+    generate(catalog, views(), Path("data/b"))
+    sources = {s["source_id"]: s for s in reopen(Path("data/b"))["sources"]["sources"]}
+    assert sources["s-doi"]["verification_class"] == "VERIFIED"
+    assert sources["s-doi"]["identity_basis"] == "DOI_EXACT+PMID_EXACT+URL_EXACT"
+    assert sources["s-title"]["verification_class"] == "FAILED"
+    assert sources["s-title"]["aries_processed"] is False
+    assert sources["s-url"]["periods"] == ["2026-10-30"]
+    assert all(
+        s["url"] is None or s["url"].startswith(("http://", "https://")) for s in sources.values()
+    )
+
+
+@pytest.mark.parametrize("part", ["overview.json", "periods.json", "receipt.json"])
+def test_tampering_is_refused(catalog, part):
+    generate(catalog, views(), Path("data/b"))
+    path = Path("data/b") / part
+    value = json.loads(path.read_text())
+    value["value"]["schema"] = "tampered"
+    path.chmod(0o600)
+    path.write_text(json.dumps(value))
+    with pytest.raises(ContractError):
+        reopen(Path("data/b"))
+
+
+# -- E2b: endpoints somente leitura ------------------------------------------------------------
+
+
+def _get(briefing, path):
+    from http.client import HTTPResponse
+    from types import SimpleNamespace
+
+    from demo.s38 import server
+    from test_demo_ui import _pair
+
+    with _pair() as (client, peer):
+        client.settimeout(10)
+        client.sendall(f"GET {path} HTTP/1.0\r\nHost: 127.0.0.1:8766\r\n\r\n".encode())
+        instance = SimpleNamespace(
+            adapters={}, s50_adapters={}, s51_adapters={}, briefing=briefing, server_port=8766
+        )
+        server.Handler(peer, ("127.0.0.1", 1), instance)
+        response = HTTPResponse(client)
+        response.begin()
+        return response.status, response.read()
+
+
+def test_server_serves_the_sealed_briefing_read_only(catalog):
+    from demo.briefing.presentation import BriefingPresentation
+
+    generate(catalog, views(), Path("data/b"))
+    briefing = BriefingPresentation(Path("data/b"))
+    status, body = _get(briefing, "/api/briefing/overview")
+    overview = json.loads(body)
+    assert status == 200 and overview["presentation_version"] == "aries-briefing-presentation-v1"
+    assert "Authored synthetic weekly text" not in body.decode()
+    assert str(Path.cwd()) not in body.decode()
+    status, body = _get(briefing, "/api/briefing/period?period=2026-10-23")
+    period = json.loads(body)
+    assert status == 200 and period["period"]["original_text"] == "Authored synthetic weekly text."
+    assert [s["source_id"] for s in period["sources"]] == ["s-doi"]
+    status, body = _get(briefing, "/api/briefing/period?period=archive")
+    assert status == 200 and json.loads(body)["period"]["findings"][0]["finding_id"] == "f-3"
+    assert _get(briefing, "/api/briefing/period?period=2020-01-01")[0] == 404
+    assert _get(briefing, "/api/briefing/period?period=../x")[0] == 400
+    assert _get(briefing, "/api/briefing/overview?x=1")[0] == 400
+    status, body = _get(briefing, "/api/briefing/sources")
+    assert status == 200 and len(json.loads(body)["sources"]) == 5
+    assert _get(None, "/api/briefing/overview")[0] == 503
+
+
+def test_presentation_refuses_a_tampered_record(catalog):
+    from demo.briefing.presentation import BriefingPresentation
+
+    generate(catalog, views(), Path("data/b"))
+    briefing = BriefingPresentation(Path("data/b"))
+    path = Path("data/b/sources.json")
+    value = json.loads(path.read_text())
+    value["value"]["sources"][0]["title"] = "forged"
+    path.chmod(0o600)
+    path.write_text(json.dumps(value))
+    with pytest.raises(ContractError):
+        briefing.sources()
+
+
+def test_briefing_modules_are_outside_the_a09_p2_signature():
+    from a09_consultative.derived import implementation
+
+    assert not any("briefing" in path for path in implementation())

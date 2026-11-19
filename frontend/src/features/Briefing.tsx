@@ -1,0 +1,788 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { BookOpenCheck, FileSearch, Link2, ShieldAlert } from "lucide-react";
+import {
+  Badge,
+  ErrorState,
+  labelText,
+  LoadingState,
+  PageHeader,
+  Panel,
+  StatCard,
+} from "../components/ui";
+import { briefingApi } from "../services/api";
+import type {
+  BriefingDocument,
+  BriefingFinding,
+  BriefingOverview,
+  BriefingPeriodSummary,
+  BriefingProvenance,
+  BriefingSource,
+  VerificationClass,
+} from "../services/briefing-contracts";
+import { S51Pane, type Reading } from "./A09Queue";
+
+/**
+ * Briefing ARIES (E2): reúne o acervo ChatGPT (material externo, nunca
+ * evidência nem gold), o E23 e os resultados ARIES já selados. A página só
+ * exibe o registro selado; nada é processado, classificado ou resumido aqui.
+ */
+type Tab = "reports" | "documents" | "archive";
+type Processing = "" | "processed" | "not-processed";
+type Filters = {
+  provenance: "" | BriefingProvenance;
+  verification: "" | VerificationClass;
+  processing: Processing;
+};
+const emptyFilters: Filters = {
+  provenance: "",
+  verification: "",
+  processing: "",
+};
+
+export const provenanceText: Record<
+  BriefingProvenance,
+  { label: string; tone: "teal" | "warning" | "neutral" | "error" }
+> = {
+  AUTOMATED_EXECUTION_CONFIRMED: {
+    label: "Execução automática comprovada",
+    tone: "teal",
+  },
+  RETROSPECTIVE_RECONSTRUCTION: {
+    label: "Reconstrução retrospectiva",
+    tone: "warning",
+  },
+  REPORT_WITHOUT_EXECUTION_EVIDENCE: {
+    label: "Reporte sem evidência de execução",
+    tone: "neutral",
+  },
+  NO_TEXT_RECOVERED: { label: "Sem texto recuperado", tone: "error" },
+};
+const completenessText: Record<string, string> = {
+  FULL: "texto completo",
+  PARTIAL: "texto parcial",
+  SUMMARY_ONLY: "apenas síntese",
+  MENTION_ONLY: "apenas menção",
+};
+export const verificationText: Record<
+  VerificationClass,
+  { label: string; tone: "teal" | "warning" | "error" }
+> = {
+  VERIFIED: { label: "Metadados verificados", tone: "teal" },
+  PENDING: { label: "Verificação pendente", tone: "warning" },
+  FAILED: { label: "Acesso falhou", tone: "error" },
+};
+const findingProvenanceText: Record<string, string> = {
+  EXTERNAL_SYNTHESIS: "síntese do ChatGPT",
+  EXTERNAL_RESEARCH_RECORD: "registro de pesquisa externo",
+  PRIMARY_DOCUMENT_EXCERPT_RECORDED:
+    "trecho de documento registrado na exportação",
+};
+const humanize = (code: string) =>
+  code.charAt(0) + code.slice(1).toLowerCase().replaceAll("_", " ");
+const date = (value: string | null) =>
+  value ? value.slice(0, 10).split("-").reverse().join("/") : "não registrada";
+
+export function Briefing() {
+  const client = useQueryClient();
+  useEffect(
+    () => () => void client.cancelQueries({ queryKey: ["briefing"] }),
+    [client],
+  );
+  const overview = useQuery({
+    queryKey: ["briefing", "overview"],
+    queryFn: ({ signal }) => briefingApi.overview(signal),
+  });
+  return (
+    <div className="s50-page briefing-page">
+      <PageHeader eyebrow="VIGILÂNCIA · E2" title="Briefing ARIES">
+        Reúne os reportes semanais e achados recuperados do ChatGPT, as fontes
+        que eles citam e os documentos do E23 já analisados pelos agentes ARIES.
+        O conteúdo do ChatGPT é material externo: não é evidência primária nem
+        referência de qualidade. Nada é processado de novo nesta página.
+      </PageHeader>
+      {overview.isPending ? (
+        <LoadingState />
+      ) : overview.isError ? (
+        <ErrorState
+          error={overview.error}
+          retry={() => void overview.refetch()}
+        />
+      ) : (
+        <Workspace overview={overview.data} />
+      )}
+    </div>
+  );
+}
+
+function Workspace({ overview }: { overview: BriefingOverview }) {
+  const [tab, setTab] = useState<Tab>("reports");
+  const [period, setPeriod] = useState<string | null>(null);
+  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [reading, setReading] = useState<Reading | null>(null);
+  const restore = useRef<string | null>(null);
+  useEffect(() => {
+    if (reading !== null || restore.current === null) return;
+    document.getElementById(restore.current)?.focus();
+    restore.current = null;
+  }, [reading]);
+  const documents = useMemo(
+    () => new Map(overview.documents.map((d) => [d.example_id, d])),
+    [overview.documents],
+  );
+  function openDocument(
+    example: string,
+    condition: "C0" | "C1-v2",
+    trigger: string,
+  ) {
+    const view = documents.get(example)?.conditions[condition];
+    if (!view) return;
+    setReading({ condition, id: view.query_identity, evidence: null, trigger });
+  }
+  function closeDocument() {
+    restore.current = reading?.trigger ?? null;
+    setReading(null);
+  }
+  const tabs: [Tab, string, string][] = [
+    [
+      "reports",
+      "Reportes semanais",
+      `${overview.periods.length} períodos recuperados`,
+    ],
+    [
+      "documents",
+      "Documentos E23",
+      `${overview.documents.length} analisados pelo ARIES`,
+    ],
+    [
+      "archive",
+      "Acervo complementar",
+      `${overview.archive.findings} achados fora dos reportes`,
+    ],
+  ];
+  return (
+    <>
+      <Context overview={overview} />
+      <fieldset className="source-picker briefing-tabs">
+        <legend>Visão do Briefing</legend>
+        <div className="source-options">
+          {tabs.map(([value, name, description]) => (
+            <label
+              key={value}
+              className={`source-option ${tab === value ? "is-selected" : ""}`}
+            >
+              <input
+                type="radio"
+                name="briefing-tab"
+                value={value}
+                checked={tab === value}
+                onChange={() => {
+                  setTab(value);
+                  setReading(null);
+                }}
+              />
+              <span>
+                <strong>{name}</strong>
+                <small>{description}</small>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {tab === "reports" && (
+        <>
+          <FilterBar filters={filters} change={setFilters} withProvenance />
+          <PeriodList
+            periods={overview.periods.filter(
+              (p) =>
+                !filters.provenance ||
+                p.provenance_class === filters.provenance,
+            )}
+            selected={period}
+            open={setPeriod}
+          />
+          {period && (
+            <PeriodDetail
+              key={period}
+              period={period}
+              binding={overview.briefing_sha256}
+              filters={filters}
+              documents={documents}
+              openDocument={openDocument}
+              close={() => setPeriod(null)}
+            />
+          )}
+        </>
+      )}
+      {tab === "documents" && (
+        <DocumentTable
+          documents={overview.documents}
+          openDocument={openDocument}
+        />
+      )}
+      {tab === "archive" && (
+        <>
+          <FilterBar filters={filters} change={setFilters} />
+          <PeriodDetail
+            period="archive"
+            binding={overview.briefing_sha256}
+            filters={filters}
+            documents={documents}
+            openDocument={openDocument}
+          />
+        </>
+      )}
+      {reading && (
+        <S51Pane
+          key={`${reading.condition}:${reading.id}`}
+          reading={reading}
+          close={closeDocument}
+        />
+      )}
+    </>
+  );
+}
+
+function Context({ overview }: { overview: BriefingOverview }) {
+  const { stats } = overview;
+  const verification = stats.sources.verification;
+  return (
+    <Panel
+      title="Panorama do acervo"
+      description={`Registro selado gerado em ${date(overview.generated_at)}. Contagens de registros, não de resultados científicos confirmados.`}
+    >
+      <div className="stats-grid s50-stats">
+        <StatCard
+          label="Achados nos reportes"
+          value={stats.findings_in_reports}
+          note={`${stats.periods} períodos; ${stats.findings_outside_reports} achados fora dos reportes`}
+          icon={<BookOpenCheck size={18} aria-hidden="true" />}
+        />
+        <StatCard
+          label="Fontes citadas"
+          value={stats.sources.sources}
+          note={`${verification.VERIFIED ?? 0} verificadas, ${verification.PENDING ?? 0} pendentes, ${verification.FAILED ?? 0} com acesso falho`}
+          icon={<Link2 size={18} aria-hidden="true" />}
+        />
+        <StatCard
+          label="Documentos analisados pelo ARIES"
+          value={stats.e23_documents}
+          note={`E23; ${stats.e23_in_weekly_reports} citados em reportes semanais`}
+          icon={<FileSearch size={18} aria-hidden="true" />}
+        />
+        <StatCard
+          label="Citadas e não processadas"
+          value={stats.sources_in_reports_not_processed}
+          note="Fontes dos reportes sem análise dos agentes ARIES"
+          icon={<ShieldAlert size={18} aria-hidden="true" />}
+        />
+      </div>
+      <details className="technical-details briefing-limitations">
+        <summary>Limitações do Briefing</summary>
+        <ul className="plain-list">
+          {overview.limitations.map((text) => (
+            <li key={text}>{text}</li>
+          ))}
+        </ul>
+        <p className="metadata">
+          Sem alertas, sem avaliação científica e sem chamadas a modelos de
+          linguagem.
+        </p>
+      </details>
+    </Panel>
+  );
+}
+
+function FilterBar({
+  filters,
+  change,
+  withProvenance = false,
+}: {
+  filters: Filters;
+  change: (next: Filters) => void;
+  withProvenance?: boolean;
+}) {
+  return (
+    <div className="s50-toolbar briefing-filters">
+      {withProvenance && (
+        <label>
+          Proveniência do reporte
+          <select
+            value={filters.provenance}
+            onChange={(event) =>
+              change({
+                ...filters,
+                provenance: event.target.value as Filters["provenance"],
+              })
+            }
+          >
+            <option value="">Todas</option>
+            {Object.entries(provenanceText).map(([code, info]) => (
+              <option key={code} value={code}>
+                {info.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label>
+        Verificação da fonte
+        <select
+          value={filters.verification}
+          onChange={(event) =>
+            change({
+              ...filters,
+              verification: event.target.value as Filters["verification"],
+            })
+          }
+        >
+          <option value="">Todas</option>
+          {Object.entries(verificationText).map(([code, info]) => (
+            <option key={code} value={code}>
+              {info.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Processamento ARIES
+        <select
+          value={filters.processing}
+          onChange={(event) =>
+            change({ ...filters, processing: event.target.value as Processing })
+          }
+        >
+          <option value="">Todos</option>
+          <option value="processed">Com documento analisado pelo ARIES</option>
+          <option value="not-processed">Sem análise ARIES</option>
+        </select>
+      </label>
+    </div>
+  );
+}
+
+function PeriodList({
+  periods,
+  selected,
+  open,
+}: {
+  periods: BriefingPeriodSummary[];
+  selected: string | null;
+  open: (id: string) => void;
+}) {
+  if (periods.length === 0)
+    return (
+      <Panel title="Reportes semanais">
+        <p className="metadata">Nenhum reporte com essa proveniência.</p>
+      </Panel>
+    );
+  return (
+    <Panel
+      title="Reportes semanais"
+      description="Um período por reporte recuperado. A proveniência vem do que foi efetivamente registrado na exportação."
+    >
+      <div className="table-scroll">
+        <table className="data-table s50-table briefing-periods">
+          <caption className="sr-only">Reportes semanais do ChatGPT</caption>
+          <thead>
+            <tr>
+              <th scope="col">Data do reporte</th>
+              <th scope="col">Proveniência</th>
+              <th scope="col">Achados</th>
+              <th scope="col">Fontes</th>
+              <th scope="col">Analisadas pelo ARIES</th>
+              <th scope="col">
+                <span className="sr-only">Ação</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {periods.map((p) => {
+              const info = provenanceText[p.provenance_class];
+              return (
+                <tr key={p.period_id}>
+                  <td data-label="Data do reporte">
+                    <strong>{date(p.report_date)}</strong>
+                    <span className="metadata">
+                      {" "}
+                      · {completenessText[p.completeness]}
+                    </span>
+                  </td>
+                  <td data-label="Proveniência">
+                    <Badge tone={info.tone}>{info.label}</Badge>
+                  </td>
+                  <td data-label="Achados">{p.stats.findings}</td>
+                  <td data-label="Fontes">{p.stats.sources}</td>
+                  <td data-label="Analisadas pelo ARIES">
+                    {p.stats.aries_processed}
+                  </td>
+                  <td className="action-cell">
+                    <button
+                      id={`briefing-open-${p.period_id}`}
+                      className={`button ${selected === p.period_id ? "" : "primary"}`}
+                      onClick={() => open(p.period_id)}
+                      aria-label={`Abrir o reporte de ${date(p.report_date)}`}
+                    >
+                      {selected === p.period_id ? "Aberto" : "Abrir"}
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  );
+}
+
+function matches(
+  finding: BriefingFinding,
+  sources: Map<string, BriefingSource>,
+  filters: Filters,
+) {
+  const cited = finding.sources
+    .map((s) => sources.get(s))
+    .filter((s) => s !== undefined);
+  if (
+    filters.verification &&
+    !cited.some((s) => s.verification_class === filters.verification)
+  )
+    return false;
+  if (
+    filters.processing === "processed" &&
+    finding.aries_documents.length === 0
+  )
+    return false;
+  if (
+    filters.processing === "not-processed" &&
+    finding.aries_documents.length > 0
+  )
+    return false;
+  return true;
+}
+
+function PeriodDetail({
+  period,
+  binding,
+  filters,
+  documents,
+  openDocument,
+  close,
+}: {
+  period: string;
+  binding: string;
+  filters: Filters;
+  documents: Map<string, BriefingDocument>;
+  openDocument: (
+    example: string,
+    condition: "C0" | "C1-v2",
+    trigger: string,
+  ) => void;
+  close?: () => void;
+}) {
+  const detail = useQuery({
+    queryKey: ["briefing", binding, "period", period],
+    queryFn: ({ signal }) => briefingApi.period(period, binding, signal),
+  });
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (detail.data && close) heading.current?.focus();
+  }, [detail.data, close]);
+  if (detail.isPending) return <LoadingState />;
+  if (detail.isError)
+    return (
+      <ErrorState error={detail.error} retry={() => void detail.refetch()} />
+    );
+  const value = detail.data.period;
+  const sources = new Map(detail.data.sources.map((s) => [s.source_id, s]));
+  const findings = value.findings.filter((f) => matches(f, sources, filters));
+  const isReport = "provenance_class" in value;
+  return (
+    <section
+      className="s50-detail briefing-detail"
+      aria-labelledby="briefing-detail-title"
+    >
+      <div className="detail-hero">
+        <div className="detail-hero-top">
+          <div>
+            <p className="eyebrow">
+              {isReport ? "REPORTE CHATGPT" : "ACERVO COMPLEMENTAR"}
+            </p>
+            <h2 id="briefing-detail-title" ref={heading} tabIndex={-1}>
+              {isReport ? value.title : "Achados fora dos reportes semanais"}
+            </h2>
+          </div>
+          {close && (
+            <button className="button ghost" onClick={close}>
+              Fechar
+            </button>
+          )}
+        </div>
+        {isReport && (
+          <div className="pill-row">
+            <Badge tone={provenanceText[value.provenance_class].tone}>
+              {provenanceText[value.provenance_class].label}
+            </Badge>
+            <Badge>{completenessText[value.completeness]}</Badge>
+          </div>
+        )}
+        {isReport && (
+          <dl className="s51-fact-list">
+            <div>
+              <dt>Data do reporte</dt>
+              <dd>{date(value.report_date)}</dd>
+            </div>
+            <div>
+              <dt>Geração</dt>
+              <dd>
+                {value.generated_at
+                  ? `${date(value.generated_at)} (registrada na exportação)`
+                  : "sem data de geração comprovada"}
+              </dd>
+            </div>
+            <div>
+              <dt>Recuperação</dt>
+              <dd>{date(value.recovered_at)}</dd>
+            </div>
+          </dl>
+        )}
+        <p className="metadata">
+          {findings.length} de {value.findings.length} achados exibidos ·{" "}
+          {value.stats.sources} fontes citadas, {value.stats.aries_processed}{" "}
+          com documento analisado pelo ARIES.
+        </p>
+      </div>
+      {isReport && value.limitations.length > 0 && (
+        <Panel title="Limitações registradas na exportação">
+          <ul className="plain-list">
+            {value.limitations.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+      {isReport && value.original_text && (
+        <details className="technical-details briefing-original">
+          <summary>
+            Texto original do reporte (síntese externa do ChatGPT)
+          </summary>
+          <pre className="summary-text">{value.original_text}</pre>
+        </details>
+      )}
+      <ul className="plain-list briefing-findings">
+        {findings.map((finding) => (
+          <FindingItem
+            key={finding.finding_id}
+            finding={finding}
+            sources={sources}
+            documents={documents}
+            openDocument={openDocument}
+          />
+        ))}
+      </ul>
+      {findings.length === 0 && (
+        <p className="metadata">Nenhum achado corresponde aos filtros.</p>
+      )}
+    </section>
+  );
+}
+
+function FindingItem({
+  finding,
+  sources,
+  documents,
+  openDocument,
+}: {
+  finding: BriefingFinding;
+  sources: Map<string, BriefingSource>;
+  documents: Map<string, BriefingDocument>;
+  openDocument: (
+    example: string,
+    condition: "C0" | "C1-v2",
+    trigger: string,
+  ) => void;
+}) {
+  return (
+    <li className="briefing-finding">
+      <p className="eyebrow">
+        {humanize(finding.type)} ·{" "}
+        {findingProvenanceText[finding.provenance_class]}
+      </p>
+      <h3>{finding.title}</h3>
+      <p className="metadata">
+        Publicação: {date(finding.publication_date)} · identificado em{" "}
+        {date(finding.identified_at)}
+      </p>
+      {finding.description && <p>{finding.description}</p>}
+      {finding.limitations_uncertainties && (
+        <p className="metadata">
+          Limitações: {finding.limitations_uncertainties}
+        </p>
+      )}
+      <ul className="plain-list briefing-sources">
+        {finding.sources.map((id) => {
+          const source = sources.get(id);
+          if (!source) return null;
+          const info = verificationText[source.verification_class];
+          const document = source.e23 ? documents.get(source.e23) : undefined;
+          const trigger = `briefing-doc-${finding.finding_id}-${id}`;
+          return (
+            <li key={id}>
+              <Badge tone={info.tone}>{info.label}</Badge>{" "}
+              {source.url ? (
+                <a
+                  className="text-link"
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {source.title ?? source.url}
+                </a>
+              ) : (
+                <span>{source.title ?? "Fonte sem título registrado"}</span>
+              )}
+              {source.doi && (
+                <span className="metadata"> · DOI {source.doi}</span>
+              )}
+              {document?.conditions.C0 ? (
+                <button
+                  id={trigger}
+                  className="text-button"
+                  onClick={() =>
+                    openDocument(document.example_id, "C0", trigger)
+                  }
+                >
+                  Analisado pelo ARIES · abrir documento E23
+                </button>
+              ) : (
+                <span className="metadata">
+                  {" "}
+                  · não processado pelos agentes ARIES
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </li>
+  );
+}
+
+const stageValue = (
+  stages: Record<string, Record<string, unknown>> | undefined,
+  name: string,
+  key: string,
+) => {
+  const value = stages?.[name]?.[key];
+  return typeof value === "string" || typeof value === "number"
+    ? String(value)
+    : "—";
+};
+/** Rótulo A05 legível; sem rótulo, mostra abstenção ou o estado da etapa. */
+const a05Text = (
+  stages: Record<string, Record<string, unknown>> | undefined,
+) => {
+  const stage = stages?.A05;
+  if (!stage) return "—";
+  const decision = typeof stage.decision === "string" ? stage.decision : null;
+  const label = typeof stage.label === "string" ? stage.label : null;
+  if (decision === "abstained" || label !== null)
+    return labelText(decision, label);
+  return typeof stage.status === "string" ? humanize(stage.status) : "—";
+};
+
+function DocumentTable({
+  documents,
+  openDocument,
+}: {
+  documents: BriefingDocument[];
+  openDocument: (
+    example: string,
+    condition: "C0" | "C1-v2",
+    trigger: string,
+  ) => void;
+}) {
+  return (
+    <Panel
+      title="Documentos E23 analisados pelo ARIES"
+      description="Seleção histórica S51-A, não coleta dos agentes. Resultados C0 e C1-v2 selados e encaminhamento consultivo A09 (sem alerta, sem risco calibrado)."
+    >
+      <div className="table-scroll">
+        <table className="data-table s50-table s51-table briefing-documents">
+          <caption className="sr-only">
+            Documentos E23 e menções no acervo ChatGPT
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Documento</th>
+              <th scope="col">A05 C0 / C1-v2</th>
+              <th scope="col">A06 menções C0</th>
+              <th scope="col">A08 trechos C0</th>
+              <th scope="col">A09 consultiva C0</th>
+              <th scope="col">Acervo ChatGPT</th>
+              <th scope="col">
+                <span className="sr-only">Ação</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {documents.map((doc) => {
+              const c0 = doc.conditions.C0?.stages;
+              const c1 = doc.conditions["C1-v2"]?.stages;
+              const a09 = doc.a09.C0;
+              return (
+                <tr key={doc.example_id}>
+                  <td data-label="Documento">
+                    <strong>{doc.title ?? "Título não exibível"}</strong>
+                    <span className="metadata">
+                      {" "}
+                      · posição {doc.rank ?? "—"} · {humanize(doc.category)}
+                    </span>
+                  </td>
+                  <td data-label="A05 C0 / C1-v2">
+                    {a05Text(c0)} / {a05Text(c1)}
+                  </td>
+                  <td data-label="A06 menções C0">
+                    {stageValue(c0, "A06", "mentions")}
+                  </td>
+                  <td data-label="A08 trechos C0">
+                    {stageValue(c0, "A08", "summary_spans")}
+                  </td>
+                  <td data-label="A09 consultiva C0">
+                    {a09
+                      ? `${humanize(a09.routing)}${a09.score === null ? "" : ` · S34 ${a09.score}`}`
+                      : "—"}
+                  </td>
+                  <td data-label="Acervo ChatGPT">
+                    {doc.chatgpt.findings.length} achados
+                    {doc.chatgpt.periods.length > 0 &&
+                      ` · reportes ${doc.chatgpt.periods.map(date).join(", ")}`}
+                  </td>
+                  <td className="action-cell">
+                    {doc.conditions.C0 && (
+                      <button
+                        id={`briefing-e23-${doc.example_id}`}
+                        className="button ghost"
+                        onClick={() =>
+                          openDocument(
+                            doc.example_id,
+                            "C0",
+                            `briefing-e23-${doc.example_id}`,
+                          )
+                        }
+                        aria-label={`Abrir o documento da posição ${doc.rank ?? ""} na condição C0`}
+                      >
+                        Documento
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  );
+}

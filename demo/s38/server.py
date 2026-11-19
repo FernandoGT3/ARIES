@@ -23,6 +23,7 @@ from aries.contracts import ContractError
 
 if TYPE_CHECKING:
     from demo.a09.presentation import A09Presentation
+    from demo.briefing.presentation import BriefingPresentation
 
 #: Condições servidas pela fila A09 (a A09-P2 deriva somente C0 e C1-v2).
 A09_CONDITIONS = ("C0", "C1-v2")
@@ -73,6 +74,7 @@ class DemoServer(legacy.DemoServer):
         | None = None,
         a09: "A09Presentation | None" = None,
         source_links: SourceLinks | None = None,
+        briefing: "BriefingPresentation | None" = None,
     ) -> None:
         self.adapters = {kind: Presentation(kind, path) for kind, path in bundles.items()}
         self.s50_adapters = {
@@ -84,6 +86,8 @@ class DemoServer(legacy.DemoServer):
         self.a09_adapter = a09
         # D3-F1: URL original no detalhe S51, fora das projeções assinadas pela A09-P2.
         self.source_links = source_links
+        # E2: Briefing integrado (registro selado), somente leitura.
+        self.briefing = briefing
         ThreadingHTTPServer.__init__(self, ("127.0.0.1", port), Handler)
 
 
@@ -170,6 +174,34 @@ class Handler(legacy.Handler):
                 self.fail(404, "NOT_FOUND", "Avaliação não pertence a esta condição.")
                 return
             self.json(200, detail)
+            return
+        if url.path in {"/api/briefing/overview", "/api/briefing/period", "/api/briefing/sources"}:
+            expected = {"period"} if url.path.endswith("period") else set()
+            if set(params) != expected or any(len(v) != 1 for v in params.values()):
+                self.fail(400, "INVALID_REQUEST", "Parâmetros inválidos.")
+                return
+            briefing = getattr(self.server, "briefing", None)
+            if briefing is None:
+                self.fail(503, "BRIEFING_UNAVAILABLE", "Briefing não configurado.")
+                return
+            if url.path.endswith("overview"):
+                self.json(200, briefing.overview())
+                return
+            if url.path.endswith("sources"):
+                self.json(200, briefing.sources())
+                return
+            period = params["period"][0]
+            # Importação tardia: o servidor sem Briefing não exige o catálogo no caminho.
+            from demo.briefing.presentation import valid_period
+
+            if not valid_period(period):
+                self.fail(400, "INVALID_PERIOD", "Período inválido.")
+                return
+            found = briefing.period(period)
+            if found is None:
+                self.fail(404, "NOT_FOUND", "Período inexistente no Briefing.")
+                return
+            self.json(200, found)
             return
         if url.path == "/api/s51/comparison":
             if (
@@ -266,6 +298,7 @@ def main() -> int:
     parser.add_argument("--s51-c1v3-closure-sha256")
     parser.add_argument("--s51-c1v3-decisions", type=Path, nargs=3, metavar=("A06", "A08", "ISO"))
     parser.add_argument("--s51-c1v3-qv2-reveal", type=Path)
+    parser.add_argument("--briefing-output", type=Path)
     parser.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8766)
     args = parser.parse_args()
@@ -322,6 +355,14 @@ def main() -> int:
             )
         except ContractError:
             parser.error("configuração A09 inválida")
+    briefing = None
+    if args.briefing_output is not None:
+        try:
+            from demo.briefing.presentation import BriefingPresentation
+
+            briefing = BriefingPresentation(args.briefing_output)
+        except (ContractError, OSError):
+            parser.error("configuração do Briefing inválida")
     try:
         s50_sources = {
             kind: path
@@ -337,6 +378,7 @@ def main() -> int:
             s51_conditions=s51_conditions,
             a09=a09_adapter,
             source_links=source_links,
+            briefing=briefing,
         ) as server:
             print(
                 f"ARIES S38 — http://127.0.0.1:{server.server_port} — Ctrl+C para encerrar",

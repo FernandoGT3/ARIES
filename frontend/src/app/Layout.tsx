@@ -8,6 +8,7 @@ import {
   ChevronRight,
   FileText,
   FlaskConical,
+  Newspaper,
   Layers3,
   LayoutDashboard,
   Menu,
@@ -52,6 +53,7 @@ export const navigationGroups: readonly Group[] = [
     id: "platform",
     label: "Plataforma",
     items: [
+      ["/briefing", "Briefing", Newspaper],
       ["/experiments", "Experimentos", FlaskConical],
       ["/settings", "Configurações", Settings2],
     ],

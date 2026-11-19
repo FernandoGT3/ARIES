@@ -30,6 +30,11 @@ const S50Results = lazy(() =>
     default: module.S50Results,
   })),
 );
+const Briefing = lazy(() =>
+  import("../features/Briefing").then((module) => ({
+    default: module.Briefing,
+  })),
+);
 const S51Experiments = lazy(() =>
   import("../features/S51Experiments").then((module) => ({
     default: module.S51Experiments,
@@ -132,6 +137,14 @@ export function App() {
             element={
               <Deferred>
                 <S51Experiments />
+              </Deferred>
+            }
+          />
+          <Route
+            path="briefing"
+            element={
+              <Deferred>
+                <Briefing />
               </Deferred>
             }
           />

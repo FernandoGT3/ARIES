@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — TCC II E1/E2, acervo ChatGPT consolidado e Briefing ARIES
+
+- E1, `extensions/briefing_catalog/`: auditoria do pacote exportado do ChatGPT (checksums,
+  manifesto, esquemas, IDs, chaves estrangeiras e contagens reproduzidas), catálogo SQLite de
+  acréscimo com reportes, achados, fontes, documentos E23 e inventário S51-A, proveniência por
+  registro e vínculos só por identidade exata (DOI, PMID, URL normalizada) ou `candidate_id`.
+  Importação idempotente. Documento: `docs/tcc2-e1-acervo-catalog-v1.md`.
+- E2, `demo/briefing/`: registro Briefing selado e determinístico que junta o catálogo às vistas
+  existentes do portal (C0, C1-v2, C1-v3, A09), sem LLM e sem síntese global; rotas somente
+  leitura `/api/briefing/*` em `demo/s38/server.py` e no proxy de desenvolvimento; página
+  `/briefing` no frontend, reutilizando o detalhe S51. Documento: `docs/tcc2-e2-briefing-v1.md`.
+- Testes: `tests/test_briefing_catalog.py` (16), `tests/test_briefing.py` (10),
+  `frontend/tests/briefing.test.tsx` (9) e caso novo em `frontend/tests/security.test.ts`.
+
 ## Unreleased — TCC II D4-S, agendamento semanal em modo desativado
 
 - `extensions/d4_scheduling/` (ADR-054): perfil `d4-schedule-profile-v1` (só replay da

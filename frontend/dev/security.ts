@@ -64,6 +64,9 @@ export function allowedRequest(
         "/api/a09/overview",
         "/api/a09/queue",
         "/api/a09/document",
+        "/api/briefing/overview",
+        "/api/briefing/period",
+        "/api/briefing/sources",
       ].includes(url.pathname)
     )
       return false;
