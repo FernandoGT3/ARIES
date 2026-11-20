@@ -98,11 +98,15 @@ export const briefingSourceSchema = z
     s51a_candidate: text,
     identity_basis: text,
     aries_processed: z.boolean(),
+    /** Documento E23 ligado, mas não exibível agora: o vínculo foi retirado pelo servidor. */
+    e23_redacted: z.boolean(),
     findings: z.array(z.string()),
     periods: z.array(day),
   })
   .refine(
-    (s) => s.aries_processed === (s.e23 !== null),
+    (s) =>
+      s.aries_processed === (s.e23 !== null || s.e23_redacted) &&
+      !(s.e23_redacted && (s.e23 !== null || s.identity_basis !== null)),
     "processamento incoerente",
   );
 export type BriefingSource = z.infer<typeof briefingSourceSchema>;

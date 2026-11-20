@@ -8,6 +8,9 @@ o estado de exibição de cada documento E23 é revalidado pela vista C0 do port
 mecanismo de direitos do detalhe S51). Se o documento não estiver exibível agora — ou se a
 vista não estiver configurada (falha fechada) —, título, data de publicação, rótulos e
 contagens por etapa e justificativas A09 são redigidos; ficam só estados e encaminhamentos.
+Nas três rotas, o vínculo desse documento com o acervo (fontes, achados, reportes, candidato
+S51-A) também sai, para que a URL pública de uma fonte não reconstrua a identidade que o S51
+oculta; a referência externa em si (título e URL registrados pelo ChatGPT) é preservada.
 Referências internas da exportação (caminhos de origem, IDs de reporte) não saem pela API.
 """
 
@@ -60,7 +63,12 @@ def redact_document(document: dict[str, Any]) -> dict[str, Any]:
         "display_state": REDACTED,
         "title": None,
         "publication_date": None,
+        "candidate_id": None,
+        "s51a_candidate": None,
         "conditions": conditions,
+        # Vínculos com o acervo também saem: com a URL pública da fonte, reconstruiriam a
+        # identidade bibliográfica que o S51 oculta para documento não exibível.
+        "chatgpt": {"sources": [], "findings": [], "periods": []},
         "a09": {
             name: {
                 **{k: view[k] for k in _A09_PUBLIC},
@@ -73,6 +81,19 @@ def redact_document(document: dict[str, Any]) -> dict[str, Any]:
             }
             for name, view in document["a09"].items()
         },
+    }
+
+
+def public_source(source: dict[str, Any], shown: set[str]) -> dict[str, Any]:
+    """Referência externa pública preservada; vínculo com documento E23 oculto é retirado."""
+    if source["e23"] is None or source["e23"] in shown:
+        return {**source, "e23_redacted": False}
+    return {
+        **source,
+        "e23": None,
+        "s51a_candidate": None,
+        "identity_basis": None,
+        "e23_redacted": True,
     }
 
 
@@ -99,15 +120,22 @@ class BriefingPresentation:
             item["candidate_id"]: item["display_state"] for item in self.display.overview()["items"]
         }
 
+    def _shown(self, opened: dict[str, Any]) -> set[str]:
+        """Documentos E23 exibíveis agora: exibíveis na geração e na vista viva."""
+        live = self._live_display()
+        return {
+            d["example_id"]
+            for d in opened["overview"]["documents"]
+            if d["display_state"] == DISPLAYABLE and live.get(d["example_id"]) == DISPLAYABLE
+        }
+
     def overview(self) -> dict[str, Any]:
         opened, envelope = self._envelope()
         overview = opened["overview"]
-        live = self._live_display()
+        shown = self._shown(opened)
         documents = [
-            d if live.get(d["example_id"]) == DISPLAYABLE and d["display_state"] == DISPLAYABLE
-            else redact_document(d)
-            for d in overview["documents"]
-        ]  # fmt: skip
+            d if d["example_id"] in shown else redact_document(d) for d in overview["documents"]
+        ]
         return {
             **envelope,
             **{k: overview[k] for k in ("stats", "validity", "limitations")},
@@ -138,10 +166,24 @@ class BriefingPresentation:
             value = _public_period(found) if found is not None else None
         if value is None:
             return None
+        shown = self._shown(opened)
+        value = {
+            **value,
+            "findings": [
+                {**f, "aries_documents": [d for d in f["aries_documents"] if d in shown]}
+                for f in value["findings"]
+            ],
+        }
         cited = {s for f in value["findings"] for s in f["sources"]} | set(value.get("sources", []))
-        sources = [s for s in opened["sources"]["sources"] if s["source_id"] in cited]
+        sources = [
+            public_source(s, shown) for s in opened["sources"]["sources"] if s["source_id"] in cited
+        ]
         return {**envelope, "period": value, "sources": sources}
 
     def sources(self) -> dict[str, Any]:
         opened, envelope = self._envelope()
-        return {**envelope, "sources": opened["sources"]["sources"]}
+        shown = self._shown(opened)
+        return {
+            **envelope,
+            "sources": [public_source(s, shown) for s in opened["sources"]["sources"]],
+        }

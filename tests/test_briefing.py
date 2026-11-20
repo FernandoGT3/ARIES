@@ -283,7 +283,7 @@ def test_rights_revoked_after_generation_are_enforced_on_read(catalog):
     assert hidden["conditions"]["C1-v3"]["variants"] == {}
     assert hidden["a09"]["C0"]["score"] is None
     assert hidden["a09"]["C0"]["reason_code"] == "REDACTED"
-    assert hidden["chatgpt"]["findings"] == ["f-1"]
+    assert hidden["chatgpt"] == {"sources": [], "findings": [], "periods": []}
 
 
 def test_without_a_live_view_every_e23_field_is_redacted(catalog):
@@ -314,3 +314,44 @@ def test_api_hides_internal_references_and_uses_the_single_coverage_rule(catalog
     assert overview["stats"]["sources_in_reports_not_processed"] == expected["not_processed"]
     finding = period["period"]["findings"][0]
     assert finding["one_health_dimensions"] == ["animal", "humana"]
+
+
+def test_revoked_document_cannot_be_reached_through_any_route(catalog):
+    from demo.briefing.presentation import BriefingPresentation
+
+    generate(catalog, views(), Path("data/b"))
+    briefing = BriefingPresentation(Path("data/b"), Display(hidden={"ex-1"}))
+    routes = (
+        "/api/briefing/overview",
+        "/api/briefing/period?period=2026-10-23",
+        "/api/briefing/period?period=archive",
+        "/api/briefing/sources",
+    )
+    bodies = {}
+    for path in routes:
+        status, body = _get(briefing, path)
+        assert status == 200
+        bodies[path] = json.loads(body)
+        # Só a visão geral cita o documento, como entrada redigida (igual à vista S51);
+        # nenhuma rota o liga mais a fontes, achados ou reportes.
+        expected = 1 if path.endswith("overview") else 0
+        assert body.decode().count('"ex-1"') == expected, path
+    overview = bodies["/api/briefing/overview"]
+    hidden = next(d for d in overview["documents"] if d["example_id"] == "ex-1")
+    assert hidden["chatgpt"] == {"sources": [], "findings": [], "periods": []}
+    assert hidden["candidate_id"] is None and hidden["s51a_candidate"] is None
+    sources = {s["source_id"]: s for s in bodies["/api/briefing/sources"]["sources"]}
+    revoked = sources["s-doi"]
+    # A referência externa pública continua exibível; só o vínculo com o E23 sai.
+    assert (
+        revoked["url"] == "https://JOURNAL.example/a1/#top" and revoked["title"] == "Source s-doi"
+    )
+    assert revoked["e23"] is None and revoked["identity_basis"] is None
+    assert revoked["s51a_candidate"] is None and revoked["e23_redacted"] is True
+    assert revoked["aries_processed"] is True
+    assert sources["s-url"]["e23"] == "ex-2" and sources["s-url"]["e23_redacted"] is False
+    period = bodies["/api/briefing/period?period=2026-10-23"]
+    assert period["period"]["findings"][0]["aries_documents"] == []
+    assert period["sources"][0]["e23_redacted"] is True
+    shown = BriefingPresentation(Path("data/b"), Display()).sources()["sources"]
+    assert next(s for s in shown if s["source_id"] == "s-doi")["e23"] == "ex-1"

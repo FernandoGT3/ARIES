@@ -17,6 +17,9 @@
   falha fechada; referências internas fora da API; pertinência AMR do A05 e dimensões de Saúde
   Única exibidas de forma descritiva; `SafeText` para Markdown importado sem HTML; avisos de
   completude. Registro regenerado em diretório novo.
+- Auditoria de direitos nas três rotas `/api/briefing/*`: para documento E23 não exibível, o
+  vínculo com fontes, achados e reportes também é retirado (`e23_redacted`), preservando a
+  referência externa pública; teste de regressão nas três rotas.
 - Testes: `tests/test_briefing_catalog.py` (16 + 1), `tests/test_briefing.py` (10 + 3),
   `frontend/tests/briefing.test.tsx` (9 + 6) e caso novo em `frontend/tests/security.test.ts`.
 

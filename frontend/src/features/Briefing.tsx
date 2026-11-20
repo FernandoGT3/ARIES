@@ -703,6 +703,11 @@ function FindingItem({
               ) : null}
               {document?.conditions.C0 ? (
                 <ScopeNote document={document} />
+              ) : source.e23_redacted ? (
+                <span className="metadata">
+                  {" "}
+                  · analisado pelo ARIES; documento E23 não exibível agora
+                </span>
               ) : (
                 <span className="metadata">
                   {" "}

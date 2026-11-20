@@ -345,4 +345,46 @@ describe("Briefing page", () => {
     overview.stats.sources_in_reports_not_processed = 5;
     expect(briefingOverviewSchema.safeParse(overview).success).toBe(false);
   });
+
+  it("keeps a public reference whose E23 link was withdrawn for rights", async () => {
+    const period = briefingPeriod();
+    const [linked] = period.sources;
+    serve({
+      "/briefing/period": () =>
+        json({
+          ...period,
+          sources: [
+            {
+              ...linked!,
+              e23: null,
+              s51a_candidate: null,
+              identity_basis: null,
+              e23_redacted: true,
+            },
+            period.sources[1],
+          ],
+        }),
+    });
+    const user = openBriefing();
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Abrir o reporte de 23\/10\/2026/,
+      }),
+    );
+    expect(
+      await screen.findByText(/documento E23 não exibível agora/),
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Verified source" })).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: /Analisado pelo ARIES/ }),
+    ).toBeNull();
+  });
+
+  it("rejects a withdrawn link that still names the E23 document", () => {
+    const period = briefingPeriod();
+    const forged = { ...period.sources[0]!, e23_redacted: true };
+    expect(
+      briefingPeriodSchema.safeParse({ ...period, sources: [forged] }).success,
+    ).toBe(false);
+  });
 });

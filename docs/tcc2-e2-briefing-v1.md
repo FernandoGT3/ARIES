@@ -74,6 +74,13 @@ anteriores (formato sem cobertura e dimensões de Saúde Única) e ficam preserv
   S51). Documento não exibível, ou vista ausente (falha fechada), sai redigido: sem título,
   data, rótulos, contagens por etapa, score ou motivo A09; ficam estados, encaminhamento e
   menções no acervo. Teste de regressão: direito revogado depois da geração.
+- **Vínculos nas três rotas (auditoria de 20/11).** A redação inicial cobria só a visão geral:
+  `/api/briefing/sources` e `/api/briefing/period` ainda ligavam a fonte pública ao documento
+  revogado, o que, com a URL e o DOI da fonte, reconstruía a identidade que o S51 oculta. Agora,
+  para documento não exibível, saem o vínculo da fonte (`e23`, base de identidade, candidato
+  S51-A, com `e23_redacted = true`), o documento nos achados e as menções do documento na
+  visão geral; a referência externa pública (título e URL registrados pelo ChatGPT) continua
+  exibível. Teste de regressão nas três rotas.
 - **Referências internas** da exportação (`report_reference`, `briefing_id`) não saem pela API.
 - **Regra única de cobertura** (catálogo e Briefing usam a mesma função).
 - **AMR × Saúde Única, descritivo.** No caso Shamonda, C0 (`NO_RULE_MATCH`) e C1-v2
