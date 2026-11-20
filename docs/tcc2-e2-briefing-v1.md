@@ -74,13 +74,20 @@ anteriores (formato sem cobertura e dimensões de Saúde Única) e ficam preserv
   S51). Documento não exibível, ou vista ausente (falha fechada), sai redigido: sem título,
   data, rótulos, contagens por etapa, score ou motivo A09; ficam estados, encaminhamento e
   menções no acervo. Teste de regressão: direito revogado depois da geração.
-- **Vínculos nas três rotas (auditoria de 20/11).** A redação inicial cobria só a visão geral:
-  `/api/briefing/sources` e `/api/briefing/period` ainda ligavam a fonte pública ao documento
-  revogado, o que, com a URL e o DOI da fonte, reconstruía a identidade que o S51 oculta. Agora,
-  para documento não exibível, saem o vínculo da fonte (`e23`, base de identidade, candidato
-  S51-A, com `e23_redacted = true`), o documento nos achados e as menções do documento na
-  visão geral; a referência externa pública (título e URL registrados pelo ChatGPT) continua
-  exibível. Teste de regressão nas três rotas.
+- **Vínculos nas três rotas (auditoria de 20/11).** A política do portal S51
+  ([integração, seção 7](s51-portal-integration-v1.md)) nunca projeta URL, DOI ou PMID do E23 e
+  só mostra título e fonte de documento exibível; identidade técnica e estados das etapas são
+  sempre exibidos. Ligar a URL pública de uma fonte a "analisado pelo ARIES" revelaria a
+  identidade bibliográfica de um documento não exibível. Por isso, para documento não exibível
+  agora: a fonte pública ligada a ele sai **indistinguível** de uma fonte sem documento ARIES
+  (`aries_processed = false`, sem `e23`, base de identidade e candidato S51-A, sem marcador
+  próprio); o documento sai dos achados; as menções do documento saem da visão geral; e as
+  contagens públicas (por fonte, por período, acervo complementar e cobertura) são recalculadas
+  na leitura só com vínculos exibíveis, para que nada seja deduzido por subtração. A interface
+  diz "sem documento ARIES exibível", verdadeiro nos dois casos. A referência externa (título e
+  URL registrados pelo ChatGPT) continua exibível, e o registro selado guarda a cobertura real.
+  Com todos os documentos exibíveis, as contagens públicas são iguais às seladas (teste).
+  Teste de regressão nas três rotas.
 - **Referências internas** da exportação (`report_reference`, `briefing_id`) não saem pela API.
 - **Regra única de cobertura** (catálogo e Briefing usam a mesma função).
 - **AMR × Saúde Única, descritivo.** No caso Shamonda, C0 (`NO_RULE_MATCH`) e C1-v2

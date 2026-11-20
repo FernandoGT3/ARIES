@@ -8,9 +8,13 @@ o estado de exibição de cada documento E23 é revalidado pela vista C0 do port
 mecanismo de direitos do detalhe S51). Se o documento não estiver exibível agora — ou se a
 vista não estiver configurada (falha fechada) —, título, data de publicação, rótulos e
 contagens por etapa e justificativas A09 são redigidos; ficam só estados e encaminhamentos.
-Nas três rotas, o vínculo desse documento com o acervo (fontes, achados, reportes, candidato
-S51-A) também sai, para que a URL pública de uma fonte não reconstrua a identidade que o S51
-oculta; a referência externa em si (título e URL registrados pelo ChatGPT) é preservada.
+Nas três rotas, o vínculo desse documento com o acervo também sai, e a fonte pública ligada a
+ele fica indistinguível de uma fonte sem documento ARIES: a política S51 (seção 7 de
+``docs/s51-portal-integration-v1.md``) não projeta a identidade bibliográfica de documento não
+exibível, e marcar a URL pública como "analisada" revelaria essa identidade. Pela mesma razão,
+as contagens públicas (por período, por fonte e de cobertura) são recalculadas na leitura só com
+vínculos exibíveis; o registro selado guarda a cobertura real. A referência externa em si
+(título e URL registrados pelo ChatGPT) continua exibível.
 Referências internas da exportação (caminhos de origem, IDs de reporte) não saem pela API.
 """
 
@@ -46,7 +50,7 @@ def _public_period(period: dict[str, Any]) -> dict[str, Any]:
 
 
 def redact_document(document: dict[str, Any]) -> dict[str, Any]:
-    """Mantém identidade, posição, categoria, estados e menções do acervo; retira o resto."""
+    """Mantém identidade técnica, posição, categoria e estados; retira o resto e os vínculos."""
     conditions: dict[str, Any] = {}
     for name, view in document["conditions"].items():
         kept = {"query_identity": view["query_identity"], "display_state": REDACTED}
@@ -85,16 +89,22 @@ def redact_document(document: dict[str, Any]) -> dict[str, Any]:
 
 
 def public_source(source: dict[str, Any], shown: set[str]) -> dict[str, Any]:
-    """Referência externa pública preservada; vínculo com documento E23 oculto é retirado."""
+    """Fonte como referência pública; sem documento E23 exibível, nada indica análise ARIES."""
     if source["e23"] is None or source["e23"] in shown:
-        return {**source, "e23_redacted": False}
+        return dict(source)
     return {
         **source,
         "e23": None,
         "s51a_candidate": None,
         "identity_basis": None,
-        "e23_redacted": True,
+        "aries_processed": False,
     }
+
+
+def restat(stats: dict[str, Any], cited: set[str], processed: set[str]) -> dict[str, Any]:
+    """Contagens de um conjunto de fontes citadas com o processamento visível agora."""
+    visible = len(cited & processed)
+    return {**stats, "aries_processed": visible, "not_processed": len(cited) - visible}
 
 
 class BriefingPresentation:
@@ -129,23 +139,57 @@ class BriefingPresentation:
             if d["display_state"] == DISPLAYABLE and live.get(d["example_id"]) == DISPLAYABLE
         }
 
+    def _public(self, opened: dict[str, Any]) -> tuple[set[str], dict[str, dict[str, Any]]]:
+        shown = self._shown(opened)
+        sources = {s["source_id"]: public_source(s, shown) for s in opened["sources"]["sources"]}
+        return shown, sources
+
     def overview(self) -> dict[str, Any]:
         opened, envelope = self._envelope()
         overview = opened["overview"]
-        shown = self._shown(opened)
+        shown, sources = self._public(opened)
+        processed = {k for k, s in sources.items() if s["aries_processed"]}
         documents = [
             d if d["example_id"] in shown else redact_document(d) for d in overview["documents"]
         ]
+        cited = {k for k, s in sources.items() if s["periods"]}
+        missing = cited - processed
+        stats = overview["stats"]
+        public_stats = {
+            **stats,
+            "e23_with_chatgpt_mentions": sum(bool(d["chatgpt"]["findings"]) for d in documents),
+            "e23_in_weekly_reports": sum(bool(d["chatgpt"]["periods"]) for d in documents),
+            "sources": {
+                **stats["sources"],
+                "aries_processed": len(processed),
+                "not_processed": len(sources) - len(processed),
+            },
+            "sources_in_reports_not_processed": len(missing),
+            "report_coverage": {
+                **stats["report_coverage"],
+                "cited_in_reports": len(cited),
+                "processed": len(cited & processed),
+                "not_processed": len(missing),
+                "not_processed_linked_to_s51a_candidate": sum(
+                    sources[k]["s51a_candidate"] is not None for k in missing
+                ),
+            },
+        }
+        archive_cited = {s for f in opened["archive"]["findings"] for s in f["sources"]}
         return {
             **envelope,
-            **{k: overview[k] for k in ("stats", "validity", "limitations")},
-            "periods": [_public_period(p) for p in overview["periods"]],
+            **{k: overview[k] for k in ("validity", "limitations")},
+            "stats": public_stats,
+            "periods": [
+                {**_public_period(p), "stats": restat(p["stats"], set(p["sources"]), processed)}
+                for p in overview["periods"]
+            ],
             "documents": documents,
             "inputs": overview["inputs"],
             "display_revalidated": self.display is not None,
             "archive": {
                 "findings": len(opened["archive"]["findings"]),
-                "stats": opened["archive"]["stats"],
+                "stats": restat(opened["archive"]["stats"], archive_cited, processed),
             },
         }
 
@@ -166,24 +210,20 @@ class BriefingPresentation:
             value = _public_period(found) if found is not None else None
         if value is None:
             return None
-        shown = self._shown(opened)
+        shown, sources = self._public(opened)
+        processed = {k for k, s in sources.items() if s["aries_processed"]}
+        cited = {s for f in value["findings"] for s in f["sources"]} | set(value.get("sources", []))
         value = {
             **value,
             "findings": [
                 {**f, "aries_documents": [d for d in f["aries_documents"] if d in shown]}
                 for f in value["findings"]
             ],
+            "stats": restat(value["stats"], cited, processed),
         }
-        cited = {s for f in value["findings"] for s in f["sources"]} | set(value.get("sources", []))
-        sources = [
-            public_source(s, shown) for s in opened["sources"]["sources"] if s["source_id"] in cited
-        ]
-        return {**envelope, "period": value, "sources": sources}
+        return {**envelope, "period": value, "sources": [sources[s] for s in sorted(cited)]}
 
     def sources(self) -> dict[str, Any]:
         opened, envelope = self._envelope()
-        shown = self._shown(opened)
-        return {
-            **envelope,
-            "sources": [public_source(s, shown) for s in opened["sources"]["sources"]],
-        }
+        _, sources = self._public(opened)
+        return {**envelope, "sources": [sources[k] for k in sorted(sources)]}

@@ -341,17 +341,45 @@ def test_revoked_document_cannot_be_reached_through_any_route(catalog):
     assert hidden["chatgpt"] == {"sources": [], "findings": [], "periods": []}
     assert hidden["candidate_id"] is None and hidden["s51a_candidate"] is None
     sources = {s["source_id"]: s for s in bodies["/api/briefing/sources"]["sources"]}
-    revoked = sources["s-doi"]
-    # A referência externa pública continua exibível; só o vínculo com o E23 sai.
+    revoked, unprocessed = sources["s-doi"], sources["s-conflict"]
+    # A referência externa pública continua exibível...
     assert (
         revoked["url"] == "https://JOURNAL.example/a1/#top" and revoked["title"] == "Source s-doi"
     )
-    assert revoked["e23"] is None and revoked["identity_basis"] is None
-    assert revoked["s51a_candidate"] is None and revoked["e23_redacted"] is True
-    assert revoked["aries_processed"] is True
-    assert sources["s-url"]["e23"] == "ex-2" and sources["s-url"]["e23_redacted"] is False
+    # ...mas nada a distingue de uma fonte sem documento ARIES (política S51, seção 7).
+    linkage = ("e23", "identity_basis", "s51a_candidate", "aries_processed")
+    assert set(revoked) == set(unprocessed)
+    assert (
+        [revoked[k] for k in linkage]
+        == [unprocessed[k] for k in linkage]
+        == [None, None, None, False]
+    )
+    assert all("e23_redacted" not in body for body in map(json.dumps, bodies.values()))
+    assert sources["s-url"]["e23"] == "ex-2" and sources["s-url"]["aries_processed"] is True
     period = bodies["/api/briefing/period?period=2026-10-23"]
     assert period["period"]["findings"][0]["aries_documents"] == []
-    assert period["sources"][0]["e23_redacted"] is True
+    assert period["period"]["stats"]["aries_processed"] == 0
+    assert period["period"]["stats"]["not_processed"] == period["period"]["stats"]["sources"]
+    # Contagens públicas recalculadas só com vínculos exibíveis (nada a deduzir por subtração).
+    stats = overview["stats"]
+    assert stats["sources"]["aries_processed"] == 1
+    assert stats["report_coverage"]["processed"] == 1
+    assert stats["report_coverage"]["not_processed"] == stats["sources_in_reports_not_processed"]
+    assert stats["e23_in_weekly_reports"] == 1 and stats["e23_with_chatgpt_mentions"] == 1
+    summary = next(p for p in overview["periods"] if p["period_id"] == "2026-10-23")
+    assert summary["stats"]["aries_processed"] == 0
     shown = BriefingPresentation(Path("data/b"), Display()).sources()["sources"]
     assert next(s for s in shown if s["source_id"] == "s-doi")["e23"] == "ex-1"
+
+
+def test_public_counts_equal_sealed_counts_when_everything_is_displayable(catalog):
+    from demo.briefing.presentation import BriefingPresentation
+
+    generate(catalog, views(), Path("data/b"))
+    sealed = reopen(Path("data/b"))
+    public = BriefingPresentation(Path("data/b"), Display()).overview()
+    assert public["stats"] == sealed["overview"]["stats"]
+    assert [p["stats"] for p in public["periods"]] == [
+        p["stats"] for p in sealed["overview"]["periods"]
+    ]
+    assert public["archive"]["stats"] == sealed["archive"]["stats"]

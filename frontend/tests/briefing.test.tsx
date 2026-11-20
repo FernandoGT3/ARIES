@@ -128,7 +128,7 @@ describe("Briefing page", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     expect(
-      within(detail).getByText(/não processado pelos agentes ARIES/),
+      within(detail).getByText(/sem documento ARIES exibível/),
     ).toBeTruthy();
     expect(within(detail).getByText(/síntese externa do ChatGPT/)).toBeTruthy();
   });
@@ -346,24 +346,19 @@ describe("Briefing page", () => {
     expect(briefingOverviewSchema.safeParse(overview).success).toBe(false);
   });
 
-  it("keeps a public reference whose E23 link was withdrawn for rights", async () => {
+  it("shows a source whose E23 link was withdrawn exactly like one without ARIES document", async () => {
     const period = briefingPeriod();
-    const [linked] = period.sources;
+    const [linked, pending] = period.sources;
+    const withdrawn = {
+      ...linked!,
+      e23: null,
+      s51a_candidate: null,
+      identity_basis: null,
+      aries_processed: false,
+    };
     serve({
       "/briefing/period": () =>
-        json({
-          ...period,
-          sources: [
-            {
-              ...linked!,
-              e23: null,
-              s51a_candidate: null,
-              identity_basis: null,
-              e23_redacted: true,
-            },
-            period.sources[1],
-          ],
-        }),
+        json({ ...period, sources: [withdrawn, pending] }),
     });
     const user = openBriefing();
     await user.click(
@@ -371,20 +366,32 @@ describe("Briefing page", () => {
         name: /Abrir o reporte de 23\/10\/2026/,
       }),
     );
+    const detail = await screen.findByRole("region", {
+      name: /Authored weekly report 2026-10-23/,
+    });
     expect(
-      await screen.findByText(/documento E23 não exibível agora/),
+      within(detail).getByRole("link", { name: "Verified source" }),
     ).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Verified source" })).toBeTruthy();
     expect(
-      screen.queryByRole("button", { name: /Analisado pelo ARIES/ }),
+      within(detail).getAllByText(/sem documento ARIES exibível/).length,
+    ).toBe(2);
+    expect(
+      within(detail).queryByRole("button", { name: /Analisado pelo ARIES/ }),
     ).toBeNull();
+    expect(screen.queryByText(/não exibível agora/)).toBeNull();
   });
 
-  it("rejects a withdrawn link that still names the E23 document", () => {
+  it("rejects any leftover withdrawal marker or dangling identity basis", () => {
     const period = briefingPeriod();
-    const forged = { ...period.sources[0]!, e23_redacted: true };
-    expect(
-      briefingPeriodSchema.safeParse({ ...period, sources: [forged] }).success,
-    ).toBe(false);
+    const [linked, pending] = period.sources;
+    for (const forged of [
+      { ...pending!, e23_redacted: true },
+      { ...pending!, identity_basis: "URL_EXACT" },
+      { ...linked!, aries_processed: false },
+    ])
+      expect(
+        briefingPeriodSchema.safeParse({ ...period, sources: [forged] })
+          .success,
+      ).toBe(false);
   });
 });

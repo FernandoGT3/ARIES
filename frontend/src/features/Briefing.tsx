@@ -272,9 +272,9 @@ function Context({ overview }: { overview: BriefingOverview }) {
           icon={<FileSearch size={18} aria-hidden="true" />}
         />
         <StatCard
-          label="Citadas e não processadas"
+          label="Citadas sem documento ARIES exibível"
           value={stats.sources_in_reports_not_processed}
-          note={`De ${stats.report_coverage.cited_in_reports} fontes citadas nos reportes (diretamente ou por achado), só ${stats.report_coverage.processed} correspondem a documento E23 analisado`}
+          note={`De ${stats.report_coverage.cited_in_reports} fontes citadas nos reportes (diretamente ou por achado), ${stats.report_coverage.processed} correspondem a documento E23 analisado e exibível agora`}
           icon={<ShieldAlert size={18} aria-hidden="true" />}
         />
       </div>
@@ -360,8 +360,8 @@ function FilterBar({
           }
         >
           <option value="">Todos</option>
-          <option value="processed">Com documento analisado pelo ARIES</option>
-          <option value="not-processed">Sem análise ARIES</option>
+          <option value="processed">Com documento ARIES exibível</option>
+          <option value="not-processed">Sem documento ARIES exibível</option>
         </select>
       </label>
     </div>
@@ -703,15 +703,10 @@ function FindingItem({
               ) : null}
               {document?.conditions.C0 ? (
                 <ScopeNote document={document} />
-              ) : source.e23_redacted ? (
-                <span className="metadata">
-                  {" "}
-                  · analisado pelo ARIES; documento E23 não exibível agora
-                </span>
               ) : (
                 <span className="metadata">
                   {" "}
-                  · não processado pelos agentes ARIES
+                  · sem documento ARIES exibível
                 </span>
               )}
             </li>
