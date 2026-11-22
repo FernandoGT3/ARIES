@@ -24,7 +24,7 @@ from d4_scheduling.journal import ScheduleJournal
 from d4_scheduling.profile import load_profile
 from d4_scheduling.runner import acquire, invoke, release, status
 from d4_scheduling.slots import Calendar, slot_key
-from d4_scheduling.units import expected, render, systemd_calendar
+from d4_scheduling.units import expected, parse_calendar_output, render, systemd_calendar
 
 from aries.contracts import ContractError
 
@@ -154,6 +154,80 @@ def test_application_calendar_matches_systemd_analyze(value):
     calendar = Calendar.parse("America/Sao_Paulo", value)
     base = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
     assert systemd_calendar(calendar, base, 12) == expected(calendar, base, 12)
+
+
+LOCAL_OUTPUT = """\
+  Original form: Mon,Wed,Fri *-*-* 08:00:00 America/Sao_Paulo
+Normalized form: Mon,Wed,Fri *-*-* 08:00:00 America/Sao_Paulo
+    Next elapse: Wed 2026-12-30 08:00:00 -03
+       (in UTC): Wed 2026-12-30 11:00:00 UTC
+       From now: 1 month 7 days left
+   Iteration #2: Fri 2027-01-01 08:00:00 -03
+       (in UTC): Fri 2027-01-01 11:00:00 UTC
+       From now: 1 month 9 days left
+   Iteration #3: Mon 2027-01-04 08:00:00 -03
+       (in UTC): Mon 2027-01-04 11:00:00 UTC
+       From now: 1 month 12 days left
+"""
+UTC_OUTPUT = """\
+  Original form: Mon,Wed,Fri *-*-* 08:00:00 America/Sao_Paulo
+Normalized form: Mon,Wed,Fri *-*-* 08:00:00 America/Sao_Paulo
+    Next elapse: Wed 2026-12-30 11:00:00 UTC
+       From now: 1 month 7 days left
+   Iteration #2: Fri 2027-01-01 11:00:00 UTC
+       From now: 1 month 9 days left
+   Iteration #3: Mon 2027-01-04 11:00:00 UTC
+       From now: 1 month 12 days left
+"""
+OCCURRENCES = [
+    datetime(2026, 12, 30, 11, 0, tzinfo=timezone.utc),
+    datetime(2027, 1, 1, 11, 0, tzinfo=timezone.utc),
+    datetime(2027, 1, 4, 11, 0, tzinfo=timezone.utc),
+]
+
+
+@pytest.mark.parametrize("output", [LOCAL_OUTPUT, UTC_OUTPUT], ids=["local-zone", "utc-runner"])
+def test_systemd_output_is_parsed_in_both_formats_without_duplicates(output):
+    assert parse_calendar_output(output, 3) == OCCURRENCES
+    calendar = Calendar.parse("America/Sao_Paulo", "08:00")
+    base = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
+    assert parse_calendar_output(output, 3) == expected(calendar, base, 3)
+
+
+@pytest.mark.parametrize(
+    ("output", "iterations", "code"),
+    [
+        ("", 3, "D4S_SYSTEMD_OUTPUT_INCOMPLETE"),
+        (
+            "Normalized form: Mon *-*-* 08:00:00\n    Next elapse: never\n",
+            1,
+            "D4S_SYSTEMD_OUTPUT_INCOMPLETE",
+        ),
+        (UTC_OUTPUT, 4, "D4S_SYSTEMD_OUTPUT_INCOMPLETE"),
+        (LOCAL_OUTPUT.replace("Iteration #3", "Iteration #4"), 3, "D4S_SYSTEMD_OUTPUT_ORDER"),
+        ("       (in UTC): Wed 2026-12-30 11:00:00 UTC\n", 1, "D4S_SYSTEMD_OUTPUT_ORDER"),
+        ("    Next elapse: Wed 2026-12-30 08:00:00 -03\n", 1, "D4S_SYSTEMD_OUTPUT_NOT_UTC"),
+    ],
+)
+def test_missing_or_incomplete_systemd_output_is_refused(output, iterations, code):
+    with pytest.raises(ContractError, match=code):
+        parse_calendar_output(output, iterations)
+
+
+@pytest.mark.skipif(shutil.which("systemd-analyze") is None, reason="systemd-analyze ausente")
+@pytest.mark.parametrize("zone", ["UTC", "America/Sao_Paulo"])
+def test_systemd_analyze_matches_in_utc_and_local_environments(monkeypatch, zone):
+    real = subprocess.run
+
+    def with_zone(*args, **kwargs):
+        kwargs["env"] = {**kwargs["env"], "TZ": zone}
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", with_zone)
+    for value in ("06:30", "08:00", "11:15"):
+        calendar = Calendar.parse("America/Sao_Paulo", value)
+        base = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
+        assert systemd_calendar(calendar, base, 12) == expected(calendar, base, 12)
 
 
 # -- perfil, direitos e limites ---------------------------------------------------

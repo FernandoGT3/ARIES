@@ -26,7 +26,9 @@ EXAMPLE_PROFILE = Path(__file__).parent / "profile.example.json"
 UNITS = ("aries-d4s.service", "aries-d4s.timer")
 # Caracteres que exigiriam aspas, escapes ou especificadores do systemd.
 _UNSAFE = re.compile(r"[\s\"'%$\\;`]")
-_UTC_LINE = re.compile(r"\(in UTC\): \w{3} (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) UTC")
+_STAMP = r"\w{3} (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) (\S+)"
+_OCCURRENCE = re.compile(r"\s*(?:Next elapse|Iteration #(\d+)): " + _STAMP)
+_IN_UTC = re.compile(r"\s*\(in UTC\): " + _STAMP)
 
 
 def _absolute(path: Path, name: str) -> str:
@@ -81,10 +83,46 @@ def systemd_calendar(calendar: Calendar, base: datetime, iterations: int) -> lis
         check=True,
         env={"LC_ALL": "C", "PATH": os.environ.get("PATH", "/usr/bin:/bin")},
     )
-    return [
-        datetime.strptime(match, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
-        for match in _UTC_LINE.findall(completed.stdout)
-    ]
+    return parse_calendar_output(completed.stdout, iterations)
+
+
+def _utc(stamp: str, zone: str) -> datetime:
+    if zone != "UTC":
+        raise ContractError("D4S_SYSTEMD_OUTPUT_NOT_UTC")
+    return datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+
+
+def parse_calendar_output(text: str, iterations: int) -> list[datetime]:
+    """Disparos em UTC, na ordem, um por ocorrência, nos dois formatos do ``systemd-analyze``.
+
+    Fuso local diferente de UTC: cada ``Next elapse``/``Iteration #n`` local vem seguido de
+    ``(in UTC)``, e só esta representação conta (o mesmo disparo não é duplicado). Fuso local
+    UTC: a própria linha da ocorrência já está em UTC e não há ``(in UTC)``. Saída sem as
+    ``iterations`` ocorrências esperadas, fora de ordem ou sem UTC é recusada, nunca lida como
+    calendário vazio.
+    """
+    found: list[datetime] = []
+    pending: tuple[str, str] | None = None  # ocorrência local ainda sem a linha UTC
+    for line in text.splitlines():
+        occurrence = _OCCURRENCE.fullmatch(line)
+        in_utc = _IN_UTC.fullmatch(line)
+        if occurrence is not None:
+            if pending is not None:
+                found.append(_utc(*pending))
+            number = int(occurrence.group(1) or 1)
+            if number != len(found) + 1:
+                raise ContractError("D4S_SYSTEMD_OUTPUT_ORDER")
+            pending = (occurrence.group(2), occurrence.group(3))
+        elif in_utc is not None:
+            if pending is None:
+                raise ContractError("D4S_SYSTEMD_OUTPUT_ORDER")
+            found.append(_utc(in_utc.group(1), in_utc.group(2)))
+            pending = None
+    if pending is not None:
+        found.append(_utc(*pending))
+    if len(found) != iterations:
+        raise ContractError("D4S_SYSTEMD_OUTPUT_INCOMPLETE")
+    return found
 
 
 def expected(calendar: Calendar, base: datetime, iterations: int) -> list[datetime]:
