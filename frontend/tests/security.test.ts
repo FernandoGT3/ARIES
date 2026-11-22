@@ -365,4 +365,23 @@ describe("E2: Briefing read-only routes", () => {
       ),
     ).toBe(false);
   });
+
+  it("E3-D: allows only the two read-only pilot routes", () => {
+    for (const url of [
+      "/api/briefing/pilot",
+      "/api/briefing/pilot/document?pilot_id=e3-test:T1",
+    ])
+      expect(allowedRequest({ ...valid, url }, 5173)).toBe(true);
+    for (const url of [
+      "/api/briefing/pilot/rights",
+      "/api/briefing/pilot/build",
+    ])
+      expect(allowedRequest({ ...valid, url }, 5173)).toBe(false);
+    expect(
+      allowedRequest(
+        { ...valid, method: "POST", url: "/api/briefing/pilot/document" },
+        5173,
+      ),
+    ).toBe(false);
+  });
 });

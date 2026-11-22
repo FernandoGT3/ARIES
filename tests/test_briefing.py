@@ -378,11 +378,18 @@ def test_public_counts_equal_sealed_counts_when_everything_is_displayable(catalo
     generate(catalog, views(), Path("data/b"))
     sealed = reopen(Path("data/b"))
     public = BriefingPresentation(Path("data/b"), Display()).overview()
-    assert public["stats"] == sealed["overview"]["stats"]
-    assert [p["stats"] for p in public["periods"]] == [
-        p["stats"] for p in sealed["overview"]["periods"]
-    ]
-    assert public["archive"]["stats"] == sealed["archive"]["stats"]
+    # E3-D: o piloto entra em campos próprios; os indicadores E23 seguem iguais aos selados.
+    pilot_keys = {"pilot", "report_coverage_pilot"}
+    assert {k: v for k, v in public["stats"].items() if k not in pilot_keys} == sealed[
+        "overview"
+    ]["stats"]
+    assert public["stats"]["pilot"] is None
+    assert [
+        {k: v for k, v in p["stats"].items() if k != "pilot_processed"} for p in public["periods"]
+    ] == [p["stats"] for p in sealed["overview"]["periods"]]
+    assert all(p["stats"]["pilot_processed"] == 0 for p in public["periods"])
+    archive = dict(public["archive"]["stats"])
+    assert archive.pop("pilot_processed") == 0 and archive == sealed["archive"]["stats"]
 
 
 def test_period_themes_keep_the_three_dimensions_apart_and_respect_rights(catalog):

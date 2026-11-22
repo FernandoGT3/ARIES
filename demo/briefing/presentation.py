@@ -22,11 +22,13 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Protocol
 
 from aries.contracts import ContractError
 
+from .pilot import PilotView
 from .record import reopen
 
 PRESENTATION_VERSION = "aries-briefing-presentation-v1"
@@ -89,12 +91,26 @@ def redact_document(document: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def public_source(source: dict[str, Any], shown: set[str]) -> dict[str, Any]:
-    """Fonte como referência pública; sem documento E23 exibível, nada indica análise ARIES."""
-    if source["e23"] is None or source["e23"] in shown:
-        return dict(source)
-    return {
+def public_source(
+    source: dict[str, Any],
+    shown: set[str],
+    pilot: Mapping[str, Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Fonte como referência pública; sem documento exibível, nada indica análise ARIES.
+
+    E23 e piloto ficam em campos separados: ``aries_processed`` continua significando E23.
+    ``pilot`` só contém documentos do piloto exibíveis agora (E3-D).
+    """
+    link = (pilot or {}).get(source["source_id"])
+    base = {
         **source,
+        "pilot_document": link["pilot_id"] if link else None,
+        "pilot_identity_basis": list(link["basis"]) if link else None,
+    }
+    if source["e23"] is None or source["e23"] in shown:
+        return base
+    return {
+        **base,
         "e23": None,
         "s51a_candidate": None,
         "identity_basis": None,
@@ -102,10 +118,17 @@ def public_source(source: dict[str, Any], shown: set[str]) -> dict[str, Any]:
     }
 
 
-def restat(stats: dict[str, Any], cited: set[str], processed: set[str]) -> dict[str, Any]:
+def restat(
+    stats: dict[str, Any], cited: set[str], processed: set[str], pilot: set[str] | None = None
+) -> dict[str, Any]:
     """Contagens de um conjunto de fontes citadas com o processamento visível agora."""
     visible = len(cited & processed)
-    return {**stats, "aries_processed": visible, "not_processed": len(cited) - visible}
+    return {
+        **stats,
+        "aries_processed": visible,
+        "not_processed": len(cited) - visible,
+        "pilot_processed": len(cited & (pilot or set())),
+    }
 
 
 def _a05(document: dict[str, Any], condition: str) -> str:
@@ -145,9 +168,12 @@ def period_themes(
 
 
 class BriefingPresentation:
-    def __init__(self, output: Path, display: DisplayView | None = None) -> None:
+    def __init__(
+        self, output: Path, display: DisplayView | None = None, pilot: PilotView | None = None
+    ) -> None:
         self.output = output
         self.display = display
+        self.pilot = pilot
         self._envelope()  # falha cedo se o registro não reabrir
 
     def _envelope(self) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -176,16 +202,55 @@ class BriefingPresentation:
             if d["display_state"] == DISPLAYABLE and live.get(d["example_id"]) == DISPLAYABLE
         }
 
-    def _public(self, opened: dict[str, Any]) -> tuple[set[str], dict[str, dict[str, Any]]]:
+    def _pilot_links(self) -> tuple[dict[str, dict[str, Any]], dict[str, Any] | None]:
+        """Vínculos fonte → documento do piloto exibível agora, e as contagens do piloto."""
+        if self.pilot is None:
+            return {}, None
+        snap = self.pilot.snapshot()
+        return snap.links(), PilotView.counts(snap)
+
+    def _public(
+        self, opened: dict[str, Any]
+    ) -> tuple[set[str], dict[str, dict[str, Any]], dict[str, Any] | None]:
         shown = self._shown(opened)
-        sources = {s["source_id"]: public_source(s, shown) for s in opened["sources"]["sources"]}
-        return shown, sources
+        links, pilot_counts = self._pilot_links()
+        sources = {
+            s["source_id"]: public_source(s, shown, links) for s in opened["sources"]["sources"]
+        }
+        return shown, sources, pilot_counts
+
+    @staticmethod
+    def _with_pilot(
+        finding: dict[str, Any], sources: Mapping[str, dict[str, Any]]
+    ) -> dict[str, Any]:
+        pilot = sorted(
+            {
+                sources[s]["pilot_document"]
+                for s in finding["sources"]
+                if sources[s]["pilot_document"]
+            }
+        )
+        return {**finding, "pilot_documents": pilot}
+
+    def pilot_overview(self) -> dict[str, Any]:
+        _, envelope = self._envelope()
+        if self.pilot is None:
+            return {**envelope, "pilot": None}
+        return {**envelope, "pilot": self.pilot.overview()}
+
+    def pilot_document(self, pilot_id: str) -> dict[str, Any] | None:
+        if self.pilot is None:
+            return None
+        _, envelope = self._envelope()
+        found = self.pilot.document(pilot_id)
+        return None if found is None else {**envelope, **found}
 
     def overview(self) -> dict[str, Any]:
         opened, envelope = self._envelope()
         overview = opened["overview"]
-        shown, sources = self._public(opened)
+        shown, sources, pilot_counts = self._public(opened)
         processed = {k for k, s in sources.items() if s["aries_processed"]}
+        piloted = {k for k, s in sources.items() if s["pilot_document"]}
         documents = [
             d if d["example_id"] in shown else redact_document(d) for d in overview["documents"]
         ]
@@ -211,6 +276,12 @@ class BriefingPresentation:
                     sources[k]["s51a_candidate"] is not None for k in missing
                 ),
             },
+            # Piloto E3-B em indicadores próprios; o E23 acima mantém o significado histórico.
+            "pilot": pilot_counts,
+            "report_coverage_pilot": {
+                "cited_in_reports": len(cited),
+                "with_pilot_document": len(cited & piloted),
+            },
         }
         archive_cited = {s for f in opened["archive"]["findings"] for s in f["sources"]}
         full = {p["period_id"]: p for p in opened["periods"]["periods"]}
@@ -222,7 +293,7 @@ class BriefingPresentation:
             "periods": [
                 {
                     **_public_period(p),
-                    "stats": restat(p["stats"], set(p["sources"]), processed),
+                    "stats": restat(p["stats"], set(p["sources"]), processed, piloted),
                     "themes": period_themes(full[p["period_id"]], by_id, shown),
                 }
                 for p in overview["periods"]
@@ -232,7 +303,7 @@ class BriefingPresentation:
             "display_revalidated": self.display is not None,
             "archive": {
                 "findings": len(opened["archive"]["findings"]),
-                "stats": restat(opened["archive"]["stats"], archive_cited, processed),
+                "stats": restat(opened["archive"]["stats"], archive_cited, processed, piloted),
             },
         }
 
@@ -253,16 +324,20 @@ class BriefingPresentation:
             value = _public_period(found) if found is not None else None
         if value is None:
             return None
-        shown, sources = self._public(opened)
+        shown, sources, _ = self._public(opened)
         processed = {k for k, s in sources.items() if s["aries_processed"]}
+        piloted = {k for k, s in sources.items() if s["pilot_document"]}
         cited = {s for f in value["findings"] for s in f["sources"]} | set(value.get("sources", []))
         value = {
             **value,
             "findings": [
-                {**f, "aries_documents": [d for d in f["aries_documents"] if d in shown]}
+                self._with_pilot(
+                    {**f, "aries_documents": [d for d in f["aries_documents"] if d in shown]},
+                    sources,
+                )
                 for f in value["findings"]
             ],
-            "stats": restat(value["stats"], cited, processed),
+            "stats": restat(value["stats"], cited, processed, piloted),
         }
         if period != ARCHIVE:
             by_id = {d["example_id"]: d for d in opened["overview"]["documents"]}
@@ -271,5 +346,5 @@ class BriefingPresentation:
 
     def sources(self) -> dict[str, Any]:
         opened, envelope = self._envelope()
-        _, sources = self._public(opened)
+        _, sources, _ = self._public(opened)
         return {**envelope, "sources": [sources[k] for k in sorted(sources)]}

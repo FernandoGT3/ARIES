@@ -14,11 +14,18 @@ import { createQueryClient } from "../src/app/context";
 import {
   briefingOverviewSchema,
   briefingPeriodSchema,
+  briefingPilotSchema,
+  PILOT_LABEL,
+  pilotDocumentSchema,
 } from "../src/services/briefing-contracts";
 import {
   briefingArchive,
   briefingOverview,
   briefingPeriod,
+  briefingPeriodWithPilot,
+  briefingPilot,
+  pilotDocument,
+  pilotSummary,
 } from "./briefing-fixtures";
 import {
   c1v2Document,
@@ -38,6 +45,10 @@ function serve(overrides: Partial<Record<string, () => Response>> = {}) {
       if (url.includes(pattern)) return Promise.resolve(respond!());
     if (url.includes("/briefing/overview"))
       return Promise.resolve(json(briefingOverview()));
+    if (url.includes("/briefing/pilot/document"))
+      return Promise.resolve(json(pilotDocument()));
+    if (url.includes("/briefing/pilot"))
+      return Promise.resolve(json(briefingPilot()));
     if (url.includes("/briefing/period?period=archive"))
       return Promise.resolve(json(briefingArchive()));
     if (url.includes("/briefing/period"))
@@ -511,5 +522,188 @@ describe("Briefing page", () => {
       2,
     );
     expect(within(table).getAllByText(/Reported finding 2/).length).toBe(2);
+  });
+});
+
+describe("Briefing pilot E3-B (E3-D)", () => {
+  async function openPilotTab(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(await screen.findByRole("radio", { name: /Piloto E3-B/ }));
+    return screen.findByRole("table", { name: "Documentos do piloto E3-B" });
+  }
+
+  it("accepts the authored pilot fixtures and refuses incoherent ones", () => {
+    expect(briefingPilotSchema.safeParse(briefingPilot()).success).toBe(true);
+    expect(pilotDocumentSchema.safeParse(pilotDocument()).success).toBe(true);
+    const counts = briefingPilot();
+    counts.pilot!.counts.not_displayable = 5;
+    expect(briefingPilotSchema.safeParse(counts).success).toBe(false);
+    const link = briefingPeriodWithPilot();
+    link.sources[1]!.pilot_identity_basis = null;
+    expect(briefingPeriodSchema.safeParse(link).success).toBe(false);
+    const priority = pilotDocument();
+    (
+      priority.s34 as unknown as { review_performed: boolean }
+    ).review_performed = true;
+    expect(pilotDocumentSchema.safeParse(priority).success).toBe(false);
+    const label = briefingPilot();
+    (label.pilot as unknown as { label: string }).label = "Validado";
+    expect(briefingPilotSchema.safeParse(label).success).toBe(false);
+  });
+
+  it("lists the pilot documents apart from E23, with the mandatory label", async () => {
+    serve();
+    const user = openBriefing();
+    const table = await openPilotTab(user);
+    expect(within(table).getByText("Authored pilot article")).toBeTruthy();
+    expect(within(table).getByText("Authored reserve article")).toBeTruthy();
+    expect(within(table).getByText(/reserva no lugar de T3/)).toBeTruthy();
+    expect(screen.getAllByText(PILOT_LABEL).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Diagnóstico operacional do piloto/)).toBeTruthy();
+    expect(screen.getByText(/não encontrou resultado/)).toBeTruthy();
+    // T3 é diagnóstico, nunca um terceiro documento analisado.
+    expect(within(table).queryByText(/T3$/)).toBeNull();
+    expect(screen.queryByText(/C1-v3/)).toBeNull();
+  });
+
+  it("shows each agent result without new scientific labels", async () => {
+    serve();
+    const user = openBriefing();
+    const table = await openPilotTab(user);
+    await user.click(
+      within(table).getByRole("button", { name: /análise do piloto de T1/ }),
+    );
+    const detail = await screen.findByRole("region", {
+      name: "Authored pilot article",
+    });
+    expect(within(detail).getByText("Pertinente a AMR")).toBeTruthy();
+    expect(
+      within(detail).getByText(/nenhum evento candidato registrado/),
+    ).toBeTruthy();
+    expect(within(detail).getByText("Authored first sentence.")).toBeTruthy();
+    expect(within(detail).getByText(/Estruturalmente válido/)).toBeTruthy();
+    expect(
+      within(detail).getByText(/Não é probabilidade nem risco/),
+    ).toBeTruthy();
+    expect(within(detail).getByText(/indicada · não\s+realizada/)).toBeTruthy();
+    expect(
+      within(detail).getByText(/revisão humana não realizada/),
+    ).toBeTruthy();
+    expect(
+      within(detail).getByText(/s-pending · identidade exata/),
+    ).toBeTruthy();
+  });
+
+  it("never shows an invalid summary as a summary", async () => {
+    const invalid = pilotDocument();
+    invalid.a08!.structurally_valid = false;
+    serve({ "/briefing/pilot/document": () => json(invalid) });
+    const user = openBriefing();
+    const table = await openPilotTab(user);
+    await user.click(
+      within(table).getByRole("button", { name: /análise do piloto de T1/ }),
+    );
+    const detail = await screen.findByRole("region", {
+      name: "Authored pilot article",
+    });
+    expect(within(detail).getByText(/Estruturalmente inválido/)).toBeTruthy();
+    expect(within(detail).queryByText("Authored first sentence.")).toBeNull();
+  });
+
+  it("explains empty, unconfigured and failed states", async () => {
+    const empty = briefingPilot([], 2);
+    empty.pilot!.available = true;
+    serve({ "/briefing/pilot": () => json(empty) });
+    let user = openBriefing();
+    await user.click(await screen.findByRole("radio", { name: /Piloto E3-B/ }));
+    expect(
+      await screen.findByText(/Nenhum documento do piloto exibível agora/),
+    ).toBeTruthy();
+    expect(screen.getByText(/2 não exibíveis por direitos agora/)).toBeTruthy();
+    cleanup();
+
+    const unconfigured = { ...briefingPilot(), pilot: null };
+    serve({ "/briefing/pilot": () => json(unconfigured) });
+    user = openBriefing();
+    await user.click(await screen.findByRole("radio", { name: /Piloto E3-B/ }));
+    expect(
+      await screen.findByText(/não está configurado neste portal/),
+    ).toBeTruthy();
+    cleanup();
+
+    serve({ "/briefing/pilot": () => json({ error: "x" }, 503) });
+    user = openBriefing();
+    await user.click(await screen.findByRole("radio", { name: /Piloto E3-B/ }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+  });
+
+  it("treats a document hidden after listing as not displayable", async () => {
+    serve({
+      "/briefing/pilot/document": () => json({ error: "NOT_FOUND" }, 404),
+    });
+    const user = openBriefing();
+    const table = await openPilotTab(user);
+    await user.click(
+      within(table).getByRole("button", { name: /análise do piloto de T1/ }),
+    );
+    expect(
+      await screen.findByRole("heading", {
+        name: "Documento do piloto não exibível agora",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Authored first sentence.")).toBeNull();
+  });
+
+  it("navigates from a report source to the pilot document", async () => {
+    serve({ "/briefing/period": () => json(briefingPeriodWithPilot()) });
+    const user = openBriefing();
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Abrir o reporte de 23\/10\/2026/,
+      }),
+    );
+    const detail = await screen.findByRole("region", {
+      name: /Authored weekly report 2026-10-23/,
+    });
+    expect(
+      within(detail).getByText(/1 com documento do piloto E3-B/),
+    ).toBeTruthy();
+    await user.click(
+      within(detail).getByRole("button", { name: /Processado no piloto E3-B/ }),
+    );
+    expect(
+      await screen.findByRole("region", { name: "Authored pilot article" }),
+    ).toBeTruthy();
+    await user.selectOptions(
+      screen.getByLabelText("Processamento ARIES"),
+      "pilot",
+    );
+    await waitFor(() =>
+      expect(screen.queryByText("Linked finding")).toBeNull(),
+    );
+    expect(screen.getByText("Unprocessed finding")).toBeTruthy();
+  });
+
+  it("does not mark a source whose pilot document is hidden", async () => {
+    serve({
+      "/briefing/pilot": () =>
+        json(briefingPilot([pilotSummary("R1", "Only reserve")], 1)),
+    });
+    const user = openBriefing();
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Abrir o reporte de 23\/10\/2026/,
+      }),
+    );
+    const detail = await screen.findByRole("region", {
+      name: /Authored weekly report 2026-10-23/,
+    });
+    expect(
+      within(detail).queryByRole("button", {
+        name: /Processado no piloto E3-B/,
+      }),
+    ).toBeNull();
+    expect(
+      within(detail).getAllByText(/sem documento ARIES exibível/).length,
+    ).toBe(1);
   });
 });

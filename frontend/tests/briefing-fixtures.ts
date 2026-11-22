@@ -1,6 +1,10 @@
-import type {
-  BriefingOverview,
-  BriefingPeriod,
+import {
+  PILOT_LABEL,
+  type BriefingOverview,
+  type BriefingPeriod,
+  type BriefingPilot,
+  type PilotDocument,
+  type PilotSummary,
 } from "../src/services/briefing-contracts";
 import { c1v2Ids, c1v3Id, s51Ids } from "./s51-fixtures";
 import { a09Ids } from "./a09-fixtures";
@@ -12,6 +16,7 @@ const stats = (
   sources: number,
   processed: number,
   verification: Record<string, number>,
+  pilot = 0,
 ) => ({
   findings,
   finding_types: { REPORTED_FINDING: findings },
@@ -19,6 +24,7 @@ const stats = (
   verification,
   aries_processed: processed,
   not_processed: sources - processed,
+  pilot_processed: pilot,
 });
 const envelope = {
   presentation_version: "aries-briefing-presentation-v1" as const,
@@ -74,6 +80,14 @@ export function briefingOverview(): BriefingOverview {
         not_processed: 1,
         not_processed_linked_to_s51a_candidate: 0,
       },
+      pilot: {
+        admitted: 2,
+        displayable: 2,
+        not_displayable: 0,
+        linked_sources: 1,
+        condition: "E3B_DETERMINISTIC_S42M",
+      },
+      report_coverage_pilot: { cited_in_reports: 2, with_pilot_document: 1 },
     },
     periods: [
       summary(
@@ -160,6 +174,7 @@ const finding = (
   title: string,
   sources: string[],
   docs: string[],
+  pilot: string[] = [],
 ) => ({
   finding_id: id,
   title,
@@ -174,6 +189,7 @@ const finding = (
   one_health_dimensions: docs.length ? ["humana", "animal"] : [],
   sources,
   aries_documents: docs,
+  pilot_documents: pilot,
   scientific_status: "EXTERNAL_MATERIAL_NOT_EVIDENCE_NOT_GOLD" as const,
 });
 
@@ -202,6 +218,8 @@ export function briefingPeriod(period = "2026-10-23"): BriefingPeriod {
         s51a_candidate: "ART-1",
         identity_basis: "DOI_EXACT+PMID_EXACT+URL_EXACT",
         aries_processed: true,
+        pilot_document: null,
+        pilot_identity_basis: null,
         findings: ["f-1"],
         periods: ["2026-10-23"],
       },
@@ -217,10 +235,38 @@ export function briefingPeriod(period = "2026-10-23"): BriefingPeriod {
         s51a_candidate: null,
         identity_basis: null,
         aries_processed: false,
+        pilot_document: null,
+        pilot_identity_basis: null,
         findings: ["f-2"],
         periods: ["2026-10-23"],
       },
     ],
+  };
+}
+
+/** Mesmo reporte, com a fonte pendente ligada a documento exibível do piloto E3-B. */
+export function briefingPeriodWithPilot(): BriefingPeriod {
+  const value = briefingPeriod();
+  if (!("findings" in value.period) || !("provenance_class" in value.period))
+    return value;
+  return {
+    ...value,
+    period: {
+      ...value.period,
+      stats: { ...value.period.stats, pilot_processed: 1 },
+      findings: value.period.findings.map((f) =>
+        f.finding_id === "f-2" ? { ...f, pilot_documents: ["e3-test:T1"] } : f,
+      ),
+    },
+    sources: value.sources.map((s) =>
+      s.source_id === "s-pending"
+        ? {
+            ...s,
+            pilot_document: "e3-test:T1",
+            pilot_identity_basis: ["PMID_EXACT"],
+          }
+        : s,
+    ),
   };
 }
 
@@ -233,5 +279,200 @@ export function briefingArchive(): BriefingPeriod {
       stats: stats(1, 1, 0, { PENDING: 1 }),
     },
     sources: briefingPeriod().sources.slice(1),
+  };
+}
+
+/** Piloto E3-B: documentos sintéticos, nenhum artigo real. */
+export const pilotSha = "a".repeat(64);
+export function pilotSummary(id: string, title: string): PilotSummary {
+  return {
+    pilot_id: `e3-test:${id}`,
+    target_id: id,
+    role: id.startsWith("R") ? "RESERVE" : "PRIMARY",
+    substitutes: id.startsWith("R")
+      ? { target_id: "T3", reason: "ACQUISITION_FAILED" }
+      : null,
+    label: PILOT_LABEL,
+    scientific_status: "PILOT_DETERMINISTIC_NOT_VALIDATED",
+    human_review: "NOT_PERFORMED",
+    title,
+    journal: "Authored Journal",
+    publication_date: "2026 Oct",
+    pmid: "920000001",
+    dois: ["10.0000/e3d.a"],
+    source: id === "T1" ? "s-pending" : null,
+    identity_basis: id === "T1" ? ["PMID_EXACT"] : null,
+    dimension_declared: "FOOD",
+    a05: { label: "relevant", decision: "classified" },
+    a06: { mentions: 2, events: 0 },
+    a08: { status: "SUMMARIZED", sentences: 2 },
+    s34: { review_priority: 1, reason_code: "RESISTANCE_MENTION_ONLY" },
+    display: {
+      purpose: "DISPLAY_INTERNAL",
+      scope: ["abstract", "metadata", "title"],
+      basis: "E3_TEST_RIGHTS",
+      valid_until: null,
+    },
+  };
+}
+
+export function briefingPilot(
+  documents: PilotSummary[] = [
+    pilotSummary("T1", "Authored pilot article"),
+    pilotSummary("R1", "Authored reserve article"),
+  ],
+  hidden = 0,
+): BriefingPilot {
+  return {
+    ...envelope,
+    pilot: {
+      presentation_version: "aries-briefing-pilot-v1",
+      label: PILOT_LABEL,
+      available: true,
+      unavailable_reason: null,
+      counts: {
+        admitted: documents.length + hidden,
+        displayable: documents.length,
+        not_displayable: hidden,
+        linked_sources: documents.filter((d) => d.source).length,
+        condition: "E3B_DETERMINISTIC_S42M",
+      },
+      documents,
+      diagnostics: [
+        {
+          target_id: "T3",
+          role: "PRIMARY",
+          decision: "ACQUISITION_FAILED",
+          reason: "SOURCE_ERROR",
+          substitutes: null,
+          requests: 1,
+          observation: "ESEARCH_ZERO_RESULTS_WITH_PHRASE_NOT_FOUND",
+        },
+      ],
+      integrity: {
+        population_sha256: pilotSha,
+        run_id: "run-1",
+        mode: "LIVE",
+        profile_id: "e3-test",
+        profile_sha256: pilotSha,
+        run_status: "COMPLETED_WITH_REJECTIONS",
+        receipt_sha256: pilotSha,
+        reopened: true,
+        replay_equivalent: true,
+      },
+      validity: {
+        alert_authorized: false,
+        scientific_evaluation: "NOT_PERFORMED",
+        human_review: "NOT_PERFORMED",
+        llm_calls: 0,
+      },
+      limitations: ["Authored pilot limitation."],
+    },
+  };
+}
+
+export function pilotDocument(id = "T1"): PilotDocument {
+  return {
+    presentation_version: "aries-briefing-pilot-v1",
+    briefing_sha256: briefingSha,
+    generated_at: envelope.generated_at,
+    document: {
+      ...pilotSummary(id, "Authored pilot article"),
+      abstract: "Authored abstract about resistance.",
+      content_scope: "abstract",
+      languages: ["eng"],
+      publication_types: ["Journal Article"],
+    },
+    acquisition: {
+      decision: "ADMITTED",
+      requests: 2,
+      response_sha256: [pilotSha, pilotSha],
+      substitutes: null,
+    },
+    stages: {
+      preparation: "SUCCEEDED",
+      classification: "SUCCEEDED",
+      extraction: "SUCCEEDED",
+      summarization: "SUCCEEDED",
+      prioritization: "SUCCEEDED",
+    },
+    errors: {},
+    a04: {
+      prepared_id: "prep-1",
+      output_sha256: pilotSha,
+      language: "eng",
+      characters: 120,
+      warnings: [],
+      transformation_version: "t1",
+    },
+    a05: {
+      decision: "classified",
+      label: "relevant",
+      reason_code: "EXPLICIT_AMR_PHRASE",
+      evidence: ["antimicrobial resistance"],
+      classifier: "rule-baseline",
+    },
+    a06: {
+      state: "SUPPORTED_EXTRACTION",
+      mentions: [
+        {
+          category: "resistance",
+          text: "antimicrobial resistance",
+          normalized: "antimicrobial resistance",
+          field: "prepared_text",
+          snippet: "antimicrobial resistance",
+          rule_id: "lexicon:antimicrobial resistance",
+        },
+        {
+          category: "microorganism",
+          text: "Salmonella",
+          normalized: "Salmonella",
+          field: "normalized_title",
+          snippet: "Salmonella",
+          rule_id: "lexicon:Salmonella",
+        },
+      ],
+      events: [],
+    },
+    a08: {
+      status: "SUMMARIZED",
+      structurally_valid: true,
+      sentences: [
+        {
+          text: "Authored first sentence.",
+          field: "prepared_text",
+          literal: true,
+        },
+        {
+          text: "Authored second sentence.",
+          field: "prepared_text",
+          literal: true,
+        },
+      ],
+      limitations: ["EXTRACTIVE_NOT_SCIENTIFICALLY_VALIDATED"],
+    },
+    s34: {
+      review_priority: 1,
+      reason_code: "RESISTANCE_MENTION_ONLY",
+      state: "AMR_MENTION_REVIEW",
+      signal_candidate: true,
+      requires_human_review: true,
+      review_performed: false,
+      alert_authorized: false,
+      supporting_mentions: ["antimicrobial resistance"],
+      event_reviews: [],
+      limitations: ["EXPERIMENTAL_REVIEW_PRIORITY_NOT_HEALTH_RISK"],
+    },
+    integrity: {
+      document_id: "doc-1",
+      document_version: "v-1",
+      content_sha256: pilotSha,
+      row_sha256: pilotSha,
+      analysis_configuration_sha256: pilotSha,
+      condition: "E3B_DETERMINISTIC_S42M",
+      run_id: "run-1",
+      population_sha256: pilotSha,
+    },
+    limitations: ["Authored pilot limitation."],
   };
 }

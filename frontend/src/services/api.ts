@@ -9,6 +9,9 @@ import {
 import {
   briefingOverviewSchema,
   briefingPeriodSchema,
+  briefingPilotSchema,
+  pilotDocumentSchema,
+  type PilotDocument,
   type BriefingPeriod,
 } from "./briefing-contracts";
 import {
@@ -337,6 +340,40 @@ export const briefingApi = {
       throw new QueryError(
         "IDENTITY_MISMATCH",
         "A resposta não corresponde ao Briefing e ao período consultados.",
+      );
+    return value;
+  },
+  /** Piloto E3-B (E3-D): lista revalidada no servidor a cada consulta. */
+  pilot: async (expected: string, signal?: AbortSignal) => {
+    const value = await request(
+      "briefing/pilot",
+      {},
+      briefingPilotSchema,
+      signal,
+    );
+    if (value.briefing_sha256 !== expected)
+      throw new QueryError(
+        "IDENTITY_MISMATCH",
+        "A resposta não corresponde ao Briefing consultado.",
+      );
+    return value;
+  },
+  /** Detalhe de um documento do piloto; oculto ou inexistente responde 404. */
+  pilotDocument: async (
+    id: string,
+    expected: string,
+    signal?: AbortSignal,
+  ): Promise<PilotDocument> => {
+    const value = await request(
+      "briefing/pilot/document",
+      { pilot_id: id },
+      pilotDocumentSchema,
+      signal,
+    );
+    if (value.briefing_sha256 !== expected || value.document.pilot_id !== id)
+      throw new QueryError(
+        "IDENTITY_MISMATCH",
+        "A resposta não corresponde ao documento do piloto consultado.",
       );
     return value;
   },

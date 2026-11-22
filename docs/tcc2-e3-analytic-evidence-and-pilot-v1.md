@@ -319,6 +319,10 @@ responsável antes de qualquer integração ao Briefing. Não é avaliação cie
 
 ### 3.6 População `PILOT_DOCUMENT`: menor extensão necessária (só projetada)
 
+**Atualização de 22/11/2026:** implementada localmente no
+[E3-D](tcc2-e3d-pilot-briefing-integration-v1.md), com registro selado separado do catálogo E1 e
+política de exibição própria. O texto abaixo é o desenho original.
+
 **Não implementada.** Nada abaixo existe no catálogo, no Briefing ou no portal; só depois de
 uma execução real autorizada e reaberta faria sentido implementá-la. O piloto já entrega o
 necessário: a reabertura (`e3_pilot.pilot.reopen`) devolve, por alvo, a decisão, a identidade

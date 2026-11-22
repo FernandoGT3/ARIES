@@ -44,6 +44,8 @@ const periodStats = z.strictObject({
   verification: counts,
   aries_processed: count,
   not_processed: count,
+  /** Fontes ligadas a documento do piloto E3-B exibível agora (E3-D); separado do E23. */
+  pilot_processed: count,
 });
 export type BriefingPeriodStats = z.infer<typeof periodStats>;
 
@@ -92,6 +94,8 @@ export const briefingFindingSchema = z.strictObject({
   one_health_dimensions: z.array(z.string()),
   sources: z.array(z.string()),
   aries_documents: z.array(z.string()),
+  /** Documentos do piloto E3-B exibíveis agora ligados às fontes do achado. */
+  pilot_documents: z.array(z.string()),
   scientific_status: z.literal("EXTERNAL_MATERIAL_NOT_EVIDENCE_NOT_GOLD"),
 });
 export type BriefingFinding = z.infer<typeof briefingFindingSchema>;
@@ -113,13 +117,17 @@ export const briefingSourceSchema = z
     identity_basis: text,
     /** Há documento E23 exibível agora; vínculo oculto por direitos sai como `false`. */
     aries_processed: z.boolean(),
+    /** Documento do piloto E3-B exibível agora; oculto sai `null` (E3-D). */
+    pilot_document: text,
+    pilot_identity_basis: z.array(z.string()).nullable(),
     findings: z.array(z.string()),
     periods: z.array(day),
   })
   .refine(
     (s) =>
       s.aries_processed === (s.e23 !== null) &&
-      (s.e23 !== null || s.identity_basis === null),
+      (s.e23 !== null || s.identity_basis === null) &&
+      (s.pilot_document === null) === (s.pilot_identity_basis === null),
     "processamento incoerente",
   );
 export type BriefingSource = z.infer<typeof briefingSourceSchema>;
@@ -172,6 +180,198 @@ export const briefingDocumentSchema = z.strictObject({
 });
 export type BriefingDocument = z.infer<typeof briefingDocumentSchema>;
 
+/**
+ * Piloto E3-B (E3-D, contrato `aries-briefing-pilot-v1`): documentos reais
+ * processados pelo pipeline determinístico, lidos com direitos revalidados no
+ * servidor. Só documentos exibíveis agora chegam aqui; dos demais, contagens.
+ */
+export const PILOT_LABEL =
+  "Processado no piloto E3-B — pipeline determinístico, sem validação científica independente";
+const pilotCountsSchema = z
+  .strictObject({
+    admitted: count.nullable(),
+    displayable: count,
+    not_displayable: count.nullable(),
+    linked_sources: count,
+    condition: z.literal("E3B_DETERMINISTIC_S42M"),
+  })
+  .refine(
+    (c) =>
+      c.admitted === null
+        ? c.displayable === 0 && c.not_displayable === null
+        : c.displayable + (c.not_displayable ?? -1) === c.admitted,
+    "contagem do piloto incoerente",
+  );
+export type PilotCounts = z.infer<typeof pilotCountsSchema>;
+const pilotId = z
+  .string()
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}:[A-Z][0-9]{1,2}$/);
+const targetRef = z.strictObject({ target_id: z.string(), reason: z.string() });
+export const pilotSummarySchema = z.strictObject({
+  pilot_id: pilotId,
+  target_id: z.string().min(1),
+  role: z.enum(["PRIMARY", "RESERVE"]),
+  substitutes: targetRef.nullable(),
+  label: z.literal(PILOT_LABEL),
+  scientific_status: z.literal("PILOT_DETERMINISTIC_NOT_VALIDATED"),
+  human_review: z.literal("NOT_PERFORMED"),
+  title: text,
+  journal: text,
+  publication_date: text,
+  pmid: z.string().regex(/^[1-9]\d*$/),
+  dois: z.array(z.string()),
+  source: text,
+  identity_basis: z.array(z.string()).nullable(),
+  dimension_declared: z.string(),
+  a05: z.strictObject({ label: text, decision: z.string() }).nullable(),
+  a06: z.strictObject({ mentions: count, events: count }).nullable(),
+  a08: z.strictObject({ status: z.string(), sentences: count }).nullable(),
+  s34: z
+    .strictObject({
+      review_priority: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+      reason_code: z.string(),
+    })
+    .nullable(),
+  display: z.strictObject({
+    purpose: z.literal("DISPLAY_INTERNAL"),
+    scope: z.array(z.enum(["title", "abstract", "metadata"])),
+    basis: z.string().min(1),
+    valid_until: text,
+  }),
+});
+export type PilotSummary = z.infer<typeof pilotSummarySchema>;
+const pilotDiagnostic = z.strictObject({
+  target_id: z.string().min(1),
+  role: z.enum(["PRIMARY", "RESERVE"]),
+  decision: z.string(),
+  reason: text,
+  substitutes: targetRef.nullable(),
+  requests: count,
+  observation: text,
+});
+export type PilotDiagnostic = z.infer<typeof pilotDiagnostic>;
+const pilotView = z.strictObject({
+  presentation_version: z.literal("aries-briefing-pilot-v1"),
+  label: z.literal(PILOT_LABEL),
+  available: z.boolean(),
+  unavailable_reason: text,
+  counts: pilotCountsSchema,
+  documents: z.array(pilotSummarySchema),
+  diagnostics: z.array(pilotDiagnostic),
+  integrity: z
+    .strictObject({
+      population_sha256: sha,
+      run_id: z.string().min(1),
+      mode: z.enum(["LIVE", "REPLAY"]),
+      profile_id: z.string().min(1),
+      profile_sha256: sha,
+      run_status: z.string(),
+      receipt_sha256: sha,
+      reopened: z.literal(true),
+      replay_equivalent: z.boolean().nullable(),
+    })
+    .nullable(),
+  validity: z.strictObject({
+    alert_authorized: z.literal(false),
+    scientific_evaluation: z.literal("NOT_PERFORMED"),
+    human_review: z.literal("NOT_PERFORMED"),
+    llm_calls: z.literal(0),
+  }),
+  limitations: z.array(z.string()).min(1),
+});
+export type PilotView = z.infer<typeof pilotView>;
+const sentence = z.strictObject({
+  text: z.string(),
+  field: z.string(),
+  literal: z.boolean(),
+});
+export const pilotDocumentSchema = z.strictObject({
+  presentation_version: z.literal("aries-briefing-pilot-v1"),
+  briefing_sha256: sha,
+  generated_at: z.string().min(1),
+  document: pilotSummarySchema.extend({
+    abstract: text,
+    content_scope: text,
+    languages: z.array(z.string()).nullable(),
+    publication_types: z.array(text).nullable(),
+  }),
+  acquisition: z.strictObject({
+    decision: z.literal("ADMITTED"),
+    requests: count,
+    response_sha256: z.array(sha),
+    substitutes: targetRef.nullable(),
+  }),
+  stages: z.record(z.string(), z.string()),
+  errors: z.record(z.string(), z.string()),
+  a04: z.strictObject({
+    prepared_id: z.string(),
+    output_sha256: sha,
+    language: text,
+    characters: count,
+    warnings: z.array(z.unknown()),
+    transformation_version: z.string(),
+  }),
+  a05: z
+    .strictObject({
+      decision: z.string(),
+      label: text,
+      reason_code: z.string(),
+      evidence: z.array(z.string()),
+      classifier: z.string(),
+    })
+    .nullable(),
+  a06: z
+    .strictObject({
+      state: z.string(),
+      mentions: z.array(
+        z.strictObject({
+          category: z.string(),
+          text: z.string(),
+          normalized: text,
+          field: z.string(),
+          snippet: z.string(),
+          rule_id: z.string(),
+        }),
+      ),
+      events: z.array(z.record(z.string(), z.unknown())),
+    })
+    .nullable(),
+  a08: z
+    .strictObject({
+      status: z.string(),
+      structurally_valid: z.boolean(),
+      sentences: z.array(sentence),
+      limitations: z.array(z.string()),
+    })
+    .nullable(),
+  s34: z
+    .strictObject({
+      review_priority: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+      reason_code: z.string(),
+      state: z.string(),
+      signal_candidate: z.boolean(),
+      requires_human_review: z.boolean(),
+      review_performed: z.literal(false),
+      alert_authorized: z.literal(false),
+      supporting_mentions: z.array(z.string()),
+      event_reviews: z.array(z.unknown()),
+      limitations: z.array(z.string()),
+    })
+    .nullable(),
+  integrity: z.strictObject({
+    document_id: z.string(),
+    document_version: z.string(),
+    content_sha256: sha,
+    row_sha256: sha,
+    analysis_configuration_sha256: sha,
+    condition: z.literal("E3B_DETERMINISTIC_S42M"),
+    run_id: z.string(),
+    population_sha256: sha,
+  }),
+  limitations: z.array(z.string()).min(1),
+});
+export type PilotDocument = z.infer<typeof pilotDocumentSchema>;
+
 const envelope = {
   presentation_version: z.literal("aries-briefing-presentation-v1"),
   briefing_sha256: sha,
@@ -202,6 +402,11 @@ export const briefingOverviewSchema = z
         not_processed: count,
         not_processed_linked_to_s51a_candidate: count,
       }),
+      pilot: pilotCountsSchema.nullable(),
+      report_coverage_pilot: z.strictObject({
+        cited_in_reports: count,
+        with_pilot_document: count,
+      }),
     }),
     periods: z.array(briefingPeriodSummarySchema),
     documents: z.array(briefingDocumentSchema),
@@ -227,7 +432,9 @@ export const briefingOverviewSchema = z
         value.stats.sources_in_reports_not_processed &&
       value.stats.report_coverage.processed +
         value.stats.report_coverage.not_processed ===
-        value.stats.report_coverage.cited_in_reports,
+        value.stats.report_coverage.cited_in_reports &&
+      value.stats.report_coverage_pilot.with_pilot_document <=
+        value.stats.report_coverage_pilot.cited_in_reports,
     "cobertura incoerente",
   );
 export type BriefingOverview = z.infer<typeof briefingOverviewSchema>;
@@ -249,3 +456,9 @@ export const briefingPeriodSchema = z.strictObject({
 });
 export type BriefingPeriod = z.infer<typeof briefingPeriodSchema>;
 export type BriefingPeriodContent = BriefingPeriod["period"];
+
+export const briefingPilotSchema = z.strictObject({
+  ...envelope,
+  pilot: pilotView.nullable(),
+});
+export type BriefingPilot = z.infer<typeof briefingPilotSchema>;

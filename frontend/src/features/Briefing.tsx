@@ -23,14 +23,15 @@ import type {
 } from "../services/briefing-contracts";
 import { S51Pane, type Reading } from "./A09Queue";
 import { BriefingAnalysis } from "./BriefingAnalysis";
+import { PilotAnalysis, PilotTab } from "./BriefingPilot";
 
 /**
  * Briefing ARIES (E2): reúne o acervo ChatGPT (material externo, nunca
  * evidência nem gold), o E23 e os resultados ARIES já selados. A página só
  * exibe o registro selado; nada é processado, classificado ou resumido aqui.
  */
-type Tab = "reports" | "documents" | "archive";
-type Processing = "" | "processed" | "not-processed";
+type Tab = "reports" | "documents" | "pilot" | "archive";
+type Processing = "" | "processed" | "pilot" | "not-processed";
 type Filters = {
   provenance: "" | BriefingProvenance;
   verification: "" | VerificationClass;
@@ -88,7 +89,10 @@ const date = (value: string | null) =>
 export function Briefing() {
   const client = useQueryClient();
   useEffect(
-    () => () => void client.cancelQueries({ queryKey: ["briefing"] }),
+    () => () => {
+      void client.cancelQueries({ queryKey: ["briefing"] });
+      void client.cancelQueries({ queryKey: ["briefing-pilot"] });
+    },
     [client],
   );
   const overview = useQuery({
@@ -126,6 +130,9 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
     example: string;
     trigger: string;
   } | null>(null);
+  const [pilot, setPilot] = useState<{ id: string; trigger: string } | null>(
+    null,
+  );
   const restore = useRef<string | null>(null);
   useEffect(() => {
     if (reading !== null || restore.current === null) return;
@@ -151,7 +158,18 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
   }
   function openAnalysis(example: string, trigger: string) {
     setReading(null);
+    setPilot(null);
     setAnalysis({ example, trigger });
+  }
+  function openPilot(id: string, trigger: string) {
+    setReading(null);
+    setAnalysis(null);
+    setPilot({ id, trigger });
+  }
+  function closePilot() {
+    const trigger = pilot?.trigger ?? null;
+    setPilot(null);
+    if (trigger) setTimeout(() => document.getElementById(trigger)?.focus());
   }
   function closeAnalysis() {
     const trigger = analysis?.trigger ?? null;
@@ -169,6 +187,13 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
       "documents",
       "Documentos E23",
       `${overview.documents.length} analisados pelo ARIES`,
+    ],
+    [
+      "pilot",
+      "Piloto E3-B",
+      overview.stats.pilot === null
+        ? "não configurado"
+        : `${overview.stats.pilot.displayable} documentos reais exibíveis`,
     ],
     [
       "archive",
@@ -196,6 +221,7 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
                   setTab(value);
                   setReading(null);
                   setAnalysis(null);
+                  setPilot(null);
                 }}
               />
               <span>
@@ -233,6 +259,7 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
               filters={filters}
               documents={documents}
               openAnalysis={openAnalysis}
+              openPilot={openPilot}
               close={() => setPeriod(null)}
             />
           )}
@@ -254,8 +281,20 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
             filters={filters}
             documents={documents}
             openAnalysis={openAnalysis}
+            openPilot={openPilot}
           />
         </>
+      )}
+      {tab === "pilot" && (
+        <PilotTab binding={overview.briefing_sha256} openAnalysis={openPilot} />
+      )}
+      {pilot && (
+        <PilotAnalysis
+          key={pilot.id}
+          id={pilot.id}
+          binding={overview.briefing_sha256}
+          close={closePilot}
+        />
       )}
       {analysis && analysed && (
         <BriefingAnalysis
@@ -311,6 +350,14 @@ function Context({ overview }: { overview: BriefingOverview }) {
           note={`De ${stats.report_coverage.cited_in_reports} fontes citadas nos reportes (diretamente ou por achado), ${stats.report_coverage.processed} correspondem a documento E23 analisado e exibível agora`}
           icon={<ShieldAlert size={18} aria-hidden="true" />}
         />
+        {stats.pilot && (
+          <StatCard
+            label="Documentos do piloto E3-B"
+            value={stats.pilot.displayable}
+            note={`População separada do E23: ${stats.pilot.admitted ?? "—"} admitidos, ${stats.pilot.not_displayable ?? "—"} não exibíveis por direitos agora, ${stats.pilot.linked_sources} fontes ChatGPT vinculadas; pipeline determinístico, sem validação científica independente`}
+            icon={<FileSearch size={18} aria-hidden="true" />}
+          />
+        )}
       </div>
       {!overview.display_revalidated && (
         <p className="notice redaction-notice">
@@ -395,6 +442,7 @@ function FilterBar({
         >
           <option value="">Todos</option>
           <option value="processed">Com documento ARIES exibível</option>
+          <option value="pilot">Com documento do piloto E3-B exibível</option>
           <option value="not-processed">Sem documento ARIES exibível</option>
         </select>
       </label>
@@ -495,9 +543,11 @@ function matches(
     finding.aries_documents.length === 0
   )
     return false;
+  if (filters.processing === "pilot" && finding.pilot_documents.length === 0)
+    return false;
   if (
     filters.processing === "not-processed" &&
-    finding.aries_documents.length > 0
+    (finding.aries_documents.length > 0 || finding.pilot_documents.length > 0)
   )
     return false;
   return true;
@@ -509,6 +559,7 @@ function PeriodDetail({
   filters,
   documents,
   openAnalysis,
+  openPilot,
   close,
 }: {
   period: string;
@@ -516,6 +567,7 @@ function PeriodDetail({
   filters: Filters;
   documents: Map<string, BriefingDocument>;
   openAnalysis: (example: string, trigger: string) => void;
+  openPilot: (id: string, trigger: string) => void;
   close?: () => void;
 }) {
   const detail = useQuery({
@@ -587,7 +639,10 @@ function PeriodDetail({
         <p className="metadata">
           {findings.length} de {value.findings.length} achados exibidos ·{" "}
           {value.stats.sources} fontes citadas, {value.stats.aries_processed}{" "}
-          com documento analisado pelo ARIES.
+          com documento E23 analisado pelo ARIES
+          {value.stats.pilot_processed > 0 &&
+            `, ${value.stats.pilot_processed} com documento do piloto E3-B`}
+          .
         </p>
       </div>
       {isReport && completenessNotice[value.completeness] && (
@@ -618,6 +673,7 @@ function PeriodDetail({
             sources={sources}
             documents={documents}
             openAnalysis={openAnalysis}
+            openPilot={openPilot}
           />
         ))}
       </ul>
@@ -661,11 +717,13 @@ function FindingItem({
   sources,
   documents,
   openAnalysis,
+  openPilot,
 }: {
   finding: BriefingFinding;
   sources: Map<string, BriefingSource>;
   documents: Map<string, BriefingDocument>;
   openAnalysis: (example: string, trigger: string) => void;
+  openPilot: (id: string, trigger: string) => void;
 }) {
   return (
     <li className="briefing-finding">
@@ -725,9 +783,20 @@ function FindingItem({
                   Analisado pelo ARIES · ver análise
                 </button>
               ) : null}
+              {source.pilot_document && (
+                <button
+                  id={`${trigger}-pilot`}
+                  className="text-button"
+                  onClick={() =>
+                    openPilot(source.pilot_document!, `${trigger}-pilot`)
+                  }
+                >
+                  Processado no piloto E3-B · ver análise
+                </button>
+              )}
               {document?.conditions.C0 ? (
                 <ScopeNote document={document} />
-              ) : (
+              ) : source.pilot_document ? null : (
                 <span className="metadata">
                   {" "}
                   · sem documento ARIES exibível

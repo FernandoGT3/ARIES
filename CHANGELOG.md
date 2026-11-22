@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — TCC II E3-D, documentos reais do piloto no Briefing
+
+- `extensions/briefing_catalog/pilot.py`: população `PILOT_DOCUMENT` em registro selado próprio,
+  a partir da execução E3-C2 reaberta pelo leitor original; vínculos às fontes ChatGPT só por
+  DOI/PMID observados (`identity_keys` e `_match` do E1, sem alteração); conflitos registrados;
+  T3 e R2 só em diagnóstico operacional; verificação de equivalência do replay.
+- `extensions/briefing_catalog/pilot_rights.py`: política privada de exibição com revogação,
+  expiração, fundamento, finalidade, escopo e identidade conferidos na leitura; falha fechada.
+- `demo/briefing/pilot.py`, `presentation.py`, `demo/s38/server.py`: rotas `/api/briefing/pilot` e
+  `/api/briefing/pilot/document`; vínculos e contagens do piloto em campos próprios, sem mudar o
+  significado dos indicadores E23; regra de vínculos ocultos estendida ao piloto.
+- Frontend: aba "Piloto E3-B" com o rótulo obrigatório, análise por agente, botão a partir do
+  reporte, filtro e cartão próprio; origem de consulta isolada.
+- Testes: `tests/test_briefing_pilot.py` (27), 8 do frontend e 1 do proxy; fixture sintético
+  `PhraseNotFound` documentando o comportamento atual do T3. Documento:
+  `docs/tcc2-e3d-pilot-briefing-integration-v1.md`.
+
 ## Unreleased — TCC II E3-C1, prontidão da primeira execução real (offline)
 
 - Preflight offline do piloto E3-B: perfil `22a33cb1…`, exclusões 23/79 sem coincidência,

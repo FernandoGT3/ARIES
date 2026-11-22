@@ -175,6 +175,31 @@ class Handler(legacy.Handler):
                 return
             self.json(200, detail)
             return
+        if url.path in {"/api/briefing/pilot", "/api/briefing/pilot/document"}:
+            expected = {"pilot_id"} if url.path.endswith("document") else set()
+            if set(params) != expected or any(len(v) != 1 for v in params.values()):
+                self.fail(400, "INVALID_REQUEST", "Parâmetros inválidos.")
+                return
+            briefing = getattr(self.server, "briefing", None)
+            if briefing is None:
+                self.fail(503, "BRIEFING_UNAVAILABLE", "Briefing não configurado.")
+                return
+            if not url.path.endswith("document"):
+                self.json(200, briefing.pilot_overview())
+                return
+            from demo.briefing.pilot import valid_pilot_id
+
+            pilot_id = params["pilot_id"][0]
+            if not valid_pilot_id(pilot_id):
+                self.fail(400, "INVALID_PILOT_ID", "Identificador inválido.")
+                return
+            found = briefing.pilot_document(pilot_id)
+            if found is None:
+                # Mesmo código para inexistente, oculto ou sem direitos: nada se deduz.
+                self.fail(404, "NOT_FOUND", "Documento do piloto não exibível.")
+                return
+            self.json(200, found)
+            return
         if url.path in {"/api/briefing/overview", "/api/briefing/period", "/api/briefing/sources"}:
             expected = {"period"} if url.path.endswith("period") else set()
             if set(params) != expected or any(len(v) != 1 for v in params.values()):
@@ -299,6 +324,8 @@ def main() -> int:
     parser.add_argument("--s51-c1v3-decisions", type=Path, nargs=3, metavar=("A06", "A08", "ISO"))
     parser.add_argument("--s51-c1v3-qv2-reveal", type=Path)
     parser.add_argument("--briefing-output", type=Path)
+    parser.add_argument("--briefing-pilot-population", type=Path)
+    parser.add_argument("--briefing-pilot-rights", type=Path)
     parser.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8766)
     args = parser.parse_args()
@@ -360,8 +387,15 @@ def main() -> int:
         try:
             from demo.briefing.presentation import BriefingPresentation
 
+            pilot = None
+            if args.briefing_pilot_population is not None:
+                from demo.briefing.pilot import PilotView
+
+                # População e política de exibição reabertas a cada consulta; sem política
+                # válida, nenhum documento do piloto é exibível.
+                pilot = PilotView(args.briefing_pilot_population, args.briefing_pilot_rights)
             # Direitos revalidados a cada consulta pela vista C0 do S51; sem ela, redige o E23.
-            briefing = BriefingPresentation(args.briefing_output, s51_conditions.get("C0"))
+            briefing = BriefingPresentation(args.briefing_output, s51_conditions.get("C0"), pilot)
         except (ContractError, OSError):
             parser.error("configuração do Briefing inválida")
     try:
