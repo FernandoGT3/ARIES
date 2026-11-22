@@ -1,7 +1,8 @@
 # TCC II — E1: catálogo consolidado do acervo (ChatGPT + E23 + S51-A)
 
 **Status:** IMPLEMENTADO E VERIFICADO OFFLINE em 19/11/2026; importação real feita em diretório
-privado; **não commitado**. Sem coleta externa, LLM, GCP ou alteração de registros selados.
+privado. **Publicado** em `origin/main` em 22/11/2026 (commit `2d0aa4c`, regra de cobertura em
+`d15c465`). Sem coleta externa, LLM, GCP ou alteração de registros selados.
 Código em [`extensions/briefing_catalog/`](../extensions/briefing_catalog/), testes em
 [`tests/test_briefing_catalog.py`](../tests/test_briefing_catalog.py). Base para o Briefing
 ARIES ([E2](tcc2-e2-briefing-v1.md)). O pacote e o catálogo ficam em `data/` (fora do Git): o conteúdo dos reportes, dos

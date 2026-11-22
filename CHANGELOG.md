@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — TCC II E3-A, evidências analíticas no Briefing
+
+- Análise ARIES do documento no Briefing (`frontend/src/features/BriefingAnalysis.tsx`): A06
+  com menções, eventos candidatos, negação, incerteza e trechos literais; A08 por condição (C0,
+  C1-v2, variantes C1-v3) agrupado em aceito, vazio, rejeitado, incompleto, abstenção e não
+  executado, sem exibir resposta rejeitada como resumo; A09 com motivo, critérios, suporte, score
+  S34 e revisão não realizada. Reusa as rotas S51 e A09 existentes, que revalidam direitos;
+  documento não exibível não dispara consulta.
+- Temas por período (`period_themes`): dimensões de Saúde Única registradas pelo ChatGPT,
+  destaque editorial e pertinência AMR do A05 só de documentos exibíveis, sem rótulo novo.
+- Correção de rolagem horizontal no celular com termos longos do texto importado.
+- E3-B: levantamento das 33 fontes e proposta de piloto PubMed (4 + 2 reservas), sem execução.
+- Status de E1/E2 corrigidos para publicados (`2d0aa4c`…`0823349`).
+- Documento: `docs/tcc2-e3-analytic-evidence-and-pilot-v1.md`.
+
 ## Unreleased — TCC II E1/E2, acervo ChatGPT consolidado e Briefing ARIES
 
 - E1, `extensions/briefing_catalog/`: auditoria do pacote exportado do ChatGPT (checksums,

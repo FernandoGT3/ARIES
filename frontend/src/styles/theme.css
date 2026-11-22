@@ -4360,3 +4360,32 @@ h3 {
 .s51-stack .status-pill {
   max-width: 100%;
 }
+
+/* E3-A: análise ARIES no Briefing — trechos literais e blocos por condição. */
+.briefing-analysis-condition {
+  border-top: 1px solid var(--color-line);
+  padding-top: var(--space-3);
+  margin-top: var(--space-3);
+}
+.briefing-analysis-condition h3 {
+  font-size: 0.95rem;
+  margin: 0 0 var(--space-2);
+}
+.briefing-literal {
+  display: block;
+  margin: var(--space-1) 0 var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-line);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+/* Texto importado (SafeText) pode trazer código, URLs ou termos longos sem espaço. */
+.briefing-finding,
+.safe-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.safe-text .inline-code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

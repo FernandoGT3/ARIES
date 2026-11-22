@@ -2,7 +2,8 @@ import type {
   BriefingOverview,
   BriefingPeriod,
 } from "../src/services/briefing-contracts";
-import { s51Ids } from "./s51-fixtures";
+import { c1v2Ids, c1v3Id, s51Ids } from "./s51-fixtures";
+import { a09Ids } from "./a09-fixtures";
 
 /** Fixtures autorais do Briefing: nenhum conteúdo real do acervo ChatGPT. */
 export const briefingSha = "b".repeat(64);
@@ -41,6 +42,12 @@ const summary = (
   limitations: ["Authored limitation."],
   sources: ["s-verified", "s-pending"],
   stats: stats(2, 2, 1, { VERIFIED: 1, PENDING: 1 }),
+  themes: {
+    one_health_dimensions: { animal: 1, humana: 1 },
+    findings_with_dimensions: 1,
+    aries_documents: 1,
+    a05_pertinence: { C0: { relevant: 1 }, "C1-v2": { relevant: 1 } },
+  },
 });
 
 export function briefingOverview(): BriefingOverview {
@@ -96,10 +103,21 @@ export function briefingOverview(): BriefingOverview {
               A08: { status: "SUCCEEDED", summary_spans: 1 },
             },
           },
+          "C1-v2": {
+            query_identity: c1v2Ids.relevant,
+            display_state: "DISPLAYABLE",
+            stages: { A05: { status: "SUCCEEDED", label: "relevant" } },
+          },
+          "C1-v3": {
+            query_identity: c1v3Id(23),
+            display_state: "DISPLAYABLE",
+            populations: ["P13"],
+            variants: {},
+          },
         },
         a09: {
           C0: {
-            record_id: "a".repeat(64),
+            record_id: a09Ids.scored,
             area: "REVIEW",
             routing: "S34_COMPATIBLE",
             score: 1,

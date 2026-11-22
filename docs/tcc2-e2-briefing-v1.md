@@ -1,6 +1,9 @@
 # TCC II — E2: Briefing ARIES integrado
 
-**Status:** IMPLEMENTADO E VERIFICADO OFFLINE E NO NAVEGADOR em 19/11/2026; **não commitado**.
+**Status:** IMPLEMENTADO E VERIFICADO OFFLINE E NO NAVEGADOR em 19/11/2026 (E2) e 20/11/2026
+(E2-F1). **Publicado** em `origin/main` em 22/11/2026: `2d0aa4c` (E1/E2), `d15c465` (E2-F1),
+`41e1029` e `0823349` (direitos nas três rotas). Evolução analítica no
+[E3-A](tcc2-e3-analytic-evidence-and-pilot-v1.md), local.
 Sem LLM, GCP, coleta externa ou alteração de registros selados. Base: catálogo
 [E1](tcc2-e1-acervo-catalog-v1.md). O registro gerado fica em `data/` (fora do Git).
 

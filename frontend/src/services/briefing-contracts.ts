@@ -47,6 +47,19 @@ const periodStats = z.strictObject({
 });
 export type BriefingPeriodStats = z.infer<typeof periodStats>;
 
+/**
+ * Três dimensões distintas por período, sem rótulo novo: dimensões de Saúde
+ * Única registradas pelo ChatGPT; destaque editorial (tipos de achado, em
+ * `stats.finding_types`); pertinência AMR do A05 só de documentos exibíveis.
+ */
+const themesSchema = z.strictObject({
+  one_health_dimensions: counts,
+  findings_with_dimensions: count,
+  aries_documents: count,
+  a05_pertinence: z.strictObject({ C0: counts, "C1-v2": counts }),
+});
+export type BriefingThemes = z.infer<typeof themesSchema>;
+
 const periodSummary = {
   period_id: day,
   title: z.string(),
@@ -60,6 +73,7 @@ const periodSummary = {
   limitations: z.array(z.string()),
   sources: z.array(z.string()),
   stats: periodStats,
+  themes: themesSchema,
 };
 export const briefingPeriodSummarySchema = z.strictObject(periodSummary);
 export type BriefingPeriodSummary = z.infer<typeof briefingPeriodSummarySchema>;

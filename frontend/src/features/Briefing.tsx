@@ -22,6 +22,7 @@ import type {
   VerificationClass,
 } from "../services/briefing-contracts";
 import { S51Pane, type Reading } from "./A09Queue";
+import { BriefingAnalysis } from "./BriefingAnalysis";
 
 /**
  * Briefing ARIES (E2): reúne o acervo ChatGPT (material externo, nunca
@@ -121,6 +122,10 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
   const [period, setPeriod] = useState<string | null>(null);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [reading, setReading] = useState<Reading | null>(null);
+  const [analysis, setAnalysis] = useState<{
+    example: string;
+    trigger: string;
+  } | null>(null);
   const restore = useRef<string | null>(null);
   useEffect(() => {
     if (reading !== null || restore.current === null) return;
@@ -144,6 +149,16 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
     restore.current = reading?.trigger ?? null;
     setReading(null);
   }
+  function openAnalysis(example: string, trigger: string) {
+    setReading(null);
+    setAnalysis({ example, trigger });
+  }
+  function closeAnalysis() {
+    const trigger = analysis?.trigger ?? null;
+    setAnalysis(null);
+    if (trigger) setTimeout(() => document.getElementById(trigger)?.focus());
+  }
+  const analysed = analysis ? documents.get(analysis.example) : undefined;
   const tabs: [Tab, string, string][] = [
     [
       "reports",
@@ -180,6 +195,7 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
                 onChange={() => {
                   setTab(value);
                   setReading(null);
+                  setAnalysis(null);
                 }}
               />
               <span>
@@ -202,6 +218,13 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
             selected={period}
             open={setPeriod}
           />
+          <ThemesPanel
+            periods={overview.periods.filter(
+              (p) =>
+                !filters.provenance ||
+                p.provenance_class === filters.provenance,
+            )}
+          />
           {period && (
             <PeriodDetail
               key={period}
@@ -209,7 +232,7 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
               binding={overview.briefing_sha256}
               filters={filters}
               documents={documents}
-              openDocument={openDocument}
+              openAnalysis={openAnalysis}
               close={() => setPeriod(null)}
             />
           )}
@@ -219,6 +242,7 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
         <DocumentTable
           documents={overview.documents}
           openDocument={openDocument}
+          openAnalysis={openAnalysis}
         />
       )}
       {tab === "archive" && (
@@ -229,9 +253,19 @@ function Workspace({ overview }: { overview: BriefingOverview }) {
             binding={overview.briefing_sha256}
             filters={filters}
             documents={documents}
-            openDocument={openDocument}
+            openAnalysis={openAnalysis}
           />
         </>
+      )}
+      {analysis && analysed && (
+        <BriefingAnalysis
+          key={analysis.example}
+          document={analysed}
+          close={closeAnalysis}
+          openDocument={(condition, trigger) =>
+            openDocument(analysis.example, condition, trigger)
+          }
+        />
       )}
       {reading && (
         <S51Pane
@@ -474,18 +508,14 @@ function PeriodDetail({
   binding,
   filters,
   documents,
-  openDocument,
+  openAnalysis,
   close,
 }: {
   period: string;
   binding: string;
   filters: Filters;
   documents: Map<string, BriefingDocument>;
-  openDocument: (
-    example: string,
-    condition: "C0" | "C1-v2",
-    trigger: string,
-  ) => void;
+  openAnalysis: (example: string, trigger: string) => void;
   close?: () => void;
 }) {
   const detail = useQuery({
@@ -587,7 +617,7 @@ function PeriodDetail({
             finding={finding}
             sources={sources}
             documents={documents}
-            openDocument={openDocument}
+            openAnalysis={openAnalysis}
           />
         ))}
       </ul>
@@ -630,16 +660,12 @@ function FindingItem({
   finding,
   sources,
   documents,
-  openDocument,
+  openAnalysis,
 }: {
   finding: BriefingFinding;
   sources: Map<string, BriefingSource>;
   documents: Map<string, BriefingDocument>;
-  openDocument: (
-    example: string,
-    condition: "C0" | "C1-v2",
-    trigger: string,
-  ) => void;
+  openAnalysis: (example: string, trigger: string) => void;
 }) {
   return (
     <li className="briefing-finding">
@@ -694,11 +720,9 @@ function FindingItem({
                 <button
                   id={trigger}
                   className="text-button"
-                  onClick={() =>
-                    openDocument(document.example_id, "C0", trigger)
-                  }
+                  onClick={() => openAnalysis(document.example_id, trigger)}
                 >
-                  Analisado pelo ARIES · abrir documento E23
+                  Analisado pelo ARIES · ver análise
                 </button>
               ) : null}
               {document?.conditions.C0 ? (
@@ -742,9 +766,76 @@ const a05Text = (
   return typeof stage.status === "string" ? humanize(stage.status) : "—";
 };
 
+const a05Names: Record<string, string> = {
+  relevant: "relevante",
+  irrelevant: "irrelevante",
+  abstained: "abstenção",
+  unavailable: "indisponível",
+};
+const listCounts = (
+  values: Record<string, number>,
+  name: (key: string) => string = (key) => key,
+) =>
+  Object.entries(values)
+    .map(([key, value]) => `${name(key)} ${value}`)
+    .join(", ") || "—";
+
+/**
+ * AMR × Saúde Única por período, em três colunas que não se misturam:
+ * dimensões registradas pelo ChatGPT, destaque editorial do reporte (tipos de
+ * achado) e pertinência AMR atribuída pelo A05 aos documentos exibíveis.
+ */
+function ThemesPanel({ periods }: { periods: BriefingPeriodSummary[] }) {
+  if (periods.length === 0) return null;
+  return (
+    <Panel
+      title="AMR × Saúde Única por período"
+      description="Três dimensões distintas, sem rótulo novo: o que o ChatGPT registrou, o que o reporte destacou e o que o A05 atribuiu aos documentos ARIES exibíveis. Divergência entre elas é diferença de escopo, não erro."
+    >
+      <div className="table-scroll">
+        <table className="data-table s50-table briefing-themes">
+          <caption className="sr-only">AMR e Saúde Única por período</caption>
+          <thead>
+            <tr>
+              <th scope="col">Reporte</th>
+              <th scope="col">Saúde Única (registro do ChatGPT)</th>
+              <th scope="col">Destaque editorial (tipos de achado)</th>
+              <th scope="col">Pertinência AMR (A05) C0 / C1-v2</th>
+            </tr>
+          </thead>
+          <tbody>
+            {periods.map((p) => (
+              <tr key={p.period_id}>
+                <td data-label="Reporte">{date(p.report_date)}</td>
+                <td data-label="Saúde Única (registro do ChatGPT)">
+                  {listCounts(p.themes.one_health_dimensions)}
+                  <span className="metadata">
+                    {" "}
+                    · {p.themes.findings_with_dimensions} de {p.stats.findings}{" "}
+                    achados com dimensão registrada
+                  </span>
+                </td>
+                <td data-label="Destaque editorial (tipos de achado)">
+                  {listCounts(p.stats.finding_types, humanize)}
+                </td>
+                <td data-label="Pertinência AMR (A05) C0 / C1-v2">
+                  {p.themes.aries_documents === 0
+                    ? "sem documento ARIES exibível"
+                    : `${listCounts(p.themes.a05_pertinence.C0, (k) => a05Names[k] ?? k)} / ${listCounts(p.themes.a05_pertinence["C1-v2"], (k) => a05Names[k] ?? k)}`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  );
+}
+
 function DocumentTable({
   documents,
   openDocument,
+  openAnalysis,
 }: {
   documents: BriefingDocument[];
   openDocument: (
@@ -752,6 +843,7 @@ function DocumentTable({
     condition: "C0" | "C1-v2",
     trigger: string,
   ) => void;
+  openAnalysis: (example: string, trigger: string) => void;
 }) {
   return (
     <Panel
@@ -810,6 +902,19 @@ function DocumentTable({
                       ` · reportes ${doc.chatgpt.periods.map(date).join(", ")}`}
                   </td>
                   <td className="action-cell">
+                    <button
+                      id={`briefing-analysis-${doc.example_id}`}
+                      className="button primary"
+                      onClick={() =>
+                        openAnalysis(
+                          doc.example_id,
+                          `briefing-analysis-${doc.example_id}`,
+                        )
+                      }
+                      aria-label={`Ver a análise ARIES da posição ${doc.rank ?? ""}`}
+                    >
+                      Análise
+                    </button>
                     {doc.conditions.C0 && (
                       <button
                         id={`briefing-e23-${doc.example_id}`}

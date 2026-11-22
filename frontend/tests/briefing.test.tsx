@@ -20,7 +20,15 @@ import {
   briefingOverview,
   briefingPeriod,
 } from "./briefing-fixtures";
-import { s51Document, s51Overview } from "./s51-fixtures";
+import {
+  c1v2Document,
+  c1v2Overview,
+  c1v3Document,
+  c1v3Overview,
+  s51Document,
+  s51Overview,
+} from "./s51-fixtures";
+import { a09Document, a09Overview } from "./a09-fixtures";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
@@ -34,9 +42,16 @@ function serve(overrides: Partial<Record<string, () => Response>> = {}) {
       return Promise.resolve(json(briefingArchive()));
     if (url.includes("/briefing/period"))
       return Promise.resolve(json(briefingPeriod()));
-    return Promise.resolve(
-      json(url.includes("/s51/document") ? s51Document() : s51Overview()),
-    );
+    const document = url.includes("/s51/document");
+    if (url.includes("condition=C1-v3"))
+      return Promise.resolve(json(document ? c1v3Document() : c1v3Overview()));
+    if (url.includes("condition=C1-v2"))
+      return Promise.resolve(json(document ? c1v2Document() : c1v2Overview()));
+    if (url.includes("/a09/overview"))
+      return Promise.resolve(json(a09Overview()));
+    if (url.includes("/a09/document"))
+      return Promise.resolve(json(a09Document()));
+    return Promise.resolve(json(document ? s51Document() : s51Overview()));
   });
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
@@ -198,7 +213,7 @@ describe("Briefing page", () => {
     const table = screen.getByRole("table", { name: /Documentos E23/ });
     expect(within(table).getByText("Authored E23 article")).toBeTruthy();
     expect(within(table).getByText(/S34 compatible · S34 1/)).toBeTruthy();
-    expect(within(table).getByText(/Relevante \/ —/)).toBeTruthy();
+    expect(within(table).getByText(/Relevante \/ Relevante/)).toBeTruthy();
     expect(within(table).getByText(/reportes 23\/10\/2026/)).toBeTruthy();
   });
 
@@ -393,5 +408,108 @@ describe("Briefing page", () => {
         briefingPeriodSchema.safeParse({ ...period, sources: [forged] })
           .success,
       ).toBe(false);
+  });
+
+  it("opens the ARIES analysis from a report finding with sealed evidence", async () => {
+    serve();
+    const user = openBriefing();
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Abrir o reporte de 23\/10\/2026/,
+      }),
+    );
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Analisado pelo ARIES · ver análise/,
+      }),
+    );
+    const analysis = await screen.findByRole("region", {
+      name: "Authored E23 article",
+    });
+    const a06 = within(analysis)
+      .getByRole("heading", { name: "Extração (A06)" })
+      .closest("section")!;
+    await waitFor(() =>
+      expect(
+        within(a06).getAllByText("carbapenem resistance").length,
+      ).toBeGreaterThan(0),
+    );
+    expect(
+      within(a06).getAllByText("Nenhum evento candidato registrado.").length,
+    ).toBeGreaterThan(0);
+    const a08 = within(analysis)
+      .getByRole("heading", { name: "Sumarização (A08)" })
+      .closest("section")!;
+    await waitFor(() =>
+      expect(within(a08).getAllByText("Aceito").length).toBeGreaterThan(0),
+    );
+    const a09 = within(analysis)
+      .getByRole("heading", { name: "Priorização consultiva (A09)" })
+      .closest("section")!;
+    expect(
+      await within(a09).findByText(/Prioridade ordinal S34 preservada/),
+    ).toBeTruthy();
+    expect(
+      within(a09).getByText(/Sem avaliação A09 para esta condição/),
+    ).toBeTruthy();
+    expect(analysis.textContent).toMatch(
+      /não comprova revisão humana realizada/,
+    );
+    expect(analysis.textContent).toMatch(/Nenhuma variante foi selecionada/);
+  });
+
+  it("opens the analysis from the E23 documents table", async () => {
+    serve();
+    const user = openBriefing();
+    await user.click(
+      await screen.findByRole("radio", { name: /Documentos E23/ }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: /Ver a análise ARIES da posição 1/ }),
+    );
+    expect(
+      await screen.findByRole("region", { name: "Authored E23 article" }),
+    ).toBeTruthy();
+  });
+
+  it("does not query any content for a document that is not displayable now", async () => {
+    const overview = briefingOverview();
+    const original = overview.documents[0]!;
+    overview.documents[0] = {
+      ...original,
+      display_state: "REDACTED",
+      title: null,
+      publication_date: null,
+    };
+    const fetcher = serve({ "/briefing/overview": () => json(overview) });
+    const user = openBriefing();
+    await user.click(
+      await screen.findByRole("radio", { name: /Documentos E23/ }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: /Ver a análise ARIES da posição 1/ }),
+    );
+    expect(
+      await screen.findByText(
+        /direito de exibição deste documento não está ativo/,
+      ),
+    ).toBeTruthy();
+    const urls = fetcher.mock.calls.map(([url]) => String(url));
+    expect(
+      urls.some((url) => url.includes("/s51/") || url.includes("/a09/")),
+    ).toBe(false);
+  });
+
+  it("consolidates AMR and One Health by period without new labels", async () => {
+    serve();
+    openBriefing();
+    const table = await screen.findByRole("table", {
+      name: "AMR e Saúde Única por período",
+    });
+    expect(within(table).getAllByText(/animal 1, humana 1/).length).toBe(2);
+    expect(within(table).getAllByText("relevante 1 / relevante 1").length).toBe(
+      2,
+    );
+    expect(within(table).getAllByText(/Reported finding 2/).length).toBe(2);
   });
 });

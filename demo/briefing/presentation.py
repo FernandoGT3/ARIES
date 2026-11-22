@@ -21,6 +21,7 @@ Referências internas da exportação (caminhos de origem, IDs de reporte) não 
 from __future__ import annotations
 
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -107,6 +108,42 @@ def restat(stats: dict[str, Any], cited: set[str], processed: set[str]) -> dict[
     return {**stats, "aries_processed": visible, "not_processed": len(cited) - visible}
 
 
+def _a05(document: dict[str, Any], condition: str) -> str:
+    """Pertinência AMR atribuída pelo A05 numa condição; nenhum rótulo novo é criado."""
+    stage = document["conditions"].get(condition, {}).get("stages", {}).get("A05", {})
+    if stage.get("decision") == "abstained":
+        return "abstained"
+    label = stage.get("label")
+    return label if isinstance(label, str) else "unavailable"
+
+
+def period_themes(
+    period: dict[str, Any], documents: dict[str, dict[str, Any]], shown: set[str]
+) -> dict[str, Any]:
+    """Três dimensões distintas por período, sem rótulo novo.
+
+    - Saúde Única: dimensões registradas pelo ChatGPT nos achados (material externo).
+    - Destaque editorial: já está em ``stats.finding_types`` (tipos de achado do reporte).
+    - Pertinência AMR: rótulo A05 dos documentos E23 ligados, só os exibíveis agora.
+    """
+    dimensions: Counter[str] = Counter()
+    recorded = 0
+    for finding in period["findings"]:
+        values = finding.get("one_health_dimensions") or []
+        recorded += bool(values)
+        dimensions.update(values)
+    linked = sorted({d for f in period["findings"] for d in f["aries_documents"] if d in shown})
+    return {
+        "one_health_dimensions": dict(sorted(dimensions.items())),
+        "findings_with_dimensions": recorded,
+        "aries_documents": len(linked),
+        "a05_pertinence": {
+            condition: dict(sorted(Counter(_a05(documents[d], condition) for d in linked).items()))
+            for condition in ("C0", "C1-v2")
+        },
+    }
+
+
 class BriefingPresentation:
     def __init__(self, output: Path, display: DisplayView | None = None) -> None:
         self.output = output
@@ -176,12 +213,18 @@ class BriefingPresentation:
             },
         }
         archive_cited = {s for f in opened["archive"]["findings"] for s in f["sources"]}
+        full = {p["period_id"]: p for p in opened["periods"]["periods"]}
+        by_id = {d["example_id"]: d for d in overview["documents"]}
         return {
             **envelope,
             **{k: overview[k] for k in ("validity", "limitations")},
             "stats": public_stats,
             "periods": [
-                {**_public_period(p), "stats": restat(p["stats"], set(p["sources"]), processed)}
+                {
+                    **_public_period(p),
+                    "stats": restat(p["stats"], set(p["sources"]), processed),
+                    "themes": period_themes(full[p["period_id"]], by_id, shown),
+                }
                 for p in overview["periods"]
             ],
             "documents": documents,
@@ -221,6 +264,9 @@ class BriefingPresentation:
             ],
             "stats": restat(value["stats"], cited, processed),
         }
+        if period != ARCHIVE:
+            by_id = {d["example_id"]: d for d in opened["overview"]["documents"]}
+            value["themes"] = period_themes(value, by_id, shown)
         return {**envelope, "period": value, "sources": [sources[s] for s in sorted(cited)]}
 
     def sources(self) -> dict[str, Any]:

@@ -383,3 +383,28 @@ def test_public_counts_equal_sealed_counts_when_everything_is_displayable(catalo
         p["stats"] for p in sealed["overview"]["periods"]
     ]
     assert public["archive"]["stats"] == sealed["archive"]["stats"]
+
+
+def test_period_themes_keep_the_three_dimensions_apart_and_respect_rights(catalog):
+    from demo.briefing.presentation import BriefingPresentation
+
+    generate(catalog, views(), Path("data/b"))
+    shown = BriefingPresentation(Path("data/b"), Display())
+    period = next(p for p in shown.overview()["periods"] if p["period_id"] == "2026-10-23")
+    assert period["themes"] == {
+        "one_health_dimensions": {"animal": 1, "humana": 1},
+        "findings_with_dimensions": 1,
+        "aries_documents": 1,
+        "a05_pertinence": {"C0": {"relevant": 1}, "C1-v2": {"relevant": 1}},
+    }
+    # Destaque editorial = tipos de achado do reporte, já em stats.
+    assert period["stats"]["finding_types"] == {"REPORTED_FINDING": 1}
+    assert shown.period("2026-10-23")["period"]["themes"] == period["themes"]
+    hidden = BriefingPresentation(Path("data/b"), Display(hidden={"ex-1"}))
+    themes = next(p for p in hidden.overview()["periods"] if p["period_id"] == "2026-10-23")[
+        "themes"
+    ]
+    # Dimensões do ChatGPT continuam; documento oculto sai da contagem A05.
+    assert themes["one_health_dimensions"] == {"animal": 1, "humana": 1}
+    assert themes["aries_documents"] == 0
+    assert themes["a05_pertinence"] == {"C0": {}, "C1-v2": {}}
