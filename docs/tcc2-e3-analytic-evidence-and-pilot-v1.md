@@ -247,8 +247,12 @@ identificador obtido só acontece na coleta.
   opcional `NCBI_API_KEY`), 1 requisição/s, uma tentativa por requisição, no máximo 12. O e-mail
   vai só no transporte: não é gravado no manifesto, nos recibos nem no repositório.
 - **Escopo menor que o artigo:** A06/A08 operam só sobre o resumo. Artigo recente sem resumo
-  é recusado (`REJECTED_CONTENT_SCOPE`); DOI ainda não indexado retorna `NOT_FOUND`; DOI com
-  mais de um registro, `AMBIGUOUS_IDENTIFIER`.
+  é recusado (`REJECTED_CONTENT_SCOPE`); DOI com mais de um registro dá
+  `AMBIGUOUS_IDENTIFIER`.
+- **Busca sem resultado:** resposta com `Count` 0 sem `ErrorList` dá `NOT_FOUND`. Quando o PubMed
+  inclui `ErrorList/PhraseNotFound`, como ocorreu no T3 do E3-C2, o parser A02 registra
+  `SOURCE_ERROR` e o alvo fica `ACQUISITION_FAILED`
+  ([diagnóstico](tcc2-e3d-pilot-briefing-integration-v1.md#13-diagnóstico-do-t3-phrasenotfound)).
 
 ### 3.4 Verificação offline
 

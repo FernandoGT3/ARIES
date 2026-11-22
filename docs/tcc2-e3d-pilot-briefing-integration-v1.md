@@ -251,14 +251,22 @@ Não há visão combinada E23 + piloto.
 - **Interface e rede.**
   - Celular (375 px) sem rolagem horizontal, console sem erros.
   - Todas as requisições ao `127.0.0.1`; nenhum acesso externo.
-- **Revogação e expiração simuladas** em cópias isoladas da política, sem tocar a original
-  (SHA-256 conferido):
-  - T4 revogado e T1 expirado saem da lista e do detalhe (404);
-  - as fontes deles deixam de ser marcadas;
-  - as contagens caem para 3 exibíveis, 1 não exibível e 3 fontes;
-  - `pilot_processed` do reporte de 23/10 cai de 2 para 1;
-  - nenhum identificador, DOI, PMID ou título do documento oculto aparece nas projeções do
-    piloto, e o identificador e o título dele não aparecem em nenhuma rota.
+- **Revogação e expiração simuladas** como **dois cenários independentes**, cada um numa cópia
+  isolada da política e partindo dos 4 documentos exibíveis. A original não foi tocada (SHA-256
+  conferido).
+
+  | Cenário | Documento oculto | Estado | Lista e detalhe | Contagens | `pilot_processed` em 23/10 |
+  | --- | --- | --- | --- | --- | --- |
+  | Cópia `revoked.json` | T4 | `REVOKED` | sai da lista; detalhe 404 | 3 exibíveis, 1 não exibível, 3 fontes vinculadas, 3 fontes citadas em reportes com documento do piloto | 2 → 1 |
+  | Cópia `expired.json` | T1 | `EXPIRED` | sai da lista; detalhe 404 | 3 exibíveis, 1 não exibível, 3 fontes vinculadas, 3 fontes citadas em reportes com documento do piloto | 2 → 1 |
+
+  Em cada cenário só o documento daquele cenário fica oculto; os dois nunca foram ocultados ao
+  mesmo tempo. Nos dois:
+  - a fonte do documento oculto deixa de ser marcada;
+  - nenhum identificador, DOI, PMID ou título dele aparece nas projeções do piloto;
+  - o identificador e o título dele não aparecem em nenhuma rota.
+
+  O DOI da fonte ChatGPT continua na lista de fontes, como referência externa independente.
 
 ## 11. Compatibilidade com o E3-C2
 
@@ -291,9 +299,15 @@ Ela não é necessária agora e não foi implementada.
 
 ## 13. Diagnóstico do T3 (`PhraseNotFound`)
 
-**Fato registrado.** A ESearch por DOI respondeu HTTP 200 com `Count` 0, `IdList` vazio,
-`ErrorList/PhraseNotFound` e "No items found". O DOI não estava indexado no PubMed na data da
-coleta.
+**Fato registrado.** A consulta ESearch executada (`10.1186/s12866-026-05603-6[doi]`) respondeu
+HTTP 200 com:
+
+- `Count` 0 e `IdList` vazio;
+- `ErrorList/PhraseNotFound`;
+- o aviso "No items found".
+
+É tudo o que a resposta sustenta: a consulta, nessa forma e nessa data, não retornou registro.
+Ela não permite afirmar por que (indexação, forma do DOI ou outro motivo).
 
 **Comportamento atual.** O parser histórico do A02 (`aries.collection.pubmed._xml`) trata
 qualquer `ErrorList` como `SOURCE_ERROR` antes de ler a contagem; o piloto registrou
@@ -322,3 +336,31 @@ e E3-C2). Regras determinísticas primeiro; LLM só com pré-registro.
 | A06 | léxico versionado com genes, siglas (MDR, XDR, ARG, ESBL), classes de antimicrobianos, elementos móveis, resistoma/viroma/fago e matrizes ambientais; dimensão de Saúde Única como menção, não inferida | contagem por categoria e revisão de trechos, C0 × léxico novo |
 | A08 | remover rótulos de seção, evitar frases recortadas, preferir frases de resultado, mesmo limite de caracteres | conferência literal e cobertura de resultados, lado a lado |
 | S34 | critérios consultivos verificáveis (gene de alto risco, organismo prioritário, múltiplas dimensões) mantendo a escala 0/1/2 | distribuição das prioridades com justificativa explícita, sem chamá-la de risco |
+
+## 15. Publicação: critério substitutivo proposto (não aplicado)
+
+Com Quality e Docs desativados por cota, um push do E3-D **não terá CI** no novo HEAD. A
+proposta abaixo depende de decisão do responsável e **não** equivale a CI verde.
+
+**Evidência substitutiva:**
+
+1. **Base:** Quality completo aprovado no `5d99cbb`. O `fec11ee` já foi aceito por critério
+   substitutivo.
+2. **Testes Python:** 260 aprovados no código do E3-D. Cobrem o E3-D e as regressões afetadas:
+   Briefing, catálogo, E3-B, S38, A09-P2, compatibilidade A09-P2, A09-P3, portal S51, link S51,
+   D4 e D4-S. Ruff, formatação e mypy sem problemas.
+3. **Frontend:** 390 testes aprovados, mais `tsc`, ESLint, Prettier, build e checagem de layout
+   (204 combinações).
+4. **Escopo do diff:** desde o `fec11ee`, só os arquivos do E3-D e a documentação. Nenhuma
+   alteração em `e3_pilot`, `identity.py`, C0, C1-v2, C1-v3, Q-v2, A09-P2, D4 ou D4-S.
+5. **Edições posteriores:** só documentação, sem código.
+6. **Risco residual declarado:** a suíte completa (cerca de 3.400 testes) não rodou no novo
+   HEAD. Uma regressão fora das suítes afetadas não seria detectada.
+
+**Publicar o código não é publicar conteúdo científico.**
+
+- **O que o push leva:** só código, testes com fixtures sintéticas e documentação sanitizada.
+- **O que fica fora:** população, política de exibição, execução E3-C2, relatório E3-C3 e
+  simulações continuam em `data/`, fora do Git.
+- **Estado científico:** os quatro documentos continuam `PILOT_DETERMINISTIC_NOT_VALIDATED`, com
+  revisão humana não realizada. O push não muda esse estado nem autoriza exibição externa.
