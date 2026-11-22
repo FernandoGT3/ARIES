@@ -261,6 +261,8 @@ def test_identity_mismatch_is_rejected_and_the_reserve_records_why(
     assert decisions(result) == {"T1": ("IDENTITY_MISMATCH", reason), "R1": ("ADMITTED", None)}
     reserve = result["targets"][1]
     assert reserve["substitutes"] == {"target_id": "T1", "reason": "IDENTITY_MISMATCH"}
+    # Substituída por reserva, a recusa do primário continua no estado da execução.
+    assert result["status"] == "COMPLETED_WITH_REJECTIONS"
     results = unseal(Path("data/run-1/results.json"))
     assert results["targets"][0]["document"] is None
     assert [p["target_id"] for p in results["processed"]] == ["R1"]
@@ -271,6 +273,7 @@ def test_reserves_stay_unused_without_primary_failure(exclusions):
     value = profile(target("T1", pmid="910000001"), target("R1", pmid="910000003", role="RESERVE"))
     result = execute(value, exclusions, replay)
     assert decisions(result)["R1"] == ("NOT_ACTIVATED", "NO_PRIMARY_FAILURE")
+    assert result["status"] == "COMPLETED"  # reserva não usada não é recusa
     assert result["counts"]["requests"] == 2
 
 
@@ -304,6 +307,7 @@ def test_duplicates_against_e23_s51a_and_within_the_pilot(exclusions):
     assert targets["T1"]["matched"] == ["e23:EX-1"]
     assert targets["T3"]["document"] is None and targets["T5"]["document"] is None
     assert result["counts"]["processed"] == 1
+    assert result["status"] == "COMPLETED_WITH_REJECTIONS"
 
 
 def test_declared_identifier_already_admitted_needs_no_request(exclusions):

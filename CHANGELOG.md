@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — TCC II E3-C1, prontidão da primeira execução real (offline)
+
+- Preflight offline do piloto E3-B: perfil `22a33cb1…`, exclusões 23/79 sem coincidência,
+  ambiente e ensaio REPLAY sintético com rede bloqueada (reabertura e replay determinístico).
+- `e3_pilot`: status `COMPLETED_WITH_REJECTIONS` quando algum alvo tentado foi recusado, para que
+  resultado parcial não apareça como execução integral.
+- Procedimento E3-C2, modelo de autorização não executável, formato do relatório E3-C3 e matriz
+  GO/NO-GO em `docs/tcc2-e3c-live-readiness-v1.md`. Nenhuma coleta LIVE.
+
 ## Unreleased — TCC II E3-B, estrutura do piloto PubMed (offline)
 
 - `extensions/e3_pilot/`: coordenação mínima do piloto sobre o coletor PubMed A02, a ingestão

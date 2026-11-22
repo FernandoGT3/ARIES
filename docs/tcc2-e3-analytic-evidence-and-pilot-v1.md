@@ -171,6 +171,10 @@ obtido → duplicata no piloto → escopo do conteúdo (resumo exigido) → inge
 só entram no lugar de um primário não admitido, e a reserva registra qual primário substitui e
 por quê (`substitutes`).
 
+Status da execução: `COMPLETED` (nenhum alvo tentado recusado), `COMPLETED_WITH_REJECTIONS`,
+`COMPLETED_WITH_STAGE_FAILURES` ou `NO_DOCUMENT_ADMITTED` (ajuste do
+[E3-C1](tcc2-e3c-live-readiness-v1.md#7-ajuste-mínimo-feito-no-e3-c1-local-não-commitado)).
+
 Decisões por alvo: `ADMITTED`, `ALREADY_ANALYZED`, `REJECTED_RIGHTS`, `DUPLICATE_E23`,
 `DUPLICATE_S51A_CANDIDATE`, `DUPLICATE_IN_PILOT`, `NOT_FOUND`, `AMBIGUOUS_IDENTIFIER`,
 `IDENTITY_MISMATCH`, `ACQUISITION_FAILED`, `REJECTED_CONTENT_SCOPE`, `INGESTION_FAILED` e

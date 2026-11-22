@@ -59,6 +59,7 @@ from .profile import (
 
 MODES = ("REPLAY", "LIVE")
 ADMITTED = ("ADMITTED", "ALREADY_ANALYZED")
+NOT_REJECTED = (*ADMITTED, "NOT_ACTIVATED")
 SOURCE = {"source_id": "pubmed", "source_name": "PubMed"}
 
 
@@ -146,9 +147,19 @@ def counts(targets: list[dict[str, Any]], processed: list[dict[str, Any]]) -> di
 
 
 def status(summary: Mapping[str, Any]) -> str:
+    """Estado operacional da execução; ``COMPLETED`` só quando nenhum alvo tentado foi recusado.
+
+    Recusa de um primário continua visível mesmo quando uma reserva o substitui: um resultado
+    parcial nunca aparece como execução integral. Nenhum estado é avaliação científica.
+    """
     if summary["admitted"] == 0:
         return "NO_DOCUMENT_ADMITTED"
-    return "COMPLETED_WITH_STAGE_FAILURES" if summary["stage_failures"] else "COMPLETED"
+    if summary["stage_failures"]:
+        return "COMPLETED_WITH_STAGE_FAILURES"
+    rejected = sum(
+        n for decision, n in summary["decisions"].items() if decision not in NOT_REJECTED
+    )
+    return "COMPLETED_WITH_REJECTIONS" if rejected else "COMPLETED"
 
 
 class _Pilot:
