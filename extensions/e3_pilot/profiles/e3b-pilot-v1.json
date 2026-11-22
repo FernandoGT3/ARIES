@@ -1,0 +1,145 @@
+{
+  "schema": "e3-pilot-profile-v1",
+  "profile_id": "e3b-pilot-v1",
+  "max_documents": 5,
+  "reserve_policy": "ON_PRIMARY_FAILURE",
+  "rights_decision": {
+    "reference": "E3B_RIGHTS_OWNER_DECISION_2026-11-22_PUBMED_RECORD_ONLY",
+    "decided_by": "PROJECT_OWNER",
+    "decided_on": "2026-11-22"
+  },
+  "targets": [
+    {
+      "target_id": "T1",
+      "role": "PRIMARY",
+      "pmid": "42901977",
+      "doi": "10.1038/s41467-026-78346-7",
+      "dimension": "FOOD",
+      "rationale": "Salmonella MDR; fonte citada em reporte semanal, verificada; PMID e DOI registrados",
+      "rights": {
+        "fields": [
+          "abstract",
+          "metadata",
+          "title"
+        ],
+        "purposes": [
+          "DISPLAY_INTERNAL",
+          "PROCESS",
+          "STORE"
+        ],
+        "full_text": false,
+        "redistribute": false
+      }
+    },
+    {
+      "target_id": "T2",
+      "role": "PRIMARY",
+      "pmid": "42957714",
+      "doi": "10.1038/s41467-026-78836-8",
+      "dimension": "ENVIRONMENT",
+      "rationale": "esgoto hospitalar e resistência; PMID registrado",
+      "rights": {
+        "fields": [
+          "abstract",
+          "metadata",
+          "title"
+        ],
+        "purposes": [
+          "DISPLAY_INTERNAL",
+          "PROCESS",
+          "STORE"
+        ],
+        "full_text": false,
+        "redistribute": false
+      }
+    },
+    {
+      "target_id": "T3",
+      "role": "PRIMARY",
+      "pmid": null,
+      "doi": "10.1186/s12866-026-05603-6",
+      "dimension": "HUMAN",
+      "rationale": "TB-MDR; só DOI; indexação no PubMed a confirmar na coleta supervisionada",
+      "rights": {
+        "fields": [
+          "abstract",
+          "metadata",
+          "title"
+        ],
+        "purposes": [
+          "DISPLAY_INTERNAL",
+          "PROCESS",
+          "STORE"
+        ],
+        "full_text": false,
+        "redistribute": false
+      }
+    },
+    {
+      "target_id": "T4",
+      "role": "PRIMARY",
+      "pmid": "43058118",
+      "doi": "10.1038/s41467-026-78855-5",
+      "dimension": "ANIMAL",
+      "rationale": "viroma e resistoma de rebanhos; PMID informado em 22/11/2026; correspondência com o DOI da proposta conferida na coleta",
+      "rights": {
+        "fields": [
+          "abstract",
+          "metadata",
+          "title"
+        ],
+        "purposes": [
+          "DISPLAY_INTERNAL",
+          "PROCESS",
+          "STORE"
+        ],
+        "full_text": false,
+        "redistribute": false
+      }
+    },
+    {
+      "target_id": "R1",
+      "role": "RESERVE",
+      "pmid": "42844352",
+      "doi": null,
+      "dimension": "TO_CONFIRM",
+      "rationale": "reserva; só PMID; relevância e dimensão a conferir",
+      "rights": {
+        "fields": [
+          "abstract",
+          "metadata",
+          "title"
+        ],
+        "purposes": [
+          "DISPLAY_INTERNAL",
+          "PROCESS",
+          "STORE"
+        ],
+        "full_text": false,
+        "redistribute": false
+      }
+    },
+    {
+      "target_id": "R2",
+      "role": "RESERVE",
+      "pmid": null,
+      "doi": "10.3389/fvets.2026.1935777",
+      "dimension": "ANIMAL",
+      "rationale": "reserva; diversidade de editora; só DOI",
+      "rights": {
+        "fields": [
+          "abstract",
+          "metadata",
+          "title"
+        ],
+        "purposes": [
+          "DISPLAY_INTERNAL",
+          "PROCESS",
+          "STORE"
+        ],
+        "full_text": false,
+        "redistribute": false
+      }
+    }
+  ]
+}

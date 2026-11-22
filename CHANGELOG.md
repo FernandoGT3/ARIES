@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — TCC II E3-B, estrutura do piloto PubMed (offline)
+
+- `extensions/e3_pilot/`: coordenação mínima do piloto sobre o coletor PubMed A02, a ingestão
+  ARIE/1, o grafo S42-M e o livro de análises da D4, sem coletor, parser ou grafo novos. Perfil
+  versionado `e3b-pilot-v1` (lista fechada de 4 primários + 2 reservas, até 5 documentos,
+  direitos por alvo e finalidade, só título/resumo/metadados, sem texto integral nem
+  redistribuição); respostas brutas com SHA-256; conferência de PMID/DOI; deduplicação contra
+  E23, inventário S51-A e o próprio piloto; reservas com motivo registrado; registro de escrita
+  única, reabertura independente e detecção de adulteração. REPLAY por padrão; LIVE só com
+  autorização vinculada ao hash do perfil, janela, teto de requisições e uso único.
+- `tests/test_e3_pilot.py`: 40 casos com respostas autorais e rede bloqueada; consumo da
+  autorização LIVE registrado no estado privado e identificação NCBI validada antes dele.
+- Nenhuma coleta real, LLM, GCP ou alteração de D4/D4-S; desenho da população `PILOT_DOCUMENT`
+  (só projetada) e diagnóstico da falha D4-S na CI em `docs/tcc2-e3-analytic-evidence-and-pilot-v1.md`.
+- D4-S (`fdf66f4`): `systemd_calendar` lê a saída do `systemd-analyze` também em ambiente UTC
+  e recusa saída vazia ou incompleta; corrige as 3 falhas do Quality.
+
 ## Unreleased — TCC II E3-A, evidências analíticas no Briefing
 
 - Análise ARIES do documento no Briefing (`frontend/src/features/BriefingAnalysis.tsx`): A06
