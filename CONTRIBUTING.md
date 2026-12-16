@@ -30,4 +30,4 @@ Use somente fontes e dados cujo acesso/uso tenham sido conferidos. Mantenha orig
 - Sem credenciais, corpus bruto privado, resultados inventados ou dependências não registradas.
 - Documentação, exemplos e links consistentes com o que existe.
 
-Não há convenção de branches, template de PR, licença de software ou responsáveis por aprovação formal definidos. Essas decisões constam nas questões abertas; não são obstáculos para revisão local autorizada.
+O código é distribuído sob Apache-2.0 e a documentação sob CC BY 4.0 (ver [README](README.md#licença)). Não há convenção de branches, template de PR ou responsáveis por aprovação formal definidos. Essas decisões constam nas questões abertas; não são obstáculos para revisão local autorizada.

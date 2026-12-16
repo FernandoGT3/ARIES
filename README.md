@@ -638,3 +638,15 @@ dos 60 coube no perfil (máximo 14129/32768), mas prontidão operacional continu
 NO e binding não foi criado. Próximo gate: validar VM privada autorizada.
 [Contrato e receita de VM](docs/gpt-oss-local-provisioning-v1.md);
 [resultados efetivamente observados](docs/development.md#provisionamento-local-protegido--s30).
+
+## Licença
+
+Copyright 2026 Luiz Fernando de Cristo Moloni.
+
+- **Código-fonte, testes, configurações e scripts:** [Apache License 2.0](LICENSE).
+- **Documentação (`docs/` e demais arquivos Markdown):** [CC BY 4.0](LICENSE-docs).
+
+As licenças valem também para as versões anteriores deste repositório, inclusive o
+commit `be6aba5`, citado na monografia. Elas não abrangem o modelo de linguagem, as
+bibliotecas nem os textos de terceiros, que seguem suas próprias licenças. O corpus, as
+respostas brutas do modelo e os bancos de dados não são distribuídos aqui.
